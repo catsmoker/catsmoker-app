@@ -17,7 +17,8 @@ single codebase with Android Gradle product flavors. There is no maintained
 Gradle tasks use the flavor name: `assembleFullDebug`, `assemblePlaystoreRelease`,
 `testFullDebugUnitTest`, `testPlaystoreDebugUnitTest`, `installPlaystoreDebug`.
 The generated universal Full filename is `app-full-universal-release.apk`;
-`app-full-release.apk` is its GitHub publication alias (see `BUILD.md`).
+`app-full-release.apk` is its GitHub publication alias. Both flavors require an
+untracked `app/google-services.json` to build; see [build setup](BUILD.md).
 
 Play policy omissions (2026-10-31): the `playstore` manifest declares neither
 `android.permission.MANAGE_EXTERNAL_STORAGE` nor the
@@ -118,7 +119,7 @@ they must not select full-only implementation or Play billing inside shared code
 5. **Manifest entries**: shared in `src/main/AndroidManifest.xml`; variant-only
    in `src/full/AndroidManifest.xml` / `src/playstore/AndroidManifest.xml`
    (merged automatically).
-6. **Tests** for full-only code: `src/testFull/`; Play-only: `src/testPlaystore/`.
+6. **Local tests** for full-only code: `src/testFull/`; Play-only: `src/testPlaystore/`.
    `src/test/` runs against **both** variants and must not reference
     full-only classes.
 
@@ -152,15 +153,12 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 ./gradlew :app:bundlePlaystoreRelease
 # Separate invocation: requesting a bundle disables APK ABI splits for that invocation.
 ./gradlew :app:assembleFullRelease
-# Partial check until bundletool resources/APK inspection are supplied below.
-python tools/check_playstore_boundary.py --manifest <final-manifest.xml> --dependencies <runtime-graph.txt> --archive app/build/outputs/bundle/playstoreRelease/app-playstore-release.aab --mapping app/build/outputs/mapping/playstoreRelease/mapping.txt
 ```
 
 There is no Gradle task that exports the audit inputs; the four text inputs are
-produced by the commands below, and the dated runs in
-[PLAY_ARTIFACT_EVIDENCE_2026-11-26.md](PLAY_ARTIFACT_EVIDENCE_2026-11-26.md)
-record exactly how each file was made. Treat any doc that names a
-`write*ReleaseAudit` task as stale.
+produced by the commands below. The Python audit tools and dated reports are
+maintained separately from the public build tree, so their commands require a
+local copy. Treat any doc that names a `write*ReleaseAudit` task as stale.
 
 ```powershell
 # Resolved graphs (the guard requires ads + billing and no Start.io/Xposed on Play)
@@ -213,23 +211,13 @@ bridge ABI filters, with exact hook-loader declarations. Internal SDK namespaces
 are checked too; shared advertising-ID support is not AdMob rendering.
 This is a targeted regression guard, not a generic policy/security certification.
 
-See [THIRD_PASS_FLAVOR_AUDIT.md](THIRD_PASS_FLAVOR_AUDIT.md) for the latest
-reinspection and guard corrections, and
-[SECOND_PASS_FLAVOR_AUDIT.md](SECOND_PASS_FLAVOR_AUDIT.md) for the release builds,
-app-test results, remaining policy risks and signing limits;
-`PLAYSTORE_BOUNDARY_AUDIT.md` is the historical first pass. Do not
-publish local inspection APKs: bundletool may debug-sign those; that does not
-change the signed input AAB or represent Google Play App Signing.
+Do not publish local inspection APKs: bundletool may debug-sign those; that does
+not change the signed input AAB or represent Google Play App Signing.
 
-For the separate review of intentionally retained Play functionality, see
-[FOURTH_PASS_PLAY_POLICY_AUDIT.md](FOURTH_PASS_PLAY_POLICY_AUDIT.md): consent,
-sensitive access, app visibility, foreground work, power exemptions, gameplay
-changes, backup/privacy wording and Billing reliability remain independent gates.
-Boundary success is not evidence that those gates passed.
-Subsequent implementation changes and their remaining external requirements are
-tracked in [PLAY_POLICY_REMEDIATION.md](PLAY_POLICY_REMEDIATION.md). Earlier
-release hashes do not certify those modified sources; rebuild and reinspect a
-release only when that work is authorized.
+Consent, sensitive access, app visibility, foreground work, power exemptions,
+gameplay changes, backup/privacy wording, and Billing reliability require
+separate review. Boundary success and earlier release hashes do not certify a
+new release.
 
 ## Branches
 

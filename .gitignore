@@ -7,8 +7,6 @@
 #   *.jar            — gradle/wrapper/gradle-wrapper.jar is versioned on purpose.
 #   *.sav            — app/src/main/assets/PUBG/*/Active.sav are shipped assets.
 #   *.otf / *.png    — fonts, launcher icons and crosshair assets are shipped.
-#   .idea/*.xml      — most .idea files here are shared project config; only the
-#                      user/machine-specific ones are listed below, by name.
 
 # ── Gradle & build output ────────────────────────────────────────────────────
 .gradle/
@@ -67,31 +65,9 @@ service-account*.json
 __pycache__/
 *.py[cod]
 
-# ── Android Studio / IntelliJ: user- and machine-specific state ─────────────
-# Kept shared on purpose: compiler.xml, gradle.xml, misc.xml, vcs.xml,
-# runConfigurations.xml, markdown.xml, AndroidProjectSystem.xml.
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/usage.statistics.xml
-.idea/dictionaries/
-.idea/shelf/
-.idea/httpRequests/
-.idea/caches/
-.idea/libraries/
-.idea/modules/
-.idea/modules.xml
+# ── Android Studio / IntelliJ ──────────────────────────────────────────────
+/.idea/
 *.iml
-.idea/deploymentTargetSelector.xml
-.idea/deploymentTargetDropDown.xml
-.idea/deviceManager.xml
-.idea/appInsightsSettings.xml
-.idea/androidTestResultsUserPreferences.xml
-.idea/assetWizardSettings.xml
-.idea/navEditor.xml
-.idea/inspectionProfiles/
-.idea/planningMode.xml
-.idea/sonarlint/
-/.idea/git_toolbox_prj.xml
 
 # ── OS cruft ────────────────────────────────────────────────────────────────
 # Windows
@@ -113,7 +89,6 @@ $RECYCLE.BIN/
 AGENTS.md
 TODO.md
 PROFILE_MODEL_BRIEF.md
-/tasks/plan.md
 AI.md
 AI.*.md
 prompts/
@@ -127,14 +102,26 @@ skills-lock.json
 .mcp.json
 mcp.json
 
-# ── Local evidence, not source ─────────────────────────────────────────────
-# artifacts/ is what tools/ux_audit and the artifact pages write: ~35 MB of
-# before/after screenshots plus one HTML page, all regenerable from a device and
-# this repo. Prose that must survive belongs in docs/ (UX_SCROLL_AUDIT.md); the
-# machine-local output stays out of every clone.
-artifacts/
-# Generated audit exports; audit source and reports are versioned.
-/audit/MASTER_AUDIT.csv
-/audit/MASTER_AUDIT.xlsx
+# ── Local development, tests, and audit material ───────────────────────────
+/artifacts/
+/audit/
+/tasks/
+/tools/
+/app/src/test*/
+/app/src/androidTest*/
+/.github/FUNDING.yml
+/.github/ISSUE_TEMPLATE/
+/CONTRIBUTING.md
+
+# Keep the download badges, build instructions, and app usage guides public.
+/docs/*
+!/docs/assets/
+!/docs/BUILD.md
+!/docs/FLAVOR_WORKFLOW.md
+!/docs/GAME_AUTOMATION.md
+!/docs/GAMING_WORKSPACE.md
+!/docs/COMMUNITY_GAMING_SETUP.md
+!/docs/VMTOUCH_REVIEW.md
+
 # Serena/MCP editor state for one session (was only in .git/info/exclude).
 .serena/
