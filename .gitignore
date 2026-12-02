@@ -88,6 +88,7 @@ $RECYCLE.BIN/
 # ── AI development files — NEVER publish (permanent project rule; local use only) ──
 # Kept ignored even where a path is retired (.ai/, .claude/, .opencode/): a
 # reappearance there must never be able to reach a commit.
+.scratch
 AGENTS.md
 TODO.md
 PROFILE_MODEL_BRIEF.md
