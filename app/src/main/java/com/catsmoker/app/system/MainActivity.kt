@@ -6,6 +6,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Bundle
 import android.view.Window
 import androidx.activity.ComponentActivity
@@ -52,7 +53,6 @@ import com.catsmoker.app.application.sharing.ProfileShareHandler
 import com.catsmoker.app.application.startup.StartupScreen
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
@@ -88,6 +88,9 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         installSplashScreen()
         // Request no title bar before super.onCreate
         requestWindowFeature(Window.FEATURE_NO_TITLE)

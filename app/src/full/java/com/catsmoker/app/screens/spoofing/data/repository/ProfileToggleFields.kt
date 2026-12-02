@@ -1,6 +1,6 @@
 package com.catsmoker.app.screens.spoofing.data.repository
 
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 
 /**
  * The closed vocabulary of per-field publish switches
@@ -107,11 +107,11 @@ object ProfileToggleFields {
         BOARD -> setOf("ro.product.board")
         HARDWARE -> setOf("ro.hardware")
         BOARD_PLATFORM -> setOf("ro.board.platform")
-        HW_CPU_CORES -> setOf(LSPosedConfig.KEY_HW_CPU_CORES)
-        HW_RAM_MB -> setOf(LSPosedConfig.KEY_HW_RAM_MB)
-        HW_HEAP_MB -> setOf(LSPosedConfig.KEY_HW_HEAP_MB)
-        HW_LARGE_HEAP_MB -> setOf(LSPosedConfig.KEY_HW_LARGE_HEAP_MB)
-        GPU -> setOf(LSPosedConfig.KEY_GPU_VENDOR, LSPosedConfig.KEY_GPU_RENDERER, LSPosedConfig.KEY_GPU_VERSION, LSPosedConfig.KEY_GPU_EXTENSIONS, LSPosedConfig.KEY_VULKAN_MODEL, LSPosedConfig.KEY_VULKAN_VERSION, LSPosedConfig.KEY_VULKAN_VENDOR_ID, LSPosedConfig.KEY_VULKAN_DEVICE_ID)
+        HW_CPU_CORES -> setOf(XposedConfig.KEY_HW_CPU_CORES)
+        HW_RAM_MB -> setOf(XposedConfig.KEY_HW_RAM_MB)
+        HW_HEAP_MB -> setOf(XposedConfig.KEY_HW_HEAP_MB)
+        HW_LARGE_HEAP_MB -> setOf(XposedConfig.KEY_HW_LARGE_HEAP_MB)
+        GPU -> setOf(XposedConfig.KEY_GPU_VENDOR, XposedConfig.KEY_GPU_RENDERER, XposedConfig.KEY_GPU_VERSION, XposedConfig.KEY_GPU_EXTENSIONS, XposedConfig.KEY_VULKAN_MODEL, XposedConfig.KEY_VULKAN_VERSION, XposedConfig.KEY_VULKAN_VENDOR_ID, XposedConfig.KEY_VULKAN_DEVICE_ID)
         BUILD_RELEASE -> setOf("ro.build.version.release")
         BUILD_SDK -> setOf("ro.build.version.sdk")
         BUILD_ID -> setOf("ro.build.id", "ro.build.display.id")
@@ -132,7 +132,7 @@ object ProfileToggleFields {
         TIMEZONE -> setOf("persist.sys.timezone")
         LOCALE -> setOf("persist.sys.locale")
         ANDROID_ID -> setOf("ANDROID_ID")
-        ANDROID_ID_SEED -> setOf(LSPosedConfig.KEY_ANDROID_ID_SEED)
+        ANDROID_ID_SEED -> setOf(XposedConfig.KEY_ANDROID_ID_SEED)
         IMEI -> setOf("device.imei")
         MEID -> setOf("device.meid")
         SUBSCRIBER_ID -> setOf("device.imsi")

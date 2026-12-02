@@ -1,13 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ========================================== -->
-    <!--            LSPOSED MODULE SCOPE            -->
+    <!--             XPOSED MODULE SCOPE            -->
     <!-- ========================================== -->
     <!--
-        LSPosed module load scope (xposedscope): any package a user can enable in
-        the app must appear here, or LSPosed never loads the module into that
-        process. The framework treats these recommended entries as mandatory, so
-        every entry here is force-selected in the manager and cannot be unticked.
+        Recommended Xposed module scope (xposedscope): lists target packages for
+        the framework manager. Vector locks these recommended entries as selected.
 
         com.catsmoker.app is deliberately NOT listed: the manager locks every
         recommended entry as selected, so listing ourselves forced CatSmoker to

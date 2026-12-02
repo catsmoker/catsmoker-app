@@ -1,7 +1,7 @@
 package com.catsmoker.app.screens.spoofing.data.repository
 
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 
 /**
  * Renders a [DeviceProfile] into the `key=value` document every channel distributes
@@ -94,19 +94,19 @@ object ProfileRenderer {
         // keeps its real reading until the user supplies a device's number themselves. A partial
         // set is a user choice, not a derived combination (see the editor's honesty note).
         addProp(
-            LSPosedConfig.KEY_HW_CPU_CORES,
+            XposedConfig.KEY_HW_CPU_CORES,
             if (profile.hwCpuCores > 0) profile.hwCpuCores.toString() else ""
         )
         addProp(
-            LSPosedConfig.KEY_HW_RAM_MB,
+            XposedConfig.KEY_HW_RAM_MB,
             if (profile.hwRamMb > 0) profile.hwRamMb.toString() else ""
         )
         addProp(
-            LSPosedConfig.KEY_HW_HEAP_MB,
+            XposedConfig.KEY_HW_HEAP_MB,
             if (profile.hwHeapMb > 0) profile.hwHeapMb.toString() else ""
         )
         addProp(
-            LSPosedConfig.KEY_HW_LARGE_HEAP_MB,
+            XposedConfig.KEY_HW_LARGE_HEAP_MB,
             if (profile.hwLargeHeapMb > 0) profile.hwLargeHeapMb.toString() else ""
         )
 
@@ -114,14 +114,14 @@ object ProfileRenderer {
         // are only ever set together by the editor, and a lone vendor beside a real renderer is
         // a stronger mismatch signal than neither (see DeviceProfile.applyFallbacks).
         if (profile.gpuVendor.isNotBlank() && profile.gpuRenderer.isNotBlank()) {
-            addProp(LSPosedConfig.KEY_GPU_VENDOR, profile.gpuVendor)
-            addProp(LSPosedConfig.KEY_GPU_RENDERER, profile.gpuRenderer)
+            addProp(XposedConfig.KEY_GPU_VENDOR, profile.gpuVendor)
+            addProp(XposedConfig.KEY_GPU_RENDERER, profile.gpuRenderer)
         }
         if (profile.gpuVersion.isNotBlank()) {
-            addProp(LSPosedConfig.KEY_GPU_VERSION, profile.gpuVersion)
+            addProp(XposedConfig.KEY_GPU_VERSION, profile.gpuVersion)
         }
         if (profile.gpuExtensions.isNotBlank()) {
-            addProp(LSPosedConfig.KEY_GPU_EXTENSIONS, profile.gpuExtensions)
+            addProp(XposedConfig.KEY_GPU_EXTENSIONS, profile.gpuExtensions)
         }
 
         // EGL identity for the EGL-string hooks. Rendered as a group or not at all —
@@ -129,24 +129,24 @@ object ProfileRenderer {
         // identity is a stronger mismatch signal than none (see DeviceProfile.applyFallbacks).
         if (profile.eglVendor.isNotBlank() && profile.eglVersion.isNotBlank()
             && profile.eglExtensions.isNotBlank() && profile.eglClientApis.isNotBlank()) {
-            addProp(LSPosedConfig.KEY_EGL_VENDOR, profile.eglVendor)
-            addProp(LSPosedConfig.KEY_EGL_VERSION, profile.eglVersion)
-            addProp(LSPosedConfig.KEY_EGL_EXTENSIONS, profile.eglExtensions)
-            addProp(LSPosedConfig.KEY_EGL_CLIENT_APIS, profile.eglClientApis)
+            addProp(XposedConfig.KEY_EGL_VENDOR, profile.eglVendor)
+            addProp(XposedConfig.KEY_EGL_VERSION, profile.eglVersion)
+            addProp(XposedConfig.KEY_EGL_EXTENSIONS, profile.eglExtensions)
+            addProp(XposedConfig.KEY_EGL_CLIENT_APIS, profile.eglClientApis)
         }
 
         if (!profile.disableVulkanSpoof) {
             if (profile.vulkanModel.isNotBlank()) {
-                addProp(LSPosedConfig.KEY_VULKAN_MODEL, profile.vulkanModel)
+                addProp(XposedConfig.KEY_VULKAN_MODEL, profile.vulkanModel)
             }
             if (profile.vulkanVersion.isNotBlank()) {
-                addProp(LSPosedConfig.KEY_VULKAN_VERSION, profile.vulkanVersion)
+                addProp(XposedConfig.KEY_VULKAN_VERSION, profile.vulkanVersion)
             }
             if (profile.vulkanModel.isNotBlank() && profile.vulkanVendorId != 0) {
-                addProp(LSPosedConfig.KEY_VULKAN_VENDOR_ID, profile.vulkanVendorId.toString())
+                addProp(XposedConfig.KEY_VULKAN_VENDOR_ID, profile.vulkanVendorId.toString())
             }
             if (profile.vulkanModel.isNotBlank() && profile.vulkanDeviceId != 0) {
-                addProp(LSPosedConfig.KEY_VULKAN_DEVICE_ID, profile.vulkanDeviceId.toString())
+                addProp(XposedConfig.KEY_VULKAN_DEVICE_ID, profile.vulkanDeviceId.toString())
             }
         }
 
@@ -162,13 +162,13 @@ object ProfileRenderer {
         // profile keys (never a system property), read only by the display-metrics hooks —
         // absent means the target keeps its real geometry even with screen.* values present.
         if (profile.applyScreenMetrics) {
-            addProp(LSPosedConfig.KEY_APPLY_SCREEN_METRICS, "1")
+            addProp(XposedConfig.KEY_APPLY_SCREEN_METRICS, "1")
         }
         // Rendered as one of our own profile keys (never a system property), read only by the
         // Display hook — zero means the hook is not installed for this profile at all, the same
         // blank-means-off contract the GPU strings follow.
         addProp(
-            LSPosedConfig.KEY_SCREEN_REFRESH_RATE,
+            XposedConfig.KEY_SCREEN_REFRESH_RATE,
             if (profile.screenRefreshRate > 0) profile.screenRefreshRate.toString() else ""
         )
 
@@ -185,9 +185,9 @@ object ProfileRenderer {
         addProp("webview.user_agent", profile.userAgent)
 
         // Emulator artifact hiding (M116): explicit opt-in, off by default. One of our own keys —
-        // see LSPosedConfig.KEY_EMULATOR_HIDE for what it does and does not cover.
+        // see XposedConfig.KEY_EMULATOR_HIDE for what it does and does not cover.
         if (profile.hideEmulatorArtifacts) {
-            addProp(LSPosedConfig.KEY_EMULATOR_HIDE, "1")
+            addProp(XposedConfig.KEY_EMULATOR_HIDE, "1")
         }
 
         // IDs
@@ -196,7 +196,7 @@ object ProfileRenderer {
         addProp("ANDROID_ID", profile.androidId)
         // The per-app derivation seed (M146): consumed only while the literal Android ID (and
         // serial) above are absent — one profile value, a distinct stable ID per assigned app.
-        addProp(LSPosedConfig.KEY_ANDROID_ID_SEED, profile.androidIdSeed)
+        addProp(XposedConfig.KEY_ANDROID_ID_SEED, profile.androidIdSeed)
         addProp("device.imei", profile.imei)
         addProp("device.meid", profile.meid)
         addProp("device.imsi", profile.subscriberId)

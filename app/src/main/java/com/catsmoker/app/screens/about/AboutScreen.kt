@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -111,7 +112,7 @@ fun AboutScreen(
         BuildConfig.VERSION_CODE
     )
 
-    var readMore by remember { mutableStateOf(false) }
+    var readMore by rememberSaveable { mutableStateOf(false) }
 
     fun openUrl(url: String) {
         runCatching { uriHandler.openUri(url) }

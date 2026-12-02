@@ -17,11 +17,11 @@
     <string name="spoof_root_name_magisk">Magisk</string>
     <string name="spoof_root_name_kernelsu">KernelSU</string>
     <string name="spoof_root_name_apatch">APatch</string>
-    <string name="spoof_home_lsposed_on">Módulo Xposed ativo</string>
-    <string name="spoof_home_lsposed_disabled">Módulo Xposed desativado</string>
-    <string name="spoof_home_lsposed_loaded_disabled">Módulo Xposed carregado — gerenciador desativado</string>
-    <string name="spoof_home_lsposed_absent">Nenhum framework Xposed detectado</string>
-    <string name="spoof_home_lsposed_unknown">Status do Xposed desconhecido</string>
+    <string name="spoof_home_xposed_on">Módulo Xposed ativo</string>
+    <string name="spoof_home_xposed_disabled">Módulo Xposed desativado</string>
+    <string name="spoof_home_xposed_loaded_disabled">Módulo Xposed carregado — gerenciador desativado</string>
+    <string name="spoof_home_xposed_absent">Nenhum framework Xposed detectado</string>
+    <string name="spoof_home_xposed_unknown">Status do Xposed desconhecido</string>
     <!-- Vector activation evidence (framework, manager state, observed load). -->
     <string name="spoof_home_xposed_active_detail">%1$s ativado para apps no escopo</string>
     <string name="spoof_home_xposed_disabled_detail">%1$s desativado</string>
@@ -30,7 +30,7 @@
     <string name="spoof_home_xposed_disabled_but_loaded">%1$s está desativado no gerenciador, mas uma carga foi observada — um processo iniciado antes da mudança pode continuar com o hook.</string>
     <string name="spoof_home_xposed_nopriv">A verificação do framework precisa de root — nada abaixo foi verificado</string>
     <string name="spoof_home_xposed_nofw">Nenhum framework Xposed encontrado</string>
-    <string name="spoof_home_lsposed_unverified">Ativado — carga não verificada</string>
+    <string name="spoof_home_xposed_unverified">Ativado — carga não verificada</string>
     <string name="spoof_home_xposed_loads_seen">Cargas no destino observadas</string>
     <string name="spoof_home_xposed_own_load_seen">Carga observada no próprio processo</string>
     <string name="spoof_home_xposed_load_pending">Nenhuma carga no destino observada ainda</string>
@@ -246,8 +246,8 @@
     <string name="spoof_error_no_share_target">Nenhum app disponível para compartilhar</string>
     <string name="spoof_error_privilege_required">Configuração de falsificação não publicada: é necessário acesso root ou Shizuku para alcançar os apps de destino.</string>
     <string name="spoof_error_vulkan_not_live">As chaves de falsificação do Vulkan estão configuradas, mas o Vulkan não é a API gráfica ativa neste dispositivo. Essas chaves serão ignoradas.</string>
-    <string name="spoof_lsposed_inactive_title">Módulo Xposed inativo</string>
-    <string name="spoof_lsposed_inactive_body">A falsificação só terá efeito neste app depois que você ativar o módulo CatSmoker no gerenciador do Xposed/LSPosed e reiniciar o app. Você pode atribuí-lo agora mesmo assim ou abrir o gerenciador primeiro.</string>
+    <string name="spoof_xposed_inactive_title">Módulo Xposed inativo</string>
+    <string name="spoof_xposed_inactive_body">A falsificação só terá efeito neste app depois que você ativar o módulo CatSmoker no gerenciador do Xposed e reiniciar o app. Você pode atribuí-lo agora mesmo assim ou abrir o gerenciador primeiro.</string>
     <string name="spoof_action_open_manager">Abrir gerenciador</string>
     <string name="spoof_action_dismiss">Fechar</string>
 </resources>

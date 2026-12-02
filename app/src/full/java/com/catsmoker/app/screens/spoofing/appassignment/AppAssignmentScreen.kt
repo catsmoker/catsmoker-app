@@ -43,9 +43,9 @@ fun AppAssignmentScreen(
     // An assignment held for exclusivity confirmation: non-null only between
     // the picker's Assign tap and the confirm dialog's verdict.
     var pendingAssign by remember { mutableStateOf<PendingAssign?>(null) }
-    // Warning shown when the user assigns a profile while the LSPosed module is
+    // Warning shown when the user assigns a profile while the Xposed module is
     // not active: spoofing will not take effect in the target until it is.
-    var showLsposedWarning by remember { mutableStateOf(false) }
+    var showXposedWarning by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         onLoadApps()
@@ -106,13 +106,13 @@ fun AppAssignmentScreen(
             app = app,
             uiState = uiState,
             onAssignProfile = { profileId ->
-                // Spoofing only takes effect in target apps when the LSPosed module is
+                // Spoofing only takes effect in target apps when the Xposed module is
                 // active (loaded into those processes). Warn before committing so the
                 // user isn't left wondering why nothing changed (see F-02 in the audit
                 // report). The Magisk-module exclusivity confirm is orthogonal and
                 // still applies when the module is active.
                 if (!uiState.moduleActive) {
-                    showLsposedWarning = true
+                    showXposedWarning = true
                 } else if (
                     SpoofMethodConflict.needsAssignConfirm(
                         profileId = profileId,
@@ -153,19 +153,19 @@ fun AppAssignmentScreen(
             }
         )
     }
-    // Warning: LSPosed module not active — spoofing will not take effect until enabled.
-    if (showLsposedWarning) {
+    // Warning: Xposed module not active — spoofing will not take effect until enabled.
+    if (showXposedWarning) {
         AlertDialog(
-            onDismissRequest = { showLsposedWarning = false },
-            title = { Text(stringResource(R.string.spoof_lsposed_inactive_title)) },
-            text = { Text(stringResource(R.string.spoof_lsposed_inactive_body)) },
+            onDismissRequest = { showXposedWarning = false },
+            title = { Text(stringResource(R.string.spoof_xposed_inactive_title)) },
+            text = { Text(stringResource(R.string.spoof_xposed_inactive_body)) },
             confirmButton = {
-                TextButton(onClick = { showLsposedWarning = false }) {
+                TextButton(onClick = { showXposedWarning = false }) {
                     Text(stringResource(R.string.spoof_action_open_manager))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showLsposedWarning = false }) {
+                TextButton(onClick = { showXposedWarning = false }) {
                     Text(stringResource(R.string.spoof_action_dismiss))
                 }
             }

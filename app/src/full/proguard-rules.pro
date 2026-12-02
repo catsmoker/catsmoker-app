@@ -1,11 +1,8 @@
 # Full-variant rules (wired via proguardFile in the `full` flavor block).
-# Never applies to playstore: Start.io/LSPosed/Xposed must not leak there.
+# Never applies to playstore: Start.io and Xposed must not leak there.
 
 # Start.io (formerly StartApp) SDK rules.
-# The broad keep rule is often required by the SDK to function correctly due to reflection.
--keep class com.startapp.** {
-    *;
-}
+# com.startapp:inapp-sdk and com.startapp:json ship their own consumer ProGuard rules.
 
 -keep class com.truenet.** {
     *;
@@ -14,9 +11,9 @@
 -dontwarn android.webkit.JavascriptInterface
 -dontwarn com.startapp.**
 
-# Keep LSPosed entrypoints and config names stable in release builds.
+# Keep Xposed entry points and config names stable in release builds.
 -keep class com.catsmoker.app.features.spoofdevice.root.LSPosedModule { *; }
--keep class com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig { *; }
+-keep class com.catsmoker.app.screens.spoofing.hooks.XposedConfig { *; }
 # NativeSpoofChannel's JNI entry points are resolved by their exact Kotlin names
 # (Java_com_catsmoker_app_features_spoofdevice_root_NativeSpoofChannel_*), so a
 # renamed class would make every native setter an UnsatisfiedLinkError in release.
@@ -30,6 +27,9 @@
 -keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$StoreData { *; }
 -keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$ProfileEntry { *; }
 -keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$RateCandidate { *; }
--keep class com.catsmoker.app.screens.spoofing.data.model.DeviceProfile { *; }
+-keepclassmembers class com.catsmoker.app.screens.spoofing.data.model.DeviceProfile {
+    <fields>;
+    <init>();
+}
 
 -dontwarn de.robv.android.xposed.**

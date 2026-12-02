@@ -1,7 +1,7 @@
 package com.catsmoker.app.features.spoofdevice.root
 
 import android.util.Log
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.catsmoker.app.screens.spoofing.hooks.PropAliases
 import com.catsmoker.app.system.shell.NativeBridge
 import de.robv.android.xposed.XposedBridge
@@ -82,29 +82,29 @@ internal object NativeSpoofChannel {
             log("bridge library unavailable — native property/GL hooks stay off")
             return
         }
-        val table = PropAliases.expandAliases(props.filterKeys(LSPosedConfig::isSystemProperty))
+        val table = PropAliases.expandAliases(props.filterKeys(XposedConfig::isSystemProperty))
         val applied = nativeSetSpoofProps(renderProps(table))
         nativeSetAliasRules(renderRules())
         nativeSetGpuStrings(
-            props[LSPosedConfig.KEY_GPU_VENDOR],
-            props[LSPosedConfig.KEY_GPU_RENDERER],
-            props[LSPosedConfig.KEY_GPU_VERSION],
-            props[LSPosedConfig.KEY_GPU_EXTENSIONS]
+            props[XposedConfig.KEY_GPU_VENDOR],
+            props[XposedConfig.KEY_GPU_RENDERER],
+            props[XposedConfig.KEY_GPU_VERSION],
+            props[XposedConfig.KEY_GPU_EXTENSIONS]
         )
         nativeSetEglStrings(
-            props[LSPosedConfig.KEY_EGL_VENDOR],
-            props[LSPosedConfig.KEY_EGL_VERSION],
-            props[LSPosedConfig.KEY_EGL_EXTENSIONS],
-            props[LSPosedConfig.KEY_EGL_CLIENT_APIS]
+            props[XposedConfig.KEY_EGL_VENDOR],
+            props[XposedConfig.KEY_EGL_VERSION],
+            props[XposedConfig.KEY_EGL_EXTENSIONS],
+            props[XposedConfig.KEY_EGL_CLIENT_APIS]
         )
         // Vulkan keys are only applied when Vulkan is the live graphics API; on a GLES-only
         // device they would create a model/GPU disagreement readers can spot (see F-04).
         if (isVulkanLive()) {
-            nativeSetVulkanModel(props[LSPosedConfig.KEY_VULKAN_MODEL])
-            nativeSetVulkanVersion(props[LSPosedConfig.KEY_VULKAN_VERSION])
+            nativeSetVulkanModel(props[XposedConfig.KEY_VULKAN_MODEL])
+            nativeSetVulkanVersion(props[XposedConfig.KEY_VULKAN_VERSION])
             nativeSetVulkanIds(
-                props[LSPosedConfig.KEY_VULKAN_VENDOR_ID]?.toIntOrNull() ?: 0,
-                props[LSPosedConfig.KEY_VULKAN_DEVICE_ID]?.toIntOrNull() ?: 0
+                props[XposedConfig.KEY_VULKAN_VENDOR_ID]?.toIntOrNull() ?: 0,
+                props[XposedConfig.KEY_VULKAN_DEVICE_ID]?.toIntOrNull() ?: 0
             )
         } else {
             log("Vulkan not live — Vulkan spoof keys skipped")
@@ -182,7 +182,7 @@ internal object NativeSpoofChannel {
 
     private const val TAG = "CatsmokerNative"
 
-    /** Logcat for the app-side log; LSPosed log too, where a field report can reach it. */
+    /** Logcat for the app-side log; Xposed log too, where a field report can reach it. */
     private fun log(message: String) {
         Log.i(TAG, message)
         runCatching { XposedBridge.log("$TAG: $message") }

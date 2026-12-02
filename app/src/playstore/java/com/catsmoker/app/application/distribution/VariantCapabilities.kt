@@ -11,7 +11,7 @@ package com.catsmoker.app.application.distribution
  * flags, provide the build-time boundary; common capability checks are facts.
  */
 object VariantCapabilities {
-    /** Device-spoofing UI + LSPosed/Magisk implementation is absent. */
+    /** Device-spoofing UI and Xposed/Magisk support are absent. */
     const val HAS_SPOOF = false
 
     /** GitHub-release self-updater is absent (Play policy). */

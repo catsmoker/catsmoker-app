@@ -17,11 +17,11 @@
     <string name="spoof_root_name_magisk">Magisk</string>
     <string name="spoof_root_name_kernelsu">KernelSU</string>
     <string name="spoof_root_name_apatch">APatch</string>
-    <string name="spoof_home_lsposed_on">Xposedモジュール作動中</string>
-    <string name="spoof_home_lsposed_disabled">Xposedモジュール無効</string>
-    <string name="spoof_home_lsposed_loaded_disabled">Xposedモジュール読み込み済み — マネージャー無効</string>
-    <string name="spoof_home_lsposed_absent">Xposedフレームワーク未検出</string>
-    <string name="spoof_home_lsposed_unknown">Xposedステータス不明</string>
+    <string name="spoof_home_xposed_on">Xposedモジュール作動中</string>
+    <string name="spoof_home_xposed_disabled">Xposedモジュール無効</string>
+    <string name="spoof_home_xposed_loaded_disabled">Xposedモジュール読み込み済み — マネージャー無効</string>
+    <string name="spoof_home_xposed_absent">Xposedフレームワーク未検出</string>
+    <string name="spoof_home_xposed_unknown">Xposedステータス不明</string>
     <!-- Vector activation evidence (framework, manager state, observed load). -->
     <string name="spoof_home_xposed_active_detail">%1$s がスコープ内アプリで有効</string>
     <string name="spoof_home_xposed_disabled_detail">%1$s が無効</string>
@@ -30,7 +30,7 @@
     <string name="spoof_home_xposed_disabled_but_loaded">%1$s はマネージャーで無効だが、読み込みを観測 — 変更前に開始したプロセスがまだフックされている可能性があります。</string>
     <string name="spoof_home_xposed_nopriv">フレームワーク確認にはRootが必要 — 以下は何も検証されていません</string>
     <string name="spoof_home_xposed_nofw">Xposedフレームワークが見つかりません</string>
-    <string name="spoof_home_lsposed_unverified">有効 — 読み込み未検証</string>
+    <string name="spoof_home_xposed_unverified">有効 — 読み込み未検証</string>
     <string name="spoof_home_xposed_loads_seen">ターゲット読み込みを観測</string>
     <string name="spoof_home_xposed_own_load_seen">自プロセス読み込みを観測</string>
     <string name="spoof_home_xposed_load_pending">ターゲット読み込みはまだ観測されていません</string>
@@ -246,9 +246,9 @@
     <string name="spoof_toast_imported">プロファイル \'%1$s\' をインポートしました</string>
     <string name="spoof_error_export_failed">\'%1$s\' をエクスポートできませんでした</string>
     <string name="spoof_error_no_share_target">共有先アプリがありません</string>
-    <!-- LSPosed inactive warning when assigning profiles (F-02). -->
-    <string name="spoof_lsposed_inactive_title">Xposedモジュールが非作動</string>
-    <string name="spoof_lsposed_inactive_body">CatSmokerモジュールをXposed/LSPosedマネージャーで有効化し、アプリを再起動するまで、このアプリではスプーフィングは効きません。このまま割り当てるか、先にマネージャーを開いてください。</string>
+    <!-- Xposed inactive warning when assigning profiles (F-02). -->
+    <string name="spoof_xposed_inactive_title">Xposedモジュールが非作動</string>
+    <string name="spoof_xposed_inactive_body">CatSmokerモジュールをXposedマネージャーで有効化し、アプリを再起動するまで、このアプリではスプーフィングは効きません。このまま割り当てるか、先にマネージャーを開いてください。</string>
     <string name="spoof_action_open_manager">マネージャーを開く</string>
     <string name="spoof_action_dismiss">閉じる</string>
 </resources>

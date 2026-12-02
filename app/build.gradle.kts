@@ -75,7 +75,7 @@ android {
         // versionCode 7: IFileService gained readFile/writeFile — the bump is what forces
         // Shizuku to restart the daemonized helper whose AIDL no longer matches (see the
         // ShellRunner KDoc). Shipped helpers keep serving the old AIDL until this moves.
-        versionCode = 20
+        versionCode = 21
         versionName = "2.1.0"
 
         vectorDrawables {
@@ -120,14 +120,14 @@ android {
     }
 
     // Single codebase, two distribution variants:
-    // full = complete GitHub app (spoof/LSPosed/Magisk/Start.io/self-updater),
+    // full = complete GitHub app (spoof/Xposed/Magisk/Start.io/self-updater),
     // playstore = Play distribution (no spoof implementation, AdMob instead of Start.io).
     // Flavor isolation is not a promise of Play policy approval.
     flavorDimensions += "distribution"
     productFlavors {
         create("full") {
             dimension = "distribution"
-            // Full-only R8/ProGuard rules (Start.io, LSPosed, spoof models).
+            // Full-only R8/ProGuard rules (Start.io, Xposed, spoof models).
             proguardFile("src/full/proguard-rules.pro")
             // Android.mk selects the entire full-only bridge from src/full/jni.
             // Play builds no app native module (including the Unity delivery code).
@@ -309,6 +309,7 @@ dependencies {
     implementation(libs.coil.compose)
 
     // --- Hilt DI ---
+    ksp(libs.kotlinMetadata)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
@@ -321,6 +322,10 @@ dependencies {
 
     // --- Coroutines ---
     implementation(libs.kotlinx.coroutines.android)
+
+    // --- AppFunctions (Android 16+ on-device AI agent tools) ---
+    implementation(libs.appfunc)
+    ksp(libs.appfunccompiler)
 
     // --- JSON ---
     implementation(libs.gson)
@@ -343,7 +348,7 @@ dependencies {
 
     // --- Root & System (shared: libsu + Shizuku serve the gaming engine on both) ---
     implementation(libs.libsu.core)
-    // Xposed API is full-only and compileOnly (never packaged): only the LSPosed
+    // Xposed API is full-only and compileOnly (never packaged): only the Xposed
     // module in src/full references it.
     add("fullCompileOnly", libs.api) // Xposed API
 
@@ -450,6 +455,7 @@ abstract class ReleaseManifestSecurityTest : DefaultTask() {
             "$appId.system.MainActivity" to "",
             "$appId.screens.gaming.automation.GameAutomationActivity" to "",
             "$appId.screens.gaming.automation.GameAutomationReceiver" to "",
+            "$appId.application.appfunctions.CatsmokerAppFunctionService" to "android.permission.BIND_APP_FUNCTION_SERVICE",
             "rikka.shizuku.ShizukuProvider" to "android.permission.INTERACT_ACROSS_USERS_FULL",
             "androidx.work.impl.background.systemjob.SystemJobService" to "android.permission.BIND_JOB_SERVICE",
             "androidx.work.impl.diagnostics.DiagnosticsReceiver" to "android.permission.DUMP",

@@ -15,7 +15,7 @@ import com.catsmoker.app.screens.spoofing.games.monsterhunter.hookMonsterHunterG
 import com.catsmoker.app.screens.spoofing.hooks.AndroidIdDerivation
 import com.catsmoker.app.screens.spoofing.hooks.EmulatorArtifacts
 import com.catsmoker.app.screens.spoofing.hooks.GetPropInterceptor
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.catsmoker.app.screens.spoofing.hooks.PropAliases
 import com.catsmoker.app.screens.spoofing.hooks.SpoofCoherence
 import com.catsmoker.app.screens.spoofing.hooks.SpoofDisplayMetrics
@@ -77,8 +77,8 @@ class LSPosedModule : IXposedHookLoadPackage {
         val pkg = lpparam.packageName
         if (pkg == "android") return
         // Our own process is never spoofed — but its load still records a heartbeat
-        // as one of the module-active signals the status card reads (there is no API
-        // to ask LSPosed "am I active"). Our package needs no scope entry for this:
+        // as one of the module-active signals the status card reads (Xposed has no
+        // standard activation query). Our package needs no scope entry for this:
         // Vector always loads a module into its own app ("Always in scope"), and
         // loads into scoped target processes are observed from the daemon log too.
         // A load here installs nothing else.
@@ -109,8 +109,8 @@ class LSPosedModule : IXposedHookLoadPackage {
 
     /**
      * Records that the module loaded into our own process, as one of the signals the
-     * app uses to answer "is the module active" without asking LSPosed (which offers
-     * no such query). Always reachable: Vector loads every module into its own app
+     * app uses to answer "is the module active" without a standard Xposed query.
+     * Always reachable: Vector loads every module into its own app
      * ("Always in scope") regardless of the recommended scope array, so this fires
      * with no scope entry of ours anywhere. Detection still never depends on it
      * alone — framework / manager / daemon-log evidence is read too
@@ -135,10 +135,10 @@ class LSPosedModule : IXposedHookLoadPackage {
                         val context = param.args[0] as? Context ?: return
                         try {
                             context.getSharedPreferences(
-                                LSPosedConfig.PREFS_NAME, Context.MODE_PRIVATE
+                                XposedConfig.PREFS_NAME, Context.MODE_PRIVATE
                             ).edit {
                                 putLong(
-                                    LSPosedConfig.KEY_MODULE_HEARTBEAT_ELAPSED,
+                                    XposedConfig.KEY_MODULE_HEARTBEAT_ELAPSED,
                                     SystemClock.elapsedRealtime()
                                 )
                             }
@@ -181,7 +181,7 @@ class LSPosedModule : IXposedHookLoadPackage {
     private fun readConfig(context: Context, packageName: String): Map<String, String> {
         // Checked before any channel is consulted so it cannot be overridden by an assignment —
         // the same hard floor as safe mode, but one the user cannot tick their way out of.
-        if (packageName in LSPosedConfig.NEVER_SPOOF_PACKAGES) {
+        if (packageName in XposedConfig.NEVER_SPOOF_PACKAGES) {
             XposedBridge.log("$TAG: $packageName is on the never-spoof list, leaving it alone")
             return emptyMap()
         }
@@ -191,14 +191,14 @@ class LSPosedModule : IXposedHookLoadPackage {
             ?: legacyGlobal(context.contentResolver, packageName)
             ?: return emptyMap()
 
-        val parsed = LSPosedConfig.parseDeviceProps(text)
+        val parsed = XposedConfig.parseDeviceProps(text)
         if (parsed.isEmpty()) return emptyMap()
 
         // The two per-package user lists, resolved in one place: safe mode skips the package
         // entirely, version-only keeps everything but the Android version properties (so the
         // maps below and every hook reading them answer the real values). An empty result is
         // only ever the safe-mode branch — a version-only strip always keeps the list key itself.
-        val gated = LSPosedConfig.applyUserLists(parsed, packageName)
+        val gated = XposedConfig.applyUserLists(parsed, packageName)
         if (gated.isEmpty()) {
             XposedBridge.log("$TAG: $packageName is in safe mode, leaving it alone")
             return emptyMap()
@@ -231,8 +231,8 @@ class LSPosedModule : IXposedHookLoadPackage {
 
     /** Per-package section of the Settings.Global document — readable from any process. */
     private fun sectionFromGlobal(resolver: ContentResolver, packageName: String): String? =
-        LSPosedConfig.parseSectionWildcard(
-            readGlobal(resolver, LSPosedConfig.KEY_GLOBAL_PROFILES_B64),
+        XposedConfig.parseSectionWildcard(
+            readGlobal(resolver, XposedConfig.KEY_GLOBAL_PROFILES_B64),
             packageName
         )
 
@@ -241,11 +241,11 @@ class LSPosedModule : IXposedHookLoadPackage {
      * this path spoofed every process the module was loaded into.
      */
     private fun legacyGlobal(resolver: ContentResolver, packageName: String): String? {
-        val targets = LSPosedConfig.parseTargetPackages(
-            readGlobal(resolver, LSPosedConfig.KEY_GLOBAL_TARGET_PACKAGES_B64)
+        val targets = XposedConfig.parseTargetPackages(
+            readGlobal(resolver, XposedConfig.KEY_GLOBAL_TARGET_PACKAGES_B64)
         )
         if (packageName !in targets) return null
-        return readGlobal(resolver, LSPosedConfig.KEY_GLOBAL_DEVICE_PROPS_B64)
+        return readGlobal(resolver, XposedConfig.KEY_GLOBAL_DEVICE_PROPS_B64)
     }
 
     private fun readGlobal(resolver: ContentResolver, key: String): String? = try {
@@ -264,7 +264,7 @@ class LSPosedModule : IXposedHookLoadPackage {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = reload(context, lpparam)
         }
-        val filter = IntentFilter(LSPosedConfig.ACTION_CONFIG_CHANGED)
+        val filter = IntentFilter(XposedConfig.ACTION_CONFIG_CHANGED)
         try {
             context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } catch (_: Throwable) {
@@ -620,10 +620,10 @@ class LSPosedModule : IXposedHookLoadPackage {
         val hook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 when (param.args.getOrNull(0) as? Int) {
-                    GL_VENDOR -> props[LSPosedConfig.KEY_GPU_VENDOR]?.let { param.result = it }
-                    GL_RENDERER -> props[LSPosedConfig.KEY_GPU_RENDERER]?.let { param.result = it }
-                    GL_VERSION -> props[LSPosedConfig.KEY_GPU_VERSION]?.let { param.result = it }
-                    GL_EXTENSIONS -> props[LSPosedConfig.KEY_GPU_EXTENSIONS]?.let { param.result = it }
+                    GL_VENDOR -> props[XposedConfig.KEY_GPU_VENDOR]?.let { param.result = it }
+                    GL_RENDERER -> props[XposedConfig.KEY_GPU_RENDERER]?.let { param.result = it }
+                    GL_VERSION -> props[XposedConfig.KEY_GPU_VERSION]?.let { param.result = it }
+                    GL_EXTENSIONS -> props[XposedConfig.KEY_GPU_EXTENSIONS]?.let { param.result = it }
                 }
             }
         }
@@ -653,7 +653,7 @@ class LSPosedModule : IXposedHookLoadPackage {
      * of that, with the divergences the app's architecture dictates:
      * * The reference hardcodes a compiled DEVICE_MAP of package → device profile; here the
      *   mapping is the user's own assignments and frame-rate ladders, and the rate travels as a
-     *   rendered profile key ([LSPosedConfig.KEY_SCREEN_REFRESH_RATE]) like every other value.
+     *   rendered profile key ([XposedConfig.KEY_SCREEN_REFRESH_RATE]) like every other value.
      * * The reference's per-device `refreshrate` strings (165/120 Hz) are its own model-table
      *   data — reference model tables are not preset candidates, so our presets leave the field
      *   blank and the hook stays out of their rendered profiles entirely.
@@ -685,7 +685,7 @@ class LSPosedModule : IXposedHookLoadPackage {
     private fun hookDisplayRefreshRate() {
         val rateHook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
-                val rate = props[LSPosedConfig.KEY_SCREEN_REFRESH_RATE]?.toFloatOrNull() ?: return
+                val rate = props[XposedConfig.KEY_SCREEN_REFRESH_RATE]?.toFloatOrNull() ?: return
                 if (rate > 0f) param.result = rate
             }
         }
@@ -696,7 +696,7 @@ class LSPosedModule : IXposedHookLoadPackage {
         val modesHook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 try {
-                    val rate = props[LSPosedConfig.KEY_SCREEN_REFRESH_RATE]?.toFloatOrNull()
+                    val rate = props[XposedConfig.KEY_SCREEN_REFRESH_RATE]?.toFloatOrNull()
                         ?: return
                     if (rate <= 0f) return
                     // Star projection first (reifiable, no unchecked cast); anything
@@ -719,7 +719,7 @@ class LSPosedModule : IXposedHookLoadPackage {
         val ratesHook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 try {
-                    val rate = props[LSPosedConfig.KEY_SCREEN_REFRESH_RATE]?.toFloatOrNull()
+                    val rate = props[XposedConfig.KEY_SCREEN_REFRESH_RATE]?.toFloatOrNull()
                         ?: return
                     if (rate <= 0f) return
                     val rates = (param.result as? FloatArray)?.toList() ?: return
@@ -1064,7 +1064,7 @@ class LSPosedModule : IXposedHookLoadPackage {
     }
 
     private fun emulatorFilesHidden(): Boolean =
-        LSPosedConfig.isFlagEnabled(props[LSPosedConfig.KEY_EMULATOR_HIDE])
+        XposedConfig.isFlagEnabled(props[XposedConfig.KEY_EMULATOR_HIDE])
 
     /**
      * M117: user-declared hardware facts, each read per call — a hook does nothing while its

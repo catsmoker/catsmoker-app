@@ -8,7 +8,7 @@ single codebase with Android Gradle product flavors. There is no maintained
 
 | Variant | Dimension | Who | Contains |
 |---|---|---|---|
-| `full` | `distribution` | GitHub release ONLY | Shared gaming features plus spoofing/LSPosed/Magisk, Start.io ads, GitHub self-updater, All files access, local VPN; no Play Billing/AdMob |
+| `full` | `distribution` | GitHub release ONLY | Shared gaming features plus spoofing/Xposed/Magisk, Start.io ads, GitHub self-updater, All files access, local VPN; no Play Billing/AdMob |
 | `playstore` | `distribution` | Google Play release ONLY | Same app minus the restricted set: no spoof implementation, AdMob ads, no self-updater, no `MANAGE_EXTERNAL_STORAGE`, no `VpnService` |
 
 > [!IMPORTANT]
@@ -107,7 +107,7 @@ they must not select full-only implementation or Play billing inside shared code
 
 1. **Shared feature** (UI, gaming engine, game editors, settings, utils):
    `src/main`. It ships in both variants automatically. This is the default.
-2. **Full-only capability** (LSPosed/Xposed, Magisk generation, self-update,
+2. **Full-only capability** (Xposed, Magisk generation, self-update,
    non-Play ad SDK): `src/full`, same package path. If shared code must touch
    it, add a same-FQN shim pair instead of an `if (isPlayStore)` check.
 3. **Play-only requirement** (Play-safe replacement, store messaging, Play

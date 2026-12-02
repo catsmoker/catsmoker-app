@@ -163,17 +163,17 @@ fun SpoofDeviceScreen(
                             Text(
                                 stringResource(
                                     when (headline) {
-                                        VectorActivation.Headline.ACTIVE -> R.string.spoof_home_lsposed_on
+                                        VectorActivation.Headline.ACTIVE -> R.string.spoof_home_xposed_on
                                         VectorActivation.Headline.ACTIVE_DISABLED ->
-                                            R.string.spoof_home_lsposed_loaded_disabled
+                                            R.string.spoof_home_xposed_loaded_disabled
                                         VectorActivation.Headline.ENABLED_UNVERIFIED ->
-                                            R.string.spoof_home_lsposed_unverified
+                                            R.string.spoof_home_xposed_unverified
                                         VectorActivation.Headline.DISABLED ->
-                                            R.string.spoof_home_lsposed_disabled
+                                            R.string.spoof_home_xposed_disabled
                                         VectorActivation.Headline.FRAMEWORK_ABSENT ->
-                                            R.string.spoof_home_lsposed_absent
+                                            R.string.spoof_home_xposed_absent
                                         VectorActivation.Headline.UNKNOWN ->
-                                            R.string.spoof_home_lsposed_unknown
+                                            R.string.spoof_home_xposed_unknown
                                     }
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp

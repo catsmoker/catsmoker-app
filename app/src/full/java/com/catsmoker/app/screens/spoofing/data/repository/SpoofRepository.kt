@@ -6,7 +6,7 @@ import com.catsmoker.app.platform.display.DisplayMetricsProvider
 import com.catsmoker.app.platform.display.DisplayRefreshRateProvider
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -135,7 +135,7 @@ class SpoofRepository @Inject constructor(
             withContext(Dispatchers.IO) { storeFile.writeText(gson.toJson(updated)) }
             _state.value = updated
             // Tells the Xposed module in every already-running target to re-read its profile.
-            context.sendBroadcast(Intent(LSPosedConfig.ACTION_CONFIG_CHANGED))
+            context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
             updated
         }
     }

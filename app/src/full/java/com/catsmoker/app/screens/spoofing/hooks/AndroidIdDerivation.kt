@@ -1,6 +1,6 @@
 package com.catsmoker.app.screens.spoofing.hooks
 
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 
 /**
  * Per-app Android ID derivation (M146): `seed + ":" + subject` mixed through
@@ -62,7 +62,7 @@ object AndroidIdDerivation {
      * this only on a non-empty map).
      */
     fun withDerivedIds(props: Map<String, String>, packageName: String): Map<String, String> {
-        val seed = props[LSPosedConfig.KEY_ANDROID_ID_SEED]?.takeIf { it.isNotBlank() } ?: return props
+        val seed = props[XposedConfig.KEY_ANDROID_ID_SEED]?.takeIf { it.isNotBlank() } ?: return props
         if (packageName.isBlank()) return props
 
         var out = props

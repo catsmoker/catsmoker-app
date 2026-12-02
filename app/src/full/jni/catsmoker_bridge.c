@@ -1,7 +1,7 @@
 /* The in-app native bridge (see system/shell/NativeBridge.kt).
  *
  * Full-only build identity and Unity IL2CPP frame-rate delivery, used by the
- * LSPosed/Vector target-process hooks. Never compiled for the Play distribution.
+ * Xposed target-process hooks. Never compiled for the Play distribution.
  */
 #include <dlfcn.h>
 #include <elf.h>

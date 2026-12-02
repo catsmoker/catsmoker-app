@@ -15,11 +15,11 @@
     <string name="spoof_root_name_magisk">Magisk</string>
     <string name="spoof_root_name_kernelsu">KernelSU</string>
     <string name="spoof_root_name_apatch">APatch</string>
-    <string name="spoof_home_lsposed_on">وحدة Xposed نشطة</string>
-    <string name="spoof_home_lsposed_disabled">وحدة Xposed معطّلة</string>
-    <string name="spoof_home_lsposed_loaded_disabled">وحدة Xposed محمّلة — المدير معطّل</string>
-    <string name="spoof_home_lsposed_absent">لم يُعثر على إطار Xposed</string>
-    <string name="spoof_home_lsposed_unknown">حالة Xposed غير معروفة</string>
+    <string name="spoof_home_xposed_on">وحدة Xposed نشطة</string>
+    <string name="spoof_home_xposed_disabled">وحدة Xposed معطّلة</string>
+    <string name="spoof_home_xposed_loaded_disabled">وحدة Xposed محمّلة — المدير معطّل</string>
+    <string name="spoof_home_xposed_absent">لم يُعثر على إطار Xposed</string>
+    <string name="spoof_home_xposed_unknown">حالة Xposed غير معروفة</string>
     <!-- Vector activation evidence (framework, manager state, observed load). -->
     <string name="spoof_home_xposed_active_detail">%1$s مفعّلة للتطبيقات ضمن النطاق</string>
     <string name="spoof_home_xposed_disabled_detail">%1$s معطّلة</string>
@@ -28,7 +28,7 @@
     <string name="spoof_home_xposed_disabled_but_loaded">%1$s معطّل في المدير، لكن رُصد تحميل — قد تبقى عملية بدأت قبل التغيير متصلة بالخطاف.</string>
     <string name="spoof_home_xposed_nopriv">فحص الإطار يحتاج الجذر — لم يتم التحقق من أي شيء أدناه</string>
     <string name="spoof_home_xposed_nofw">لم يتم العثور على إطار Xposed</string>
-    <string name="spoof_home_lsposed_unverified">مفعّلة — لم يتم التحقق من التحميل</string>
+    <string name="spoof_home_xposed_unverified">مفعّلة — لم يتم التحقق من التحميل</string>
     <string name="spoof_home_xposed_loads_seen">تم رصد تحميلات مستهدفة</string>
     <string name="spoof_home_xposed_own_load_seen">رُصد تحميل داخل عملية التطبيق</string>
     <string name="spoof_home_xposed_load_pending">لم يُرصد أي تحميل مستهدف بعد</string>
@@ -237,8 +237,8 @@
     <string name="spoof_error_no_share_target">No app available to share with</string>
     <string name="spoof_error_privilege_required">لم يُنشر إعداد المحاكاة: يلزم الوصول إلى الجذر أو استخدام Shizuku للوصول إلى التطبيقات المستهدفة.</string>
     <string name="spoof_error_vulkan_not_live">تم ضبط مفاتيح محاكاة Vulkan، لكن Vulkan ليست واجهة الرسوميات النشطة على هذا الجهاز. سيتم تجاوز مفاتيح Vulkan.</string>
-    <string name="spoof_lsposed_inactive_title">وحدة Xposed غير نشطة</string>
-    <string name="spoof_lsposed_inactive_body">لن تسري المحاكاة في هذا التطبيق حتى تفعّل وحدة CatSmoker في مدير Xposed/LSPosed وتعيد تشغيل التطبيق. يمكنك المتابعة بالتعيين الآن أو فتح المدير أولاً.</string>
+    <string name="spoof_xposed_inactive_title">وحدة Xposed غير نشطة</string>
+    <string name="spoof_xposed_inactive_body">لن تسري المحاكاة في هذا التطبيق حتى تفعّل وحدة CatSmoker في مدير Xposed وتعيد تشغيل التطبيق. يمكنك المتابعة بالتعيين الآن أو فتح المدير أولاً.</string>
     <string name="spoof_action_open_manager">فتح المدير</string>
     <string name="spoof_action_dismiss">إغلاق</string>
 </resources>

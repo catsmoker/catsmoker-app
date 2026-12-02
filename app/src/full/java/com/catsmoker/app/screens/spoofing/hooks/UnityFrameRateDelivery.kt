@@ -16,10 +16,10 @@ import kotlin.math.roundToInt
 
 /**
  * M152 delivery: raises a Unity game's internal frame-rate cap to the panel peak from
- * inside the game process (LSPosed scope + an assigned spoof profile, raise-only).
+ * inside the game process (Xposed scope + an assigned spoof profile, raise-only).
  *
  * Why this shape:
- * - An LSPosed module can load its own `.so` only through a loader that resolves it: the
+ * - An Xposed module can load its own `.so` only through a loader that resolves it: the
  *   module class loader answers `System.loadLibrary` with the packaged zip path
  *   (`<apk>!/lib/<abi>/libcatsmoker_bridge.so`), and that is the load the framework's native
  *   module API watches for ([NativeBridge.preloadFromClassLoader]). A loader that cannot
@@ -247,7 +247,7 @@ object UnityFrameRateDelivery {
 
     private const val OWN_PACKAGE = "com.catsmoker.app"
 
-    /** Logcat for the app-side log; LSPosed log too, where a field report can reach it. */
+    /** Logcat for the app-side log; Xposed log too, where a field report can reach it. */
     private fun log(message: String) {
         Log.i(TAG, message)
         runCatching { XposedBridge.log("$TAG: $message") }

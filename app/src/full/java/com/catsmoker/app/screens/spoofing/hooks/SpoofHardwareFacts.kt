@@ -1,6 +1,6 @@
 package com.catsmoker.app.screens.spoofing.hooks
 
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 
 /**
  * User-declared hardware facts (M117): the reading helpers and the MB→bytes/kB conversions the
@@ -21,13 +21,13 @@ import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
  */
 object SpoofHardwareFacts {
 
-    fun cpuCores(props: Map<String, String>): Int? = positive(props[LSPosedConfig.KEY_HW_CPU_CORES])
+    fun cpuCores(props: Map<String, String>): Int? = positive(props[XposedConfig.KEY_HW_CPU_CORES])
 
-    fun ramMb(props: Map<String, String>): Int? = positive(props[LSPosedConfig.KEY_HW_RAM_MB])
+    fun ramMb(props: Map<String, String>): Int? = positive(props[XposedConfig.KEY_HW_RAM_MB])
 
-    fun heapMb(props: Map<String, String>): Int? = positive(props[LSPosedConfig.KEY_HW_HEAP_MB])
+    fun heapMb(props: Map<String, String>): Int? = positive(props[XposedConfig.KEY_HW_HEAP_MB])
 
-    fun largeHeapMb(props: Map<String, String>): Int? = positive(props[LSPosedConfig.KEY_HW_LARGE_HEAP_MB])
+    fun largeHeapMb(props: Map<String, String>): Int? = positive(props[XposedConfig.KEY_HW_LARGE_HEAP_MB])
 
     fun ramBytes(ramMb: Int): Long = ramMb.toLong() * 1024L * 1024L
 

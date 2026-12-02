@@ -4,8 +4,13 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +35,7 @@ class GameAutomationActivity : ComponentActivity() {
     @Inject lateinit var automation: GameAutomation
     private var started = false
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (automation.parse(intent) == null) { finish(); return }
@@ -37,8 +43,14 @@ class GameAutomationActivity : ComponentActivity() {
         setContent {
             val status by automation.status.collectAsStateWithLifecycle()
             MaterialTheme {
-                Surface {
-                    Column(Modifier.padding(24.dp)) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier
+                            .systemBarsPadding()
+                            .displayCutoutPadding()
+                            .imePadding()
+                            .padding(24.dp)
+                    ) {
                         Text(stringResource(R.string.gt_automation))
                         Text(status)
                         Button(onClick = { finish() }) { Text(stringResource(R.string.gt_automation_close)) }

@@ -1,6 +1,6 @@
 package com.catsmoker.app.screens.spoofing.hooks
 
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedHelpers
 import java.io.ByteArrayInputStream
@@ -203,7 +203,7 @@ internal class GetPropInterceptor(
      * @return the rewritten dump, or null when the profile holds no properties to overlay.
      */
     private fun mergeDump(realDump: String): String? {
-        val spoofed = properties().filterKeys(LSPosedConfig::isSystemProperty)
+        val spoofed = properties().filterKeys(XposedConfig::isSystemProperty)
         if (spoofed.isEmpty()) return null
 
         // LinkedHashMap so the real device's property order survives; ours append at the end.

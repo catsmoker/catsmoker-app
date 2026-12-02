@@ -18,7 +18,7 @@
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/Build-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/Access-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
-[![LSPosed](https://img.shields.io/badge/Module-LSPosed-8E44AD?style=flat-square)](https://github.com/LSPosed/LSPosed)
+![Xposed module](https://img.shields.io/badge/Module-Xposed-8E44AD?style=flat-square)
 
 [![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square&logo=discord)](https://discord.com/invite/HQC5BwcXtS)
 [![Telegram](https://img.shields.io/badge/Telegram-Chat-26A5E4?style=flat-square&logo=telegram)](https://t.me/CATSM0KER)
@@ -74,14 +74,14 @@ Choose **one version** depending on your needs. Both versions share the same pro
 
 **Includes:**
 - All available gaming and optimization features.
-- Device spoofing and LSPosed/Vector integration.
+- Device spoofing and Xposed integration.
 - Magisk module support.
 - Shizuku and manual file-access workflows.
 - GitHub release updater.
 
 ### Installation
 
-**Option A — Rooted devices (LSPosed / Vector)**
+**Option A — Rooted devices (Xposed)**
 
 Requirements: Magisk, APatch, or KernelSU.
 
@@ -89,15 +89,15 @@ Requirements: Magisk, APatch, or KernelSU.
    - [ZygiskNext](https://github.com/LSPosed/ZygiskNext/releases)
    - [NeoZygisk](https://github.com/JingMatrix/NeoZygisk/releases)
    - [ReZygisk](https://github.com/PerformanC/ReZygisk)
-2. Install one framework module:
+2. Install one Xposed implementation:
    - **Recommended:** [Vector](https://github.com/JingMatrix/Vector/releases)
    - Alternative: [LSPosed](https://github.com/LSPosed/LSPosed)
 3. Reboot your device.
 4. Install CatSmoker and grant root access.
-5. Open Vector/LSPosed Manager, enable the CatSmoker module, and select your target games.
+5. Open your Xposed manager, enable the CatSmoker module, and select your target games.
 6. Force-stop the selected games and relaunch them.
 
-**Important:** Use only one Zygisk implementation and one framework module.
+**Important:** Use only one Zygisk implementation and one Xposed implementation.
 
 **Option B — Non-root devices (Shizuku)**
 
@@ -120,7 +120,7 @@ Some file operations may require additional access through SAF or a file manager
 </a>
 
 **Differences:**
-- No root or LSPosed requirement.
+- No root or Xposed requirement.
 - Excludes device spoofing, Magisk module generation, and GitHub self-updater.
 - Uses AdMob instead of Start.io.
 - Some advanced features retain individual permissions or compatibility requirements.

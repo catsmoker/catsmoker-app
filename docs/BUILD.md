@@ -67,7 +67,7 @@ publish it as `app-full-release.apk`, the name the self-updater expects.
 ```
 
 Tests live in `app/src/test/java/com/catsmoker/app/` (shared, runs against
-both variants) and `app/src/testFull/` (full-only: spoof/LSPosed/Magisk) and
+both variants) and `app/src/testFull/` (full-only: spoof/Xposed/Magisk) and
 cover pure-Kotlin logic: parsers, config templates, the Magisk module builder,
 gaming interventions, and related utilities.
 

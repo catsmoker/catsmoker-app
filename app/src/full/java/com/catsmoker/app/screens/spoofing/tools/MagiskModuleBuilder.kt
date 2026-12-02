@@ -101,7 +101,7 @@ object MagiskModuleBuilder {
      * ## Why this is a short allowlist and not a filter
      *
      * This channel used to flash whatever passed
-     * [com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig.SYSTEM_PROPERTY_PREFIXES], which for a full
+     * [com.catsmoker.app.screens.spoofing.hooks.XposedConfig.SYSTEM_PROPERTY_PREFIXES], which for a full
      * profile is forty-odd properties: every partition twin of brand/manufacturer/name/device, five
      * build fingerprints, `ro.build.id`/`.type`/`.tags`/`.description`, `ro.hardware`,
      * `ro.board.platform`, `ro.product.cpu.abi*`, `ro.soc.*`, `ro.serialno`, `ro.bootloader`,
@@ -304,7 +304,7 @@ object MagiskModuleBuilder {
             append("# Held back for boot safety -- ").append(omitted.size)
             append(if (omitted.size == 1) " profile key. The" else " profile keys. The")
             append(" in-process hooks\n")
-            append("# (LSPosed module, config provider) still apply these per-app; this file\n")
+            append("# (Xposed module, config provider) still apply these per-app; this file\n")
             append("# deliberately does not:\n")
             for (key in omitted) append("#   ").append(key).append('\n')
         }

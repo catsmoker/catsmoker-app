@@ -18,7 +18,7 @@
 [![Compose](https://img.shields.io/badge/interfaz-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/compilación-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/acceso-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
-[![LSPosed](https://img.shields.io/badge/módulo-LSPosed-8E44AD?style=flat-square)](https://github.com/LSPosed/LSPosed)
+![Módulo Xposed](https://img.shields.io/badge/módulo-Xposed-8E44AD?style=flat-square)
 
 [![Discord](https://img.shields.io/badge/Discord-comunidad-5865F2?style=flat-square&logo=discord)](https://discord.com/invite/HQC5BwcXtS)
 [![Telegram](https://img.shields.io/badge/Telegram-chat-26A5E4?style=flat-square&logo=telegram)](https://t.me/CATSM0KER)
@@ -68,14 +68,14 @@ Elige **una sola versión** según tus necesidades. Ambas versiones pertenecen a
 
 **Incluye:**
 - Todas las funciones disponibles de juegos y optimización.
-- Suplantación de identidad del dispositivo e integración con LSPosed/Vector.
+- Suplantación de identidad del dispositivo e integración con Xposed.
 - Compatibilidad con módulos de Magisk.
 - Compatibilidad con Shizuku y métodos manuales de acceso a archivos.
 - Actualizador de versiones de GitHub.
 
 ### Instalación
 
-**Opción A — Dispositivos con acceso root (LSPosed / Vector)**
+**Opción A — Dispositivos con acceso root (Xposed)**
 
 Requisitos: Magisk, APatch o KernelSU.
 
@@ -83,15 +83,15 @@ Requisitos: Magisk, APatch o KernelSU.
    - [ZygiskNext](https://github.com/LSPosed/ZygiskNext/releases)
    - [NeoZygisk](https://github.com/JingMatrix/NeoZygisk/releases)
    - [ReZygisk](https://github.com/PerformanC/ReZygisk)
-2. Instala un solo módulo de framework:
+2. Instala una sola implementación de Xposed:
    - **Recomendado:** [Vector](https://github.com/JingMatrix/Vector/releases)
    - Alternativa: [LSPosed](https://github.com/LSPosed/LSPosed)
 3. Reinicia el dispositivo.
 4. Instala CatSmoker y concede acceso root.
-5. Abre el administrador de Vector/LSPosed, activa el módulo CatSmoker y selecciona los juegos de destino.
+5. Abre tu gestor de Xposed, activa el módulo CatSmoker y selecciona los juegos de destino.
 6. Fuerza la detención de los juegos seleccionados y vuelve a iniciarlos.
 
-**Importante:** utiliza una sola implementación de Zygisk y un solo módulo de framework.
+**Importante:** utiliza una sola implementación de Zygisk y una sola implementación de Xposed.
 
 **Opción B — Dispositivos sin root (Shizuku)**
 
@@ -114,7 +114,7 @@ Algunas operaciones con archivos pueden requerir permisos adicionales mediante e
 </a>
 
 **Diferencias:**
-- No requiere root ni LSPosed.
+- No requiere root ni Xposed.
 - No incluye suplantación de identidad del dispositivo, generación de módulos Magisk ni actualización automática desde GitHub.
 - Utiliza AdMob en lugar de Start.io.
 - Algunas funciones avanzadas siguen necesitando permisos específicos o requisitos de compatibilidad.

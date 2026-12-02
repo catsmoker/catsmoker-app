@@ -29,7 +29,7 @@ import com.catsmoker.app.screens.spoofing.data.device.GraphicsApiDetector
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
-import com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.catsmoker.app.screens.spoofing.tools.MagiskModuleBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -79,7 +79,7 @@ class SpoofDeviceViewModel @Inject constructor(
          */
         val rootProviders: Set<RootProvider> = emptySet(),
         /**
-         * Shizuku's binder answers. Shizuku does not enable spoofing (LSPosed and the
+         * Shizuku's binder answers. Shizuku does not enable spoofing (Xposed and the
          * Magisk module both need root), but it is the app's fallback shell for game
          * tools, so "no root" must not read as "no privilege at all".
          */
@@ -142,8 +142,8 @@ class SpoofDeviceViewModel @Inject constructor(
     val toasts: SharedFlow<String> = _toasts.asSharedFlow()
 
     private val deviceContext by lazy { context.createDeviceProtectedStorageContext() }
-    private val userPrefs by lazy { openLsposedPrefs(context) }
-    private val devicePrefs by lazy { openLsposedPrefs(deviceContext) }
+    private val userPrefs by lazy { openXposedPrefs(context) }
+    private val devicePrefs by lazy { openXposedPrefs(deviceContext) }
     private val accessPrefs = context.getSharedPreferences(GamingAccessConsent.PREFS, Context.MODE_PRIVATE)
     private val accessListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
@@ -185,13 +185,13 @@ class SpoofDeviceViewModel @Inject constructor(
                         rateAssignments = data.rateAssignments,
                         panelPeakHz = panelPeakHz,
                         safeModePackages = parsePackageList(
-                            data.globalProperties[LSPosedConfig.KEY_SAFE_MODE_PACKAGES]
+                            data.globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES]
                         ),
                         versionBypassPackages = parsePackageList(
-                            data.globalProperties[LSPosedConfig.KEY_VERSION_BYPASS_PACKAGES]
+                            data.globalProperties[XposedConfig.KEY_VERSION_BYPASS_PACKAGES]
                         ),
-                        applyScreenMetrics = LSPosedConfig.isFlagEnabled(
-                            data.globalProperties[LSPosedConfig.KEY_APPLY_SCREEN_METRICS]
+                        applyScreenMetrics = XposedConfig.isFlagEnabled(
+                            data.globalProperties[XposedConfig.KEY_APPLY_SCREEN_METRICS]
                         ),
                         // Assignment labels are derived here, so they cannot drift from the store.
                         apps = state.apps.map { app ->
@@ -290,8 +290,8 @@ class SpoofDeviceViewModel @Inject constructor(
             // our process, we read it here. A heartbeat older than this process proves
             // nothing (it was written by a previous process, possibly before the
             // install/update), so freshness is bounded by both age and process start.
-            val heartbeatFresh = LSPosedConfig.isHeartbeatFresh(
-                openLsposedPrefs(context).getLong(LSPosedConfig.KEY_MODULE_HEARTBEAT_ELAPSED, 0L),
+            val heartbeatFresh = XposedConfig.isHeartbeatFresh(
+                openXposedPrefs(context).getLong(XposedConfig.KEY_MODULE_HEARTBEAT_ELAPSED, 0L),
                 SystemClock.elapsedRealtime(),
                 Process.getStartElapsedRealtime()
             )
@@ -742,7 +742,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 )
             }
             if (saved) {
-                syncLsposedConfig()
+                syncXposedConfig()
                 _toasts.tryEmit(context.getString(R.string.spoof_toast_updated))
             }
         }
@@ -779,7 +779,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 )
             }
             if (saved) {
-                syncLsposedConfig()
+                syncXposedConfig()
                 _toasts.tryEmit(context.getString(R.string.spoof_toast_deleted))
             }
         }
@@ -857,7 +857,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 )
             }
             // The collector re-derives every app's label from the new snapshot.
-            if (saved) syncLsposedConfig()
+            if (saved) syncXposedConfig()
         }
     }
 
@@ -922,7 +922,7 @@ class SpoofDeviceViewModel @Inject constructor(
                     assignments = current.assignments - packageName
                 )
             }
-            if (saved) syncLsposedConfig()
+            if (saved) syncXposedConfig()
         }
     }
 
@@ -937,14 +937,14 @@ class SpoofDeviceViewModel @Inject constructor(
                     else current.rateAssignments + (packageName to ladder)
                 current.copy(rateAssignments = rateAssignments)
             }
-            if (saved) syncLsposedConfig()
+            if (saved) syncXposedConfig()
         }
     }
 
     // --- Global Config ---
 
     fun toggleSafeMode(packageName: String, enabled: Boolean) =
-        toggleGlobalPackageList(LSPosedConfig.KEY_SAFE_MODE_PACKAGES, packageName, enabled)
+        toggleGlobalPackageList(XposedConfig.KEY_SAFE_MODE_PACKAGES, packageName, enabled)
 
     /**
      * Packages that keep the real Android version while the rest of the profile stays spoofed
@@ -952,7 +952,7 @@ class SpoofDeviceViewModel @Inject constructor(
      * first, and the screen text states that precedence.
      */
     fun toggleVersionBypass(packageName: String, enabled: Boolean) =
-        toggleGlobalPackageList(LSPosedConfig.KEY_VERSION_BYPASS_PACKAGES, packageName, enabled)
+        toggleGlobalPackageList(XposedConfig.KEY_VERSION_BYPASS_PACKAGES, packageName, enabled)
 
     /** One package list lives under one `globalProperties` key; both toggles share this writer. */
     private fun toggleGlobalPackageList(key: String, packageName: String, enabled: Boolean) {
@@ -973,7 +973,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 current.copy(globalProperties = globals)
             }
             // Both lists ride along inside every rendered profile, so the hooks need the republish.
-            if (saved) syncLsposedConfig()
+            if (saved) syncXposedConfig()
         }
     }
 
@@ -1006,7 +1006,7 @@ class SpoofDeviceViewModel @Inject constructor(
 
                 val rendered = repository.renderConfig(entry.profile, data.globalProperties)
                 val spec = MagiskModuleBuilder.ModuleSpec(
-                    systemProperties = LSPosedConfig.filterToSystemProperties(rendered),
+                    systemProperties = XposedConfig.filterToSystemProperties(rendered),
                     versionName = BuildConfig.VERSION_NAME,
                     versionCode = BuildConfig.VERSION_CODE,
                     profileName = entry.name,
@@ -1110,7 +1110,7 @@ class SpoofDeviceViewModel @Inject constructor(
      * module needs a copy it can read without touching us. Writing there needs shell rights —
      * Shizuku is enough, root is not required.
      */
-    private fun syncLsposedConfig() {
+    private fun syncXposedConfig() {
         viewModelScope.launch(Dispatchers.IO) {
             val data = repository.loadData()
 
@@ -1139,7 +1139,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 }
                 packageName to config
             }.toMap()
-            val sections = LSPosedConfig.renderSections(packageConfigs)
+            val sections = XposedConfig.renderSections(packageConfigs)
 
             // The single-profile fallback can only hold one, so prefer one the user assigned
             // over whichever profile happens to sit first in the list.
@@ -1151,20 +1151,20 @@ class SpoofDeviceViewModel @Inject constructor(
                 rendered = rendered?.let { stripVulkanKeys(it) }
             }
 
-            if (rendered != null) writeStringToBoth(LSPosedConfig.KEY_DEVICE_PROPS, rendered)
+            if (rendered != null) writeStringToBoth(XposedConfig.KEY_DEVICE_PROPS, rendered)
 
             if (shellRunner.hasPrivilege()) {
-                putGlobalBase64(LSPosedConfig.KEY_GLOBAL_PROFILES_B64, sections)
+                putGlobalBase64(XposedConfig.KEY_GLOBAL_PROFILES_B64, sections)
                 // The legacy channel's target list stays assignment-only on purpose: that channel
                 // carries one profile for every listed package, so a ladder package listed here
                 // would receive some other package's winner instead of its own section above.
                 putGlobalBase64(
-                    LSPosedConfig.KEY_GLOBAL_TARGET_PACKAGES_B64,
+                    XposedConfig.KEY_GLOBAL_TARGET_PACKAGES_B64,
                     data.assignments.keys.joinToString("\n")
                 )
-                if (rendered != null) putGlobalBase64(LSPosedConfig.KEY_GLOBAL_DEVICE_PROPS_B64, rendered)
+                if (rendered != null) putGlobalBase64(XposedConfig.KEY_GLOBAL_DEVICE_PROPS_B64, rendered)
                 // repository.save() already broadcast, but that was before these writes landed.
-                context.sendBroadcast(Intent(LSPosedConfig.ACTION_CONFIG_CHANGED))
+                context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
             } else if (sections.isNotEmpty()) {
                 // Assignments exist but no privilege channel can publish them: hooks in target
                 // apps will never receive the config, so spoofing silently does nothing. Tell
@@ -1181,12 +1181,12 @@ class SpoofDeviceViewModel @Inject constructor(
 
     /** Whether a rendered `key=value` config carries any Vulkan spoof keys. */
     private fun hasVulkanKeys(rendered: String): Boolean =
-        LSPosedConfig.parseDeviceProps(rendered).keys.any { LSPosedConfig.isVulkanKey(it) }
+        XposedConfig.parseDeviceProps(rendered).keys.any { XposedConfig.isVulkanKey(it) }
 
     /** Returns [rendered] with Vulkan keys removed, or the input unchanged when it has none. */
     private fun stripVulkanKeys(rendered: String): String {
-        val props = LSPosedConfig.parseDeviceProps(rendered)
-        val stripped = props.filterKeys { !LSPosedConfig.isVulkanKey(it) }
+        val props = XposedConfig.parseDeviceProps(rendered)
+        val stripped = props.filterKeys { !XposedConfig.isVulkanKey(it) }
         if (stripped.size == props.size) return rendered
         return stripped.entries.joinToString("\n") { "${it.key}=${it.value}" }
     }
@@ -1203,10 +1203,10 @@ class SpoofDeviceViewModel @Inject constructor(
         devicePrefs.edit(commit = true) { putString(k, v) }
     }
 
-    private fun openLsposedPrefs(context: Context): SharedPreferences =
+    private fun openXposedPrefs(context: Context): SharedPreferences =
         try {
-            context.getSharedPreferences(LSPosedConfig.PREFS_NAME, Context.MODE_WORLD_READABLE)
+            context.getSharedPreferences(XposedConfig.PREFS_NAME, Context.MODE_WORLD_READABLE)
         } catch (_: SecurityException) {
-            context.getSharedPreferences(LSPosedConfig.PREFS_NAME, Context.MODE_PRIVATE)
+            context.getSharedPreferences(XposedConfig.PREFS_NAME, Context.MODE_PRIVATE)
         }
 }

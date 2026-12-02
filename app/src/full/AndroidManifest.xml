@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Full (GitHub) variant additions. Merged with src/main/AndroidManifest.xml:
-    LSPosed module metadata + scope, the spoof config provider the Xposed hooks
+    Xposed module metadata + scope, the spoof config provider the Xposed hooks
     read cross-process, the profile-share intent filters, and the Start.io
     auto-init removal. None of this ships in the Play Store variant.
 -->

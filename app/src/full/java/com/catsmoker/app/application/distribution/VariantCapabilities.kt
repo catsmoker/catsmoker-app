@@ -11,7 +11,7 @@ package com.catsmoker.app.application.distribution
  * orchestration and UI are excluded from Play's source inputs, not just hidden.
  */
 object VariantCapabilities {
-    /** Device-spoofing UI + LSPosed/Magisk implementation is compiled in. */
+    /** Device-spoofing UI and Xposed/Magisk support are compiled in. */
     const val HAS_SPOOF = true
 
     /** GitHub-release self-updater (APK download) is compiled in. */

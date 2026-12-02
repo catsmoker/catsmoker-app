@@ -18,7 +18,7 @@
 [![Compose](https://img.shields.io/badge/الواجهة-Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/البناء-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/الصلاحيات-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
-[![LSPosed](https://img.shields.io/badge/الوحدات-LSPosed-8E44AD?style=flat-square)](https://github.com/LSPosed/LSPosed)
+![وحدة Xposed](https://img.shields.io/badge/الوحدات-Xposed-8E44AD?style=flat-square)
 
 [![Discord](https://img.shields.io/badge/ديسكورد-المجتمع-5865F2?style=flat-square&logo=discord)](https://discord.com/invite/HQC5BwcXtS)
 [![Telegram](https://img.shields.io/badge/تيليغرام-الدردشة-26A5E4?style=flat-square&logo=telegram)](https://t.me/CATSM0KER)
@@ -68,14 +68,14 @@
 
 **تتضمن:**
 - جميع مزايا الألعاب وتحسين الأداء المتاحة.
-- تغيير هوية الجهاز والتكامل مع وحدات النظام.
+- تغيير هوية الجهاز والتكامل مع Xposed.
 - دعم وحدات ماجيسك.
 - العمل مع شيزوكا وطرق الوصول اليدوي إلى الملفات.
 - أداة تحديث مباشرة من إصدارات GitHub.
 
 ### طريقة التثبيت
 
-**الخيار الأول — الأجهزة التي تمتلك صلاحيات الجذر**
+**الخيار الأول — الأجهزة التي تمتلك صلاحيات الجذر (Xposed)**
 
 المتطلبات: ماجيسك أو APatch أو KernelSU.
 
@@ -83,15 +83,15 @@
    - [ZygiskNext](https://github.com/LSPosed/ZygiskNext/releases)
    - [NeoZygisk](https://github.com/JingMatrix/NeoZygisk/releases)
    - [ReZygisk](https://github.com/PerformanC/ReZygisk)
-2. ثبّت وحدة واحدة لإدارة الإضافات:
+2. ثبّت تنفيذًا واحدًا لإطار Xposed:
    - **الموصى بها:** [Vector](https://github.com/JingMatrix/Vector/releases)
    - البديل: [LSPosed](https://github.com/LSPosed/LSPosed)
 3. أعد تشغيل الجهاز.
 4. ثبّت مُدخّن القطط وامنحه صلاحيات الجذر.
-5. افتح مدير Vector أو LSPosed، وفعّل وحدة مُدخّن القطط، ثم اختر الألعاب المستهدفة.
+5. افتح مدير Xposed، وفعّل وحدة مُدخّن القطط، ثم اختر الألعاب المستهدفة.
 6. أوقف الألعاب المختارة إيقافاً إجبارياً، ثم شغّلها من جديد.
 
-**مهم:** استخدم تطبيقاً واحداً فقط لتشغيل زيجيسك ووحدة واحدة فقط لإدارة الإضافات.
+**مهم:** استخدم تنفيذًا واحدًا فقط لكلٍّ من Zygisk وXposed.
 
 **الخيار الثاني — الأجهزة التي لا تمتلك صلاحيات الجذر (شيزوكا)**
 
@@ -114,7 +114,7 @@
 </a>
 
 **الاختلافات:**
-- لا تحتاج إلى صلاحيات الجذر أو LSPosed.
+- لا تحتاج إلى صلاحيات الجذر أو Xposed.
 - لا تتضمن تغيير هوية الجهاز، أو إنشاء وحدات ماجيسك، أو التحديث الذاتي من GitHub.
 - تستخدم إعلانات AdMob بدلاً من Start.io.
 - تتطلب بعض المزايا المتقدمة أذونات خاصة أو توافقاً معيناً.

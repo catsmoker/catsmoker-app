@@ -77,7 +77,7 @@ data class DeviceProfile(
      * M116: report emulator device files (`qemu`/`goldfish`/`ranchu`/`vbox` paths) as absent to the
      * target's Java `File` probes. Off by default: it does nothing useful on most real phones, is
      * observable (a filtered listing can be noticed), and covers Java probes only — native opens
-     * are not hooked. See [LSPosedConfig.KEY_EMULATOR_HIDE].
+     * are not hooked. See [XposedConfig.KEY_EMULATOR_HIDE].
      */
     var hideEmulatorArtifacts: Boolean = false,
     /**

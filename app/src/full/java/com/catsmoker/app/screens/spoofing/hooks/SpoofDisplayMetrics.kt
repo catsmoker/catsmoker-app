@@ -31,7 +31,7 @@ object SpoofDisplayMetrics {
 
     /** Whether the master metrics switch is on: explicit opt-in, blank/off by default. */
     fun shouldApply(props: Map<String, String>): Boolean =
-        props[com.catsmoker.app.screens.spoofing.hooks.LSPosedConfig.KEY_APPLY_SCREEN_METRICS] == "1"
+        props[com.catsmoker.app.screens.spoofing.hooks.XposedConfig.KEY_APPLY_SCREEN_METRICS] == "1"
 
     fun applyMetrics(metrics: DisplayMetrics, width: Int?, height: Int?, densityDpi: Int?) {
         if (width != null && width > 0) metrics.widthPixels = width

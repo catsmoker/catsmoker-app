@@ -18,7 +18,7 @@
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/构建-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/访问-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
-[![LSPosed](https://img.shields.io/badge/模块-LSPosed-8E44AD?style=flat-square)](https://github.com/LSPosed/LSPosed)
+![Xposed 模块](https://img.shields.io/badge/模块-Xposed-8E44AD?style=flat-square)
 
 [![Discord](https://img.shields.io/badge/Discord-社区-5865F2?style=flat-square&logo=discord)](https://discord.com/invite/HQC5BwcXtS)
 [![Telegram](https://img.shields.io/badge/Telegram-群组-26A5E4?style=flat-square&logo=telegram)](https://t.me/CATSM0KER)
@@ -70,14 +70,14 @@
 
 **包含内容:**
 - 所有可用的游戏与优化功能。
-- 设备伪装与 LSPosed/Vector 集成。
+- 设备伪装与 Xposed 集成。
 - Magisk 模块支持。
 - Shizuku 与手动文件访问工作流。
 - GitHub 版本自动更新器。
 
 ### 安装方法
 
-**方案 A — 已 Root 设备 (LSPosed / Vector)**
+**方案 A — 已 Root 设备 (Xposed)**
 
 前置条件: Magisk、APatch 或 KernelSU。
 
@@ -85,15 +85,15 @@
    - [ZygiskNext](https://github.com/LSPosed/ZygiskNext/releases)
    - [NeoZygisk](https://github.com/JingMatrix/NeoZygisk/releases)
    - [ReZygisk](https://github.com/PerformanC/ReZygisk)
-2. 仅安装 **一种** 框架模块:
+2. 仅安装 **一种** Xposed 实现:
    - **推荐:** [Vector](https://github.com/JingMatrix/Vector/releases)
    - 备选: [LSPosed](https://github.com/LSPosed/LSPosed)
 3. 重启设备。
 4. 安装 CatSmoker 并授予 Root 权限。
-5. 打开 Vector 或 LSPosed 管理器，启用 CatSmoker 模块，勾选目标游戏。
+5. 打开你的 Xposed 管理器，启用 CatSmoker 模块，勾选目标游戏。
 6. 强制停止选中的游戏并重新启动。
 
-**重要:** 仅使用一种 Zygisk 实现与一种框架模块。
+**重要:** Zygisk 和 Xposed 各只使用一种实现。
 
 **方案 B — 免 Root 设备 (Shizuku)**
 
@@ -116,7 +116,7 @@
 </a>
 
 **差异:**
-- 无需 Root 或 LSPosed。
+- 无需 Root 或 Xposed。
 - 不包含设备伪装、Magisk 模块生成、GitHub 自动更新器。
 - 使用 AdMob 而非 Start.io 广告。
 - 部分高级功能保留各自的权限或兼容性要求。

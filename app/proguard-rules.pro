@@ -21,7 +21,7 @@
 #-renamesourcefileattribute SourceFile
 
 # Shared rules (both variants). Variant-only rules live in
-# src/full/proguard-rules.pro (Start.io, LSPosed, spoof Gson models);
+# src/full/proguard-rules.pro (Start.io, Xposed, spoof Gson models);
 # AdMob/Firebase consumer rules ship inside their AARs — no app rules needed.
 
 -keepattributes Exceptions, InnerClasses, Signature, Deprecated, SourceFile, LineNumberTable, *Annotation*, EnclosingMethod

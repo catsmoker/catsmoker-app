@@ -18,7 +18,7 @@
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/Build-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/Access-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
-[![LSPosed](https://img.shields.io/badge/Module-LSPosed-8E44AD?style=flat-square)](https://github.com/LSPosed/LSPosed)
+![Xposed モジュール](https://img.shields.io/badge/Module-Xposed-8E44AD?style=flat-square)
 
 [![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square&logo=discord)](https://discord.com/invite/HQC5BwcXtS)
 [![Telegram](https://img.shields.io/badge/Telegram-Chat-26A5E4?style=flat-square&logo=telegram)](https://t.me/CATSM0KER)
@@ -70,14 +70,14 @@
 
 **含まれるもの:**
 - 利用可能なすべてのゲーミング機能と最適化機能。
-- デバイススプーフィングと LSPosed/Vector 統合。
+- デバイススプーフィングと Xposed 連携。
 - Magisk モジュールサポート。
 - Shizuku と手動ファイルアクセスワークフロー。
 - GitHub リリースアップデータ。
 
 ### インストール方法
 
-**オプション A — Root 環境 (LSPosed / Vector)**
+**オプション A — Root 環境 (Xposed)**
 
 前提条件: Magisk、APatch、または KernelSU。
 
@@ -85,15 +85,15 @@
    - [ZygiskNext](https://github.com/LSPosed/ZygiskNext/releases)
    - [NeoZygisk](https://github.com/JingMatrix/NeoZygisk/releases)
    - [ReZygisk](https://github.com/PerformanC/ReZygisk)
-2. フレームワークモジュールを **1 つだけ** インストール:
+2. Xposed の実装を **1 つだけ** インストール:
    - **推奨:** [Vector](https://github.com/JingMatrix/Vector/releases)
    - 代替: [LSPosed](https://github.com/LSPosed/LSPosed)
 3. デバイスを再起動。
 4. CatSmoker をインストールし、Root 権限を付与。
-5. Vector または LSPosed マネージャーを開き、CatSmoker モジュールを有効化して対象ゲームを選択。
+5. Xposed マネージャーを開き、CatSmoker モジュールを有効化して対象ゲームを選択。
 6. 選択したゲームを強制停止して再起動。
 
-**重要:** Zygisk 実装は 1 つだけ、フレームワークモジュールも 1 つだけ使用してください。
+**重要:** Zygisk と Xposed の実装は、それぞれ 1 つだけ使用してください。
 
 **オプション B — 非 Root 環境 (Shizuku)**
 
@@ -116,7 +116,7 @@
 </a>
 
 **違い:**
-- Root や LSPosed が不要。
+- Root や Xposed が不要。
 - デバイススプーフィング、Magisk モジュール生成、GitHub 自己アップデータは含まれない。
 - Start.io ではなく AdMob 広告を使用。
 - 一部の高度な機能は個別の権限や互換性要件を保持。
