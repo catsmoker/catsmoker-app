@@ -91,6 +91,7 @@ __pycache__/
 .idea/inspectionProfiles/
 .idea/planningMode.xml
 .idea/sonarlint/
+/.idea/git_toolbox_prj.xml
 
 # ── OS cruft ────────────────────────────────────────────────────────────────
 # Windows
@@ -112,6 +113,7 @@ $RECYCLE.BIN/
 AGENTS.md
 TODO.md
 PROFILE_MODEL_BRIEF.md
+/tasks/plan.md
 AI.md
 AI.*.md
 prompts/
@@ -131,5 +133,8 @@ mcp.json
 # this repo. Prose that must survive belongs in docs/ (UX_SCROLL_AUDIT.md); the
 # machine-local output stays out of every clone.
 artifacts/
+# Generated audit exports; audit source and reports are versioned.
+/audit/MASTER_AUDIT.csv
+/audit/MASTER_AUDIT.xlsx
 # Serena/MCP editor state for one session (was only in .git/info/exclude).
 .serena/
