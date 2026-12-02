@@ -51,7 +51,7 @@ class VpnControlsViewModel @Inject constructor(
     val notices = _notices.receiveAsFlow()
 
     fun setEnabled(enabled: Boolean, games: List<GameInfo>) {
-        if (_busy.value) return
+        if (_busy.value || state.value.starting) return
         if (!enabled) {
             operate {
                 firewall.stop()
@@ -122,8 +122,8 @@ internal fun BackgroundNetworkControls(
         title = stringResource(R.string.gt_net_vpn_title),
         subtitle = stringResource(R.string.gt_net_vpn_sub),
         checked = state.running,
-        enabled = !busy,
-        busy = busy,
+        enabled = !busy && !state.starting,
+        busy = busy || state.starting,
         onCheckedChange = { viewModel.setEnabled(it, games) }
     )
     Text(

@@ -8,8 +8,8 @@ import com.catsmoker.app.telemetry.parsers.ProcessCpuInfo
  */
 enum class FpsSource {
     /**
-     * `dumpsys SurfaceFlinger --timestats`: frames the display actually composited, device-wide.
-     * This is the game's frame rate, and it needs root or Shizuku.
+     * Presentations from a layer attributed to the active Gaming Mode package.
+     * This needs root or Shizuku.
      */
     SurfaceFlinger,
 
@@ -44,15 +44,12 @@ data class MetricsState(
     val fpsCeilingHz: Float? = null,
 
     /**
-     * Frames SurfaceFlinger counted as missed in the current window. Only the SurfaceFlinger
-     * channel reports this, so it is null on the Choreographer fallback.
+     * Janky FrameTimeline frames for the measured game layer in the current window.
      */
     val jankyFrames: Int? = null,
 
     /**
-     * Missed / (presented + missed) over the samples that carried a missed count, or null when
-     * no sample did. The fallback's frames join the average but never this ratio — a 0 there
-     * would assert something unmeasured.
+     * Share of that layer's FrameTimeline frames marked janky, or null without timeline data.
      */
     val jankPercent: Float? = null,
 

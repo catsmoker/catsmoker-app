@@ -16,14 +16,11 @@
     <string name="gt_cache_document_count">Selected asset files: %1$d</string>
     <string name="gt_cache_clear_assets">Clear selected files</string>
     <string name="gt_cache_cancel">Cancel current preload</string>
-    <string name="gt_automation_background_explanation">For unattended Prepare/Restore broadcasts, turn off battery optimization for CatSmoker in Android settings. No overlay or input-access grant is needed. Android may still restrict starts; a notification is the fallback.</string>
     <string name="gt_automation_battery_settings">Battery optimization settings</string>
     <string name="gt_automation_unattended_ready">Battery-optimization exemption is enabled.</string>
     <string name="gt_automation_unattended_restricted">Background starts may require a notification tap.</string>
     <string name="gt_library_select">Select %1$s</string>
     <string name="gt_automation">Automation</string>
-    <string name="gt_automation_warning">Allow trusted automation apps to select games, launch them, and control Gaming Mode. Anyone holding the access token can do this. Copying exposes it to your clipboard; shortcuts share it with your launcher. Trust both before enabling access. Resolution and File Engineering still require their own Apply actions. Preparation and restoration run unattended when Android allows a foreground-service start; otherwise tap the continuation notification. Broadcast game launching requires foreground interaction.</string>
-    <string name="gt_automation_enable">Enable access</string>
     <string name="gt_automation_revoke">Revoke access</string>
     <string name="gt_automation_copy">Copy access token</string>
     <string name="gt_automation_shortcut">Add selected game shortcut</string>

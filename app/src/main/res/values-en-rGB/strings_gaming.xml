@@ -64,6 +64,7 @@
     <string name="gt_res_unknown_screen">Your phone did not report its screen size, so there are no ready-made choices below.</string>
     <string name="gt_res_changed_to">Changed to: %1$s</string>
     <string name="gt_res_not_changed">Not changed — using your screen\'s own size</string>
+    <string name="gt_res_state_unverified">Could not verify the current screen size and density</string>
     <string name="gt_res_what_1">It tells your phone to pretend the screen has fewer dots than it really has. Games then have less to draw, so they can run smoother.</string>
     <string name="gt_res_what_2">Everything looks a little less sharp while it is on. \"Reset\" puts it back.</string>
     <string name="gt_res_what_3">The third number, DPI, is how big everything looks. Lower makes text and buttons smaller, higher makes them bigger.</string>
@@ -151,8 +152,14 @@
     <string name="gt_cleaner_cleaning">Cleaning…</string>
     <string name="gt_cleaner_unreadable">Your storage could not be read, so nothing was measured.</string>
     <string name="gt_cleaner_looked_empty">Looked everywhere — there is nothing to clean.</string>
-    <string name="gt_cleaner_empty_only">%1$d things to remove — all empty, so no space is freed.</string>
-    <string name="gt_cleaner_can_free">Can free up %1$s from %2$d things</string>
+    <plurals name="gt_cleaner_empty_only">
+        <item quantity="one">%1$d empty item to remove — no space will be freed.</item>
+        <item quantity="other">%1$d empty items to remove — no space will be freed.</item>
+    </plurals>
+    <plurals name="gt_cleaner_can_free">
+        <item quantity="one">Can free up %1$s from %2$d item</item>
+        <item quantity="other">Can free up %1$s from %2$d items</item>
+    </plurals>
     <string name="gt_cleaner_limitations_title">What this could not check:</string>
     <string name="gt_cleaner_grant">Let this app see all files</string>
     <string name="gt_cleaner_rules_title">Your rules:</string>
@@ -170,15 +177,36 @@
     <string name="gt_cleaner_found_count">%1$d · %2$s</string>
     <string name="gt_cleaner_result_nothing_failed">Nothing could be removed</string>
     <string name="gt_cleaner_result_nothing">Nothing was removed</string>
-    <string name="gt_cleaner_result_empty">Cleaned %1$d empty things — they took up no space</string>
+    <plurals name="gt_cleaner_result_empty">
+        <item quantity="one">Removed %1$d empty item — it took up no space</item>
+        <item quantity="other">Removed %1$d empty items — they took up no space</item>
+    </plurals>
     <string name="gt_cleaner_result_at_least">Freed at least %1$s</string>
     <string name="gt_cleaner_result_freed">Freed %1$s</string>
-    <string name="gt_cleaner_detail_deleted">%1$d things deleted</string>
-    <string name="gt_cleaner_detail_unmeasured">%1$d of them would not say how big they were, so the real total is a little more</string>
-    <string name="gt_cleaner_detail_failed_priv">%1$d your phone would not let go of</string>
-    <string name="gt_cleaner_detail_failed_nopriv">%1$d need root or Shizuku to delete</string>
-    <string name="gt_cleaner_detail_gone">%1$d had already gone by themselves</string>
-    <string name="gt_cleaner_detail_protected">%1$d were left alone on purpose, to be safe</string>
+    <plurals name="gt_cleaner_detail_deleted">
+        <item quantity="one">%1$d item deleted</item>
+        <item quantity="other">%1$d items deleted</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_unmeasured">
+        <item quantity="one">Size unavailable for %1$d item, so the actual total is higher</item>
+        <item quantity="other">Sizes unavailable for %1$d items, so the actual total is higher</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_priv">
+        <item quantity="one">%1$d item could not be deleted</item>
+        <item quantity="other">%1$d items could not be deleted</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_nopriv">
+        <item quantity="one">%1$d item requires root or Shizuku to delete</item>
+        <item quantity="other">%1$d items require root or Shizuku to delete</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_gone">
+        <item quantity="one">%1$d item was already gone</item>
+        <item quantity="other">%1$d items were already gone</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_protected">
+        <item quantity="one">%1$d item was left untouched for safety</item>
+        <item quantity="other">%1$d items were left untouched for safety</item>
+    </plurals>
     <string name="gt_cleaner_detail_trim">Your phone also cleared some app leftovers itself — that space is not counted above</string>
 
     <!-- Cleaner categories -->
@@ -281,12 +309,16 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">Applying…</string>
     <string name="gt_dns_checking">Checking what your phone is using…</string>
-    <string name="gt_dns_now_using">Now using: %1$s</string>
+    <string name="gt_dns_now_using">Configured mode: %1$s</string>
     <string name="gt_dns_could_not_read">could not be read</string>
     <string name="gt_dns_set_to">Set to: %1$s</string>
-    <string name="gt_dns_no_servers">Your phone did not report which one it is using</string>
-    <string name="gt_dns_in_use">Really in use right now: %1$s</string>
-    <string name="gt_dns_validated">Scrambled and confirmed with: %1$s</string>
+    <string name="gt_dns_no_servers">No DNS addresses reported for this network</string>
+    <string name="gt_dns_in_use">DNS addresses reported by this network: %1$s</string>
+    <string name="gt_dns_reported_hostname">Private DNS hostname reported by Android: %1$s</string>
+    <string name="gt_focus_status_unknown">Could not read Focus Mode status.</string>
+    <string name="gt_focus_change_unconfirmed">Could not confirm the Focus Mode change.</string>
+    <string name="gt_focus_session_busy">Stop Gaming Mode before changing Focus Mode on this Android version.</string>
+    <string name="gf_wuwa_log_too_large">Client.log exceeds the %1$d MiB limit and was not read.</string>
     <string name="gt_dns_vpn_note">A VPN is on. While it is on, the VPN chooses this instead, so changes here will not do anything until you turn it off.</string>
     <string name="gt_dns_need">Needs root or Shizuku. Android does not let a normal app change this. You can still change it yourself in Settings → Network &amp; internet → Private DNS.</string>
     <string name="gt_dns_auto">Automatic</string>
@@ -309,8 +341,8 @@
     <!-- DNS engine -->
     <string name="gt_dns_old_phone">Your phone is too old for this. It needs Android 9 and yours is Android %1$s.</string>
     <string name="gt_dns_refused_provider">Your phone would not accept %1$s. It was asked using %2$s and did not keep the change.</string>
-    <string name="gt_dns_set_not_switched">%1$s was set, but your phone would not switch over to using it.</string>
-    <string name="gt_dns_now_using_toast">Now using %1$s.</string>
+    <string name="gt_dns_set_not_switched">Could not confirm the Private DNS settings for %1$s.</string>
+    <string name="gt_dns_now_using_toast">Private DNS settings saved for %1$s.</string>
     <string name="gt_dns_no_auto">Your phone would not switch to Automatic. It was asked using %1$s and did not keep the change.</string>
     <string name="gt_dns_auto_done">Set to Automatic.</string>
     <string name="gt_dns_no_off">Your phone would not turn it off. It was asked using %1$s and did not keep the change.</string>
@@ -389,7 +421,6 @@
     <string name="gt_gm_label_touch">Touch response</string>
     <string name="gt_gm_label_bg_apps">Background apps</string>
     <string name="gt_gm_label_dnd">Do Not Disturb</string>
-    <string name="gt_gm_label_notif">Notification sweep</string>
     <string name="gt_gm_label_net">Game background data</string>
     <string name="gt_gm_label_cap">Game frame cap</string>
     <string name="gt_gm_label_discard">Discard activities</string>
@@ -398,7 +429,6 @@
     <string name="gt_gm_fixed">Fixed performance mode</string>
     <string name="gt_gm_not_applied">Not applied</string>
     <string name="gt_gm_qc_perf">Qualcomm performance</string>
-    <string name="gt_gm_qc_peak">Qualcomm, panel peak</string>
     <string name="gt_gm_locked_hz">Locked %1$d Hz</string>
     <string name="gt_gm_rate_unlocked">Rate not locked</string>
     <string name="gt_gm_touch_boost">Boosted</string>
@@ -409,14 +439,9 @@
     <string name="gt_gm_susp_none">None to suspend</string>
     <string name="gt_gm_dnd_on">Engaged</string>
     <string name="gt_gm_dnd_off">Off</string>
-    <string name="gt_gm_notif_on">Second layer armed</string>
-    <string name="gt_gm_notif_off">Disarmed</string>
     <string name="gt_gm_net_ok">Unrestricted</string>
     <string name="gt_gm_net_no">Not whitelisted</string>
-    <string name="gt_gm_cap_raised">Raised to panel peak</string>
     <string name="gt_gm_cap_no">Not raised</string>
-    <string name="gt_gm_discard_on">On</string>
-    <string name="gt_gm_limit">1 cached process</string>
     <string name="gt_gm_left_as_set">Left as you set it</string>
     <string name="gt_gm_blocked_metered">Blocked on metered</string>
     <string name="gt_gm_not_blocked">Not blocked</string>
@@ -440,8 +465,14 @@
     <string name="gt_vm_something_wrong">something went wrong</string>
     <string name="gt_vm_scan_denied">Could not look through your storage — see the notes below</string>
     <string name="gt_vm_scan_empty">All done: nothing to clean</string>
-    <string name="gt_vm_scan_empty_items">Found %1$d empty things — they take up no space</string>
-    <string name="gt_vm_scan_found">Found %1$s in %2$d things</string>
+    <plurals name="gt_vm_scan_empty_items">
+        <item quantity="one">Found %1$d empty item — it takes up no space</item>
+        <item quantity="other">Found %1$d empty items — they take up no space</item>
+    </plurals>
+    <plurals name="gt_vm_scan_found">
+        <item quantity="one">Found %1$s in %2$d item</item>
+        <item quantity="other">Found %1$s in %2$d items</item>
+    </plurals>
     <string name="gt_vm_scan_fail">Could not finish looking: %1$s</string>
     <string name="gt_vm_scan_first">Press Scan first, so there is something to clean</string>
     <string name="gt_vm_clean_none_ticked">Nothing was found in what you ticked</string>
@@ -482,6 +513,7 @@
     <string name="gt_vm_res_not_changed">Not changed: %1$s</string>
     <string name="gt_vm_res_size_fail">Could not put the size back%1$s</string>
     <string name="gt_vm_res_density_fail">Could not put the sharpness back%1$s</string>
+    <string name="gt_vm_res_density_rolled_back">Not applied — the sharpness could not be set, so the size was put back%1$s</string>
     <string name="gt_vm_res_fail_detail">: %1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">Reset — your phone would not confirm it, though</string>
     <string name="gt_vm_res_reset_done">Reset — back to %1$s</string>
@@ -500,7 +532,6 @@
     <string name="gt_eng_init">Initializing…</string>
     <string name="gt_eng_snapshot">Capturing system snapshot…</string>
     <string name="gt_eng_snapshot_fail">Could not read current system settings</string>
-    <string name="gt_eng_trim">Trimming system caches…</string>
     <string name="gt_eng_suspend">Suspending background apps…</string>
     <string name="gt_eng_focus">Configuring Focus Mode…</string>
     <string name="gt_eng_hw">Applying hardware locks…</string>
@@ -557,6 +588,7 @@
     <string name="gt_eng_booster_stopped">⏹ Stopped after %1$d apps.</string>
     <string name="gt_eng_booster_exit">exit code %1$d</string>
     <string name="gt_eng_booster_idle">ℹ Nothing is running right now.</string>
+    <string name="gt_eng_booster_compile_may_finish">Android may still finish compiling the current app.</string>
 
     <!-- Service notifications -->
     <string name="gt_svc_starting">Starting…</string>
@@ -600,7 +632,10 @@
     <string name="cleaner_scheduled_title">Scheduled junk sweep</string>
     <string name="cleaner_scheduled_scanning">Scanning for junk…</string>
     <string name="cleaner_scheduled_cleaning">Cleaning %1$s of junk…</string>
-    <string name="cleaner_scheduled_done">Freed %1$s in %2$d items</string>
+    <plurals name="cleaner_scheduled_done">
+        <item quantity="one">Freed %1$s from %2$d item</item>
+        <item quantity="other">Freed %1$s from %2$d items</item>
+    </plurals>
     <string name="cleaner_scheduled_unreadable">Storage was unreadable — nothing was cleaned.</string>
     <string name="cleaner_scheduled_nothing_safe">Nothing safe to delete — logs and leftovers stay manual.</string>
     <string name="gt_dns_ping_measure">Measure resolvers</string>
@@ -636,7 +671,6 @@
     <string name="gt_gm_kb">%1$d KB</string>
     <string name="gt_gm_label_mem">Memory reserve</string>
     <string name="gt_gm_na_intervention">Needs a selected game on Android 12 or newer.</string>
-    <string name="gt_gm_na_notif">Needs notification access.</string>
     <string name="gt_gm_na_nogame">No game selected.</string>
     <string name="gt_downscale_title">Render scale</string>
     <string name="gt_downscale_sub">Renders the game below full resolution for more FPS. Needs a game restart to take effect.</string>
@@ -746,4 +780,30 @@
     <string name="gt_cleaner_review_hide">Hide items</string>
     <string name="gt_cleaner_advanced">Schedule &amp; rules</string>
     <string name="gt_cleaner_advanced_hide">Hide schedule &amp; rules</string>
+    <string name="gt_display_title">Refresh rate</string>
+    <string name="gt_display_sub">Hold a display at a rate it really reports</string>
+    <string name="gt_display_builtin">Built-in</string>
+    <string name="gt_display_external">External</string>
+    <string name="gt_display_no_external">No external display is connected</string>
+    <string name="gt_display_now">Now</string>
+    <string name="gt_display_resolution">Resolution</string>
+    <string name="gt_display_mode_label">Mode</string>
+    <string name="gt_display_mode_id">Mode %1$d</string>
+    <string name="gt_display_available">Rates this display reports</string>
+    <string name="gt_display_restore">Restore defaults</string>
+    <string name="gt_display_restoring">Restoring…</string>
+    <string name="gt_display_confirm_title">Keep this mode?</string>
+    <string name="gt_display_confirm_text">Reverting in %1$d s. A mode the panel cannot drive shows nothing, so the change is undone unless you keep it.</string>
+    <string name="gt_display_keep">Keep it</string>
+    <string name="gt_display_revert_now">Revert now</string>
+    <string name="gt_display_technical">Technical details</string>
+    <string name="gt_display_backend">Backend</string>
+    <string name="gt_display_backend_settings">Settings rows</string>
+    <string name="gt_display_capabilities">Detected capabilities</string>
+    <string name="gt_display_identity_matrix">Which identity can use each mechanism</string>
+    <string name="gt_display_save_pref">Save as preference</string>
+    <string name="gt_display_saved_pref">Saved %1$s Hz for %2$s</string>
+    <string name="gt_display_saved_none">No saved preference</string>
+    <string name="gt_display_unavailable">—</string>
+    <string name="gt_display_maximum">Max refresh · %1$s Hz at %2$s</string>
 </resources>

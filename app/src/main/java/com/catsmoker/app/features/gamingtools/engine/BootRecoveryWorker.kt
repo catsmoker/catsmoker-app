@@ -29,10 +29,7 @@ class BootRecoveryWorker @AssistedInject constructor(
         if (!hasRecoveryRecords(prefs)) return Result.success()
 
         val result = gamingEngine.restoreSuspendedApps()
-        if (result.refusedWhileActive || !result.isComplete) {
-            return if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
-        }
-        return Result.success()
+        return completionResult(!result.refusedWhileActive && result.isComplete, runAttemptCount)
     }
 
     private fun hasRecoveryRecords(prefs: SharedPreferences): Boolean =
@@ -44,6 +41,12 @@ class BootRecoveryWorker @AssistedInject constructor(
     companion object {
         const val UNIQUE_WORK_NAME = "gaming_mode_boot_recovery"
         private const val PREFS_NAME = "gaming_engine_prefs"
-        private const val MAX_ATTEMPTS = 5
+        private const val MAX_RETRIES = 5
+
+        internal fun completionResult(complete: Boolean, attempt: Int): Result = when {
+            complete -> Result.success()
+            attempt < MAX_RETRIES -> Result.retry()
+            else -> Result.failure()
+        }
     }
 }

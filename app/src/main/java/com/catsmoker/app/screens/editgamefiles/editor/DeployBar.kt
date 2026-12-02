@@ -31,6 +31,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -176,7 +177,9 @@ fun DeployBar(host: DeployHost, modifier: Modifier = Modifier) {
                     )
                     if (view.dirty && view.pendingCount > 0) {
                         Text(
-                            text = stringResource(R.string.gf_hsr_pending_count, view.pendingCount),
+                            text = pluralStringResource(
+                                R.plurals.gf_hsr_pending_count, view.pendingCount, view.pendingCount
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = pendingColor
                         )

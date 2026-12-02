@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Game-files (File Engineering) feature strings. Every name starts with gf_.
          Owned by the editgamefiles feature; do not reuse names from strings.xml. -->
 
@@ -40,7 +40,6 @@
     <string name="gf_edit_files_warning">Editing game files can lead to account bans. Use at your own risk.</string>
     <string name="gf_game_section">GAME</string>
     <string name="gf_tap_to_choose_game">Tap to choose a game</string>
-    <string name="gf_game_label">Game</string>
     <string name="gf_launch_game_desc">Launch game</string>
     <string name="gf_version_label">VERSION</string>
     <string name="gf_choose_game_title">Choose a game</string>
@@ -62,6 +61,8 @@
     <string name="gf_file_usercustom_ini">UserCustom.ini</string>
     <string name="gf_upload_type_unsupported">This game has no supported custom-file destination.</string>
     <string name="gf_upload_empty">The selected file is empty - nothing was written.</string>
+    <string name="gf_upload_too_large">The selected file exceeds %1$d KiB. Nothing was written.</string>
+    <string name="gf_upload_unreadable">The selected file could not be read. Nothing was written.</string>
     <string name="gf_upload_not_gvas">This is not a PUBG Active.sav: the file does not start with the GVAS header.</string>
     <string name="gf_upload_not_usercustom">This is not a PUBG UserCustom.ini: the [UserCustom DeviceProfile] section is missing.</string>
     <string name="gf_upload_verify_failed">The write could not be verified at %1$s. Nothing is being reported as applied.</string>
@@ -144,7 +145,6 @@
     <string name="gf_provider_refused_delete">The provider refused the delete.</string>
     <string name="gf_no_backups">No backups yet — one is taken automatically before every overwrite and reset.</string>
     <string name="gf_delete_backup_failed">Could not delete that backup.</string>
-    <string name="gf_shizuku_permission_required">Shizuku permission required.</string>
     <string name="gf_backup_unreadable">That backup\'s file is unreadable.</string>
     <string name="gf_restored_backup">Restored %1$s backup.</string>
     <string name="gf_provider_refused_folder">The provider refused the folder.</string>
@@ -191,7 +191,6 @@
     <string name="gf_grid_row_expand">Show quality levels</string>
     <string name="gf_grid_row_collapse">Hide quality levels</string>
     <string name="gf_grid_device_holds">device holds: %1$s</string>
-    <string name="gf_grid_device_value">device: %1$s</string>
     <string name="gf_grid_switch_caption">Multisampling and advanced lighting are the reference\'s keep-OFF-for-performance pair; each switch writes its whole name set (base, high, default where the game defines one).</string>
     <string name="gf_grid_no_channel_title">NO CHANNEL AVAILABLE</string>
     <string name="gf_grid_no_channel_body">GRID Autosport keeps its graphics file in Android/data, which this app can reach two ways: root or Shizuku shell, or SAF — pick the game\'s Android/data folder and no privilege is needed at all. The reference workflow (transfer the file out, edit, transfer back) is exactly the SAF path, automated.</string>
@@ -245,7 +244,10 @@
     <string name="gf_hsr_preset_title">ONE-TAP PRESETS</string>
     <string name="gf_hsr_q_tier">Quality tier</string>
     <string name="gf_hsr_preset_body">Starting points from the community reference — every slider stays adjustable after.</string>
-    <string name="gf_hsr_pending_count">• %1$d pending</string>
+    <plurals name="gf_hsr_pending_count">
+        <item quantity="one">• %1$d pending change</item>
+        <item quantity="other">• %1$d pending changes</item>
+    </plurals>
     <string name="gf_hsr_external_changed">The game changed these settings outside the editor — Refresh loaded the new values.</string>
     <string name="gf_hidden_upscaling">HIDDEN UPSCALING</string>
     <string name="gf_hsr_hidden_body">Unity engine parameters the game\'s settings screen does not expose. They round-trip untouched unless you change them here.</string>
@@ -497,5 +499,4 @@
     <string name="gf_tab_advanced">Advanced</string>
     <string name="gf_tab_tools">Tools</string>
     <string name="gf_tab_prefs">Prefs</string>
-    <string name="gf_tab_backup">Backup</string>
 </resources>

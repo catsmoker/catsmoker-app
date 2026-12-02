@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Gaming Tools feature strings. Every name starts with gt_. Shared sentences are
          defined once and reused from every call site (Compose and Context alike). -->
     <!-- Shared requirement sentences -->
@@ -72,6 +72,7 @@
     <string name="gt_res_unknown_screen">端末が画面サイズを報告しなかったため、既製の選択肢はありません。</string>
     <string name="gt_res_changed_to">変更しました: %1$s</string>
     <string name="gt_res_not_changed">変更なし — 端末本来のサイズを使用</string>
+    <string name="gt_res_state_unverified">現在の画面サイズと画面密度を確認できませんでした</string>
     <string name="gt_res_what_1">端末に、実際より少ないドット数の画面だと信じ込ませます。ゲームが描くものが減るため、滑らかに動くようになります。</string>
     <string name="gt_res_what_2">有効の間はすべて少しぼやけます。「リセット」で元に戻ります。</string>
     <string name="gt_res_what_3">3つ目の数値DPIは、すべての見た目の大きさです。低いと文字とボタンが小さく、高いと大きくなります。</string>
@@ -159,8 +160,12 @@
     <string name="gt_cleaner_cleaning">クリーニング中…</string>
     <string name="gt_cleaner_unreadable">ストレージを読めなかったため、何も測定できませんでした。</string>
     <string name="gt_cleaner_looked_empty">隅々まで見ました — クリーニングするものはありません。</string>
-    <string name="gt_cleaner_empty_only">%1$d 個の削除対象 — すべて空なので容量は増えません。</string>
-    <string name="gt_cleaner_can_free">%2$d 個から %1$s 解放可能</string>
+    <plurals name="gt_cleaner_empty_only">
+        <item quantity="other">%1$d 件の空の項目が削除対象です。空き容量は増えません。</item>
+    </plurals>
+    <plurals name="gt_cleaner_can_free">
+        <item quantity="other">%2$d 件の項目から %1$s 解放できます</item>
+    </plurals>
     <string name="gt_cleaner_limitations_title">チェックできなかったもの:</string>
     <string name="gt_cleaner_grant">このアプリにすべてのファイルを見せる</string>
     <string name="gt_cleaner_rules_title">あなたのルール:</string>
@@ -178,7 +183,9 @@
     <string name="cleaner_scheduled_title">スケジュール ジャンク掃除</string>
     <string name="cleaner_scheduled_scanning">ジャンクをスキャン中…</string>
     <string name="cleaner_scheduled_cleaning">ジャンク %1$s をクリーニング中…</string>
-    <string name="cleaner_scheduled_done">%2$d 個から %1$s 解放</string>
+    <plurals name="cleaner_scheduled_done">
+        <item quantity="other">%2$d 件の項目から %1$s 解放しました</item>
+    </plurals>
     <string name="cleaner_scheduled_unreadable">ストレージが読めませんでした — 何もクリーニングされませんでした。</string>
     <string name="cleaner_scheduled_nothing_safe">削除できる安全なものなし — ログと残骸は手動のまま。</string>
     <string name="gt_cleaner_rules_help">保持: 絶対にクリーニングしないフルパスまたはファイル名。削除: .*oldgame.* のようにフルパスにマッチするパターン。</string>
@@ -188,15 +195,29 @@
     <string name="gt_cleaner_found_count">%1$d · %2$s</string>
     <string name="gt_cleaner_result_nothing_failed">何も削除できませんでした</string>
     <string name="gt_cleaner_result_nothing">何も削除されませんでした</string>
-    <string name="gt_cleaner_result_empty">%1$d 個の空ファイルをクリーニング — 容量は0でした</string>
+    <plurals name="gt_cleaner_result_empty">
+        <item quantity="other">%1$d 件の空の項目を削除しました。空き容量は増えていません</item>
+    </plurals>
     <string name="gt_cleaner_result_at_least">少なくとも %1$s 解放</string>
     <string name="gt_cleaner_result_freed">%1$s 解放</string>
-    <string name="gt_cleaner_detail_deleted">%1$d 個削除</string>
-    <string name="gt_cleaner_detail_unmeasured">%1$d 個はサイズを教えてくれなかったため、実際の合計はもう少し多いです</string>
-    <string name="gt_cleaner_detail_failed_priv">%1$d 個は端末が手放しませんでした</string>
-    <string name="gt_cleaner_detail_failed_nopriv">%1$d 個はRootまたはShizukuが必要です</string>
-    <string name="gt_cleaner_detail_gone">%1$d 個は勝手に消えていました</string>
-    <string name="gt_cleaner_detail_protected">%1$d 個は安全のため意図的に残しました</string>
+    <plurals name="gt_cleaner_detail_deleted">
+        <item quantity="other">%1$d 件を削除しました</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_unmeasured">
+        <item quantity="other">%1$d 件のサイズが不明なため、実際の合計はさらに大きくなります</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_priv">
+        <item quantity="other">%1$d 件を削除できませんでした</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_nopriv">
+        <item quantity="other">%1$d 件の削除には root または Shizuku が必要です</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_gone">
+        <item quantity="other">%1$d 件はすでに存在しませんでした</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_protected">
+        <item quantity="other">安全のため %1$d 件を残しました</item>
+    </plurals>
     <string name="gt_cleaner_detail_trim">端末もアプリ残骸を自動で少し掃除しました — その容量は上に含まれていません</string>
 
     <!-- Cleaner categories -->
@@ -299,12 +320,16 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">適用中…</string>
     <string name="gt_dns_checking">端末が何を使っているか確認中…</string>
-    <string name="gt_dns_now_using">現在使用中: %1$s</string>
+    <string name="gt_dns_now_using">設定モード: %1$s</string>
     <string name="gt_dns_could_not_read">読めませんでした</string>
     <string name="gt_dns_set_to">設定: %1$s</string>
-    <string name="gt_dns_no_servers">端末がどれを使っているか報告しませんでした</string>
-    <string name="gt_dns_in_use">実際に今使っている: %1$s</string>
-    <string name="gt_dns_validated">%1$s でスクランブル確認済み</string>
+    <string name="gt_dns_no_servers">このネットワークの DNS アドレスは報告されていません</string>
+    <string name="gt_dns_in_use">このネットワークが報告した DNS アドレス: %1$s</string>
+    <string name="gt_dns_reported_hostname">Android が報告したプライベート DNS ホスト名: %1$s</string>
+    <string name="gt_focus_status_unknown">集中モードの状態を確認できませんでした。</string>
+    <string name="gt_focus_change_unconfirmed">集中モードの変更を確認できませんでした。</string>
+    <string name="gt_focus_session_busy">この Android バージョンでは、集中モードを変更する前にゲームモードを停止してください。</string>
+    <string name="gf_wuwa_log_too_large">Client.log は上限の %1$d MiB を超えているため、読み込めませんでした。</string>
     <string name="gt_dns_vpn_note">VPNがオンです。オンの間はVPNがこちらを選ぶため、ここでの変更はオフにするまで反映されません。</string>
     <string name="gt_dns_need">RootまたはShizukuが必要です。Androidは通常アプリによる変更を許可しません。自分で設定→ネットワークとインターネット→プライベートDNSから変更できます。</string>
     <string name="gt_dns_auto">自動</string>
@@ -329,8 +354,8 @@
     <!-- DNS engine -->
     <string name="gt_dns_old_phone">この端末は古すぎます。Android 9が必要ですが、この端末は Android %1$s です。</string>
     <string name="gt_dns_refused_provider">端末が %1$s を受け入れませんでした。%2$s で要求しましたが、変更を保持しませんでした。</string>
-    <string name="gt_dns_set_not_switched">%1$s を設定しましたが、端末がそれを使うようには切り替わりませんでした。</string>
-    <string name="gt_dns_now_using_toast">%1$s を使用中です。</string>
+    <string name="gt_dns_set_not_switched">%1$s のプライベート DNS 設定を確認できませんでした。</string>
+    <string name="gt_dns_now_using_toast">%1$s のプライベート DNS 設定を保存しました。</string>
     <string name="gt_dns_no_auto">端末が自動に切り替わりませんでした。%1$s で要求しましたが、変更を保持しませんでした。</string>
     <string name="gt_dns_auto_done">自動に設定しました。</string>
     <string name="gt_dns_no_off">端末がオフにしませんでした。%1$s で要求しましたが、変更を保持しませんでした。</string>
@@ -424,7 +449,6 @@
     <string name="gt_gm_label_touch">タッチ応答</string>
     <string name="gt_gm_label_bg_apps">バックグラウンドアプリ</string>
     <string name="gt_gm_label_dnd">迷惑メール防止</string>
-    <string name="gt_gm_label_notif">通知スイープ</string>
     <string name="gt_gm_label_net">ゲーム バックグラウンドデータ</string>
     <string name="gt_gm_label_cap">ゲーム FPS 上限</string>
     <string name="gt_gm_label_discard">アクティビティ破棄</string>
@@ -433,7 +457,6 @@
     <string name="gt_gm_fixed">固定パフォーマンスモード</string>
     <string name="gt_gm_not_applied">未適用</string>
     <string name="gt_gm_qc_perf">Qualcommパフォーマンス</string>
-    <string name="gt_gm_qc_peak">Qualcomm, パネルピーク</string>
     <string name="gt_gm_label_mtk">ゲームブースト</string>
     <string name="gt_gm_mtk_on">MediaTekゲームモード</string>
     <string name="gt_gm_label_snap">CPUブースト</string>
@@ -454,7 +477,6 @@
     <string name="gt_gm_kb">%1$d KB</string>
     <string name="gt_gm_label_mem">メモリ予約</string>
     <string name="gt_gm_na_intervention">Android 12以降でゲーム選択が必要。</string>
-    <string name="gt_gm_na_notif">通知アクセスが必要。</string>
     <string name="gt_gm_na_nogame">ゲームが選択されていません。</string>
     <string name="gt_gm_locked_hz">%1$d Hz で固定</string>
     <string name="gt_gm_rate_unlocked">レート未固定</string>
@@ -466,11 +488,8 @@
     <string name="gt_gm_susp_none">停止対象なし</string>
     <string name="gt_gm_dnd_on">作動中</string>
     <string name="gt_gm_dnd_off">オフ</string>
-    <string name="gt_gm_notif_on">第2層作動</string>
-    <string name="gt_gm_notif_off">解除</string>
     <string name="gt_gm_net_ok">無制限</string>
     <string name="gt_gm_net_no">ホワイトリスト外</string>
-    <string name="gt_gm_cap_raised">パネルピークまで引き上げ</string>
     <string name="gt_gm_cap_no">引き上げず</string>
     <string name="gt_downscale_title">レンダースケール</string>
     <string name="gt_downscale_sub">ゲームをフル解像度未満でレンダリングしFPSを稼ぐ。ゲーム再起動で反映。</string>
@@ -482,8 +501,6 @@
     <string name="gt_pointer_stock">ストック</string>
     <string name="gt_pointer_stock_set">タッチ速度 ストック — 設定未変更</string>
     <string name="gt_pointer_set">次回ゲームでタッチ速度 %1$s</string>
-    <string name="gt_gm_discard_on">オン</string>
-    <string name="gt_gm_limit">キャッシュプロセス 1つ</string>
     <string name="gt_gm_left_as_set">あなたの設定のまま</string>
     <string name="gt_gm_blocked_metered">従量制で遮断</string>
     <string name="gt_gm_not_blocked">遮断せず</string>
@@ -507,8 +524,12 @@
     <string name="gt_vm_something_wrong">何かがうまくいきませんでした</string>
     <string name="gt_vm_scan_denied">ストレージを調べられませんでした — 下の注記参照</string>
     <string name="gt_vm_scan_empty">完了: クリーニングするものなし</string>
-    <string name="gt_vm_scan_empty_items">%1$d 個の空ファイルを発見 — 容量は0</string>
-    <string name="gt_vm_scan_found">%2$d 個から %1$s 発見</string>
+    <plurals name="gt_vm_scan_empty_items">
+        <item quantity="other">%1$d 件の空の項目が見つかりました。容量は使用していません</item>
+    </plurals>
+    <plurals name="gt_vm_scan_found">
+        <item quantity="other">%2$d 件の項目で計 %1$s 見つかりました</item>
+    </plurals>
     <string name="gt_vm_scan_fail">調査完了できませんでした: %1$s</string>
     <string name="gt_vm_scan_first">先にスキャンを押して、クリーニング対象を作ってください</string>
     <string name="gt_vm_clean_none_ticked">チェックした項目に何も見つかりませんでした</string>
@@ -549,6 +570,7 @@
     <string name="gt_vm_res_not_changed">未変更: %1$s</string>
     <string name="gt_vm_res_size_fail">サイズを戻せませんでした%1$s</string>
     <string name="gt_vm_res_density_fail">シャープネスを戻せませんでした%1$s</string>
+    <string name="gt_vm_res_density_rolled_back">適用されませんでした — シャープネスを設定できなかったため、サイズを元に戻しました%1$s</string>
     <string name="gt_vm_res_fail_detail">: %1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">リセット — 端末が確認してくれませんが</string>
     <string name="gt_vm_res_reset_done">リセット — %1$s に戻りました</string>
@@ -566,6 +588,16 @@
     <string name="gt_eng_no_priv">RootまたはShizukuの許可が必要です</string>
 
     <!-- Gaming engine: activation/revert outcomes -->
+    <string name="gt_eng_init">初期化中…</string>
+    <string name="gt_eng_snapshot">現在のシステム設定を記録中…</string>
+    <string name="gt_eng_snapshot_fail">現在のシステム設定を読み取れませんでした</string>
+    <string name="gt_eng_suspend">バックグラウンドアプリを一時停止中…</string>
+    <string name="gt_eng_focus">フォーカスモードを設定中…</string>
+    <string name="gt_eng_hw">ハードウェア設定を固定中…</string>
+    <string name="gt_eng_dev">開発者向けオプションを適用中…</string>
+    <string name="gt_eng_data">バックグラウンドデータ通信を制限中…</string>
+    <string name="gt_eng_un_mtk">MediaTekゲームモード — 端末が切り替えを拒否しました</string>
+    <string name="gt_eng_activation_fail">有効化できませんでした</string>
     <string name="gt_eng_un_suspend">%1$dつのアプリを一時停止できませんでした</string>
     <string name="gt_eng_un_dnd_off">通知をサイレントにできませんでした — 端末が有効にしませんでした</string>
     <string name="gt_eng_un_dnd_perm">通知をサイレントにできませんでした — このアプリにはまだ許可されていません</string>
@@ -617,7 +649,7 @@
     <string name="gt_trim_title">ファイルシステムトリム</string>
     <string name="gt_trim_need">RootまたはShizukuが必要です</string>
     <string name="gt_trim_done">トリム完了: %1$s 解放</string>
-    <string name="gt_trim_some">部分的に完了: %1$s 解放</string>
+    <string name="gt_trim_some">部分的に完了: %1$s 解放 — %2$d マウントが拒否</string>
     <string name="gt_trim_no">トリムできませんでした: %1$s</string>
     <string name="gt_trim_no_reason">端末が拒否しました</string>
     <string name="gt_trim_done_unmeasured">トリム完了 — サイズ測定不可</string>
@@ -644,7 +676,7 @@
     <string name="gt_keep_what_2">バックグラウンドで動き続けます。</string>
     <string name="gt_keep_none">除外なし</string>
     <string name="gt_keep_some">%1$dつのアプリ</string>
-    <string name="gt_keep_summary_more">他 %1$dつ</string>
+    <string name="gt_keep_summary_more">%1$s と %2$d その他</string>
     <string name="gt_keep_show_list">リストを表示</string>
     <string name="gt_keep_hide_list">リストを隠す</string>
     <string name="gt_keep_add">アプリを追加</string>
@@ -678,9 +710,59 @@
     <string name="gt_svc_session_no_priv">RootまたはShizukuが必要 — Androidがゲーム変更を拒否、監視なし</string>
 
     <!-- Performance overlay service notifications -->
+    <string name="gt_eng_fp_old">この機能にはAndroid 11以降が必要です。この端末はAndroid %1$sです。</string>
+    <string name="gt_eng_fp_ok">端末が設定を受け付けました。</string>
+    <string name="gt_eng_fp_off">オフにしました。</string>
+    <string name="gt_eng_fp_no">端末が設定を拒否しました: %1$s</string>
+    <string name="gt_eng_fp_no_reason">理由は報告されませんでした</string>
+    <string name="gt_eng_booster_running">⚠ すでに実行中です。</string>
+    <string name="gt_eng_booster_start">🚀 開始中…</string>
+    <string name="gt_eng_booster_start_force">🚀 開始中 — 処理済みのアプリも再処理します…</string>
+    <string name="gt_eng_booster_no_priv">RootまたはShizukuが必要です。Androidでは通常のアプリが他のアプリにこの処理を行えないため、何も実行しませんでした。</string>
+    <string name="gt_eng_booster_no_apps">対象アプリがありません。自分でインストールしたアプリも、ゲームに追加した内蔵アプリもありません。</string>
+    <string name="gt_eng_booster_unavail">❌ %1$s</string>
+    <string name="gt_eng_booster_failed">❌ 問題が発生したため停止しました: %1$s</string>
+    <string name="gt_eng_booster_found">📦 %1$d件の対象アプリが見つかりました。</string>
+    <string name="gt_eng_booster_analysis">🔍 事前確認: 処理が必要 %1$d件、処理済み %2$d件、未起動 %3$d件、読み取り不可 %4$d件。</string>
+    <string name="gt_eng_booster_root">🔑 Rootを使用します。</string>
+    <string name="gt_eng_booster_shizuku">🔑 Shizukuを使用します。</string>
+    <string name="gt_eng_booster_skip_done">⏭ 処理済み: %1$s</string>
+    <string name="gt_eng_booster_skip_verify">⏭ 未起動（処理に必要なプロファイルなし）: %1$s</string>
+    <string name="gt_eng_booster_working">⚡ 処理中: %1$s</string>
+    <string name="gt_eng_booster_ok">✓ %1$s%2$s</string>
+    <string name="gt_eng_booster_ok_detail"> — %1$s</string>
+    <string name="gt_eng_booster_fail">✗ %1$s — %2$s</string>
+    <string name="gt_eng_booster_done">✅ 完了 — 改善 %1$d件、処理済み %2$d件、処理不可 %3$d件。</string>
+    <string name="gt_eng_booster_stopped">⏹ アプリ%1$d件の処理後に停止しました。</string>
+    <string name="gt_eng_booster_exit">終了コード %1$d</string>
+    <string name="gt_eng_booster_idle">ℹ 現在実行中の処理はありません。</string>
+    <string name="gt_eng_booster_compile_may_finish">Android が現在のアプリのコンパイルを最後まで続ける場合があります。</string>
+    <string name="gt_svc_starting">起動中…</string>
+    <string name="gt_svc_gm_title">ゲーミングモードが有効</string>
+    <string name="gt_svc_gm_text">バックグラウンドアプリを一時停止 • パフォーマンス設定を固定</string>
+    <string name="gt_svc_gm_channel">ゲーミングモード</string>
+    <string name="gt_svc_gm_channel_desc">ゲーミングモードが有効な間に表示されます</string>
+    <string name="gt_svc_perf_title">パフォーマンスモニターが有効</string>
+    <string name="gt_svc_perf_hide">非表示</string>
+    <string name="gt_svc_perf_show">表示</string>
+    <string name="gt_svc_perf_channel">パフォーマンスオーバーレイ</string>
     <string name="gt_svc_perf_moving">パフォーマンスモニター — 移動中</string>
     <string name="gt_svc_perf_taking">移動中はタップ操作を受け付けています。</string>
     <string name="gt_svc_perf_done">移動完了</string>
+    <string name="gt_svc_cross_active">クロスヘアが有効</string>
+    <string name="gt_svc_cross_moving">クロスヘア — 移動中</string>
+    <string name="gt_svc_cross_taking">移動中はクロスヘアがタップを受け取ります。</string>
+    <string name="gt_svc_cross_done">移動完了</string>
+    <string name="gt_svc_cross_channel">クロスヘア オーバーレイ</string>
+    <string name="gt_svc_afs_title">自動強制停止</string>
+    <string name="gt_svc_afs_no_usage">使用状況へのアクセスが必要です — タップして許可してください。現在はアプリを閉じていません。</string>
+    <string name="gt_svc_afs_no_priv">RootまたはShizukuが必要です — Androidが他のアプリの終了を許可しないため、現在はアプリを閉じていません。</string>
+    <string name="gt_svc_afs_close_all">離れたアプリをすべて自動で閉じます</string>
+    <string name="gt_svc_afs_none_yet">%1$s — まだアプリを閉じていません</string>
+    <string name="gt_svc_afs_closed">%1$s — %2$d件のアプリを終了</string>
+    <string name="gt_svc_afs_channel">自動強制停止</string>
+    <string name="gt_svc_booster_channel">アプリブースター</string>
+    <string name="gt_dns_unsupported_generic">この端末にはこの設定がありません</string>
 
     <!-- Gaming Mode interrupted-session recovery -->
     <string name="gt_gm_checking">前回のセッションを確認中…</string>
@@ -706,4 +788,30 @@
     <string name="gt_gm_rescue_unreadable">停止中のアプリを読み取れませんでした。Root または Shizuku の権限を確認して再試行してください。</string>
     <string name="gt_gm_revert_needed">前回セッションの設定がまだ適用中の可能性があります。ゲーミングモードをオフにして復元してください。</string>
     <string name="gt_gm_error_session_open">このセッションの一部がまだ適用中の可能性があります。電源ボタンで元に戻してください。</string>
+    <string name="gt_display_title">リフレッシュレート</string>
+    <string name="gt_display_sub">ディスプレイが対応するリフレッシュレートに固定します</string>
+    <string name="gt_display_builtin">内蔵</string>
+    <string name="gt_display_external">外部</string>
+    <string name="gt_display_no_external">外部ディスプレイが接続されていません</string>
+    <string name="gt_display_now">現在</string>
+    <string name="gt_display_resolution">解像度</string>
+    <string name="gt_display_mode_label">モード</string>
+    <string name="gt_display_mode_id">モード %1$d</string>
+    <string name="gt_display_available">ディスプレイが報告するリフレッシュレート</string>
+    <string name="gt_display_restore">既定値に戻す</string>
+    <string name="gt_display_restoring">復元中…</string>
+    <string name="gt_display_confirm_title">このモードを維持しますか？</string>
+    <string name="gt_display_confirm_text">%1$d 秒後に元に戻します。パネルが対応していないモードでは何も表示されないため、確認しない限り変更は取り消されます。</string>
+    <string name="gt_display_keep">維持する</string>
+    <string name="gt_display_revert_now">今すぐ元に戻す</string>
+    <string name="gt_display_technical">技術情報</string>
+    <string name="gt_display_backend">適用方式</string>
+    <string name="gt_display_backend_settings">設定項目</string>
+    <string name="gt_display_capabilities">検出された機能</string>
+    <string name="gt_display_identity_matrix">各方式を利用できる実行権限</string>
+    <string name="gt_display_save_pref">設定として保存</string>
+    <string name="gt_display_saved_pref">%2$s に %1$s Hz を保存しました</string>
+    <string name="gt_display_saved_none">保存された設定はありません</string>
+    <string name="gt_display_unavailable">—</string>
+    <string name="gt_display_maximum">最大リフレッシュレート · %2$s で %1$s Hz</string>
 </resources>

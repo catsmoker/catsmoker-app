@@ -2,21 +2,28 @@ package com.catsmoker.app.screens.spoofing.profileeditor
 
 import com.catsmoker.app.R
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,7 +71,6 @@ fun ProfileEditorScreen(
 
     var profileName by remember { mutableStateOf(entry.name) }
     var profile by remember { mutableStateOf(entry.profile.copy()) }
-    var expandedPresets by remember { mutableStateOf(false) }
     var selectedPresetLabel by remember { mutableStateOf("") }
     var showSavePresetDialog by remember { mutableStateOf(false) }
     var savePresetName by remember { mutableStateOf("") }
@@ -105,10 +111,13 @@ fun ProfileEditorScreen(
                         }
                     }
                 )
-            }
-
-            Text(stringResource(R.string.spoof_editor_presets), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SectionCard {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.spoof_editor_presets),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(Modifier.height(8.dp))
+                var expandedPresets by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(
                     expanded = expandedPresets,
                     onExpandedChange = { expandedPresets = it }
@@ -469,10 +478,31 @@ data class FieldSwitch(
 )
 
 @Composable
-fun EditorGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column {
-        Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
-        SectionCard(content = content)
+private fun EditorGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val expansionState = stringResource(
+        if (expanded) R.string.spoof_editor_group_expanded else R.string.spoof_editor_group_collapsed
+    )
+    SectionCard(contentPadding = 0.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .semantics { stateDescription = expansionState }
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Icon(
+                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (expanded) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), content = content)
+        }
     }
 }
 

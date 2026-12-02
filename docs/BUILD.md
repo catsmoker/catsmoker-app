@@ -84,19 +84,28 @@ certify release bundles.
 
 ## Lint
 
-Lint is configured **not** to abort the build on errors (`abortOnError = false`,
-`checkReleaseBuilds = true`) so minor warnings never block a build. You can
-still run it explicitly:
+Android Lint reports errors and warnings without failing the build
+(`abortOnError = false`, `checkReleaseBuilds = true`). To check both flavors:
 
 ```bash
-./gradlew lint
+./gradlew :app:lintFullDebug :app:lintPlaystoreDebug
 ```
 
-`app/lint.xml` scopes two stylistic rules out of the report, with the reason in
-the file: `TypographyDashes` (all hits are ISO-8601 dates, where an en dash would
-be wrong) and `PluralsCandidate` (the shipped `app(s)`/`file(s)` copy is the
-translated convention; true plurals would need forms in every locale plus every
-call site). Everything else still reports.
+Review the reports under `app/build/reports/`, even when Gradle exits successfully.
+
+For a single source-audit command, run `python tools/audit_app.py`. It inventories
+the app and Gradle inputs present in the working tree, runs lint on both debug
+flavors, and checks the Play source boundary. It exits nonzero if either lint
+report is missing, unreadable, or reports errors; warnings remain in the reports.
+Add `--with-unit-tests` to run both full JVM unit suites. The inventory is not a
+coverage report: hardware behavior, external services, vendored binaries, and
+release artifacts require separate checks.
+
+Review `ProtectedPermissions` findings before changing manifest declarations.
+Usage Access depends on `PACKAGE_USAGE_STATS` and a user-granted AppOp.
+`WRITE_SECURE_SETTINGS` declares an optional grant users can explicitly make
+through ADB; Android does not grant it on install. Removing either declaration
+changes supported behavior. See [Security](SECURITY.md) for the grant boundaries.
 
 ## Release notes
 
@@ -104,13 +113,29 @@ call site). Everything else still reports.
   build type; without `signing.properties` the release APK stays debug-signed
   (see above).
 - **GitHub Release rule**: GitHub Releases must publish ONLY the `full` variant assets: the universal `app-full-release.apk` along with all per-ABI split APK files (`app-full-arm64-v8a-release.apk`, `app-full-armeabi-v7a-release.apk`, `app-full-x86_64-release.apk`). NEVER attach the `playstore` variant (`app-playstore-release.apk` / `.aab`) to GitHub Releases; the Play variant is built exclusively for Google Play Console upload.
-- Debug builds and debug-signed releases always use demo/test ad IDs,
-  whether building an APK or an AAB. Only release builds with non-debug
-  signing (from `signing.properties` or Android Studio's signed build wizard)
-  use configured production IDs from `local.properties`: `STARTIO_APP_ID` for
-  Full and `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_GAMING_TOOLS_BANNER_ID`, `ADMOB_ABOUT_BANNER_ID`
-  and `ADMOB_INTERSTITIAL_ID` for Play. Missing IDs fall back to demo/test IDs,
-  except that unset Gaming Tools and About banner IDs reuse the Home banner ID.
+- **Ad IDs follow the signing, not the build type.** A release build made with
+  the production keystore (from `signing.properties` or Android Studio's signed
+  build wizard) serves the production IDs in `local.properties`; every other
+  build — debug, and a release build that fell back to AGP's debug key — serves
+  only the platform's test IDs. A debug-signed build hitting a real unit is
+  invalid traffic, which is the one way to lose an ad account.
+
+  | Build | Full (Start.io) | Play (AdMob) |
+  | --- | --- | --- |
+  | debug, either key | test app ID `205489527` | Google demo units `ca-app-pub-3940256099942544/*` |
+  | release + production key | `STARTIO_APP_ID` | `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_HOME_PORTRAIT_BANNER_ID`, `ADMOB_HOME_EXPANDED_BANNER_ID`, `ADMOB_HOME_LANDSCAPE_BANNER_ID`, `ADMOB_GAMING_TOOLS_BANNER_ID`, `ADMOB_ABOUT_BANNER_ID` |
+
+  A production build that is missing one of those keys logs a Gradle warning and
+  falls back to the test ID for that placement, so a shipping APK can never point
+  at a unit nobody configured. Unset Gaming Tools, About and the three Home
+  placement banner IDs reuse the Home banner ID (`ADMOB_BANNER_ID`) without a
+  warning — the shared unit is still valid, just less granular. AdMob reports per
+  ad unit, so each placement gets its own key as soon as you create the unit:
+  Home portrait, Home expanded (tablet/desktop dashboard) and Home landscape each
+  appear as a separate line in the earnings reports.
+  `ADMOB_TEST_DEVICE_ID` (the device hash AdMob prints in logcat)
+  is compiled in only for builds that serve test units — a production build
+  carries an empty string.
 - Nothing's Glyph Developer Kit API key comes from `NOTHING_API_KEY` in
   `local.properties` (both variants; falls back to a dummy that only makes the
   GDK refuse registration). Nothing stopped requiring it from Android 16, so a

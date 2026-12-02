@@ -3,15 +3,13 @@
     <string name="onb_analytics_explanation">Optional Firebase usage analytics. Collection starts only after confirmation.</string>
     <string name="onb_analytics_details">Google Firebase Analytics receives automatic usage events, device and app details, an installation identifier and IP-derived approximate location to help understand app usage. No custom events are added. Collection starts only if you choose to enable analytics and continue. You can disable it in Settings. Advertising choices are separate.</string>
     <string name="onb_access_summary">Optional, on device only. Skip anything unnecessary.</string>
-    <string name="onb_inventory_status">No Android grant needed</string>
     <string name="onb_access_pending_save">Selected · Save to grant</string>
     <string name="onb_enable_analytics_continue">Enable analytics and continue</string>
     <string name="onb_without_analytics_continue">Continue without analytics</string>
     <string name="onb_inventory_title">Installed apps</string>
     <string name="onb_usage_title">Foreground app</string>
-    <string name="onb_notifications_title">Dismiss notifications</string>
+    <string name="onb_notifications_title">Do Not Disturb during games</string>
     <string name="onb_inventory_visibility">Limited to apps Android makes visible; no runtime permission to request.</string>
-    <string name="onb_android_granted">Android access: granted</string>
     <string name="onb_android_not_granted">Android access: not granted</string>
     <string name="onb_allow_open_settings">Allow &amp; open settings</string>
     <string name="onb_save_access_finish">Save selected access and finish</string>

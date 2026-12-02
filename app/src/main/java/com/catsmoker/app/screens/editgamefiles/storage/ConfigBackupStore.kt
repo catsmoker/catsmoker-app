@@ -2,6 +2,8 @@ package com.catsmoker.app.screens.editgamefiles.storage
 
 import android.content.Context
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -47,11 +49,16 @@ class ConfigBackupStore internal constructor(private val rootDir: File) {
      * @return the entry saved, or null when the bytes could not be written — a failed backup is
      *   reported to the caller and never silently treated as "no backup needed".
      */
-    fun save(packageName: String, saveFile: String, bytes: ByteArray): Entry? {
-        if (bytes.isEmpty()) return null
-        return try {
+    fun save(packageName: String, saveFile: String, bytes: ByteArray): Entry? = synchronized(saveLock) {
+        if (bytes.isEmpty()) return@synchronized null
+        try {
             val dir = File(rootDir, packageName)
-            if (!dir.exists() && !dir.mkdirs()) return null
+            if (!dir.isDirectory && !dir.mkdirs()) return@synchronized null
+            dir.listFiles()?.forEach { staged ->
+                if (staged.name.startsWith(STAGING_PREFIX) && staged.name.endsWith(".tmp")) {
+                    staged.delete()
+                }
+            }
             // The timestamp is both the name and the sort key, so "newest first" survives the
             // directory listing without a stat per file. Two saves in the same millisecond
             // would otherwise land on the same name and silently overwrite the first backup;
@@ -62,8 +69,17 @@ class ConfigBackupStore internal constructor(private val rootDir: File) {
                 timestamp += 1
                 file = File(dir, backupName(timestamp, saveFile))
             }
-            file.writeBytes(bytes)
-            prune(dir)
+            val staged = File.createTempFile(STAGING_PREFIX, ".tmp", dir)
+            try {
+                staged.outputStream().use { stream ->
+                    stream.write(bytes)
+                    stream.fd.sync()
+                }
+                Files.move(staged.toPath(), file.toPath(), ATOMIC_MOVE)
+            } finally {
+                staged.delete()
+            }
+            list(packageName).drop(MAX_PER_GAME).forEach { delete(it) }
             Entry(file, timestamp, bytes.size.toLong())
         } catch (_: Exception) {
             null
@@ -87,21 +103,13 @@ class ConfigBackupStore internal constructor(private val rootDir: File) {
 
     fun delete(entry: Entry): Boolean = runCatching { entry.file.delete() }.getOrDefault(false)
 
-    /**
-     * Keeps the newest [MAX_PER_GAME] backups per game. Without a cap, an unnoticed crash loop
-     * in the game plus an auto-apply would grow this directory forever; with one, the oldest
-     * state silently ages out, which is the lesser surprise and what both references chose.
-     */
-    private fun prune(dir: File) {
-        val files = dir.listFiles()?.filter { it.isFile } ?: return
-        if (files.size <= MAX_PER_GAME) return
-        files.sortedBy { it.name }.take(files.size - MAX_PER_GAME).forEach { it.delete() }
-    }
-
     private fun backupName(timestamp: Long, saveFile: String): String =
         "${timestamp}_${saveFile.replace('/', '_')}"
 
     private companion object {
+        // Store instances in this process share directories and may save at the same time.
+        private val saveLock = Any()
+        private const val STAGING_PREFIX = ".config-backup-"
         private const val MAX_PER_GAME = 10
     }
 }

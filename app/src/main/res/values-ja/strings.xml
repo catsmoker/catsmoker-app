@@ -1,8 +1,7 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- ========================================== -->
     <!--                 GENERAL                    -->
     <!-- ========================================== -->
-    <string name="app_name" translatable="false">CatSmoker</string>
     <string name="crosshair_desc">クロスヘア オーバーレイ</string>
     <!-- Reposition mode. Shown in the overlay's own banner, so these are read over a game frame. -->
     <string name="crosshair_move_hint">クロスヘアを希望の位置へドラッグしてください。</string>
@@ -54,16 +53,10 @@
     <!--              GAMING TOOLS SCREEN           -->
     <!-- ========================================== -->
     <string name="Gaming_tools_title">ゲーミングツール</string>
-    <string name="gt_subtitle">ゲームをより快適に</string>
     <string name="gt_section_your_library">ゲームライブラリ</string>
     <string name="gt_no_games_detected">ゲームが追加されていません — + をタップして追加</string>
     <string name="gt_section_gaming_mode">ゲーミングモード</string>
-    <string name="gt_section_performance">パフォーマンス</string>
-    <string name="gt_section_graphics">グラフィックスとディスプレイ</string>
-    <string name="gt_section_overlays">オーバーレイ</string>
     <string name="gt_section_bg_apps">バックグラウンドアプリ</string>
-    <string name="gt_section_focus_network">ネットワークと静音</string>
-    <string name="gt_section_memory">メモリとストレージ</string>
 
     <!-- ========================================== -->
     <!--                HERO GAMING CARD            -->
@@ -97,8 +90,6 @@
     <!-- ========================================== -->
     <!--          RESOLUTION CHANGER SCREEN         -->
     <!-- ========================================== -->
-    <string name="res_method_root" translatable="false">ROOT</string>
-    <string name="res_method_shizuku" translatable="false">SHIZUKU</string>
 
     <!-- ========================================== -->
     <!--             SPOOF DEVICE SCREEN            -->
@@ -115,7 +106,9 @@
     <string name="booster_running_title">ゲームブースター実行中</string>
     <!-- Booster notification: the body is the real progress, so there is no fixed slogan here -->
     <string name="booster_notification_preparing">アプリ一覧を読み込み中…</string>
-    <string name="booster_notification_progress">%1$d / %2$d アプリ</string>
+    <plurals name="booster_notification_progress">
+        <item quantity="other">全%2$d件中%1$d件のアプリを処理済み</item>
+    </plurals>
     <string name="booster_notification_compiling">%1$d/%2$d · %3$s をコンパイル中</string>
     <string name="booster_notification_stop">停止</string>
     <!-- App Booster card. Plain words: the user never has to know what "compile" or "AOT" mean. -->
@@ -126,7 +119,9 @@
     <string name="booster_status_preparing">アプリ一覧を取得中…</string>
     <string name="booster_status_compiling">%1$d / %2$d 処理中: %3$s</string>
     <string name="booster_status_done">完了: %1$d 改善, %2$d 既に最適, %3$d 失敗</string>
-    <string name="booster_status_cancelled">%1$d アプリ処理後に停止</string>
+    <plurals name="booster_status_cancelled">
+        <item quantity="other">%1$d件のアプリを処理した時点で停止しました。</item>
+    </plurals>
     <string name="booster_status_failed">コンパイルを停止しました: %1$s</string>
     <!-- Scheduled sweep. It runs while the app is closed, so the notification is the only surface
          a skipped run has — the reason is the engine's own refusal text, not a slogan. -->
@@ -143,12 +138,5 @@
     <string name="dash_gaming_tools_subtitle">オーバーレイ、ネットワーク、ロジック</string>
 
     <!-- Links -->
-    <string name="url_github" translatable="false">https://github.com/catsmoker/catsmoker-app</string>
-    <string name="url_legal" translatable="false">https://catsmoker.vercel.app/legal</string>
-    <string name="url_license" translatable="false">https://creativecommons.org/licenses/by-nc-sa/4.0/</string>
-    <string name="url_webpage" translatable="false">https://catsmoker.vercel.app/</string>
-    <string name="url_paypal" translatable="false">https://www.paypal.me/catsmoker</string>
-    <string name="url_discord" translatable="false">https://discord.gg/Wr9pXsNUeR</string>
-    <string name="url_telegram" translatable="false">https://t.me/CATSM0KER</string>
 
 </resources>

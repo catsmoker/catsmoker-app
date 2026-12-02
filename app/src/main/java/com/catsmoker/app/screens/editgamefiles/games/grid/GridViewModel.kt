@@ -181,6 +181,13 @@ class GridViewModel @Inject constructor(
         }
     }
 
+    /** Re-reads only the channel gates — the file is untouched — for returning from a grant screen. */
+    fun refreshAccess() {
+        _uiState.update {
+            it.copy(canUseShell = manager.canUseShell(), hasSafGrant = manager.hasSafGrant())
+        }
+    }
+
     /** Every key the file does not carry yet, spelled the way the UI's controls name them. */
     private fun missingKeys(read: GridPreferences.ReadResult): Set<String> = buildSet {
         if (read.screenWidth == null || read.screenHeight == null || read.fixedScreenHeight == null) {

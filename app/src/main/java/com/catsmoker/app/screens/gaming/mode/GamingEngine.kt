@@ -3,9 +3,9 @@ package com.catsmoker.app.screens.gaming.mode
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.GameSettingsStore
 
-import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
+import android.util.Log
+import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.media.AudioManager
@@ -14,7 +14,7 @@ import android.os.Process
 import android.os.UserHandle
 import android.provider.Settings
 import androidx.core.content.edit
-import com.catsmoker.app.features.gamingtools.engine.GamingNotificationListener
+import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.platform.device.DeviceCapabilities
 import com.catsmoker.app.platform.device.isVivoOrIqoo
 import com.catsmoker.app.platform.shell.ShellRunner
@@ -71,6 +71,7 @@ class GamingEngine(
 ) {
     private val _state = MutableStateFlow<GamingModeState>(GamingModeState.Idle)
     val state: StateFlow<GamingModeState> = _state.asStateFlow()
+    private var activeGamePackage: String? = null
 
     /**
      * What a previous, unfinished session left behind.
@@ -107,16 +108,6 @@ class GamingEngine(
 
     private val _report = MutableStateFlow(GamingModeReport())
     val report: StateFlow<GamingModeReport> = _report.asStateFlow()
-
-    /**
-     * Whether [GamingNotificationListener] should be cancelling notifications right now.
-     *
-     * Read by the listener (which the system binds in this same process whenever the user has
-     * granted notification access), set only by activation, deactivation and the boot-time
-     * restore of a persisted active mode — never by the listener itself.
-     */
-    private val _notificationSuppressionActive = MutableStateFlow(false)
-    val notificationSuppressionActive: StateFlow<Boolean> = _notificationSuppressionActive.asStateFlow()
 
     private val _isFixedPerformanceMode = MutableStateFlow(value = false)
     val isFixedPerformanceMode: StateFlow<Boolean> = _isFixedPerformanceMode.asStateFlow()
@@ -189,6 +180,21 @@ class GamingEngine(
 
 
     private val prefs = context.getSharedPreferences("gaming_engine_prefs", Context.MODE_PRIVATE)
+    private val dnd = GamingDoNotDisturb(context, prefs)
+    private val consentListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        if (!dnd.isAllowed()) {
+            scope.launch {
+                toggleMutex.withLock {
+                    if (!dnd.isAllowed() && _state.value == GamingModeState.Active) {
+                        val problem = restoreSessionDnd()
+                        val report = _report.value
+                        _report.value = if (problem == null) report.copy(dndEngaged = false)
+                            else report.copy(unavailable = (report.unavailable + problem).distinct())
+                    }
+                }
+            }
+        }
+    }
 
     private val appChanges = GamingAppChanges(prefs, shellRunner, ::hasInventoryConsent)
     private val compiler = ArtCompiler(context, shellRunner, prefs, scope, ::hasInventoryConsent)
@@ -212,10 +218,13 @@ class GamingEngine(
         compiler.logBooster(type, pkg, msg)
 
     init {
+        context.getSharedPreferences(GamingAccessConsent.PREFS, Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(consentListener)
         val sessionOpen = prefs.getBoolean("is_active", false)
         val hasSessionRecord =
             !prefs.getStringSet("affected_pkgs", emptySet()).isNullOrEmpty() ||
-                !prefs.getStringSet("appops_prior", emptySet()).isNullOrEmpty()
+                !prefs.getStringSet("appops_prior", emptySet()).isNullOrEmpty() ||
+                hasPendingPerGameSettings()
         // A record without the flag is still an open session (older builds deleted the flag before
         // verifying), so the power button must offer the revert for it too.
         _sessionOpen.value = sessionOpen || hasSessionRecord
@@ -242,11 +251,12 @@ class GamingEngine(
 
         refreshAnimationScales()
 
-        scope.launch { compiler.loadHistory() }
         modeObservation.observe {
+            val currentState = state.value
             GamingModeObservation.Snapshot(
-                state.value.javaClass.simpleName, this.sessionOpen.value,
-                recovery.value.isNeeded, report.value.unavailable.size
+                currentState.javaClass.simpleName, this.sessionOpen.value,
+                recovery.value.isNeeded, report.value.unavailable.size,
+                activeGamePackage.takeIf { currentState == GamingModeState.Active }
             )
         }
     }
@@ -257,43 +267,6 @@ class GamingEngine(
         return try {
             Settings.Global.getInt(context.contentResolver, Settings.Global.ALWAYS_FINISH_ACTIVITIES, 0)
         } catch (_: Exception) { 0 }
-    }
-
-    /**
-     * Whether the user has granted this app notification access, which is what decides the
-     * system will ever bind [GamingNotificationListener]. Reported as the difference between
-     * "armed" and "not applicable" in [GamingModeReport.notificationSuppression].
-     */
-    private fun isNotificationListenerEnabled(): Boolean =
-        com.catsmoker.app.application.privacy.GamingAccessConsent.allows(context,
-            com.catsmoker.app.application.privacy.GamingAccessConsent.NOTIFICATIONS) &&
-        androidx.core.app.NotificationManagerCompat
-            .getEnabledListenerPackages(context)
-            .contains(context.packageName)
-
-    /**
-     * Re-binds [GamingNotificationListener] with a disable/enable pulse on its component.
-     *
-     * Best-effort and silent by design: a refused toggle must not fail activation, and there
-     * is nothing to report either way — the arming read right after says whether the listener
-     * is granted, which is the only fact the report carries.
-     */
-    private suspend fun pulseNotificationListenerBinding() {
-        runCatching {
-            val component = ComponentName(context, GamingNotificationListener::class.java)
-            val pm = context.packageManager
-            pm.setComponentEnabledSetting(
-                component,
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            delay(100)
-            pm.setComponentEnabledSetting(
-                component,
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
-            )
-        }
     }
 
     private fun getGlobalString(key: String): String? {
@@ -400,7 +373,8 @@ class GamingEngine(
                 if (active) {
                     enableGamingMode(packageName)
                 } else if (_sessionOpen.value || _recovery.value.isNeeded) {
-                    if (sessionRebooted()) restoreAppsFromRecord() else disableGamingMode()
+                    if (sessionRebooted()) restoreAppsFromRecord(restorePersistentSettings = true)
+                    else disableGamingMode()
                 }
             }
         }
@@ -410,11 +384,8 @@ class GamingEngine(
      * Wakes the apps a previous session recorded as suspended and restores the background
      * app-ops it changed — without touching the settings snapshot.
      *
-     * Why this exists separately from the power button: after a reboot the settings levers are
-     * already back at stock, but the package manager keeps suspensions. Making the user run a
-     * full revert just to wake apps would re-write an old snapshot over settings the system has
-     * since changed. This action does only the app half, which is the part the device cannot fix
-     * by itself.
+     * The power button handles settings recovery separately, including per-game settings
+     * that can persist across a reboot.
      *
      * It restores the record, never a blind sweep: `pm unsuspend` on every suspend target could
      * wake apps this app never froze. An empty record reports a clean result without writing.
@@ -440,13 +411,19 @@ class GamingEngine(
     }
 
     /** Called only under [toggleMutex], after checking that the record no longer has a live owner. */
-    private suspend fun restoreAppsFromRecord(): GamingModeRestoreResult {
+    private suspend fun restoreAppsFromRecord(restorePersistentSettings: Boolean = false): GamingModeRestoreResult {
         val appOpsBefore = appChanges.recordedAppOpsPackages()
         val suspensions = appChanges.restoreSuspensions()
         val appOpsLeft = appChanges.restoreAppOps()
 
-        val settingsStillApplied = prefs.getBoolean("is_active", false) && !sessionRebooted()
-        val clean = suspensions.pending.isEmpty() && appOpsLeft.isEmpty() && !settingsStillApplied
+        val rebooted = sessionRebooted()
+        val dndProblem = if (rebooted) restoreSessionDnd() else null
+        val settingsProblems = if (rebooted && restorePersistentSettings) restoreSavedPerGameSettings() else emptyList()
+        val rebootProblems = listOfNotNull(dndProblem) + settingsProblems
+        val settingsStillApplied = (prefs.getBoolean("is_active", false) && !rebooted) || hasPendingPerGameSettings()
+        val clean = suspensions.pending.isEmpty() && appOpsLeft.isEmpty() &&
+            !settingsStillApplied && rebootProblems.isEmpty()
+        if (rebootProblems.isNotEmpty()) _report.value = GamingModeReport(unavailable = rebootProblems)
         if (clean) {
             prefs.edit {
                 putBoolean("is_active", false)
@@ -638,36 +615,12 @@ class GamingEngine(
             }
 
             _state.value = GamingModeState.Enabling(0.6f, context.getString(R.string.gt_eng_focus))
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            var dndEngaged = false
-            if (nm.isNotificationPolicyAccessGranted) {
-                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
-                // The filter change travels through ZenModeHelper and a config write, so reading it
-                // back on the next line often still returns the old value — that race is why DND
-                // "sometimes failed" while actually being applied. Poll briefly instead.
-                dndEngaged = awaitInterruptionFilter(nm)
-                if (!dndEngaged) unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_off)
-            } else {
-                unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_perm)
+            val dndResult = dnd.engage()
+            when (dndResult) {
+                GamingDoNotDisturb.Result.DENIED -> unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_perm)
+                GamingDoNotDisturb.Result.FAILED -> unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_off)
+                GamingDoNotDisturb.Result.SKIPPED, GamingDoNotDisturb.Result.ACTIVE -> Unit
             }
-
-            // Second layer beyond DND, from the reference's GamingNotificationListener: some
-            // OEM skins post their own alerts around the interruption filter, and cancelling
-            // the notification directly does not depend on the filter being honoured. Arming is
-            // all activation does — the listener (bound by the system only once the user has
-            // granted notification access) does the cancelling, including a purge of what is
-            // already on screen.
-            //
-            // OriginOS/Vivo coma fix, also from the reference: a listener the system let fall
-            // asleep does not wake on being armed, so arming fresh starts with a disable/enable
-            // pulse on our own component to re-bind it. An app can always toggle its own
-            // components — no permission involved — and a ROM that refuses the toggle still
-            // arms below; the pulse is best-effort, never a gate.
-            if (!_notificationSuppressionActive.value && isNotificationListenerEnabled()) {
-                pulseNotificationListenerBinding()
-            }
-            val notificationSuppression = isNotificationListenerEnabled()
-            _notificationSuppressionActive.value = notificationSuppression
 
             _state.value = GamingModeState.Enabling(0.9f, context.getString(R.string.gt_eng_hw))
             // Refresh lock via the shared RefreshRateController (F3): one writer for
@@ -706,7 +659,8 @@ class GamingEngine(
                 }
             }
 
-            prefs.edit().putBoolean("session_fixed_performance_requested", true).commit()
+            // Recovery must know about the request before the system setting changes.
+            prefs.edit(commit = true) { putBoolean("session_fixed_performance_requested", true) }
             val fixedPerfOk = shellRunner
                 .execSafeResult(*PrivilegeCommands.fixedPerformanceArgs(true))
                 .isSuccess
@@ -842,8 +796,13 @@ class GamingEngine(
             // belongs to interrupted sessions only.
             _recovery.value = GamingModeRecovery()
             _isFixedPerformanceMode.value = fixedPerfOk
+            // One property dump for both vendor questions: it is the measured fact the reason rows
+            // need, and activation is the only place that can afford the shell call.
+            val vendors = vendorStack()
             _report.value = GamingModeReport(
                 fixedPerformance = fixedPerfOk,
+                qualcommVendor = vendors?.qualcomm,
+                mediaTekVendor = vendors?.mediaTek,
                 gpuPerformanceMode = gpuPerfOk,
                 qtiGameFps = qtiFpsOk,
                 mediaTekGameMode = mtkOk,
@@ -860,7 +819,7 @@ class GamingEngine(
                 pointerSpeed = pointerSpeedApplied,
                 suspendedPackages = appResult.suspended.size,
                 suspendFailures = appResult.suspendFailures,
-                dndEngaged = dndEngaged,
+                dndEngaged = dndResult == GamingDoNotDisturb.Result.ACTIVE,
                 networkWhitelisted = networkWhitelisted,
                 discardActivities = discardOk,
                 processLimit = processLimitOk,
@@ -869,11 +828,9 @@ class GamingEngine(
                 // The scale the read-back confirmed, or null when the intervention landed
                 // without one (or did not land at all) — the row shows "raised" plus this.
                 gameInterventionDownscale = gameInterventionDownscale,
-                // false means "not granted", which the report renders as absent rather than
-                // refused — the user has simply not switched this layer on.
-                notificationSuppression = if (notificationSuppression) true else null,
                 unavailable = unavailable
             )
+            activeGamePackage = packageName
             _state.value = GamingModeState.Active
         } catch (e: CancellationException) {
             // A cancelled activation is not a refused one: nothing said no, the job simply
@@ -921,34 +878,22 @@ class GamingEngine(
         )
     }
 
-    /**
-     * Waits, briefly, for the notification interruption filter to actually reach INTERRUPTION_FILTER_NONE.
-     *
-     * `setInterruptionFilter` returns as soon as NotificationManagerService has the request; the zen
-     * state it changes is published a moment later. Reading `currentInterruptionFilter` on the very
-     * next line therefore reports the *previous* filter often enough to look intermittent, which is
-     * exactly how "DND sometimes fails" presented. Six 50 ms checks cover that gap without turning a
-     * genuinely refused filter into a long stall.
-     *
-     * @return whether the filter is INTERRUPTION_FILTER_NONE now. A false here is a real failure, not a race.
-     */
-    private suspend fun awaitInterruptionFilter(
-        nm: NotificationManager,
-        attempts: Int = 6
-    ): Boolean {
-        repeat(attempts) {
-            if (runCatching { nm.currentInterruptionFilter }.getOrNull() == NotificationManager.INTERRUPTION_FILTER_NONE) return true
-            delay(50.milliseconds)
+    private suspend fun restoreSessionDnd(): GamingModeNotice? {
+        val snapshot = readLastSnapshot()
+        val before = snapshot?.originalInterruptionFilter
+        if (!dnd.restore(before)) {
+            return GamingModeNotice.Res(
+                R.string.gt_eng_restore_refused, listOf(context.getString(R.string.gt_gm_label_dnd))
+            )
         }
-        return runCatching { nm.currentInterruptionFilter }.getOrNull() == NotificationManager.INTERRUPTION_FILTER_NONE
+        if (before != null) {
+            prefs.edit { putString("last_snapshot", snapshot.copy(originalInterruptionFilter = null).toJson()) }
+        }
+        return null
     }
 
     private suspend fun disableGamingMode() {
         _state.value = GamingModeState.Disabling
-        // First, before any lever is reverted: the moment suppression stops, notifications
-        // arrive normally again, and a device busy reporting its own restoration would have
-        // its reports eaten by the layer this mode switched on.
-        _notificationSuppressionActive.value = false
         // Anything gathered here survives into the report even when a later step throws, so a
         // half-finished revert still says what it did not get to.
         val revertProblems = mutableListOf<GamingModeNotice>()
@@ -957,6 +902,7 @@ class GamingEngine(
         var remainingSuspended: Set<String> = emptySet()
         var verificationAvailable = false
         try {
+            restoreSessionDnd()?.let { revertProblems += it }
             val suspensions = appChanges.restoreSuspensions()
             remainingSuspended = suspensions.pending
             verificationAvailable = suspensions.verified
@@ -978,8 +924,6 @@ class GamingEngine(
                     revertProblems += GamingModeNotice.Raw("Fixed performance restoration was refused")
                 }
             }
-            // Do Not Disturb is restored inside revertFromSnapshot, from the filter that was recorded
-            // before activation — not to INTERRUPTION_FILTER_ALL, which would cancel a DND the user set.
             revertProblems += revertFromSnapshot()
             val thermalRefusal = if (!recoverThermalOverrideIfNeeded()) {
                 GamingModeNotice.Res(R.string.gt_eng_thermal)
@@ -1098,14 +1042,32 @@ class GamingEngine(
             }
             execute(PrivilegeCommands.KILL_ALL)
         } catch (_: Exception) {}
-        // The kills are asynchronous; give the kernel a moment to reclaim before measuring again.
-        delay(500.milliseconds)
-        val availAfter = readAvailableMemoryBytes()
+        // The kills are asynchronous AND the freed pages start coming back as the stopped apps
+        // relaunch, so one reading 500 ms later reports a peak the user never keeps (CS-058).
+        // Sample across a settle window and report the LAST reading: that is the gain still
+        // standing when the sweep is over, which is what "freed" can honestly mean.
+        var availAfter: Long? = null
+        val samplesMb = mutableListOf<Long>()
+        repeat(RAM_SETTLE_SAMPLES) { index ->
+            delay(if (index == 0) 400.milliseconds else RAM_SETTLE_STEP)
+            readAvailableMemoryBytes()?.let {
+                availAfter = it
+                availBefore?.let { before -> samplesMb.add((it - before) / (1024L * 1024L)) }
+            }
+        }
         val freedMb = if (availBefore != null && availAfter != null) {
             ((availAfter - availBefore) / (1024L * 1024L)).coerceAtLeast(0L)
         } else {
             null
         }
+        // The figure is the last sample, so record the whole series: a reader can then tell a
+        // genuine settle apart from a peak that decayed back (the CS-058/CS-075 question) without
+        // trusting the single number the UI shows.
+        Log.d(
+            TAG,
+            "RAM reclaim: freed=${freedMb}MB stopped=$stoppedCount/$attempted " +
+                "series=${samplesMb.joinToString(",")}"
+        )
         return RamBoostResult(freedMb = freedMb, stoppedCount = stoppedCount, attemptedCount = attempted)
     }
 
@@ -1431,18 +1393,21 @@ class GamingEngine(
         // activation touches netpolicy, so deactivation can tell "we engaged it" from "they did".
         val restrictedBefore = runCatching { backgroundDataRestrictor.isEngaged() }.getOrDefault(false)
 
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val currentVol = audioManager.getStreamVolume(AudioManager.STREAM_RING)
-        // The Do Not Disturb filter the user had. Read before activation forces
-        // INTERRUPTION_FILTER_NONE, so a priority-only DND they set themselves comes back intact.
-        val originalFilter = runCatching {
-            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-                .currentInterruptionFilter
-        }.getOrNull()
-        
+        val displayOverridesOwned = !GamingEnvironment.hasExternalDisplay(context)
+        val currentVol = if (packageName != null) {
+            context.getSystemService(AudioManager::class.java)?.getStreamVolume(AudioManager.STREAM_RING)
+                ?.takeIf { it > 0 }
+        } else null
         val cr = context.contentResolver
-        val origBrightnessMode = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC)
-        val origRotation = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 1)
+        val captureDisplaySettings = packageName != null && displayOverridesOwned && Settings.System.canWrite(context)
+        val origBrightnessMode = if (captureDisplaySettings) {
+            Settings.System.getString(cr, Settings.System.SCREEN_BRIGHTNESS_MODE)?.toIntOrNull()
+                ?.takeIf { it != Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL }
+        } else null
+        val origRotation = if (captureDisplaySettings) {
+            Settings.System.getString(cr, Settings.System.ACCELEROMETER_ROTATION)?.toIntOrNull()
+                ?.takeIf { it != 0 }
+        } else null
 
         var uid: Int? = null
         var uidWhitelistedBefore = false
@@ -1510,7 +1475,7 @@ class GamingEngine(
 
         val snapshot = GamingOptimizationSnapshot(
             preparationPolicyVersion = 1,
-            displayOverridesOwned = !GamingEnvironment.hasExternalDisplay(context),
+            displayOverridesOwned = displayOverridesOwned,
             previousGameMode = packageName?.takeIf { deviceCapabilities.supportsGameInterventions }?.let {
                 val answer = shellRunner.execSafeResult("cmd", "game", "list-modes", it)
                 GameCommandParser.parseModes(answer.stdout)?.current
@@ -1537,7 +1502,6 @@ class GamingEngine(
             alwaysFinishActivities = alwaysFinish,
             activityManagerConstants = amConstants,
             backgroundDataRestrictedBefore = restrictedBefore,
-            originalInterruptionFilter = originalFilter,
             gameOverlay = gameOverlay,
             vendorGpuMode = vendorGpuMode,
             vendorGfxLowQuality = vendorGfxLowQuality,
@@ -1614,15 +1578,19 @@ class GamingEngine(
                 ?: return false
 
             // Apply volume override (mute ringtone)
-            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            try { audioManager.setStreamVolume(AudioManager.STREAM_RING, 0, 0) } catch (_: Exception) {}
+            if (snapshot?.originalRingtoneVolume != null) {
+                setRingVolumeVerified(0)
+            }
 
             // Apply Settings overrides if possible
-            if (Settings.System.canWrite(context) && snapshot?.displayOverridesOwned != false &&
+            if (snapshot != null && Settings.System.canWrite(context) && snapshot.displayOverridesOwned != false &&
                 !GamingEnvironment.hasExternalDisplay(context)) {
-                val cr = context.contentResolver
-                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
-                Settings.System.putInt(cr, Settings.System.ACCELEROMETER_ROTATION, 0)
+                if (snapshot.originalBrightnessMode != null) {
+                    setSystemIntVerified(Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                }
+                if (snapshot.originalRotation != null) {
+                    setSystemIntVerified(Settings.System.ACCELEROMETER_ROTATION, 0)
+                }
             }
 
             execute("cmd netpolicy add restrict-background-whitelist $uid")
@@ -1732,35 +1700,13 @@ class GamingEngine(
      * Restores everything the snapshot recorded, reporting what refused to go back.
      *
      * @return problems for the deactivation report as notices resolved by the card at
-     *   composition (see [GamingModeNotice]); empty when everything landed. A missing or
-     *   unparsable snapshot answers empty rather than accusing the device — there is no record
-     *   to restore from, so there is nothing to verify against.
+     *   composition (see [GamingModeNotice]); empty when everything landed or no snapshot exists.
      */
     private suspend fun revertFromSnapshot(): List<GamingModeNotice> {
         val json = prefs.getString("last_snapshot", null) ?: return emptyList()
-        val snapshot = GamingOptimizationSnapshot.fromJson(json) ?: return emptyList()
-        val problems = mutableListOf<GamingModeNotice>()
-        
-        // Restore volume
-        snapshot.originalRingtoneVolume?.let { vol ->
-            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            try { audioManager.setStreamVolume(AudioManager.STREAM_RING, vol, 0) } catch (_: Exception) {}
-        }
-
-        // Restore the Do Not Disturb filter the user actually had, which may itself have been a DND.
-        snapshot.originalInterruptionFilter?.let { filter ->
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (nm.isNotificationPolicyAccessGranted) {
-                runCatching { nm.setInterruptionFilter(filter) }
-            }
-        }
-
-        // Restore Settings
-        if (Settings.System.canWrite(context) && snapshot.displayOverridesOwned != false) {
-            val cr = context.contentResolver
-            snapshot.originalBrightnessMode?.let { Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, it) }
-            snapshot.originalRotation?.let { Settings.System.putInt(cr, Settings.System.ACCELEROMETER_ROTATION, it) }
-        }
+        val snapshot = GamingOptimizationSnapshot.fromJson(json)
+            ?: return listOf(GamingModeNotice.Res(R.string.gt_eng_revert_fail, listOf("last_snapshot")))
+        val problems = restoreSavedPerGameSettings(snapshot).toMutableList()
 
         if (snapshot.displayOverridesOwned != false) {
             restoreSetting("system", "min_refresh_rate", snapshot.minRefreshRate)?.let { problems += it }
@@ -1845,7 +1791,7 @@ class GamingEngine(
         if (snapshot.preparationPolicyVersion == null) restoreProp(DEBUG_VENDOR_QTI_GAME_FPS, snapshot.debugVendorQtiGameFps)
         // MediaTek game-mode nodes, back to the snapshot values. Only nodes the snapshot
         // recorded are touched — an empty map means there was never anything to restore.
-        restoreMediaTekGameNodes(snapshot.mediatekGameNodes)
+        restoreMediaTekGameNodes(snapshot.mediatekGameNodes.orEmpty())
         // Spectrum first: restoring the profile can make the kernel re-derive its own governor.
         restoreSpectrumProfile(snapshot.spectrumProfileProperty, snapshot.spectrumProfile)
         // Then the recorded governor. This has to precede the Snapdragon prior map: a policy's
@@ -1874,6 +1820,61 @@ class GamingEngine(
         // The caller clears this only after every owned restoration step is clean.
         // A refused setting must retain the original value for the next recovery attempt.
         return problems
+    }
+
+    private fun restoreSavedPerGameSettings(): List<GamingModeNotice> {
+        val json = prefs.getString("last_snapshot", null) ?: return emptyList()
+        val snapshot = GamingOptimizationSnapshot.fromJson(json)
+            ?: return listOf(GamingModeNotice.Res(R.string.gt_eng_revert_fail, listOf("last_snapshot")))
+        return restoreSavedPerGameSettings(snapshot)
+    }
+
+    private fun hasPendingPerGameSettings(): Boolean =
+        prefs.getString("last_snapshot", null)?.let { json ->
+            // An unreadable record cannot establish that recovery is finished.
+            GamingOptimizationSnapshot.fromJson(json)?.hasPerGameSettingsToRestore != false
+        } == true
+
+    private fun restoreSavedPerGameSettings(snapshot: GamingOptimizationSnapshot): List<GamingModeNotice> {
+        if (!snapshot.hasPerGameSettingsToRestore) return emptyList()
+        val pending = snapshot.restorePerGameSettings(
+            restoreVolume = ::setRingVolumeVerified,
+            restoreBrightnessMode = { setSystemIntVerified(Settings.System.SCREEN_BRIGHTNESS_MODE, it) },
+            restoreRotation = { setSystemIntVerified(Settings.System.ACCELEROMETER_ROTATION, it) }
+        )
+        val unrestored = listOfNotNull(
+            "STREAM_RING".takeIf { pending.originalRingtoneVolume != null },
+            Settings.System.SCREEN_BRIGHTNESS_MODE.takeIf { pending.originalBrightnessMode != null },
+            Settings.System.ACCELEROMETER_ROTATION.takeIf { pending.originalRotation != null }
+        ).map { key -> GamingModeNotice.Res(R.string.gt_eng_restore_refused, listOf(key)) }
+        if (pending != snapshot && !prefs.edit().putString("last_snapshot", pending.toJson()).commit()) {
+            return unrestored + GamingModeNotice.Res(R.string.gt_eng_revert_fail, listOf("last_snapshot"))
+        }
+        return unrestored
+    }
+
+    private fun setRingVolumeVerified(value: Int): Boolean = try {
+        val audio = context.getSystemService(AudioManager::class.java)
+        if (audio != null && audio.getStreamVolume(AudioManager.STREAM_RING) != value) {
+            audio.setStreamVolume(AudioManager.STREAM_RING, value, 0)
+        }
+        audio?.getStreamVolume(AudioManager.STREAM_RING) == value
+    } catch (_: SecurityException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+
+    private fun setSystemIntVerified(key: String, value: Int): Boolean = try {
+        val cr = context.contentResolver
+        if (Settings.System.getString(cr, key)?.toIntOrNull() != value && Settings.System.canWrite(context)) {
+            Settings.System.putInt(cr, key, value)
+        }
+        Settings.System.getString(cr, key)?.toIntOrNull() == value
+    } catch (_: SecurityException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        false
     }
 
     private suspend fun restoreGlobalSetting(key: String, original: String?) {
@@ -1976,20 +1977,28 @@ class GamingEngine(
      *   property read back at [peakHz].
      */
     private suspend fun applyQtiGameFpsHint(peakHz: Int): Boolean? {
-        if (!isQualcommDevice()) return null
+        if (vendorStack()?.qualcomm != true) return null
         return setPropVerified(DEBUG_VENDOR_QTI_GAME_FPS, peakHz.toString())
     }
 
     /**
-     * Whether the device's own property dump names a Qualcomm vendor property. The reference's
-     * `isQualcomm()` matched `ro.hardware` against a prefix table (qcom, kalama, taro, …); the
-     * dump itself is the measured fact — every Qualcomm device carries `ro.vendor.qti.*`
-     * properties because its whole vendor stack defines them — and it cannot go stale the way a
-     * chipset-name list does.
+     * What the device's own property dump says its vendor stack is.
+     *
+     * One dump answers both questions, because the only consumer is the report's reason lines: a
+     * missing vendor-only control has to name the right cause, and "only on X devices" is a lie on
+     * an X device whose ROM ships without the control (see [GamingModeReport.qualcommVendor]).
+     * The dump is the measured fact — every Qualcomm device carries `ro.vendor.qti.*` properties
+     * and every MediaTek one carries `ro.vendor.mediatek.*` plus an `mt…` hardware name — so no
+     * curated chipset list can go stale. The reference's `isQualcomm()` matched `ro.hardware`
+     * against a prefix table instead; this is the same idea, read from the device itself.
+     *
+     * @return null when the dump could not be read, which keeps every caller's generic wording
+     *   rather than guessing a vendor.
      */
-    private suspend fun isQualcommDevice(): Boolean {
+    private suspend fun vendorStack(): VendorStack? {
         val dump = shellRunner.execSafeResult("getprop")
-        return dump.isSuccess && dump.stdout.contains("[ro.vendor.qti.")
+        if (!dump.isSuccess) return null
+        return detectVendorStack(dump.stdout)
     }
 
     /** The just-written snapshot, or null when none was recorded or it no longer parses. */
@@ -2916,6 +2925,8 @@ class GamingEngine(
      */
     private suspend fun reconcilePersistedSession() {
         try {
+            val dndProblem = restoreSessionDnd()
+            if (dndProblem != null) _report.value = GamingModeReport(unavailable = listOf(dndProblem))
             val recorded = appChanges.recordedSuspensions()
             val appOps = appChanges.recordedAppOpsPackages()
             val suspensionStates = if (recorded.isEmpty()) emptyMap() else appChanges.querySuspensionStates()
@@ -2942,7 +2953,7 @@ class GamingEngine(
                 verified = verdict.verified
             )
 
-            if (!verdict.keepSession) {
+            if (!verdict.keepSession && dndProblem == null && !hasPendingPerGameSettings()) {
                 prefs.edit {
                     putBoolean("is_active", false)
                     remove("affected_pkgs")
@@ -2960,7 +2971,7 @@ class GamingEngine(
             }
 
             if (verdict.rebootedSinceStart) {
-                // The reboot already reset the settings levers; only the app record can survive.
+                // The app record and persistent per-game settings can survive a reboot.
                 prefs.edit { putBoolean("fixed_perf_manual", false) }
                 _isFixedPerformanceMode.value = false
             }
@@ -3007,6 +3018,15 @@ class GamingEngine(
 
     private companion object {
         val WHITESPACE = Regex("\\s+")
+
+        /** Logcat tag for the readings the RAM sweep records. */
+        const val TAG = "GamingEngine"
+
+        /** Readings taken after a RAM sweep; the last one is reported as the sustained gain. */
+        const val RAM_SETTLE_SAMPLES = 8
+
+        /** ~200 ms apart, so the whole settle window stays under two seconds. */
+        val RAM_SETTLE_STEP = 200.milliseconds
 
         /** A bounded wait for a root compile request; a hung compiler must not stall the UI. */
 

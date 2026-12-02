@@ -1,5 +1,6 @@
 package com.catsmoker.app.screens.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -16,8 +17,15 @@ import java.net.URL
 import java.security.MessageDigest
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -173,53 +181,87 @@ object SelfUpdater {
     }
 
     /**
-     * Downloads the APK to external files dir, reporting 0..1 progress.
+     * Downloads the APK to a private cache file, reporting 0..1 progress.
      * Returns the file, or null when no URL was available. Throws on I/O
      * failure, insufficient storage, or cancellation (callers surface those).
      */
     suspend fun downloadUpdate(
-        context: Context,
+        cacheDir: File,
         url: String?,
+        expectedSize: Long?,
         onProgress: (Float) -> Unit
     ): File? {
         if (url == null) return null
-        return withContext(Dispatchers.IO) {
-            val destination = File(context.getExternalFilesDir(null), "update.apk")
-            val u = URL(url)
-            val conn = (u.openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15000
-                readTimeout = 30000
-            }
-            try {
-                conn.connect()
-                val fileLength = conn.contentLength.takeIf { it > 0 }?.toLong()
-                if (fileLength != null) {
-                    val free = destination.parentFile?.usableSpace ?: Long.MAX_VALUE
-                    if (free < fileLength + DOWNLOAD_HEADROOM_BYTES) {
-                        throw java.io.IOException("insufficient storage")
+        val call = apkDownloadClient.newCall(Request.Builder().url(url).build())
+        return suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { call.cancel() }
+            CoroutineScope(continuation.context).launch(Dispatchers.IO) {
+                val directory = File(cacheDir, UPDATE_CACHE_DIR)
+                var destination: File? = null
+                try {
+                    if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
+                        throw java.io.IOException("update cache unavailable")
                     }
-                }
-                u.openStream().use { input ->
-                    FileOutputStream(destination).use { output ->
-                        val data = ByteArray(8192)
-                        var total = 0L
-                        var count: Int
-                        while (input.read(data).also { count = it } != -1) {
-                            ensureActive()
-                            total += count
-                            if (fileLength != null && fileLength > 0) {
-                                onProgress(total.toFloat() / fileLength)
-                            }
-                            output.write(data, 0, count)
+                    val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(2)
+                    directory.listFiles().orEmpty().filter {
+                        it.isFile && it.name.startsWith("update-") && it.lastModified() < cutoff
+                    }.forEach { it.delete() }
+                    val downloaded = call.execute().use { response ->
+                        if (response.code != HttpURLConnection.HTTP_OK) throw java.io.IOException("HTTP ${response.code}")
+                        val body = response.body ?: throw java.io.IOException("missing APK response body")
+                        val contentLength = body.contentLength().takeIf { it >= 0 }
+                        if (expectedSize != null && contentLength != null && contentLength != expectedSize) {
+                            throw java.io.IOException("APK size does not match the release")
                         }
+                        val fileLength = expectedSize ?: contentLength
+                        if (fileLength != null && fileLength > directory.usableSpace - DOWNLOAD_HEADROOM_BYTES) {
+                            throw java.io.IOException("insufficient storage")
+                        }
+                        val file = File.createTempFile("update-", ".apk", directory)
+                        destination = file
+                        val input = body.byteStream()
+                        val bytesWritten = FileOutputStream(file).use { output ->
+                            val data = ByteArray(8192)
+                            var total = 0L
+                            var count: Int
+                            while (input.read(data).also { count = it } != -1) {
+                                ensureActive()
+                                total += count
+                                if (fileLength != null && total > fileLength) {
+                                    throw java.io.IOException("APK size does not match the release")
+                                }
+                                output.write(data, 0, count)
+                                if (fileLength != null && fileLength > 0) {
+                                    onProgress(total.toFloat() / fileLength)
+                                }
+                            }
+                            total
+                        }
+                        ensureActive()
+                        if (bytesWritten == 0L || (fileLength != null && bytesWritten != fileLength)) {
+                            throw java.io.IOException("incomplete APK download")
+                        }
+                        file
                     }
+                    continuation.resume(downloaded) { _, file, _ -> file.delete() }
+                    destination = null
+                } catch (e: Exception) {
+                    destination?.delete()
+                    destination = null
+                    continuation.resumeWithException(e)
+                } finally {
+                    destination?.delete()
                 }
-                destination
-            } finally {
-                conn.disconnect()
             }
         }
     }
+
+    private val apkDownloadClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    internal const val UPDATE_CACHE_DIR = "update_apk"
 
     /** SHA-256 hex of a file, or null when it cannot be read. */
     fun sha256HexOf(file: File): String? = try {
@@ -247,7 +289,6 @@ object SelfUpdater {
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 PackageManager.GET_SIGNING_CERTIFICATES
             } else {
-                @Suppress("DEPRECATION")
                 PackageManager.GET_SIGNATURES
             }
             val archive = pm.getPackageArchiveInfo(file.absolutePath, flags)
@@ -257,7 +298,6 @@ object SelfUpdater {
             val installedPackage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
             } else {
-                @Suppress("DEPRECATION")
                 pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
             }
 
@@ -280,12 +320,11 @@ object SelfUpdater {
             }
             return signatures?.toSet() ?: emptySet()
         } else {
-            @Suppress("DEPRECATION")
             return packageInfo.signatures?.toSet() ?: emptySet()
         }
     }
 
-    fun installUpdate(context: Context, file: File) {
+    fun installUpdate(context: Context, file: File): Boolean {
         if (!context.packageManager.canRequestPackageInstalls()) {
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -294,7 +333,7 @@ object SelfUpdater {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(settingsIntent)
-            return
+            return false
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -302,7 +341,46 @@ object SelfUpdater {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(intent)
+        // The intent flag alone did not produce a live grant: the installer was denied at
+        // provider acquisition ("not exported from UID") and failed staging with a parse
+        // error on API 34, so the update never reached the confirmation dialog. An explicit
+        // grant is recorded independently of how the intent is delivered and survives the
+        // installer handing the URI to its own staging activity. Visibility for that lookup
+        // comes from the APK-install <queries> intent in the manifest.
+        context.packageManager
+            .queryInstalledInstallerPackages(intent)
+            .forEach { packageName ->
+                context.grantUriPermission(
+                    packageName,
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+        return try {
+            context.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
+    }
+
+    /**
+     * Package names of installed activities that can accept an APK VIEW intent.
+     *
+     * Visibility hides other packages on API 30+; the APK-install `<queries>` intent in the
+     * manifest is what makes the system installer resolvable here. An empty list only means
+     * nothing resolved, so the caller still attempts the delivery that carries the intent flag.
+     */
+    private fun PackageManager.queryInstalledInstallerPackages(apkIntent: Intent): List<String> {
+        val matches = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            queryIntentActivities(
+                apkIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong()),
+            )
+        } else {
+            queryIntentActivities(apkIntent, PackageManager.MATCH_ALL)
+        }
+        return matches.map { it.activityInfo.packageName }
     }
 
     private suspend fun fetchReleases(): JSONArray = withContext(Dispatchers.IO) {

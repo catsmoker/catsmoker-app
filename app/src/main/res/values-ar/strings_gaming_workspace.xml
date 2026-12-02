@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">الملف الشخصي</string>
+    <string name="gt_tab_display">الشاشة</string>
+    <string name="gt_tab_speed">السرعة</string>
+    <string name="gt_tab_overlays">التراكبات</string>
+    <string name="gt_tab_network">الشبكة</string>
+    <string name="gt_tab_cleanup">التنظيف</string>
+    <string name="gt_workspace_apply">تطبيق الملف الشخصي المحفوظ</string>
+    <string name="gt_automation_status_awaiting">بانتظار التأكيد من الإشعارات</string>
+    <string name="gt_automation_status_game_unavailable">اللعبة غير متاحة في قائمة ألعابك</string>
+    <string name="gt_automation_last_delivery">آخر إرسال: %1$s</string>
+    <string name="gt_automation_details">عرض تفاصيل التنفيذ</string>
+    <string name="gt_automation_copied_template">تم نسخ القالب. أدخل مفتاحك بشكل منفصل.</string>
+    <string name="gt_automation_copy_adb">نسخ أمر التطبيق عبر ADB</string>
+    <string name="gt_automation_copy_intent">نسخ حقول البث</string>
+    <string name="gt_automation_backend_unverified">تم اكتشاف Shizuku بمعرّف UID %1$d؛ هذا الاتصال لا يدعم الكتابة</string>
+    <string name="gt_view_commands">عرض الأوامر</string>
+    <string name="gt_copy_commands">نسخ</string>
+    <string name="gt_command_readback">إعادة القراءة للتحقق</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">لا توجد طريقة تطبيق مؤكدة</string>
+    <string name="gt_command_result">%1$s · %2$s · رمز الخروج %3$d</string>
+    <string name="gt_resolution_command_detail">طريقة التطبيق المفضّلة: %1$s. يلزم إذن لتجاوز إعدادات الشاشة. يضبط CatSmoker الحجم قبل الكثافة ثم يعيد قراءة القيمتين للتحقق. تزيل إعادة الضبط التجاوزات ولا تستعيد القيم المخصصة السابقة. تُحظر التغييرات عند توصيل شاشة خارجية.</string>
+    <string name="gt_cpu_policies">سياسات تردد المعالج</string>
+    <string name="gt_cpu_policies_subtitle">عرض حدود النواة ومنظّمات التردد</string>
+    <string name="gt_cpu_readonly">للقراءة فقط · معرّف التطبيق UID · sysfs في Linux. قد يختلف التردد المُبلّغ عنه عن تردد العتاد الفعلي.</string>
+    <string name="gt_cpu_refresh">تحديث سياسات المعالج</string>
+    <string name="gt_cpu_loading">جارٍ قراءة سياسات المعالج…</string>
+    <string name="gt_cpu_no_policies">لا توجد أدلّة سياسات معالج قابلة للقراءة على هذا الجهاز.</string>
+    <string name="gt_cpu_unreadable">غير متاح</string>
+    <string name="gt_cpu_driver_governor">برنامج التشغيل: %1$s · منظّم التردد: %2$s</string>
+    <string name="gt_cpu_cpus">وحدات المعالجة المرتبطة: %1$s · المتأثرة: %2$s</string>
+    <string name="gt_cpu_limits">حدود ضبط التردد: %1$s – %2$s · التردد المُبلّغ: %3$s</string>
+    <string name="gt_cpu_hardware_limits">حدود العتاد: %1$s – %2$s</string>
+    <string name="gt_cpu_frequency_table">جدول الترددات: %1$s</string>
+    <string name="gt_cpu_governors">منظّمات التردد المتاحة: %1$s</string>
+    <string name="gt_search_title">البحث عن أداة</string>
+    <string name="gt_search_placeholder">الاسم أو الوظيفة</string>
+    <string name="gt_search_no_match">لا توجد أداة مطابقة.</string>
+    <string name="gt_search_desc">البحث عن أداة باسمها</string>
+</resources>

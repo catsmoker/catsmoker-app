@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.SystemClock
+import androidx.core.content.edit
 import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.screens.gaming.GameLibrarySelection
 import com.catsmoker.app.screens.gaming.GameSettingsStore
@@ -58,7 +59,7 @@ class GameAutomation @Inject constructor(
     private val _delivery = MutableStateFlow(AutomationStatus.afterProcessStart(prefs.getString("last_delivery", null)))
     val delivery = _delivery.asStateFlow()
 
-    @Suppress("DEPRECATION") // Bundle.get checks the actual type, including optional extras.
+    // Bundle.get checks the actual type, including optional extras.
     fun parse(intent: Intent): AutomationProtocol.Request? = runCatching {
         if (intent.action != AutomationProtocol.ACTION || intent.data != null ||
             intent.clipData != null || intent.selector != null || intent.type != null) return null
@@ -176,7 +177,7 @@ class GameAutomation @Inject constructor(
         val result = AutomationStatus.withRequest(response(code), request)
         val lastDelivery = JSONObject(result).apply { durationMs?.let { put("durationMs", it) } }.toString()
         _delivery.value = lastDelivery
-        prefs.edit().putString("last_delivery", lastDelivery).apply()
+        prefs.edit { putString("last_delivery", lastDelivery) }
         return lastDelivery
     }
 
@@ -280,7 +281,7 @@ class GameAutomation @Inject constructor(
                         "physical_display_resolution", "game_file_deployment")))
                 }.toString().also {
                     _status.value = it
-                    prefs.edit().putString("last", it).apply()
+                    prefs.edit { putString("last", it) }
                 }
             }
         } catch (cancelled: CancellationException) {
@@ -355,7 +356,7 @@ class GameAutomation @Inject constructor(
         }
         return json.toString().also {
             _status.value = it
-            prefs.edit().putString("last", it).apply()
+            prefs.edit { putString("last", it) }
         }
     }
 
@@ -385,7 +386,7 @@ class GameAutomation @Inject constructor(
     fun record(code: String, request: AutomationProtocol.Request? = null): String =
         (request?.let { AutomationStatus.withRequest(response(code), it) } ?: response(code)).also {
             _status.value = it
-            prefs.edit().putString("last", it).apply()
+            prefs.edit { putString("last", it) }
         }
 
     companion object {

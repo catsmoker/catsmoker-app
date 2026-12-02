@@ -20,6 +20,13 @@ object PubgUploadPlan {
     /** Header every real `UserCustom.ini` carries. */
     const val USER_CUSTOM_HEADER = "[UserCustom DeviceProfile]"
 
+    // The largest checked-in save is under 8 KiB and the largest INI under 5 KiB.
+    // Leave room for later game versions without accepting arbitrary document sizes.
+    internal fun uploadLimit(format: GameUploadFormat): Int = when (format) {
+        GameUploadFormat.GVAS_SAVE -> 2 * 1024 * 1024
+        GameUploadFormat.USER_CUSTOM_INI -> 256 * 1024
+    }
+
     fun saveDir(packageName: String): String =
         "/Android/data/$packageName/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/SaveGames/"
 

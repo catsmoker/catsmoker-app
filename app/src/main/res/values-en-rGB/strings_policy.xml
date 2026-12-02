@@ -4,7 +4,7 @@
     <string name="policy_access_intro">Choose separately. Selections are pending until you save selected access, or explicitly allow an individual use below. They do not grant Android permissions. You can deselect all and finish. Access is used locally, not sent to our server. Review or withdraw choices in Settings → Permissions.</string>
     <string name="policy_inventory">Discover installed apps visible to CatSmoker for the game library, app selection, optimisation, background restrictions and cleaner checks.</string>
     <string name="policy_usage">Observe which app is in the foreground while session detection or Silent Hunter is on. Session detection activates Gaming Mode for your games. Silent Hunter force-stops the previous app, including non-game apps, which may interrupt work or messages. Stop either feature from its notification.</string>
-    <string name="policy_notifications">Dismiss existing and new notifications from other apps while Gaming Mode suppression is on. This is not just silencing: dismissed notifications cannot be restored by CatSmoker and important messages may be missed. Message bodies are not read by this feature. Turning suppression off allows future notifications.</string>
+    <string name="policy_notifications">Use Android’s Do Not Disturb during Gaming Mode. This requires separate Android access and may silence calls and alarms. CatSmoker does not read or dismiss other apps’ notifications. Gaming Mode releases its Do Not Disturb change when it ends.</string>
     <string name="policy_save_choices">Save choices</string>
     <string name="policy_decline">Decline all</string>
     <string name="policy_review_access">Review or withdraw app discovery, foreground monitoring and notification-dismissal choices.</string>

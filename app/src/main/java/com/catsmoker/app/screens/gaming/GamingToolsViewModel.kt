@@ -19,6 +19,9 @@ import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.format.formatBytes
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
+import com.catsmoker.app.platform.permissions.AccessStatus
+import com.catsmoker.app.platform.permissions.AppPermission
+import com.catsmoker.app.platform.permissions.PermissionManager
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.apps.AutoForceStopService
@@ -73,6 +76,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -90,6 +95,7 @@ class GamingToolsViewModel @Inject constructor(
     private val gameAutomation: com.catsmoker.app.screens.gaming.automation.GameAutomation,
     private val gameSessionManager: GameSessionManager,
     private val shellRunner: ShellRunner,
+    private val permissions: PermissionManager,
     private val gameDeveloperOptions: GameDeveloperOptions,
     private val angleDriverOptions: AngleDriverOptions,
     private val audioBoostController: AudioBoostController,
@@ -169,7 +175,8 @@ class GamingToolsViewModel @Inject constructor(
         val dnsPingMs: Map<String, Int?>? = null,
         /** True while the provider ping round is running. */
         val isMeasuringDnsPing: Boolean = false,
-        val isDndEnabled: Boolean = false,
+        val isDndEnabled: Boolean? = null,
+        val isChangingDnd: Boolean = false,
         val isBoostingRam: Boolean = false,
         /** Last RAM-boost outcome, exactly as measured. null before the first run. */
         val ramResult: String? = null,
@@ -211,6 +218,10 @@ class GamingToolsViewModel @Inject constructor(
         /** The user's own clean patterns (regex text matched against the whole path). */
         val cleanerCleanPatterns: Set<String> = emptySet(),
         val isAutoForceStopActive: Boolean = false,
+        /** The "Usage access" appop the auto force-stop watcher reads foreground apps through. */
+        val usageAccess: AccessStatus = AccessStatus.VERIFYING,
+        /** Whether the automation receiver is exempt from battery optimisation. */
+        val batteryExempt: Boolean = false,
         /** Whether the auto game session monitor is armed (service running). */
         val isGameSessionActive: Boolean = false,
         /** Package holding an auto-started session right now, or null when none. */
@@ -251,6 +262,7 @@ class GamingToolsViewModel @Inject constructor(
         val resolutionSource: String = "",
         /** The `wm size` / `wm density` override in force, or null when the panel runs natively. */
         val activeOverride: DisplayMetricsProvider.Snapshot? = null,
+        val resolutionStateVerified: Boolean = false,
         val resolutionOptions: List<ResolutionOption> = emptyList(),
         val selectedResolutionId: String? = null,
         val widthInput: String = "",
@@ -333,6 +345,7 @@ class GamingToolsViewModel @Inject constructor(
     val gameDevOptions = gameDeveloperOptions.state
 
     private val appPrefs by lazy { context.getSharedPreferences("AppPrefs", Context.MODE_PRIVATE) }
+    private val focusMode by lazy { com.catsmoker.app.screens.gaming.mode.StandaloneFocusMode(context, appPrefs) }
 
     /** Target held while the confirmation dialog is up, so the dialog cannot alter what gets applied. */
     private var pendingResApply: DisplayMetricsProvider.Snapshot? = null
@@ -386,6 +399,7 @@ class GamingToolsViewModel @Inject constructor(
 
     private var scanJob: Job? = null
     private var cleanJob: Job? = null
+    private var resolutionRefreshJob: Job? = null
     private val accessPrefs = context.getSharedPreferences(
         com.catsmoker.app.application.privacy.GamingAccessConsent.PREFS, Context.MODE_PRIVATE
     )
@@ -443,8 +457,43 @@ class GamingToolsViewModel @Inject constructor(
         }
         ContextCompat.registerReceiver(context, serviceStateReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
+        // Privilege state is collected, never sampled once: the channels publish every probe
+        // (foreground return, Shizuku binder death, sync tap) and this screen follows.
         viewModelScope.launch {
-            checkRootStatus()
+            permissions.root.collect { status ->
+                _uiState.update { it.copy(isRooted = status.isGranted) }
+            }
+        }
+        viewModelScope.launch {
+            permissions.shizuku.collect { access ->
+                _uiState.update {
+                    it.copy(
+                        isShizukuActive = access.canExecute,
+                        authorizedShizukuUid = access.uid
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            combine(
+                permissions.root,
+                permissions.shizuku,
+                permissions.android.map { it[AppPermission.WRITE_SECURE_SETTINGS] }
+            ) { root, shizuku, secureSettings ->
+                root.isGranted || shizuku.canExecute || secureSettings.isGranted
+            }.distinctUntilChanged().collect { canWrite ->
+                _uiState.update { it.copy(canWriteGlobalSettings = canWrite) }
+            }
+        }
+        viewModelScope.launch {
+            permissions.android.map { it[AppPermission.USAGE] }.distinctUntilChanged()
+                .collect { status -> _uiState.update { it.copy(usageAccess = status) } }
+        }
+        viewModelScope.launch {
+            permissions.android.map { it[AppPermission.BATTERY_EXEMPTION] }.distinctUntilChanged()
+                .collect { status ->
+                    _uiState.update { it.copy(batteryExempt = status == AccessStatus.GRANTED) }
+                }
         }
         syncState()
         // The keep list's labels, so a persisted pick resolves to its app name on first render
@@ -546,29 +595,14 @@ class GamingToolsViewModel @Inject constructor(
 
     // ---- Privilege / Shizuku ----
 
-    private fun checkRootStatus() {
-        val rooted = try { shellRunner.isRootAvailable() } catch (_: Exception) { false }
-        _uiState.update {
-            it.copy(isRooted = rooted, canWriteGlobalSettings = gamingEngine.canWriteAnimationScales())
-        }
-    }
-
+    /**
+     * The sync action and the first composition both ask for a fresh probe; the collected
+     * flows above publish the answer. `wm size` needs a privileged channel, so a channel
+     * appearing can turn a metrics-only reading into the panel's real native resolution.
+     */
     fun refreshPrivilegeState() {
-        viewModelScope.launch {
-            checkRootStatus()
-            shellRunner.refreshShizukuPermission()
-            val shizukuUid = withContext(Dispatchers.IO) { shellRunner.authorizedShizukuUid() }
-            _uiState.update {
-                it.copy(
-                    isShizukuActive = shizukuUid == 0 || shizukuUid == 2000,
-                    authorizedShizukuUid = shizukuUid,
-                    canWriteGlobalSettings = gamingEngine.canWriteAnimationScales()
-                )
-            }
-            // `wm size` needs a privileged channel, so a channel appearing can turn a metrics-only
-            // reading into the panel's real native resolution.
-            refreshResolutionState()
-        }
+        permissions.refreshPrivileges()
+        refreshResolutionState()
     }
 
     // Recent picks influence the next visit, never re-order this visit after a tap.
@@ -745,8 +779,7 @@ class GamingToolsViewModel @Inject constructor(
     // ---- Tool Actions ----
 
     fun syncState() {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        val dndEnabled = nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+        val dndEnabled = focusMode.active()
         _uiState.update {
             it.copy(
                 isOverlayRunning = PerformanceOverlayService.isRunning,
@@ -979,10 +1012,22 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     fun toggleDnd(enable: Boolean): Boolean {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        if (enable && !nm.isNotificationPolicyAccessGranted) return false
-        nm.setInterruptionFilter(if (enable) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY else android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
-        _uiState.update { it.copy(isDndEnabled = enable) }
+        if (!focusMode.hasAccess()) return false
+        if (_uiState.value.isChangingDnd) return true
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+            (isGamingSessionOpen.value || gamingState.value is GamingModeState.Enabling)
+        ) return true
+        _uiState.update { it.copy(isChangingDnd = true) }
+        viewModelScope.launch {
+            try {
+                if (!withContext(Dispatchers.IO) { focusMode.setEnabled(enable) }) {
+                    _toasts.tryEmit(context.getString(R.string.gt_focus_change_unconfirmed))
+                }
+            } finally {
+                val active = focusMode.active()
+                _uiState.update { it.copy(isDndEnabled = active, isChangingDnd = false) }
+            }
+        }
         return true
     }
 
@@ -1023,10 +1068,17 @@ class GamingToolsViewModel @Inject constructor(
                     when {
                         !report.scannedAnything -> context.getString(R.string.gt_vm_scan_denied)
                         report.results.isEmpty() -> context.getString(R.string.gt_vm_scan_empty)
-                        // Empty files and folders are found items that free no bytes; leading with
-                        // the size would report them as nothing at all.
-                        report.totalBytes == 0L -> context.getString(R.string.gt_vm_scan_empty_items, report.totalItems)
-                        else -> context.getString(R.string.gt_vm_scan_found, formatBytes(report.totalBytes), report.totalItems)
+                        else -> {
+                            val count = report.totalItems
+                            // Empty items still count even though they free no bytes.
+                            if (report.totalBytes == 0L) {
+                                context.resources.getQuantityString(R.plurals.gt_vm_scan_empty_items, count, count)
+                            } else {
+                                context.resources.getQuantityString(
+                                    R.plurals.gt_vm_scan_found, count, formatBytes(report.totalBytes), count
+                                )
+                            }
+                        }
                     }
                 )
             } catch (e: Exception) {
@@ -1777,12 +1829,6 @@ class GamingToolsViewModel @Inject constructor(
         val target: DisplayMetricsProvider.Snapshot?
     )
 
-    /** What `wm size` and `wm density` report right now. */
-    private data class WmState(
-        val physical: DisplayMetricsProvider.Snapshot?,
-        val override: DisplayMetricsProvider.Snapshot?
-    )
-
     fun onResWidthChange(v: String) = updateResInputs(width = v)
     fun onResHeightChange(v: String) = updateResInputs(height = v)
     fun onResDpiChange(v: String) = updateResInputs(dpi = v)
@@ -1844,7 +1890,9 @@ class GamingToolsViewModel @Inject constructor(
      * numbers is published so the screen can attribute them.
      */
     private fun refreshResolutionState() {
-        viewModelScope.launch {
+        if (_uiState.value.isApplyingResolution) return
+        resolutionRefreshJob?.cancel()
+        resolutionRefreshJob = viewModelScope.launch {
             val metrics = displayMetrics.current()
             val wm = readWmState()
 
@@ -1860,11 +1908,12 @@ class GamingToolsViewModel @Inject constructor(
                 state.copy(
                     nativeResolution = native,
                     resolutionSource = when {
-                        wm?.physical != null -> DisplayMetricsProvider.Source.SHELL_WM.plainLabel
+                        wm != null -> DisplayMetricsProvider.Source.SHELL_WM.plainLabel
                         native != null -> metrics.source.plainLabel
                         else -> DisplayMetricsProvider.Source.UNAVAILABLE.plainLabel
                     },
                     activeOverride = override,
+                    resolutionStateVerified = wm != null,
                     resolutionOptions = options,
                     selectedResolutionId = state.selectedResolutionId
                         ?: options.firstOrNull { it.target?.isSameSizeAndDensity(applied) == true }?.id,
@@ -2010,20 +2059,14 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     fun resetResolutionChanges() {
-        viewModelScope.launch {
-            if (!requirePrivilegeForResolution()) return@launch
-            _uiState.update { it.copy(isApplyingResolution = true) }
-            // Each reset is its own command so a failure names the one that failed; `wm` prints
-            // nothing on success, which makes the exit code the only usable signal.
+        runResolutionChange {
             val (sizeArgs, densityArgs) = DisplayOverrideCommands.reset
             val size = runDisplayWrite(sizeArgs)
             val density = runDisplayWrite(densityArgs)
-            _uiState.update { it.copy(isApplyingResolution = false) }
 
             if (!size.isSuccess) logRes(context.getString(R.string.gt_vm_res_size_fail, failureDetail(size)))
             if (!density.isSuccess) logRes(context.getString(R.string.gt_vm_res_density_fail, failureDetail(density)))
 
-            refreshResolutionState()
             val after = readWmState()
             when {
                 after == null ->
@@ -2031,16 +2074,18 @@ class GamingToolsViewModel @Inject constructor(
                         logRes(context.getString(R.string.gt_vm_res_reset_unconfirmed))
                     }
                 after.override == null ->
-                    logRes(context.getString(R.string.gt_vm_res_reset_done, after.physical?.label ?: context.getString(R.string.gt_vm_res_reset_native)))
+                    logRes(context.getString(R.string.gt_vm_res_reset_done, after.physical.label))
                 else -> logRes(context.getString(R.string.gt_vm_res_still, after.override.label))
             }
         }
     }
 
     private fun executeResolution(target: DisplayMetricsProvider.Snapshot) {
-        viewModelScope.launch {
-            if (!requirePrivilegeForResolution()) return@launch
-            _uiState.update { it.copy(isApplyingResolution = true) }
+        runResolutionChange {
+            val before = readWmState() ?: run {
+                logRes(context.getString(R.string.gt_res_state_unverified))
+                return@runResolutionChange
+            }
             // Size before density: the density that suits a size is only meaningful once it is set.
             val (sizeArgs, densityArgs) = DisplayOverrideCommands.apply(target)
             val size = runDisplayWrite(sizeArgs)
@@ -2049,18 +2094,27 @@ class GamingToolsViewModel @Inject constructor(
             } else {
                 null
             }
-            _uiState.update { it.copy(isApplyingResolution = false) }
 
             if (!size.isSuccess) {
                 logRes(context.getString(R.string.gt_vm_res_size_only_fail, failureDetail(size)))
-                refreshResolutionState()
-                return@launch
+                return@runResolutionChange
             }
             if (density != null && !density.isSuccess) {
-                logRes(context.getString(R.string.gt_vm_res_density_partial, failureDetail(density)))
+                // A size without its density is the half-applied display this feature exists to
+                // avoid: the screen is rescaled but the UI stays at the old sharpness. Put the
+                // previous pair back and say the change did not happen, instead of leaving the
+                // device in a state the user never asked for.
+                val restored = restoreResolution(before)
+                logRes(
+                    context.getString(
+                        if (restored) R.string.gt_vm_res_density_rolled_back
+                        else R.string.gt_vm_res_density_partial,
+                        failureDetail(density)
+                    )
+                )
+                return@runResolutionChange
             }
 
-            refreshResolutionState()
             // `wm` exits 0 without checking the value took, so the read-back is what decides.
             val after = readWmState()
             val applied = after?.override ?: after?.physical
@@ -2072,8 +2126,37 @@ class GamingToolsViewModel @Inject constructor(
         }
     }
 
+    private fun runResolutionChange(change: suspend () -> Unit) {
+        viewModelScope.launch {
+            if (_uiState.value.isApplyingResolution) return@launch
+            resolutionRefreshJob?.cancel()
+            _uiState.update {
+                it.copy(isApplyingResolution = true, activeOverride = null, resolutionStateVerified = false)
+            }
+            try {
+                if (requirePrivilegeForResolution()) change()
+            } finally {
+                _uiState.update { it.copy(isApplyingResolution = false) }
+                refreshResolutionState()
+            }
+        }
+    }
+
+    /**
+     * Undoes a size write that could not be paired with its density.
+     *
+     * @return true only when the previous pair is confirmed by a read-back, so the caller never
+     *   claims a rollback it did not achieve.
+     */
+    private suspend fun restoreResolution(before: DisplayOverrideCommands.Readback): Boolean {
+        before.restoreCommands.forEach { runDisplayWrite(it) }
+        return readWmState() == before
+    }
+
     private suspend fun runDisplayWrite(args: List<String>): ShellRunner.ExecResult {
-        val result = shellRunner.execSafeResult(*args.toTypedArray())
+        // Privileged-only: `cmd window` is unreachable from the app UID, so the fallback would
+        // turn this write into a silent no-op the caller cannot distinguish from success.
+        val result = shellRunner.execPrivilegedOnly(*args.toTypedArray())
         val backend = result.backend?.let {
             context.getString(R.string.gt_command_backend_uid, it.transport.name, it.uid)
         } ?: context.getString(R.string.gt_command_backend_unavailable)
@@ -2095,46 +2178,16 @@ class GamingToolsViewModel @Inject constructor(
         return privileged
     }
 
-    /**
-     * Parses `wm size` and `wm density`.
-     *
-     * @return both readings, or null when there is no privileged channel or neither command
-     *   produced a parseable line — never a guessed value.
-     */
-    private suspend fun readWmState(): WmState? = withContext(Dispatchers.IO) {
+    /** Missing either reading leaves the current override state unverified. */
+    private suspend fun readWmState(): DisplayOverrideCommands.Readback? = withContext(Dispatchers.IO) {
         if (!shellRunner.hasPrivilege()) return@withContext null
         val (sizeArgs, densityArgs) = DisplayOverrideCommands.readback
-        val sizeOut = shellRunner.execSafeResult(*sizeArgs.toTypedArray()).takeIf { it.isSuccess }?.stdout.orEmpty()
-        val densityOut = shellRunner.execSafeResult(*densityArgs.toTypedArray()).takeIf { it.isSuccess }?.stdout.orEmpty()
-        if (sizeOut.isBlank() && densityOut.isBlank()) return@withContext null
-
-        val physicalSize = PHYSICAL_SIZE.find(sizeOut)
-        val overrideSize = OVERRIDE_SIZE.find(sizeOut)
-        val physicalDensity = PHYSICAL_DENSITY.find(densityOut)?.groupValues?.get(1)?.toIntOrNull()
-        val overrideDensity = OVERRIDE_DENSITY.find(densityOut)?.groupValues?.get(1)?.toIntOrNull()
-
-        fun snapshot(
-            match: MatchResult?,
-            dpi: Int?,
-            fallbackDpi: Int?
-        ): DisplayMetricsProvider.Snapshot? {
-            val width = match?.groupValues?.get(1)?.toIntOrNull() ?: return null
-            val height = match.groupValues[2].toIntOrNull() ?: return null
-            // `wm density` reports no override when only the size was changed, so the physical
-            // density is the density actually in effect then.
-            val density = dpi ?: fallbackDpi ?: return null
-            return DisplayMetricsProvider.Snapshot(
-                width, height, density, DisplayMetricsProvider.Source.SHELL_WM
-            )
-        }
-
-        val physical = snapshot(physicalSize, physicalDensity, null)
-        val override = if (overrideSize != null || overrideDensity != null) {
-            snapshot(overrideSize ?: physicalSize, overrideDensity, physicalDensity)
-        } else {
-            null
-        }
-        if (physical == null && override == null) null else WmState(physical, override)
+        // Privileged-only, for the same reason as the write: a degraded app-UID `wm` call fails
+        // and would be read here as "the phone would not confirm it", blaming the device for a
+        // transport the caller never had.
+        val sizeOut = shellRunner.execPrivilegedOnly(*sizeArgs.toTypedArray()).takeIf { it.isSuccess }?.stdout.orEmpty()
+        val densityOut = shellRunner.execPrivilegedOnly(*densityArgs.toTypedArray()).takeIf { it.isSuccess }?.stdout.orEmpty()
+        DisplayOverrideCommands.parseReadback(sizeOut, densityOut)
     }
 
     private fun failureDetail(result: ShellRunner.ExecResult): String =
@@ -2158,11 +2211,6 @@ class GamingToolsViewModel @Inject constructor(
 
         /** Rendering further above native than this is refused outright, not just warned about. */
         const val MAX_SUPERSAMPLE_FACTOR = 2
-
-        val PHYSICAL_SIZE = Regex("Physical size:\\s*(\\d+)x(\\d+)")
-        val OVERRIDE_SIZE = Regex("Override size:\\s*(\\d+)x(\\d+)")
-        val PHYSICAL_DENSITY = Regex("Physical density:\\s*(\\d+)")
-        val OVERRIDE_DENSITY = Regex("Override density:\\s*(\\d+)")
     }
 }
 

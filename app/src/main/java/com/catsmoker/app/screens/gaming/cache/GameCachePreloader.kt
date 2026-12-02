@@ -8,6 +8,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
+import androidx.core.content.edit
 import com.catsmoker.app.screens.gaming.GameSettingsStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -156,6 +157,6 @@ class GameCachePreloader @Inject constructor(
 
     private fun publish(value: JSONObject): String = value.toString().also {
         _status.value = it
-        prefs.edit().putString("last", it).apply()
+        prefs.edit { putString("last", it) }
     }
 }

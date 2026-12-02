@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -119,8 +120,14 @@ fun CleaningContent(
         )
         !report.scannedAnything -> stringResource(R.string.gt_cleaner_unreadable)
         report.results.isEmpty() -> stringResource(R.string.gt_cleaner_looked_empty)
-        report.totalBytes == 0L -> stringResource(R.string.gt_cleaner_empty_only, report.totalItems)
-        else -> stringResource(R.string.gt_cleaner_can_free, formatBytes(report.totalBytes), report.totalItems)
+        else -> {
+            val count = report.totalItems
+            if (report.totalBytes == 0L) {
+                pluralStringResource(R.plurals.gt_cleaner_empty_only, count, count)
+            } else {
+                pluralStringResource(R.plurals.gt_cleaner_can_free, count, formatBytes(report.totalBytes), count)
+            }
+        }
     }
     val statusColor = when {
         report == null -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -504,7 +511,7 @@ internal fun CleanResultRow(result: CleaningFeature.CleanResult) {
         // A size of zero after real deletions means everything removed was empty, which is a
         // different fact from having freed nothing measurable.
         result.freedBytes == 0L && result.unmeasuredItems == 0 ->
-            stringResource(R.string.gt_cleaner_result_empty, result.deletedItems)
+            pluralStringResource(R.plurals.gt_cleaner_result_empty, result.deletedItems, result.deletedItems)
         result.unmeasuredItems > 0 ->
             stringResource(R.string.gt_cleaner_result_at_least, formatBytes(result.freedBytes))
         else -> stringResource(R.string.gt_cleaner_result_freed, formatBytes(result.freedBytes))
@@ -512,21 +519,21 @@ internal fun CleanResultRow(result: CleaningFeature.CleanResult) {
     // Every count that is not zero gets said out loud. An item that was listed and then not removed
     // has to be accounted for somewhere, or the headline overstates what happened.
     val details = buildList {
-        if (!result.removedNothing) add(Pair(R.string.gt_cleaner_detail_deleted, result.deletedItems))
+        if (!result.removedNothing) add(Pair(R.plurals.gt_cleaner_detail_deleted, result.deletedItems))
         if (result.unmeasuredItems > 0) {
-            add(Pair(R.string.gt_cleaner_detail_unmeasured, result.unmeasuredItems))
+            add(Pair(R.plurals.gt_cleaner_detail_unmeasured, result.unmeasuredItems))
         }
         if (result.failedItems > 0) {
             add(
                 Pair(
-                    if (result.privileged) R.string.gt_cleaner_detail_failed_priv
-                    else R.string.gt_cleaner_detail_failed_nopriv,
+                    if (result.privileged) R.plurals.gt_cleaner_detail_failed_priv
+                    else R.plurals.gt_cleaner_detail_failed_nopriv,
                     result.failedItems
                 )
             )
         }
-        if (result.alreadyGoneItems > 0) add(Pair(R.string.gt_cleaner_detail_gone, result.alreadyGoneItems))
-        if (result.protectedSkips > 0) add(Pair(R.string.gt_cleaner_detail_protected, result.protectedSkips))
+        if (result.alreadyGoneItems > 0) add(Pair(R.plurals.gt_cleaner_detail_gone, result.alreadyGoneItems))
+        if (result.protectedSkips > 0) add(Pair(R.plurals.gt_cleaner_detail_protected, result.protectedSkips))
     }
     Column(
         modifier = Modifier
@@ -547,7 +554,7 @@ internal fun CleanResultRow(result: CleaningFeature.CleanResult) {
             Text(headline, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = accent)
         }
         details.forEach { (res, count) ->
-            Text("• " + stringResource(res, count), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), lineHeight = 15.sp)
+            Text("• " + pluralStringResource(res, count, count), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), lineHeight = 15.sp)
         }
         if (result.trimmedInternalCaches) {
             Text("• " + stringResource(R.string.gt_cleaner_detail_trim), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), lineHeight = 15.sp)

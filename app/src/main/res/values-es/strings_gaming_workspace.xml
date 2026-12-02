@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Perfil</string>
+    <string name="gt_tab_display">Pantalla</string>
+    <string name="gt_tab_speed">Velocidad</string>
+    <string name="gt_tab_overlays">Superposiciones</string>
+    <string name="gt_tab_network">Red</string>
+    <string name="gt_tab_cleanup">Limpieza</string>
+    <string name="gt_workspace_apply">Aplicar perfil guardado</string>
+    <string name="gt_automation_status_awaiting">Esperando confirmación en las notificaciones</string>
+    <string name="gt_automation_status_game_unavailable">Juego no disponible en Tus juegos</string>
+    <string name="gt_automation_last_delivery">Último envío: %1$s</string>
+    <string name="gt_automation_details">Ver detalles de ejecución</string>
+    <string name="gt_automation_copied_template">Plantilla copiada. Introduce tu clave por separado.</string>
+    <string name="gt_automation_copy_adb">Copiar comando ADB de aplicación</string>
+    <string name="gt_automation_copy_intent">Copiar campos de la difusión</string>
+    <string name="gt_automation_backend_unverified">Se detectó el UID %1$d de Shizuku; esta conexión no admite escritura</string>
+    <string name="gt_view_commands">Ver comandos</string>
+    <string name="gt_copy_commands">Copiar</string>
+    <string name="gt_command_readback">Lectura de comprobación</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Ningún método confirmado</string>
+    <string name="gt_command_result">%1$s · %2$s · salida %3$d</string>
+    <string name="gt_resolution_command_detail">Método preferido: %1$s. Requiere permiso para cambiar los valores de pantalla. CatSmoker ajusta el tamaño antes que la densidad y luego comprueba ambos. Al restablecer se eliminan los valores forzados; no se recuperan valores personalizados anteriores. Los cambios se bloquean si hay una pantalla externa conectada.</string>
+    <string name="gt_cpu_policies">Políticas de frecuencia de CPU</string>
+    <string name="gt_cpu_policies_subtitle">Consulta los límites y reguladores del kernel</string>
+    <string name="gt_cpu_readonly">Solo lectura · UID de la app · sysfs de Linux. La frecuencia indicada puede diferir del reloj de hardware.</string>
+    <string name="gt_cpu_refresh">Actualizar políticas de CPU</string>
+    <string name="gt_cpu_loading">Leyendo políticas de CPU…</string>
+    <string name="gt_cpu_no_policies">No hay directorios de políticas de CPU legibles en este dispositivo.</string>
+    <string name="gt_cpu_unreadable">No disponible</string>
+    <string name="gt_cpu_driver_governor">Controlador: %1$s · Regulador: %2$s</string>
+    <string name="gt_cpu_cpus">CPU relacionadas: %1$s · CPU afectadas: %2$s</string>
+    <string name="gt_cpu_limits">Límites de escalado: %1$s – %2$s · Frecuencia indicada: %3$s</string>
+    <string name="gt_cpu_hardware_limits">Límites de hardware: %1$s – %2$s</string>
+    <string name="gt_cpu_frequency_table">Tabla de frecuencias: %1$s</string>
+    <string name="gt_cpu_governors">Reguladores disponibles: %1$s</string>
+    <string name="gt_search_title">Buscar una herramienta</string>
+    <string name="gt_search_placeholder">Nombre o función</string>
+    <string name="gt_search_no_match">Ninguna herramienta coincide con la búsqueda.</string>
+    <string name="gt_search_desc">Buscar una herramienta por nombre</string>
+</resources>

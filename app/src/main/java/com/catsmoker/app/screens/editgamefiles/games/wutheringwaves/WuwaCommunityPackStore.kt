@@ -4,6 +4,8 @@ import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,7 +25,14 @@ import java.util.UUID
  * needs. These are the user's own imports — nothing here is bundled or shipped with the app,
  * and the pack's README travels with it verbatim, disclaimer and all.
  */
-class WuwaCommunityPackStore(private val storeFile: File) {
+class WuwaCommunityPackStore internal constructor(
+    private val storeFile: File,
+    private val publish: (staged: File, target: File) -> Unit
+) {
+
+    constructor(storeFile: File) : this(storeFile, { staged, target ->
+        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+    })
 
     constructor(context: Context) : this(File(context.filesDir, FILE_NAME))
 
@@ -84,16 +93,18 @@ class WuwaCommunityPackStore(private val storeFile: File) {
     }
 
     private fun File.writeAtomicLocked(text: String) {
-        val tmp = File(parentFile, "$name.tmp-${System.nanoTime()}")
+        val tmp = File.createTempFile("$name.", ".tmp", absoluteFile.parentFile)
         try {
-            tmp.writeText(text)
-            if (!tmp.renameTo(this)) {
-                if (exists() && !delete()) throw IllegalStateException("Cannot replace $path")
-                tmp.copyTo(this, overwrite = true)
-                tmp.delete()
+            tmp.outputStream().use { stream ->
+                stream.writer(Charsets.UTF_8).use { writer ->
+                    writer.write(text)
+                    writer.flush()
+                    stream.fd.sync()
+                }
             }
+            publish(tmp, this)
         } finally {
-            if (tmp.exists()) tmp.delete()
+            tmp.delete()
         }
     }
 

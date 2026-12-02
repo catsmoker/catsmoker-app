@@ -1,5 +1,8 @@
 package com.catsmoker.app.screens.editgamefiles
 
+import com.catsmoker.app.platform.io.InputTooLargeException
+import com.catsmoker.app.platform.io.readBoundedBytes
+
 import com.catsmoker.app.R
 
 import android.content.Context
@@ -53,7 +56,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import rikka.shizuku.Shizuku
 
 @HiltViewModel
 class EditGameFilesViewModel @Inject constructor(
@@ -61,7 +63,7 @@ class EditGameFilesViewModel @Inject constructor(
     private val shellRunner: ShellRunner,
     private val hsrGameManager: HsrGameManager,
     private val savedState: SavedStateHandle,
-) : ViewModel(), Shizuku.OnRequestPermissionResultListener {
+) : ViewModel() {
 
     data class ScopedDocument(val game: GameType, val fileIndex: Int, val uri: Uri)
 
@@ -210,22 +212,9 @@ class EditGameFilesViewModel @Inject constructor(
             }
         }
         probeInstallStates()
-        Shizuku.addRequestPermissionResultListener(this)
     }
 
     private fun savedGame(name: String): GameType? = GameType.entries.firstOrNull { it.name == name }
-
-    override fun onCleared() {
-        Shizuku.removeRequestPermissionResultListener(this)
-    }
-
-    override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
-        if (grantResult == PackageManager.PERMISSION_GRANTED) {
-            checkAndStartShizukuAction()
-        } else {
-            showSnackbar(context.getString(R.string.gf_shizuku_denied))
-        }
-    }
 
     private fun initializeGameConfigs() {
         populateGameConfigs(gameConfigs)
@@ -497,7 +486,7 @@ class EditGameFilesViewModel @Inject constructor(
             // even when the values were still the old ones, and cleared the chips as if the
             // request had landed.
             val outcome = pullSaveOutcome(config)
-            if (outcome is PullOutcome.NoChannel && Shizuku.pingBinder()) {
+            if (outcome is PullOutcome.NoChannel && shellRunner.isShizukuRunning()) {
                 shellRunner.markShizukuServiceUnreachable()
             }
             val readBack = (outcome as? PullOutcome.Ok)?.bytes?.let { PubgSavePatcher.read(it) }
@@ -622,7 +611,7 @@ class EditGameFilesViewModel @Inject constructor(
             PullOutcome.NoChannel -> {
                 withContext(Dispatchers.Main) {
                     showSnackbar(
-                        if (Shizuku.pingBinder()) context.getString(R.string.gf_shizuku_channel_unavailable)
+                        if (shellRunner.isShizukuRunning()) context.getString(R.string.gf_shizuku_channel_unavailable)
                         else context.getString(R.string.gf_no_privileged_channel)
                     )
                 }
@@ -633,7 +622,7 @@ class EditGameFilesViewModel @Inject constructor(
         // never through a helper-lifecycle state; mirror that by dropping the stale proxy when
         // a read came back channel-less while the binder still pings, so the next attempt
         // starts from a fresh bind rather than a cached dead one.
-        if (outcome is PullOutcome.NoChannel && Shizuku.pingBinder()) shellRunner.markShizukuServiceUnreachable()
+        if (outcome is PullOutcome.NoChannel && shellRunner.isShizukuRunning()) shellRunner.markShizukuServiceUnreachable()
         return bytes
     }
 
@@ -743,7 +732,7 @@ class EditGameFilesViewModel @Inject constructor(
      * unavailable.
      */
     private fun performRootAction(rootAction: () -> Unit, fallbackAction: () -> Unit) {
-        if (!shellRunner.isRootAvailable(force = true)) {
+        if (!shellRunner.isRootAvailable()) {
             showSnackbar(context.getString(R.string.gf_root_fallback))
             fallbackAction()
             return
@@ -752,13 +741,12 @@ class EditGameFilesViewModel @Inject constructor(
     }
 
     private fun resetViaShizuku(rootSelected: Boolean = false) {
-        val config = gameConfigs[_uiState.value.selectedGame] ?: return
+        val game = _uiState.value.selectedGame
+        val config = gameConfigs[game] ?: return
         val path = config.resetFilePath ?: return
-        if (!rootSelected && !Shizuku.pingBinder()) {
-            showSnackbar(context.getString(R.string.gf_shizuku_not_running))
-            return
-        }
         launchIoWithLoading(BusyArea.RESET) {
+            if (!rootSelected && !ensureShizukuAccess()) return@launchIoWithLoading false
+            if (_uiState.value.selectedGame != game) return@launchIoWithLoading false
             // Existence probe first: rm -f succeeds on a file that is not there, so the old
             // exit-code-only report announced "deleted" for a file that never existed. The
             // empty read answers "not there" and gets its own message — "nothing to reset",
@@ -768,7 +756,7 @@ class EditGameFilesViewModel @Inject constructor(
             val message = when {
                 existing == null ->
                     if (rootSelected) context.getString(R.string.gf_existing_unreadable)
-                    else if (Shizuku.pingBinder()) context.getString(R.string.gf_shizuku_channel_unavailable_short)
+                    else if (shellRunner.isShizukuRunning()) context.getString(R.string.gf_shizuku_channel_unavailable_short)
                     else context.getString(R.string.gf_no_privileged_channel)
                 existing.isEmpty() -> context.getString(R.string.gf_not_there_nothing, config.resetFileLabel)
                 else -> {
@@ -927,16 +915,11 @@ class EditGameFilesViewModel @Inject constructor(
     }
 
     private fun restoreViaShizuku(entry: ConfigBackupStore.Entry, rootSelected: Boolean = false) {
-        val config = gameConfigs[_uiState.value.selectedGame] ?: return
-        if (!rootSelected && !Shizuku.pingBinder()) {
-            showSnackbar(context.getString(R.string.gf_shizuku_not_running))
-            return
-        }
-        if (!rootSelected && Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            showSnackbar(context.getString(R.string.gf_shizuku_permission_required))
-            return
-        }
+        val game = _uiState.value.selectedGame
+        val config = gameConfigs[game] ?: return
         launchIoWithLoading(BusyArea.RESTORE) {
+            if (!rootSelected && !ensureShizukuAccess()) return@launchIoWithLoading false
+            if (_uiState.value.selectedGame != game) return@launchIoWithLoading false
             val bytes = backupStore.readBytes(entry)
                 ?: return@launchIoWithLoading run {
                     withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_backup_unreadable)) }
@@ -1093,7 +1076,7 @@ class EditGameFilesViewModel @Inject constructor(
                 withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_provider_refused_create)) }
                 return@launchIoWithLoading true
             }
-            context.contentResolver.openOutputStream(target.uri, "w")?.use { it.write(bytes) }
+            context.contentResolver.openOutputStream(target.uri, "wt")?.use { it.write(bytes) }
                 ?: return@launchIoWithLoading run {
                     withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_provider_refused_write)) }
                     true
@@ -1129,7 +1112,7 @@ class EditGameFilesViewModel @Inject constructor(
      */
     private fun applyRootOnlyIni(config: GameConfig) {
         val path = config.rootOnlyIniPath ?: return
-        if (!shellRunner.isRootAvailable(force = true)) {
+        if (!shellRunner.isRootAvailable()) {
             showSnackbar(context.getString(R.string.gf_newstate_need_root))
             return
         }
@@ -1209,7 +1192,7 @@ class EditGameFilesViewModel @Inject constructor(
     /** Restores one of a root-only config's backups to the same path [applyRootOnlyIni] writes. */
     private fun restoreRootOnlyIni(config: GameConfig, entry: ConfigBackupStore.Entry) {
         val path = config.rootOnlyIniPath ?: return
-        if (!shellRunner.isRootAvailable(force = true)) {
+        if (!shellRunner.isRootAvailable()) {
             showSnackbar(context.getString(R.string.gf_newstate_need_root))
             return
         }
@@ -1452,7 +1435,7 @@ class EditGameFilesViewModel @Inject constructor(
                 }
             }
             val file = existingFile ?: pickedDir.createFile(MIME_BINARY, targetName) ?: throw IOException("Cannot create file")
-            context.contentResolver.openOutputStream(file.uri, "w")?.use { it.write(inputBytes) }
+            context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(inputBytes) }
                 ?: throw IOException("Cannot open $targetName for writing")
             // The write call is not the verdict: read the provider's own bytes back and compare
             // them with what was meant to be written. A null stream used to fall through to
@@ -1554,12 +1537,22 @@ class EditGameFilesViewModel @Inject constructor(
             return
         }
         launchIoWithLoading(BusyArea.CUSTOM_UPLOAD, successMessage = success) {
-            val imported = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            }.getOrNull()
-            if (imported == null || imported.isEmpty()) {
+            val limit = PubgUploadPlan.uploadLimit(target.format)
+            val imported = try {
+                context.contentResolver.openInputStream(uri)?.use { it.readBoundedBytes(limit) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: InputTooLargeException) {
                 withContext(Dispatchers.Main) {
-                    showSnackbar(context.getString(R.string.gf_upload_empty))
+                    showSnackbar(context.getString(R.string.gf_upload_too_large, limit / 1024))
+                }
+                return@launchIoWithLoading false
+            } catch (_: Exception) {
+                null
+            }
+            if (imported == null) {
+                withContext(Dispatchers.Main) {
+                    showSnackbar(context.getString(R.string.gf_upload_unreadable))
                 }
                 return@launchIoWithLoading false
             }
@@ -1578,18 +1571,13 @@ class EditGameFilesViewModel @Inject constructor(
                 }
                 return@launchIoWithLoading false
             }
-            if (canUseShizukuForCustom()) shAction(imported, config, target)
+            val shizuku = shellRunner.verifyShizukuAccess()
+            val canUseShizuku = shizuku.canExecute ||
+                (shizuku.binderConnected && shellRunner.requestShizukuPermission())
+            if (gameConfigs[_uiState.value.selectedGame] !== config) return@launchIoWithLoading false
+            if (canUseShizuku) shAction(imported, config, target)
             else safAction(imported, config, target)
         }
-    }
-
-    private fun canUseShizukuForCustom(): Boolean {
-        if (!Shizuku.pingBinder()) return false
-        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            Shizuku.requestPermission(0)
-            return false
-        }
-        return true
     }
 
     private suspend fun uploadCustomFileWithShizuku(
@@ -1616,7 +1604,7 @@ class EditGameFilesViewModel @Inject constructor(
             if (existingBytes == null) {
                 withContext(Dispatchers.Main) {
                     showSnackbar(
-                        if (Shizuku.pingBinder()) context.getString(R.string.gf_shizuku_channel_unavailable_short)
+                        if (shellRunner.isShizukuRunning()) context.getString(R.string.gf_shizuku_channel_unavailable_short)
                         else context.getString(R.string.gf_no_privileged_channel)
                     )
                 }
@@ -1767,19 +1755,19 @@ class EditGameFilesViewModel @Inject constructor(
 
     private fun checkAndStartShizukuAction() {
         val config = gameConfigs[_uiState.value.selectedGame] ?: return
-        if (selectedAssetPath == null) {
-            showSnackbar(context.getString(R.string.apply_profile_first))
-            return
+        performPrivilegedCopy(config)
+    }
+
+    private suspend fun ensureShizukuAccess(): Boolean {
+        val current = shellRunner.verifyShizukuAccess()
+        if (current.canExecute || current.binderConnected && shellRunner.requestShizukuPermission()) return true
+        val reason = when {
+            !shellRunner.isShizukuRunning() -> R.string.gf_shizuku_not_running
+            current.status.isGranted -> R.string.gf_shizuku_channel_unavailable_short
+            else -> R.string.gf_shizuku_denied
         }
-        if (!Shizuku.pingBinder()) {
-            showSnackbar(context.getString(R.string.gf_shizuku_not_running))
-            return
-        }
-        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            Shizuku.requestPermission(0)
-        } else {
-            performShizukuCopy(config)
-        }
+        showSnackbar(context.getString(reason))
+        return false
     }
 
     private fun checkAndStartRootAction() {
@@ -1791,21 +1779,23 @@ class EditGameFilesViewModel @Inject constructor(
         performPrivilegedCopy(config, rootSelected = true)
     }
 
-    private fun performShizukuCopy(config: GameConfig) = performPrivilegedCopy(config)
-
     private fun performPrivilegedCopy(config: GameConfig, rootSelected: Boolean = false) {
         val assetPath = requireSelectedAssetPath() ?: return
+        val profile = selectedProfileOf(config)
         val successMessage = context.getString(
             if (rootSelected) R.string.gf_success_root else R.string.gf_success_shizuku
         )
         launchIoWithLoading(BusyArea.PROFILE_PUSH, successMessage = successMessage) {
+            if (!rootSelected && !ensureShizukuAccess()) return@launchIoWithLoading false
+            if (gameConfigs[_uiState.value.selectedGame] !== config || selectedAssetPath != assetPath ||
+                selectedProfileOf(config) != profile
+            ) return@launchIoWithLoading false
             var pushFile: File? = null
             try {
                 val cacheDir = context.externalCacheDir ?: context.cacheDir
                 // A profile may carry its own target — `UserCustom.ini` lands in
                 // `Saved/Config/Android/`, not `SaveGames/` — and its file name also keys its
                 // backups, so a restore returns the right bytes to the right file.
-                val profile = selectedProfileOf(config)
                 val targetName = profile?.targetFile ?: config.saveFile
                 val destDir = Environment.getExternalStorageDirectory().path +
                     (profile?.targetDir ?: config.saveDir)
@@ -1826,7 +1816,7 @@ class EditGameFilesViewModel @Inject constructor(
                     withContext(Dispatchers.Main) {
                         showSnackbar(
                             if (rootSelected) context.getString(R.string.gf_existing_unreadable)
-                            else if (Shizuku.pingBinder()) context.getString(R.string.gf_shizuku_channel_unavailable_short)
+                            else if (shellRunner.isShizukuRunning()) context.getString(R.string.gf_shizuku_channel_unavailable_short)
                             else context.getString(R.string.gf_no_privileged_channel)
                         )
                     }

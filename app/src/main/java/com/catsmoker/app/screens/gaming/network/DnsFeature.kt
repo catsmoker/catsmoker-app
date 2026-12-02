@@ -34,9 +34,8 @@ import kotlinx.coroutines.withContext
  * offers. Each write is confirmed by reading the key back, because `settings put` exits 0 even when the
  * value is silently dropped.
  *
- * [Status.activeServers] reads the resolvers the active network is *actually* using, out of its
- * `LinkProperties`. That is the honest test of whether any of this had an effect: if the list does not
- * change after applying a provider, the change did not take.
+ * The default network's `LinkProperties` reports DNS addresses and a Private DNS hostname.
+ * Neither proves a TLS handshake succeeded or that a settings write changed live traffic.
  *
  * ## What it is worth, honestly
  *
@@ -80,8 +79,7 @@ class DnsFeature @Inject constructor(
      * A DNS-over-TLS provider.
      *
      * The hostname is what the platform needs — Private DNS is verified by certificate, so it takes a
-     * name, never an IP. The IPs are shown only so the reading in [Status.activeServers] can be
-     * recognised as belonging to the provider that was picked.
+     * name, never an IP. The published IPs are shown for reference.
      */
     data class Provider(
         val id: String,
@@ -99,11 +97,11 @@ class DnsFeature @Inject constructor(
         val rawMode: String?,
         /** The configured provider hostname, or null when none is set. */
         val hostname: String?,
-        /** The resolvers the active network is using right now — the proof any of this took effect. */
-        val activeServers: List<String>,
-        /** The provider name the platform reports as validated on the active network, if any. */
-        val validatedPrivateDns: String?,
-        /** Whether a VPN is supplying the resolvers instead, which overrides all of this. */
+        /** DNS addresses reported for the default network; these do not prove TLS validation. */
+        val reportedServers: List<String>,
+        /** Reported for strict mode even before the hostname is validated. */
+        val reportedPrivateDnsHostname: String?,
+        /** Whether the default network is a VPN, which may supply its own resolvers. */
         val vpnActive: Boolean,
         /** Whether this Android version has Private DNS at all. */
         val supported: Boolean,
@@ -124,8 +122,8 @@ class DnsFeature @Inject constructor(
             mode = Mode.from(raw),
             rawMode = raw,
             hostname = if (supported) readGlobal(KEY_SPECIFIER)?.takeIf { it.isNotBlank() } else null,
-            activeServers = link?.dnsServers?.mapNotNull { it.hostAddress }.orEmpty(),
-            validatedPrivateDns = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            reportedServers = link?.dnsServers?.mapNotNull { it.hostAddress }.orEmpty(),
+            reportedPrivateDnsHostname = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 link?.privateDnsServerName
             } else {
                 null
@@ -157,7 +155,7 @@ class DnsFeature @Inject constructor(
                 context.getString(R.string.gt_dns_refused_provider, provider.label, guard)
             )
         }
-        val modeOk = putGlobal(KEY_MODE, Mode.PROVIDER.settingValue)
+        val modeOk = putGlobal(KEY_MODE, Mode.PROVIDER.settingValue) && readGlobal(KEY_SPECIFIER) == provider.hostname
         if (!modeOk) {
             return@withContext Outcome(
                 false,

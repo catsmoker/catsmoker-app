@@ -43,7 +43,7 @@
     <string name="onb_language_hint">Choosing a language immediately restarts the app.</string>
     <string name="sys_continue">CONTINUE</string>
     <!-- Mirrored from values/ (en-GB uses the same English copy). -->
-    <string name="sys_cancel">CANCEL</string>
+    <string name="sys_cancel">Cancel</string>
 
     <!-- Redesigned Settings: section headers, one-line values, info sheets. -->
     <string name="sys_section_privacy">Privacy &amp; Data</string>

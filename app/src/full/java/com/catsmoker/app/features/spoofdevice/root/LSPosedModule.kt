@@ -1,6 +1,5 @@
 package com.catsmoker.app.features.spoofdevice.root
 
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.ContentResolver
 import android.content.Context
@@ -73,9 +72,6 @@ class LSPosedModule : IXposedHookLoadPackage {
      * profile could not take effect until the target app was killed.
      */
     private val originalFields = HashMap<String, Any?>()
-
-    /** Read before anything is spoofed, so our own platform checks stay honest. */
-    private val realSdkInt = Build.VERSION.SDK_INT
 
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
         val pkg = lpparam.packageName
@@ -260,11 +256,8 @@ class LSPosedModule : IXposedHookLoadPackage {
         null
     }
 
-    // The three-argument overload needs API 33; the two-argument one is the only call that
-    // exists below it. Lint cannot see through `realSdkInt`, so the legacy branch is
-    // deliberately suppressed rather than replacing it with an AndroidX dependency that a
-    // hooked game process may not have loaded.
-    @SuppressLint("UnspecifiedRegisterReceiverFlag", "InlinedApi")
+    // CatSmoker sends this broadcast to a different process. The flags overload is
+    // available from API 26; older Android versions ignore the inlined export flag.
     private fun registerReceiver(context: Context, lpparam: XC_LoadPackage.LoadPackageParam) {
         if (receiverRegistered) return
         receiverRegistered = true
@@ -273,11 +266,7 @@ class LSPosedModule : IXposedHookLoadPackage {
         }
         val filter = IntentFilter(LSPosedConfig.ACTION_CONFIG_CHANGED)
         try {
-            if (realSdkInt >= Build.VERSION_CODES.TIRAMISU) {
-                context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
-            } else {
-                context.registerReceiver(receiver, filter)
-            }
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } catch (_: Throwable) {
             receiverRegistered = false
         }
@@ -365,7 +354,6 @@ class LSPosedModule : IXposedHookLoadPackage {
         }
     }
 
-    @SuppressLint("PrivateApi")
     private fun hookSystemProperties(classLoader: ClassLoader) {
         // Loader attempts: the app loader, the bootstrap loader, then a runtime lookup that
         // never touches the compile classpath (the class is hidden from it). Any unhooked
@@ -1052,7 +1040,6 @@ class LSPosedModule : IXposedHookLoadPackage {
         val listHook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 if (!emulatorFilesHidden()) return
-                @Suppress("UNCHECKED_CAST")
                 val files = param.result as? Array<java.io.File> ?: return
                 val kept = files.filter { !EmulatorArtifacts.isHidden(it.absolutePath) }
                 if (kept.size != files.size) param.result = kept.toTypedArray()

@@ -9,7 +9,6 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.PersistableBundle
-import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -82,6 +81,7 @@ fun AutomationDialog(
     selectedGame: GameInfo?,
     canApply: Boolean,
     backendLabel: String,
+    batteryExempt: Boolean,
     onApply: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -93,8 +93,8 @@ fun AutomationDialog(
     val status by automation.status.collectAsStateWithLifecycle()
     val delivery by automation.delivery.collectAsStateWithLifecycle()
     var confirm by rememberSaveable { mutableStateOf<String?>(null) }
-    var feedback by remember { mutableStateOf<String?>(null) }
-    var integration by rememberSaveable { mutableStateOf(0) }
+    var feedback by remember { mutableStateOf<Int?>(null) }
+    var integration by rememberSaveable { mutableIntStateOf(0) }
     var showResult by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val setup: @Composable () -> Unit = {
@@ -126,19 +126,18 @@ fun AutomationDialog(
                         putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
                     }
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
-                    feedback = context.getString(R.string.gt_automation_copied)
+                    feedback = R.string.gt_automation_copied
                 }) { Text(stringResource(R.string.gt_automation_copy)) }
                 TextButton(onClick = { confirm = "regenerate" }) { Text(stringResource(R.string.gt_automation_regenerate)) }
             }
         }
         if (enabled) {
-            Text(stringResource(if (context.getSystemService(PowerManager::class.java)
-                    .isIgnoringBatteryOptimizations(context.packageName))
+            Text(stringResource(if (batteryExempt)
                 R.string.gt_automation_unattended_ready else R.string.gt_automation_unattended_restricted),
                 style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = {
                 runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-                    .onFailure { feedback = context.getString(R.string.gt_automation_settings_unavailable) }
+                    .onFailure { feedback = R.string.gt_automation_settings_unavailable }
             }) { Text(stringResource(R.string.gt_automation_battery_settings)) }
         }
         HorizontalDivider()
@@ -159,7 +158,7 @@ fun AutomationDialog(
             Text(JSONObject().put("last", result).put("lastDelivery", receipt).toString(2),
                 style = MaterialTheme.typography.bodySmall)
         }
-        feedback?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        feedback?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
     }
     val integrations: @Composable () -> Unit = {
         Text(stringResource(R.string.gt_automation_integrations), style = MaterialTheme.typography.titleMedium)
@@ -200,18 +199,17 @@ fun AutomationDialog(
                                 .setIntent(intent).build(), null)
                         }.getOrDefault(false)
                     }
-                    feedback = context.getString(if (requested) R.string.gt_automation_shortcut_requested
-                        else R.string.gt_automation_shortcut_unavailable)
+                    feedback = if (requested) R.string.gt_automation_shortcut_requested
+                        else R.string.gt_automation_shortcut_unavailable
                 }
             }) { Text(stringResource(R.string.gt_automation_shortcut)) }
         } else if (selectedGame != null) {
             val example = automationExample(integration, selectedGame.packageName)
-            val copied = stringResource(R.string.gt_automation_copied_template)
             TextButton(onClick = {
                 context.getSystemService(ClipboardManager::class.java)
                     .setPrimaryClip(ClipData.newPlainText("CatSmoker automation template",
                         if (integration == 2) example.substringBefore('\n') else example))
-                feedback = copied
+                feedback = R.string.gt_automation_copied_template
             }) { Text(stringResource(if (integration == 2) R.string.gt_automation_copy_adb else R.string.gt_automation_copy_intent)) }
             SelectionContainer {
                 Text(example, style = MaterialTheme.typography.bodySmall, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)

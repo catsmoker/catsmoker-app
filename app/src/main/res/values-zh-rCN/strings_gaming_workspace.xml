@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">配置</string>
+    <string name="gt_tab_display">显示</string>
+    <string name="gt_tab_speed">速度</string>
+    <string name="gt_tab_overlays">悬浮窗</string>
+    <string name="gt_tab_network">网络</string>
+    <string name="gt_tab_cleanup">清理</string>
+    <string name="gt_workspace_apply">应用已保存配置</string>
+    <string name="gt_automation_status_awaiting">正在等待通知中的确认</string>
+    <string name="gt_automation_status_game_unavailable">你的游戏列表中没有此游戏</string>
+    <string name="gt_automation_last_delivery">最近一次发送：%1$s</string>
+    <string name="gt_automation_details">查看执行详情</string>
+    <string name="gt_automation_copied_template">已复制模板，请另行填入密钥。</string>
+    <string name="gt_automation_copy_adb">复制应用配置的 ADB 命令</string>
+    <string name="gt_automation_copy_intent">复制广播字段</string>
+    <string name="gt_automation_backend_unverified">检测到 Shizuku UID %1$d；此连接不支持写入</string>
+    <string name="gt_view_commands">查看命令</string>
+    <string name="gt_copy_commands">复制</string>
+    <string name="gt_command_readback">读回验证</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">没有已验证的应用方式</string>
+    <string name="gt_command_result">%1$s · %2$s · 退出码 %3$d</string>
+    <string name="gt_resolution_command_detail">首选应用方式：%1$s。需要更改显示覆盖设置的权限。CatSmoker 先设置尺寸，再设置密度，然后读回验证两项设置。重置会删除覆盖设置，不会恢复之前的自定义值。连接外接显示器时禁止更改。</string>
+    <string name="gt_cpu_policies">CPU 调频策略</string>
+    <string name="gt_cpu_policies_subtitle">查看内核频率限制和调速器</string>
+    <string name="gt_cpu_readonly">只读 · 应用 UID · Linux sysfs。报告的频率可能与实际硬件时钟不同。</string>
+    <string name="gt_cpu_refresh">刷新 CPU 调频策略</string>
+    <string name="gt_cpu_loading">正在读取 CPU 调频策略…</string>
+    <string name="gt_cpu_no_policies">此设备上没有可读取的 CPU 调频策略目录。</string>
+    <string name="gt_cpu_unreadable">不可用</string>
+    <string name="gt_cpu_driver_governor">驱动程序：%1$s · 调速器：%2$s</string>
+    <string name="gt_cpu_cpus">相关 CPU：%1$s · 受影响的 CPU：%2$s</string>
+    <string name="gt_cpu_limits">调频范围：%1$s – %2$s · 报告值：%3$s</string>
+    <string name="gt_cpu_hardware_limits">硬件范围：%1$s – %2$s</string>
+    <string name="gt_cpu_frequency_table">频率表：%1$s</string>
+    <string name="gt_cpu_governors">可用调速器：%1$s</string>
+    <string name="gt_search_title">查找工具</string>
+    <string name="gt_search_placeholder">名称或用途</string>
+    <string name="gt_search_no_match">没有匹配的工具。</string>
+    <string name="gt_search_desc">按名称查找工具</string>
+</resources>

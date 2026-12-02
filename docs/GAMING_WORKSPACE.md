@@ -6,7 +6,12 @@ past every tool. At an available content width of 792 dp (about 840 dp including
 the screen's horizontal padding), Your Games moves to a left pane. Narrower
 windows keep it in Profile. The selected game comes from the existing
 package-addressed settings store; selected section, library search and section
-scroll state do not depend on window width. Automation stays in the header and
+scroll state do not depend on window width. Below the library-pane breakpoint,
+windows with at least 600 dp of content width and less than 360 dp of content
+height put the section switcher in a scrollable side rail and scroll the game
+context with the section. On layouts without a separate library pane, the
+context's info button opens the explanatory text without taking up a separate
+row. Automation stays in the header and
 uses two columns when its own content has at least 680 dp.
 
 **Performance** uses two columns at the same 792 dp breakpoint: CPU policies
@@ -22,11 +27,12 @@ refresh and brightness. Desktop AVD results do not certify Samsung DeX.
 ## Commands and profile scope
 
 **Graphics → Screen Resolution → View commands** shows the actual argument
-lists used for that draft, reset and readback. Apply runs `wm size` first and
-only attempts `wm density` if sizing succeeded. Reset attempts both, even if
-one fails. `wm size` and `wm density` without arguments read back the effective
-state. Reset removes Android overrides; it is not a rollback to a previous
-custom override. The execution log records the resolved backend and exit code
+lists used for that draft, reset and readback. Apply requires a valid reading
+from both `wm size` and `wm density` before changing either. It writes size
+first and, if the density write fails, tries to restore the prior size and
+density overrides independently. The status reports when either reading is
+unverified. Explicit Reset attempts to remove both overrides, even if one
+fails. The execution log records the resolved backend and exit code
 for each write, then the measured result. A copied command runs under the
 identity of the caller's shell, outside CatSmoker's confirmations and
 external-display guard. No global shell transcript is collected. This

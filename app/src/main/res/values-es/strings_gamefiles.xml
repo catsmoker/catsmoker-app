@@ -39,7 +39,6 @@
     <string name="gf_edit_files_warning">Editar archivos del juego puede provocar baneos de la cuenta. Úsalo bajo tu responsabilidad.</string>
     <string name="gf_game_section">JUEGO</string>
     <string name="gf_tap_to_choose_game">Toca para elegir un juego</string>
-    <string name="gf_game_label">Juego</string>
     <string name="gf_launch_game_desc">Iniciar juego</string>
     <string name="gf_version_label">VERSIÓN</string>
     <string name="gf_choose_game_title">Elige un juego</string>
@@ -55,6 +54,8 @@
     <string name="gf_file_usercustom_ini">UserCustom.ini</string>
     <string name="gf_upload_type_unsupported">Este juego no tiene un destino compatible para archivos personalizados.</string>
     <string name="gf_upload_empty">El archivo seleccionado está vacío: no se escribió nada.</string>
+    <string name="gf_upload_too_large">El archivo seleccionado supera los %1$d KiB. No se escribió nada.</string>
+    <string name="gf_upload_unreadable">No se pudo leer el archivo seleccionado. No se escribió nada.</string>
     <string name="gf_upload_not_gvas">Este no es un Active.sav de PUBG: el archivo no empieza con la cabecera GVAS.</string>
     <string name="gf_upload_not_usercustom">Este no es un UserCustom.ini de PUBG: falta la sección [UserCustom DeviceProfile].</string>
     <string name="gf_upload_verify_failed">No se pudo verificar la escritura en %1$s. No se informa nada como aplicado.</string>
@@ -135,7 +136,6 @@
     <string name="gf_provider_refused_delete">El proveedor rechazó la eliminación.</string>
     <string name="gf_no_backups">Aún no hay copias — se toma una automáticamente antes de cada escritura y restablecimiento.</string>
     <string name="gf_delete_backup_failed">No se pudo eliminar esa copia.</string>
-    <string name="gf_shizuku_permission_required">Se requiere permiso de Shizuku.</string>
     <string name="gf_backup_unreadable">El archivo de esa copia es ilegible.</string>
     <string name="gf_restored_backup">Copia %1$s restaurada.</string>
     <string name="gf_provider_refused_folder">El proveedor rechazó la carpeta.</string>
@@ -179,7 +179,6 @@
     <string name="gf_grid_window_scale_caption">El archivo de referencia incluye 80; el 100%% es el valor de resolución completa del juego. Menos escala dibuja menos píxeles.</string>
     <string name="gf_grid_not_in_file">aún no está en el archivo</string>
     <string name="gf_grid_device_holds">el dispositivo tiene: %1$s</string>
-    <string name="gf_grid_device_value">dispositivo: %1$s</string>
     <string name="gf_grid_switch_caption">Multimuestreo e iluminación avanzada son la pareja que la referencia recomienda desactivar por rendimiento; cada interruptor escribe todo su conjunto de nombres (base, alto y por defecto donde el juego define uno).</string>
     <string name="gf_grid_no_channel_title">NINGÚN CANAL DISPONIBLE</string>
     <string name="gf_grid_no_channel_body">GRID Autosport guarda sus gráficos en Android/data, al que esta app puede llegar de dos formas: shell root o Shizuku, o SAF — elige la carpeta Android/data del juego y no se necesita ningún privilegio. El flujo de la referencia (sacar el archivo, editarlo y devolverlo) es exactamente la vía SAF, automatizada.</string>
@@ -233,7 +232,10 @@
     <string name="gf_hsr_preset_title">PREAJUSTES DE UN TOQUE</string>
     <string name="gf_hsr_q_tier">Nivel de calidad</string>
     <string name="gf_hsr_preset_body">Puntos de partida de la referencia — cada deslizador sigue ajustable.</string>
-    <string name="gf_hsr_pending_count">• %1$d pendientes</string>
+    <plurals name="gf_hsr_pending_count">
+        <item quantity="one">• %1$d pendiente</item>
+        <item quantity="other">• %1$d pendientes</item>
+    </plurals>
     <string name="gf_hsr_external_changed">El juego cambió estos ajustes fuera del editor — Actualizar cargó los nuevos valores.</string>
     <string name="gf_hidden_upscaling">REESCALADO OCULTO</string>
     <string name="gf_hsr_hidden_body">Parámetros del motor Unity que la pantalla de ajustes del juego no muestra. Se conservan intactos salvo que los cambies aquí.</string>
@@ -476,4 +478,20 @@
     <string name="gf_wuwa_cache_no_channel">Borrar la caché de shaders requiere root o Shizuku. Ninguno está disponible.</string>
     <string name="gf_wuwa_standalone_title">Ajustes de WuWa</string>
     <string name="gf_hist_channel_shell">shell de root / Shizuku</string>
+    <string name="gf_change_game">Cambiar de juego</string>
+    <string name="gf_games_rail">TUS JUEGOS</string>
+    <string name="gf_filter_games">Filtrar juegos</string>
+    <string name="gf_filter_clear">Quitar filtro</string>
+    <string name="gf_filter_no_matches">Ningún juego coincide con el filtro.</string>
+    <string name="gf_pick_from_list">Elige un juego de la lista.</string>
+    <string name="gf_grid_row_expand">Mostrar niveles de calidad</string>
+    <string name="gf_grid_row_collapse">Ocultar niveles de calidad</string>
+    <string name="gf_wuwa_deploy_what">Qué se escribe al desplegar</string>
+    <string name="gf_tab_preset">Preajuste</string>
+    <string name="gf_tab_display">Pantalla</string>
+    <string name="gf_tab_quality">Calidad</string>
+    <string name="gf_tab_switches">Interruptores</string>
+    <string name="gf_tab_advanced">Avanzado</string>
+    <string name="gf_tab_tools">Herramientas</string>
+    <string name="gf_tab_prefs">Preferencias</string>
 </resources>

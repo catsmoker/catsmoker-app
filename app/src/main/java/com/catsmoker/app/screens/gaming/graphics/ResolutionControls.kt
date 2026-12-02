@@ -82,6 +82,7 @@ import java.io.File
 fun ResolutionChangerContent(
     native: DisplayMetricsProvider.Snapshot?,
     activeOverride: DisplayMetricsProvider.Snapshot?,
+    resolutionStateVerified: Boolean,
     options: List<GamingToolsViewModel.ResolutionOption>,
     selectedOptionId: String?,
     width: String, height: String, dpi: String,
@@ -135,7 +136,11 @@ fun ResolutionChangerContent(
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = activeOverride?.let { stringResource(R.string.gt_res_changed_to, it.label) } ?: stringResource(R.string.gt_res_not_changed),
+            text = when {
+                activeOverride != null -> stringResource(R.string.gt_res_changed_to, activeOverride.label)
+                resolutionStateVerified -> stringResource(R.string.gt_res_not_changed)
+                else -> stringResource(R.string.gt_res_state_unverified)
+            },
             fontSize = 11.sp,
             color = if (activeOverride != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )

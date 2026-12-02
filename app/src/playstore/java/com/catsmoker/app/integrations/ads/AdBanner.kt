@@ -2,6 +2,7 @@ package com.catsmoker.app.integrations.ads
 
 import com.catsmoker.app.BuildConfig
 
+import android.util.Log
 import android.view.View
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,16 +10,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.catsmoker.app.integrations.ads.AdConsentManager
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -28,33 +25,47 @@ import com.google.android.gms.ads.LoadAdError
 /**
  * Play Store-variant banner (AdMob).
  *
- * Same FQN/signature as the full variant's [AdBanner] (Start.io): shared
- * screens call `AdBanner()` once and each variant links its own SDK body.
+ * Same FQN/signature as the full variant's [AdBanner] (Start.io): shared screens call `AdBanner()`
+ * once and each variant links its own SDK body. The [AdPlacement] picks the AdMob unit for the
+ * slot, so impressions, eCPM and match rate stay separable per placement in the AdMob console.
  *
- * The slot is reserved up front so a successful ad never shifts content, but it
- * collapses when no ad unit is configured or no ad arrives (offline, no fill),
- * or the gap would stay forever. Callers additionally gate on `ads_enabled`.
+ * The slot is reserved up front so a successful ad never shifts content, but it collapses when no
+ * ad arrives (offline, no fill) or the gap would stay forever. Callers additionally gate on
+ * `ads_enabled`.
  *
- * A throwing SDK call degrades to the same collapse: `getCurrentOrientation...`
- * and the [AdView] factory are guarded so an SDK-side failure (bad WebView,
- * R8-shrunk SDK types, missing application ID) hides the slot instead of
+ * A failed request is retried with backoff ([BannerRetryState]): one unlucky no-fill used to hide
+ * the banner for the rest of the session, which on a new app is the normal reply rather than an
+ * exceptional one.
+ *
+ * A throwing SDK call degrades to the same collapse: the [AdView] factory is guarded so an SDK-side
+ * failure (bad WebView, R8-shrunk SDK types, missing application ID) hides the slot instead of
  * crashing the host activity — the banner must never take the app down.
  */
 @Composable
-fun AdBanner(modifier: Modifier = Modifier) {
-    AdBanner(adUnitId = BuildConfig.ADMOB_BANNER_ID, modifier = modifier)
+fun AdBanner(
+    modifier: Modifier = Modifier,
+    placement: AdPlacement = AdPlacement.HOME_PORTRAIT
+) {
+    AdBannerForUnit(adUnitId = placement.adUnitId(), modifier = modifier)
 }
 
 @Composable
-internal fun AdBanner(adUnitId: String, modifier: Modifier = Modifier, inline: Boolean = false) {
+internal fun AdBannerForUnit(
+    adUnitId: String,
+    modifier: Modifier = Modifier,
+    inline: Boolean = false
+) {
     if (LocalInspectionMode.current) return
     val consentReady by AdConsentManager.canLoad.collectAsStateWithLifecycle()
     if (!consentReady) return
 
     if (adUnitId.isEmpty()) return
 
-    var loadFailed by rememberSaveable { mutableStateOf(false) }
-    if (loadFailed) return
+    val retry = rememberBannerRetry()
+    // Collapsed while a retry waits, and after the retry budget is gone: either way the reserved
+    // gap would be an empty band, which is what the original "hide on first failure" avoided.
+    if (retry.gaveUp) return
+    if (retry.pending) return
 
     val context = LocalContext.current
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -68,7 +79,7 @@ internal fun AdBanner(adUnitId: String, modifier: Modifier = Modifier, inline: B
         }
         if (adSize == null) return@BoxWithConstraints
 
-        key(widthDp, adUnitId) {
+        key(widthDp, adUnitId, retry.attempt) {
             AndroidView(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -79,15 +90,34 @@ internal fun AdBanner(adUnitId: String, modifier: Modifier = Modifier, inline: B
                             setAdSize(adSize)
                             setAdUnitId(adUnitId)
                             adListener = object : AdListener() {
+                                override fun onAdLoaded() {
+                                    // Without this line "an ad arrived" is indistinguishable from
+                                    // "no request was made" in logcat, which is what made the
+                                    // no-fill investigation slow.
+                                    Log.d(TAG, "banner loaded")
+                                    retry.onLoaded()
+                                }
+
                                 override fun onAdFailedToLoad(error: LoadAdError) {
-                                    loadFailed = true
+                                    // The SDK logs only the numeric code, and "3" is the same
+                                    // symptom for an unverified app, a unit that belongs to a
+                                    // different AdMob app and an honest no-fill. The domain and
+                                    // message are what tell those apart in a bug report.
+                                    Log.d(
+                                        TAG,
+                                        "banner failed: code=${error.code} domain=${error.domain} " +
+                                            "message=${error.message} responseId=" +
+                                            error.responseInfo?.responseId
+                                    )
+                                    retry.onFailed()
                                 }
                             }
+                            Log.d(TAG, "loading unit=$adUnitId size=${adSize.width}x${adSize.height}")
                             loadAd(AdRequest.Builder().build())
                         }
                     } catch (_: Exception) {
                         // SDK blew up while building the view — collapse the slot on recompose.
-                        loadFailed = true
+                        retry.onFailed()
                         View(ctx)
                     }
                 },
@@ -97,4 +127,21 @@ internal fun AdBanner(adUnitId: String, modifier: Modifier = Modifier, inline: B
     }
 }
 
+/**
+ * The single table from placement to AdMob unit. Every banner in this variant — Home, Gaming Tools,
+ * About — resolves its unit here, so adding a placement is one case and no call site picks an ID.
+ *
+ * A Home placement whose key is unset in `local.properties` inherits [BuildConfig.ADMOB_BANNER_ID]
+ * in Gradle rather than at runtime: the fallback keeps an existing config valid, and a placement
+ * that earns differently gets its own unit by adding the key, not by editing this file.
+ */
+internal fun AdPlacement.adUnitId(): String = when (this) {
+    AdPlacement.HOME_PORTRAIT -> BuildConfig.ADMOB_HOME_PORTRAIT_BANNER_ID
+    AdPlacement.HOME_EXPANDED -> BuildConfig.ADMOB_HOME_EXPANDED_BANNER_ID
+    AdPlacement.HOME_LANDSCAPE -> BuildConfig.ADMOB_HOME_LANDSCAPE_BANNER_ID
+    AdPlacement.GAMING_TOOLS -> BuildConfig.ADMOB_GAMING_TOOLS_BANNER_ID
+    AdPlacement.ABOUT -> BuildConfig.ADMOB_ABOUT_BANNER_ID
+}
+
+private const val TAG = "AdBanner"
 private const val INLINE_BANNER_MAX_HEIGHT_DP = 90

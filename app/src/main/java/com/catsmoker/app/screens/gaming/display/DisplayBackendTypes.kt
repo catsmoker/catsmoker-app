@@ -12,7 +12,6 @@ data class DisplayProbe(
     val shellProcess: Boolean = false,
     val modeSpecs: Boolean = false,
     val pacesetter: Boolean = false,
-    val dexHighResolution: Boolean = false,
     val pacesetterReadback: Boolean = false,
     val qtiDisplayConfig: Boolean = false,
     val uid: Int? = null,
@@ -23,7 +22,6 @@ data class DisplayProbe(
         get() = buildList {
             if (modeSpecs) add(DisplayBackend.DISPLAY_MODE_SPECS)
             if (pacesetter) add(DisplayBackend.SAMSUNG_PACESETTER)
-            if (dexHighResolution) add(DisplayBackend.SAMSUNG_DEX_HIGH_RES)
         }
 }
 

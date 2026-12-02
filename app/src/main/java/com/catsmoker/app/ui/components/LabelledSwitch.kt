@@ -51,8 +51,8 @@ fun LabelledSwitchRow(
     caption: String?,
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
-    enabled: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     Row(modifier = modifier.fillMaxWidth()) {
         androidx.compose.foundation.layout.Column(

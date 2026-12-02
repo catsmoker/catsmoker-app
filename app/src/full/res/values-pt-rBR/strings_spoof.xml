@@ -84,6 +84,8 @@
     <string name="spoof_editor_subtitle">Falsifique a identidade do seu dispositivo.</string>
     <string name="spoof_editor_default_locked">O nome do perfil padrão não pode ser alterado.</string>
     <string name="spoof_editor_presets">Predefinições rápidas</string>
+    <string name="spoof_editor_group_expanded">Expandido</string>
+    <string name="spoof_editor_group_collapsed">Recolhido</string>
     <string name="spoof_editor_preset_hint">Selecione uma predefinição…</string>
     <string name="spoof_group_hardware">Identidade de hardware</string>
     <string name="spoof_field_brand">Marca</string>
@@ -242,4 +244,10 @@
     <string name="spoof_toast_imported">Perfil \'%1$s\' importado</string>
     <string name="spoof_error_export_failed">Não foi possível exportar \'%1$s\'</string>
     <string name="spoof_error_no_share_target">Nenhum app disponível para compartilhar</string>
+    <string name="spoof_error_privilege_required">Configuração de falsificação não publicada: é necessário acesso root ou Shizuku para alcançar os apps de destino.</string>
+    <string name="spoof_error_vulkan_not_live">As chaves de falsificação do Vulkan estão configuradas, mas o Vulkan não é a API gráfica ativa neste dispositivo. Essas chaves serão ignoradas.</string>
+    <string name="spoof_lsposed_inactive_title">Módulo Xposed inativo</string>
+    <string name="spoof_lsposed_inactive_body">A falsificação só terá efeito neste app depois que você ativar o módulo CatSmoker no gerenciador do Xposed/LSPosed e reiniciar o app. Você pode atribuí-lo agora mesmo assim ou abrir o gerenciador primeiro.</string>
+    <string name="spoof_action_open_manager">Abrir gerenciador</string>
+    <string name="spoof_action_dismiss">Fechar</string>
 </resources>

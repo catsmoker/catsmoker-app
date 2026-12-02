@@ -25,12 +25,12 @@ local.properties
 *.ap_
 *.aar
 # Exception: the vendored Nothing Glyph Developer Kit is a dependency, not an artifact.
-!app/libs/glyph-matrix-sdk-2.0.aar
+!/app/libs/glyph-matrix-sdk-2.0.aar
 *.dex
 *.class
 output.json
 release/
-captures/
+/captures/
 .externalNativeBuild/
 .cxx/
 
@@ -54,16 +54,18 @@ service-account*.json
 # ── Logs, heap dumps, editor leftovers ──────────────────────────────────────
 *.log
 *.hprof
+/compile_output.txt
 *.tmp
 *.bak
 *.orig
 *.rej
 
 # ── Python caches ──────────────────────────────────────────────────────────
-# tools/ holds the release and UX audit scripts; running them writes caches.
-# tools/.gitignore covers its own subtree, this covers any new tool directory.
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # ── Android Studio / IntelliJ ──────────────────────────────────────────────
 /.idea/

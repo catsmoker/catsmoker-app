@@ -2,6 +2,8 @@ package com.catsmoker.app.screens.editgamefiles.games.wutheringwaves
 
 import com.google.gson.Gson
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 
 /**
  * The auto-tune benchmark loop: deploy a preset, wait for the user to play a session, measure
@@ -112,15 +114,22 @@ object WuwaBenchmarkTuner {
      * cost is only that a process death restarts from `WAITING_FOR_PLAY`. The write is
      * temp-sibling-then-rename so a crash mid-save never leaves a truncated state file.
      */
-    fun saveState(state: TunerState, storeFile: File) {
-        try {
-            val tmp = File(storeFile.parentFile, "${storeFile.name}.tmp-${System.nanoTime()}")
-            tmp.writeText(gson.toJson(state))
-            if (!tmp.renameTo(storeFile)) {
-                tmp.delete()
-                storeFile.writeText(gson.toJson(state))
+    fun saveState(state: TunerState, storeFile: File) = saveState(state, storeFile) { staged, target ->
+        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+    }
+
+    internal fun saveState(state: TunerState, storeFile: File, publish: (File, File) -> Unit) {
+        runCatching {
+            val staged = File.createTempFile("${storeFile.name}.", ".tmp", storeFile.absoluteFile.parentFile)
+            try {
+                staged.outputStream().use { stream ->
+                    stream.write(gson.toJson(state).toByteArray(Charsets.UTF_8))
+                    stream.fd.sync()
+                }
+                publish(staged, storeFile)
+            } finally {
+                staged.delete()
             }
-        } catch (_: Exception) {
         }
     }
 

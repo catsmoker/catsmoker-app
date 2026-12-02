@@ -2,7 +2,10 @@
 <resources>
     <!-- Core dashboard / navigation strings (feature: main, about, logs, permissions, startup). -->
     <!-- Back-press exit toast (%1$d = remaining taps). -->
-    <string name="core_exit_tap">Toca %1$d veces más para salir</string>
+    <plurals name="core_exit_tap">
+        <item quantity="one">Toca %1$d vez más para salir</item>
+        <item quantity="other">Toca %1$d veces más para salir</item>
+    </plurals>
 
     <!-- Dashboard metric abbreviations (kept short in every locale). -->
     <string name="core_metric_cpu">CPU</string>
@@ -69,11 +72,9 @@
     <string name="onb_terms_subtitle">Revisa los puntos clave y luego acepta para continuar.</string>
     <string name="onb_terms_key_sections">Secciones clave</string>
     <string name="onb_terms_required">Obligatorio para continuar.</string>
-    <string name="core_continue">CONTINUAR</string>
 
     <!-- Permissions screen. -->
     <string name="core_permissions_title">Permisos</string>
-    <string name="core_permissions_subtitle">Otorga permisos para activar todas las funciones.</string>
     <string name="core_perm_root_title">Acceso root</string>
     <string name="core_perm_root_sub">Necesario para optimizaciones avanzadas.</string>
     <string name="core_perm_shizuku_title">Acceso Shizuku</string>
@@ -91,13 +92,10 @@
     <string name="core_perm_notif_sub">Para mostrar el estado del servicio.</string>
     <string name="core_perm_overlay_title">Superposición</string>
     <string name="core_perm_overlay_sub">Para mostrar monitores de rendimiento.</string>
-    <string name="core_perm_usage_title">Estadísticas de uso</string>
-    <string name="core_perm_usage_sub">Con tu consentimiento opcional, observa la app en primer plano para sesiones o Silent Hunter. Se pueden detener apps que no son juegos.</string>
     <string name="core_perm_mic_title">Micrófono</string>
     <string name="core_perm_mic_sub">Visualizador opcional del audio de salida para la mejora de audio; no graba el micrófono.</string>
     <string name="core_perm_bt_title">Bluetooth</string>
     <string name="core_perm_bt_sub">Identificación opcional de la salida de audio Bluetooth para controles de audio.</string>
-    <string name="core_done">LISTO</string>
     <string name="core_grant">OTORGAR</string>
     <!-- Permission rows gated on Android version: shown disabled with a reason, never hidden. -->
     <string name="core_perm_need_13">Requiere Android 13 o posterior.</string>
@@ -110,6 +108,9 @@
     <string name="onb_perm_not_granted">No concedido</string>
     <string name="onb_perm_unavailable">No disponible</string>
     <string name="onb_perm_not_running">No está en ejecución</string>
+    <string name="onb_perm_verifying">Comprobando…</string>
+    <string name="onb_perm_disconnected">Desconectado</string>
+    <string name="onb_perm_unsupported">No compatible</string>
     <!-- MetricReadStatus full labels: the reason shown in place of a value on the dashboard
          and in the performance overlay, when the device never reported a number. -->
     <string name="core_read_loading">leyendo…</string>

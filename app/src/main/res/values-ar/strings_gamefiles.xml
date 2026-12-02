@@ -39,7 +39,6 @@
     <string name="gf_edit_files_warning">تعديل ملفات اللعبة قد يؤدي إلى حظر الحساب. استخدمه على مسؤوليتك.</string>
     <string name="gf_game_section">اللعبة</string>
     <string name="gf_tap_to_choose_game">انقر لاختيار لعبة</string>
-    <string name="gf_game_label">اللعبة</string>
     <string name="gf_launch_game_desc">تشغيل اللعبة</string>
     <string name="gf_version_label">الإصدار</string>
     <string name="gf_choose_game_title">اختر لعبة</string>
@@ -55,6 +54,8 @@
     <string name="gf_file_usercustom_ini">UserCustom.ini</string>
     <string name="gf_upload_type_unsupported">لا تحتوي هذه اللعبة على وجهة مدعومة للملفات المخصصة.</string>
     <string name="gf_upload_empty">الملف المحدد فارغ — لم تتم كتابة أي شيء.</string>
+    <string name="gf_upload_too_large">يتجاوز حجم الملف المحدد %1$d KiB. لم تتم كتابة أي شيء.</string>
+    <string name="gf_upload_unreadable">تعذرت قراءة الملف المحدد. لم تتم كتابة أي شيء.</string>
     <string name="gf_upload_not_gvas">هذا ليس ملف Active.sav الخاص بـ PUBG: لا يبدأ الملف بترويسة GVAS.</string>
     <string name="gf_upload_not_usercustom">هذا ليس ملف UserCustom.ini الخاص بـ PUBG: القسم [UserCustom DeviceProfile] مفقود.</string>
     <string name="gf_upload_verify_failed">تعذر التحقق من الكتابة في %1$s. لا يتم الإبلاغ عن أي شيء كمطبَّق.</string>
@@ -135,7 +136,6 @@
     <string name="gf_provider_refused_delete">رفض الموفر الحذف.</string>
     <string name="gf_no_backups">لا توجد نسخ بعد — تؤخذ نسخة تلقائيا قبل كل كتابة وإعادة تعيين.</string>
     <string name="gf_delete_backup_failed">تعذر حذف تلك النسخة.</string>
-    <string name="gf_shizuku_permission_required">إذن Shizuku مطلوب.</string>
     <string name="gf_backup_unreadable">ملف تلك النسخة غير مقروء.</string>
     <string name="gf_restored_backup">تمت استعادة نسخة %1$s.</string>
     <string name="gf_provider_refused_folder">رفض الموفر المجلد.</string>
@@ -179,7 +179,6 @@
     <string name="gf_grid_window_scale_caption">ملف المراجع يشحن القيمة 80؛ و100% هي قيمة الدقة الكاملة للعبة. القيم الأقل ترسم بكسلًا أقل.</string>
     <string name="gf_grid_not_in_file">ليس في الملف بعد</string>
     <string name="gf_grid_device_holds">الجهاز يحمل: %1$s</string>
-    <string name="gf_grid_device_value">الجهاز: %1$s</string>
     <string name="gf_grid_switch_caption">تعدد العينات والإضاءة المتقدمة هما الثنائي الذي توصي المرجعية بإيقافه للأداء؛ كل مفتاح يكتب مجموعة أسمائه الكاملة (الأساسي والعالي والافتراضي حيث تعرفه اللعبة).</string>
     <string name="gf_grid_no_channel_title">لا توجد قناة متاحة</string>
     <string name="gf_grid_no_channel_body">تحفظ GRID Autosport ملف الرسومات في Android/data، ويمكن لهذا التطبيق الوصول إليه بطريقتين: shell الروت أو Shizuku، أو SAF — اختر مجلد Android/data الخاص باللعبة ولن تحتاج أي صلاحية. سير عمل المرجعية (إخراج الملف وتحريره وإعادته) هو مسار SAF نفسه، مؤتمتا.</string>
@@ -233,7 +232,14 @@
     <string name="gf_hsr_preset_title">إعدادات مسبقة بنقرة واحدة</string>
     <string name="gf_hsr_q_tier">طبقة الجودة</string>
     <string name="gf_hsr_preset_body">نقاط انطلاق من المرجع — كل منزلق يبقى قابلا للتعديل بعدها.</string>
-    <string name="gf_hsr_pending_count">• %1$d معلّقة</string>
+    <plurals name="gf_hsr_pending_count">
+        <item quantity="zero">• التغييرات المعلّقة: %1$d</item>
+        <item quantity="one">• التغييرات المعلّقة: %1$d</item>
+        <item quantity="two">• التغييرات المعلّقة: %1$d</item>
+        <item quantity="few">• %1$d تغييرات معلّقة</item>
+        <item quantity="many">• %1$d تغييرًا معلّقًا</item>
+        <item quantity="other">• التغييرات المعلّقة: %1$d</item>
+    </plurals>
     <string name="gf_hsr_external_changed">غيّرت اللعبة هذه الإعدادات خارج المحرر — حمّل التحديث القيم الجديدة.</string>
     <string name="gf_hidden_upscaling">ترقية خفية</string>
     <string name="gf_hsr_hidden_body">معاملات محرك Unity التي لا تعرضها شاشة إعدادات اللعبة. تبقى كما هي ما لم تغيرها هنا.</string>
@@ -476,4 +482,20 @@
     <string name="gf_wuwa_cache_no_channel">مسح ذاكرة التظليل يتطلب root أو Shizuku. لا يتوفر أي منهما.</string>
     <string name="gf_wuwa_standalone_title">إعدادات WuWa</string>
     <string name="gf_hist_channel_shell">روت / شل Shizuku</string>
+    <string name="gf_change_game">تغيير اللعبة</string>
+    <string name="gf_games_rail">ألعابك</string>
+    <string name="gf_filter_games">تصفية الألعاب</string>
+    <string name="gf_filter_clear">مسح عامل التصفية</string>
+    <string name="gf_filter_no_matches">لا توجد ألعاب تطابق عامل التصفية.</string>
+    <string name="gf_pick_from_list">اختر لعبة من القائمة.</string>
+    <string name="gf_grid_row_expand">عرض مستويات الجودة</string>
+    <string name="gf_grid_row_collapse">إخفاء مستويات الجودة</string>
+    <string name="gf_wuwa_deploy_what">ما الذي يكتبه النشر</string>
+    <string name="gf_tab_preset">إعداد مسبق</string>
+    <string name="gf_tab_display">العرض</string>
+    <string name="gf_tab_quality">الجودة</string>
+    <string name="gf_tab_switches">مفاتيح التبديل</string>
+    <string name="gf_tab_advanced">متقدم</string>
+    <string name="gf_tab_tools">الأدوات</string>
+    <string name="gf_tab_prefs">التفضيلات</string>
 </resources>

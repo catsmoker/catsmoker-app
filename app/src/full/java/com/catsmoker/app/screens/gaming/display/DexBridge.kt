@@ -45,18 +45,6 @@ object DexBridge {
         return Call(service, method).also { cached = it }
     }
 
-    /**
-     * Invokes the switch.
-     *
-     * @return true when the service accepted the call, null when it refused or threw. The
-     *   caller re-reads the monitor's mode afterwards, because a returned `true` here only
-     *   says the request was accepted, not that the panel moved.
-     */
-    fun invoke(call: Call, enabled: Boolean): Boolean? = runCatching {
-        call.method.invoke(call.service, enabled)
-        true
-    }.getOrNull()
-
     private fun multiTaskingService(): Any? = runCatching {
         val activityTaskManager = Class.forName("android.app.ActivityTaskManager")
         val getService = activityTaskManager.getMethod("getService").invoke(null)

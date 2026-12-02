@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.spoofing.components.PresetDeleteDialog
 import com.catsmoker.app.screens.spoofing.components.PresetSelectorMenu
 import com.catsmoker.app.screens.spoofing.components.SpoofProfileImportInbox
+import com.catsmoker.app.screens.spoofing.components.SpoofProfileImportReader
 import com.catsmoker.app.screens.spoofing.components.SpoofProfileSharing
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
@@ -35,6 +36,9 @@ import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The profile list: Default Profile plus user profiles, nothing else.
@@ -64,6 +68,9 @@ fun ProfilesListScreen(
     var pendingDelete by remember { mutableStateOf<SpoofRepository.ProfileEntry?>(null) }
     var preview by remember { mutableStateOf<SpoofProfileSharing.ImportPreview?>(null) }
     var importError by remember { mutableStateOf<String?>(null) }
+    var importing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val currentState by rememberUpdatedState(uiState)
 
     // Default first, then the rest in store order. Matched by fixed name, never by
     // position, so the Default Profile cannot be displaced.
@@ -71,11 +78,11 @@ fun ProfilesListScreen(
         uiState.profiles.sortedBy { if (SpoofRepository.isDefault(it)) 0 else 1 }
     }
 
-    fun handleImportText(text: String) {
-        when (val result = SpoofProfileSharing.parseImportJson(text)) {
+    fun handleImportResult(result: SpoofProfileSharing.ImportResult) {
+        when (result) {
             is SpoofProfileSharing.ImportResult.Valid -> {
-                val existing = uiState.profiles.map { it.name }.toSet() +
-                    uiState.userPresets.map { it.name }
+                val existing = currentState.profiles.map { it.name }.toSet() +
+                    currentState.userPresets.map { it.name }
                 val unique = SpoofProfileSharing.uniqueProfileName(result.preview.name, existing)
                 preview = result.preview.copy(name = unique)
             }
@@ -85,20 +92,30 @@ fun ProfilesListScreen(
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val text = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.toString(Charsets.UTF_8)
-        }.getOrNull()
-        if (text.isNullOrBlank()) {
-            importError = importInvalidTitle
-        } else {
-            handleImportText(text)
+        importing = true
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)
+                            ?.use { SpoofProfileImportReader.readText(it) }
+                            ?.let(SpoofProfileSharing::parseImportJson)
+                    }.getOrNull()
+                }
+                if (result == null) importError = importInvalidTitle
+                else handleImportResult(result)
+            } finally {
+                importing = false
+            }
         }
     }
 
     // Profiles shared from another app (ACTION_SEND / ACTION_VIEW) land in the inbox
     // via MainActivity; surface them here as a preview instead of silently importing.
     LaunchedEffect(Unit) {
-        SpoofProfileImportInbox.take()?.let { handleImportText(it) }
+        SpoofProfileImportInbox.pending.collect {
+            if (it != null) SpoofProfileImportInbox.take()?.let(::handleImportResult)
+        }
     }
 
     ScreenScaffold(
@@ -107,7 +124,7 @@ fun ProfilesListScreen(
         onBack = onBack,
         trailingContent = {
             Row {
-                TextButton(onClick = { picker.launch("*/*") }) {
+                TextButton(onClick = { picker.launch("*/*") }, enabled = !importing) {
                     Text(stringResource(R.string.spoof_action_import))
                 }
                 IconButton(onClick = { showCreateDialog = true }) {

@@ -22,16 +22,10 @@
     <string name="overlay_temp_initial">Temp: leyendo…</string>
     <string name="overlay_headroom_initial">Head: leyendo…</string>
     <string name="Gaming_tools_title">Herramientas de juego</string>
-    <string name="gt_subtitle">Haz que tus juegos rindan mejor</string>
     <string name="gt_section_your_library">TUS JUEGOS</string>
     <string name="gt_no_games_detected">Aún no hay juegos — toca + para añadir uno</string>
     <string name="gt_section_gaming_mode">MODO JUEGO</string>
-    <string name="gt_section_performance">RENDIMIENTO</string>
-    <string name="gt_section_graphics">GRÁFICOS Y PANTALLA</string>
-    <string name="gt_section_overlays">SUPERPOSICIONES</string>
     <string name="gt_section_bg_apps">APPS EN SEGUNDO PLANO</string>
-    <string name="gt_section_memory">MEMORIA Y ALMACENAMIENTO</string>
-    <string name="gt_section_focus_network">RED Y SILENCIO</string>
     <string name="logs_title">Registros del sistema</string>
     <string name="logs_subtitle">Live app logs for troubleshooting and support.</string>
     <string name="logs_refresh">Actualizar</string>
@@ -50,7 +44,10 @@
     <string name="notif_summary_sub">Toca para abrir Catsmoker</string>
     <string name="booster_running_title">Optimizador de juegos en marcha</string>
     <string name="booster_notification_preparing">Leyendo la lista de apps…</string>
-    <string name="booster_notification_progress">%1$d de %2$d apps</string>
+    <plurals name="booster_notification_progress">
+        <item quantity="one">%1$d de %2$d app</item>
+        <item quantity="other">%1$d de %2$d apps</item>
+    </plurals>
     <string name="booster_notification_compiling">%1$d/%2$d · optimizando %3$s</string>
     <string name="booster_notification_stop">Detener</string>
     <string name="booster_start">Iniciar</string>
@@ -60,7 +57,10 @@
     <string name="booster_status_preparing">Obteniendo tu lista de apps…</string>
     <string name="booster_status_compiling">Trabajando en %1$d de %2$d: %3$s</string>
     <string name="booster_status_done">Listo: %1$d mejoradas, %2$d ya estaban bien, %3$d no se pudieron hacer.</string>
-    <string name="booster_status_cancelled">Detenido tras %1$d apps.</string>
+    <plurals name="booster_status_cancelled">
+        <item quantity="one">Detenido tras %1$d app.</item>
+        <item quantity="other">Detenido tras %1$d apps.</item>
+    </plurals>
     <string name="booster_status_failed">Compilación detenida: %1$s</string>
     <string name="booster_scheduled_title">Optimización programada</string>
     <string name="booster_scheduled_skipped">No se ejecutó: %1$s</string>

@@ -1,6 +1,7 @@
 package com.catsmoker.app;
 
 import com.catsmoker.app.shizuku.CommandResult;
+import android.os.ParcelFileDescriptor;
 
 interface IFileService {
     void destroy();
@@ -36,4 +37,9 @@ interface IFileService {
      * true only when every byte reached storage. One binder call instead of forked mkdir/cp.
      */
     boolean writeFile(String path, in byte[] data);
+
+    // Append methods to preserve transaction IDs for existing bound helpers.
+    int fileTransferVersion();
+    ParcelFileDescriptor openFileForRead(String path);
+    boolean writeFileFromDescriptor(String path, in ParcelFileDescriptor source, int size);
 }

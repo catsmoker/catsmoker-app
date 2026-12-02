@@ -1,6 +1,5 @@
 package com.catsmoker.app.screens.gaming.display
 
-import com.catsmoker.app.platform.device.isSamsung
 import com.catsmoker.app.platform.display.AttachedDisplay
 import com.catsmoker.app.platform.display.DisplayModeCatalog
 import com.catsmoker.app.platform.display.DisplayRateMath
@@ -12,12 +11,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * What the display engine currently sees.
@@ -89,7 +91,12 @@ class DisplayEngine @Inject constructor(
     private val _state = MutableStateFlow(DisplayEngineState())
     val state: StateFlow<DisplayEngineState> = _state.asStateFlow()
 
+    suspend fun observeDisplays() {
+        catalog.observe().collect { displays -> _state.update { it.copy(displays = displays) } }
+    }
+
     private var revertJob: Job? = null
+    private val changes = Mutex()
 
     /** The countdown's own scope, so it survives the caller that started it going away. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -114,19 +121,24 @@ class DisplayEngine @Inject constructor(
      *   background automation request passes false: it cannot confirm, so a change that would
      *   need confirmation is refused rather than made unrecoverable.
      */
-    suspend fun apply(displayId: Int, rateHz: Float, interactive: Boolean): DisplayApplyReport {
+    suspend fun apply(displayId: Int, rateHz: Float, interactive: Boolean): DisplayApplyReport =
+        changes.withLock { applyRequest(displayId, rateHz, interactive) }
+
+    suspend fun applyMaximum(displayId: Int): DisplayApplyReport =
+        changes.withLock { applyRequest(displayId, rateHz = null, interactive = true) }
+
+    private suspend fun applyRequest(displayId: Int, rateHz: Float?, interactive: Boolean): DisplayApplyReport {
+        if (snapshots.load()?.pendingConfirm == true) {
+            return report(DisplayApplyReport(refusedReason = "Confirm or restore the pending display change first"))
+        }
         refresh()
         val target = catalog.read().firstOrNull { it.id == displayId }
             ?: return report(DisplayApplyReport(refusedReason = "That display is not connected"))
 
         val canWriteSettings = refreshController.canWrite()
-        val plan = DisplayPlanner.plan(
-            target = target,
-            rateHz = rateHz,
-            probe = _state.value.probe,
-            canWriteSettings = canWriteSettings,
-            isDeXCapable = isSamsung()
-        )
+        val probe = _state.value.probe
+        val plan = if (rateHz == null) DisplayPlanner.planMaximum(target, probe, canWriteSettings)
+        else DisplayPlanner.plan(target, rateHz, probe, canWriteSettings)
         if (plan is DisplayPlan.Refused) return report(DisplayApplyReport(refusedReason = plan.reason))
 
         val risky = plan is DisplayPlan.Composer && plan.switchesMode
@@ -139,15 +151,24 @@ class DisplayEngine @Inject constructor(
             )
         }
 
-        recordSnapshot(target, plan)
+        recordSnapshot(target, plan, pendingConfirm = risky)
 
         val outcome = when (plan) {
             is DisplayPlan.Composer -> applyComposer(target, plan)
             is DisplayPlan.Settings -> applySettings(target, plan)
-            is DisplayPlan.DeX -> applyDeX(target, plan)
             is DisplayPlan.Refused -> DisplayApplyReport(refusedReason = plan.reason)
         }
-        if (outcome.applied && risky) startCountdown() else if (!outcome.applied) rollBackSilently()
+        if (risky && outcome.applied) {
+            startCountdown()
+        } else if (!outcome.applied && risky) {
+            val rollback = restoreSnapshot()
+            if (!rollback.applied) {
+                return report(outcome.copy(
+                    refusedReason = rollback.refusedReason,
+                    details = outcome.details + listOfNotNull(outcome.refusedReason) + rollback.details
+                ))
+            }
+        }
         return report(outcome)
     }
 
@@ -157,14 +178,18 @@ class DisplayEngine @Inject constructor(
      * Also the emergency reset: it reads the snapshot from disk rather than from memory, so it
      * works from a cold start after the process that made the change is gone.
      */
-    suspend fun restore(): DisplayApplyReport {
-        revertJob?.cancel()
+    suspend fun restore(): DisplayApplyReport = changes.withLock { restoreSnapshot() }
+
+    private suspend fun restoreSnapshot(): DisplayApplyReport {
+        revertJob?.takeUnless { it == currentCoroutineContext()[Job] }?.cancel()
         revertJob = null
+        _state.update { it.copy(revertSeconds = null) }
         val snapshot = snapshots.load()
             ?: return report(DisplayApplyReport(refusedReason = "There is no saved display state to restore"))
 
         val details = mutableListOf<String>()
 
+        val failedModes = mutableMapOf<Int, StoredMode>()
         // Composer first: a stored mode is what a blanked external display needs back.
         for ((displayId, stored) in snapshot.displayModes) {
             val outcome = backend.applyModeSpecs(
@@ -175,34 +200,51 @@ class DisplayEngine @Inject constructor(
             )
             details += "display $displayId -> mode ${stored.modeId}: " +
                 if (outcome.ok) "restored" else "not restored (${outcome.detail})"
+            if (!outcome.ok) failedModes[displayId] = stored
         }
 
         // The pacesetter override is last-in first-out: clear it before the modes settle.
-        if (snapshot.forcedPacesetter != null || snapshot.dexHighResolution != null) {
+        var pacesetterRestored = true
+        if (snapshot.needsPacesetterRestore) {
             val pacesetter = backend.setPacesetter(snapshot.forcedPacesetter)
-            details += if (snapshot.forcedPacesetter == null) {
-                "pacesetter: " + if (pacesetter.ok) "cleared" else "not cleared (${pacesetter.detail})"
-            } else {
-                "pacesetter: repinned to ${snapshot.forcedPacesetter}"
-            }
-            snapshot.dexHighResolution?.let { wasEnabled ->
-                val dex = backend.setDeXHighResolution(wasEnabled)
-                details += "DeX high refresh: " + if (dex.ok) "set to $wasEnabled" else "not restored (${dex.detail})"
+            pacesetterRestored = pacesetter.ok
+            details += when {
+                !pacesetter.ok -> "pacesetter: not restored (${pacesetter.detail})"
+                snapshot.forcedPacesetter == null -> "pacesetter: cleared"
+                else -> "pacesetter: repinned to ${snapshot.forcedPacesetter}"
             }
         }
+        if (snapshot.dexHighResolution != null) {
+            details += "DeX high refresh: original value was never recorded; setting left unchanged"
+        }
 
-        val ratesOk = refreshController.restoreRates(
-            minHz = snapshot.minRefreshRate?.toFloatOrNull(),
-            peakHz = snapshot.peakRefreshRate?.toFloatOrNull()
-        )
-        if (snapshot.minRefreshRate != null || snapshot.peakRefreshRate != null) {
+        var ratesOk = true
+        if (snapshot.needsSettingsRestore) {
+            ratesOk = refreshController.restoreRates(
+                minHz = snapshot.minRefreshRate?.toFloatOrNull(),
+                peakHz = snapshot.peakRefreshRate?.toFloatOrNull()
+            )
             details += if (ratesOk) "refresh-rate rows restored" else "refresh-rate rows not restored"
         }
 
-        snapshots.clear()
+        val remaining = snapshot.copy(
+            minRefreshRate = snapshot.minRefreshRate.takeUnless { ratesOk },
+            peakRefreshRate = snapshot.peakRefreshRate.takeUnless { ratesOk },
+            settingsTouched = !ratesOk,
+            displayModes = failedModes,
+            forcedPacesetter = snapshot.forcedPacesetter.takeUnless { pacesetterRestored },
+            pacesetterTouched = !pacesetterRestored,
+            dexHighResolution = null
+        )
+        if (remaining.isEmpty) snapshots.clear() else snapshots.save(remaining)
         return report(
             DisplayApplyReport(
-                applied = true,
+                applied = remaining.isEmpty && snapshot.dexHighResolution == null,
+                refusedReason = when {
+                    !remaining.isEmpty -> "Display restore incomplete; retry Restore"
+                    snapshot.dexHighResolution != null -> "The original DeX high-resolution setting is unknown"
+                    else -> null
+                },
                 details = details,
                 observedHz = catalog.read().firstOrNull { it.isDefault }?.currentHz
             )
@@ -210,7 +252,8 @@ class DisplayEngine @Inject constructor(
     }
 
     /** Keeps a pending change and drops the countdown. */
-    suspend fun confirm() {
+    suspend fun confirm() = changes.withLock {
+        if (revertJob == null) return@withLock
         revertJob?.cancel()
         revertJob = null
         snapshots.load()?.let { snapshots.save(it.copy(pendingConfirm = false)) }
@@ -223,11 +266,10 @@ class DisplayEngine @Inject constructor(
      * The stored `pendingConfirm` flag is the only evidence left after a process death, and a
      * change nobody saw working must not be adopted silently.
      */
-    suspend fun recoverIfNeeded(): DisplayApplyReport? {
-        val snapshot = snapshots.load() ?: return null
-        if (!snapshot.pendingConfirm) return null
-        val report = restore()
-        return report.copy(details = report.details + "previous change was not confirmed")
+    suspend fun recoverIfNeeded(): DisplayApplyReport? = changes.withLock {
+        if (revertJob != null || snapshots.load()?.pendingConfirm != true) return@withLock null
+        val report = restoreSnapshot()
+        report.copy(details = report.details + "previous change was not confirmed")
     }
 
     // ------------------------------------------------------------------ mechanisms
@@ -249,7 +291,7 @@ class DisplayEngine @Inject constructor(
             )
         }
         // Re-read: the composer accepting a policy is not the display being in the mode.
-        val observed = catalog.read().firstOrNull { it.id == target.id }?.currentHz
+        val observed = catalog.awaitRefreshRate(target.id, plan.mode.refreshRateHz)
         val landed = observed != null &&
             kotlin.math.abs(observed - plan.mode.refreshRateHz) <= DisplayRateMath.HZ_TOLERANCE
         return report(
@@ -271,8 +313,10 @@ class DisplayEngine @Inject constructor(
 
     private suspend fun applySettings(target: AttachedDisplay, plan: DisplayPlan.Settings): DisplayApplyReport {
         val result = refreshController.writeRates(minHz = plan.rateHz, peakHz = plan.rateHz)
-        val observed = catalog.read().firstOrNull { it.id == target.id }?.currentHz
-        val landed = result.minOk || result.peakOk
+        val observed = if (result.minOk || result.peakOk) catalog.awaitRefreshRate(target.id, plan.rateHz)
+        else catalog.read().firstOrNull { it.id == target.id }?.currentHz
+        val landed = (result.minOk || result.peakOk) && observed != null &&
+            kotlin.math.abs(observed - plan.rateHz) <= DisplayRateMath.HZ_TOLERANCE
         return report(
             DisplayApplyReport(
                 requestedHz = plan.rateHz,
@@ -286,51 +330,7 @@ class DisplayEngine @Inject constructor(
                     observed?.let { add("panel now at ${DisplayPlanner.formatHz(it)} Hz") }
                     add("the settings rows ask; the display manager may still override them")
                 },
-                refusedReason = if (landed) null else "The device did not accept the refresh-rate rows"
-            )
-        )
-    }
-
-    private suspend fun applyDeX(target: AttachedDisplay, plan: DisplayPlan.DeX): DisplayApplyReport {
-        val details = mutableListOf<String>()
-        val lift = backend.setDeXHighResolution(true)
-        if (!lift.ok) {
-            return report(
-                DisplayApplyReport(
-                    requestedHz = plan.rateHz,
-                    backend = DisplayBackend.SAMSUNG_DEX_HIGH_RES,
-                    refusedReason = lift.detail ?: "DeX refused to lift its refresh filter"
-                )
-            )
-        }
-        details += "DeX high-refresh modes enabled"
-
-        plan.rateHz?.let { rate ->
-            val mode = DisplayRateMath.modeAtRate(target.modes, rate)
-            if (mode != null) {
-                val pin = backend.applyModeSpecs(plan.monitorId, mode.id, rate, rate)
-                details += if (pin.ok) {
-                    "monitor pinned to mode ${mode.id} (${DisplayPlanner.formatHz(mode.refreshRateHz)} Hz)"
-                } else {
-                    "monitor mode not pinned (${pin.detail})"
-                }
-            }
-        }
-
-        val pace = backend.setPacesetter(plan.monitorId)
-        details += if (pace.ok) "applications now pace on the monitor" else "pacesetter left alone (${pace.detail})"
-
-        val observed = catalog.read().firstOrNull { it.isExternal && it.isOn }?.currentHz
-        val landed = lift.ok && (pace.ok || plan.rateHz == null)
-        return report(
-            DisplayApplyReport(
-                requestedHz = plan.rateHz,
-                backend = DisplayBackend.SAMSUNG_DEX_HIGH_RES,
-                applied = landed,
-                observedHz = observed,
-                pacing = plan.pacing,
-                details = details,
-                refusedReason = if (landed) null else "DeX accepted the filter but the monitor did not move"
+                refusedReason = if (landed) null else "The display did not reach the requested rate"
             )
         )
     }
@@ -343,8 +343,13 @@ class DisplayEngine @Inject constructor(
      * Existing values are kept rather than re-read, so a second change does not snapshot the
      * first one's result and then "restore" to it.
      */
-    private fun recordSnapshot(target: AttachedDisplay, plan: DisplayPlan) {
-        val existing = snapshots.load() ?: DisplaySnapshot(recordedAt = System.currentTimeMillis())
+    private fun recordSnapshot(target: AttachedDisplay, plan: DisplayPlan, pendingConfirm: Boolean) {
+        val existing = snapshots.load() ?: DisplaySnapshot(
+            recordedAt = System.currentTimeMillis(),
+            settingsTouched = false,
+            pacesetterTouched = false
+        )
+        val captureSettings = plan is DisplayPlan.Settings && !existing.needsSettingsRestore
         val modes = existing.displayModes.toMutableMap()
         val active = target.activeMode
         if (active != null && plan is DisplayPlan.Composer) {
@@ -352,12 +357,12 @@ class DisplayEngine @Inject constructor(
         }
         snapshots.save(
             existing.copy(
-                minRefreshRate = existing.minRefreshRate ?: refreshController.readMinHz()?.toString(),
-                peakRefreshRate = existing.peakRefreshRate ?: refreshController.readPeakHz()?.toString(),
+                minRefreshRate = if (captureSettings) refreshController.readMinHz()?.toString() else existing.minRefreshRate,
+                peakRefreshRate = if (captureSettings) refreshController.readPeakHz()?.toString() else existing.peakRefreshRate,
+                settingsTouched = captureSettings || existing.needsSettingsRestore,
+                pacesetterTouched = existing.needsPacesetterRestore,
                 displayModes = modes,
-                dexHighResolution = existing.dexHighResolution
-                    ?: if (plan is DisplayPlan.DeX) false else null,
-                pendingConfirm = plan is DisplayPlan.Composer && plan.switchesMode
+                pendingConfirm = pendingConfirm
             )
         )
     }
@@ -365,6 +370,7 @@ class DisplayEngine @Inject constructor(
     /** Arms the countdown for a mode switch: unconfirmed means rolled back. */
     private fun startCountdown() {
         revertJob?.cancel()
+        _state.update { it.copy(revertSeconds = CONFIRM_SECONDS) }
         revertJob = scope.launch {
             var remaining = CONFIRM_SECONDS
             while (remaining > 0) {
@@ -373,16 +379,10 @@ class DisplayEngine @Inject constructor(
                 remaining--
             }
             // Only undo what is still pending: a confirm during the last second wins the race.
-            if (snapshots.load()?.pendingConfirm == true) restore()
-            _state.update { it.copy(revertSeconds = null) }
+            changes.withLock {
+                if (snapshots.load()?.pendingConfirm == true) restoreSnapshot()
+            }
         }
-    }
-
-    /** A change that did not land leaves nothing to restore; drop what it recorded. */
-    private fun rollBackSilently() {
-        val snapshot = snapshots.load() ?: return
-        if (!snapshot.pendingConfirm) return
-        snapshots.save(snapshot.copy(pendingConfirm = false))
     }
 
     private fun report(report: DisplayApplyReport): DisplayApplyReport {

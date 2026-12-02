@@ -14,6 +14,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 
 /**
@@ -59,13 +60,17 @@ class VpnFirewall @Inject constructor(
     data class State(
         val running: Boolean = false,
         val blockedCount: Int = 0,
-        val lastError: String? = null
-    )
+        val lastError: String? = null,
+        val starting: Boolean = false
+    ) {
+        internal fun requestStart(): State =
+            if (running || starting) this else copy(starting = true, lastError = null)
+    }
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
-    /** Set by [start] so the service can read it after being restarted by the system. */
+    /** Process-local targets for the outstanding user request. */
     @Volatile
     private var pendingBlockList: List<String> = emptyList()
 
@@ -130,13 +135,17 @@ class VpnFirewall @Inject constructor(
             // the whole device off the network. Refusing is the only correct answer.
             return context.getString(R.string.gt_vpn_nothing)
         }
+        val previous = _state.getAndUpdate(State::requestStart)
+        if (previous.running || previous.starting) return null
         pendingBlockList = targets
-        _state.update { it.copy(lastError = null) }
         return try {
             context.startService(Intent(context, VpnFirewallService::class.java))
             null
         } catch (e: Exception) {
-            context.getString(R.string.gt_vpn_start_fail, e.javaClass.simpleName)
+            pendingBlockList = emptyList()
+            val reason = context.getString(R.string.gt_vpn_start_fail, e.javaClass.simpleName)
+            _state.value = State(lastError = reason)
+            reason
         }
     }
 
@@ -146,19 +155,21 @@ class VpnFirewall @Inject constructor(
         )
     }
 
-    /** Read by the service, including after the system restarts it with no Intent extras. */
-    internal fun consumeBlockList(): List<String> = pendingBlockList
+    internal fun consumeBlockList(): List<String> =
+        pendingBlockList.also { pendingBlockList = emptyList() }
 
     internal fun onEstablished(blockedCount: Int) {
         _state.value = State(running = true, blockedCount = blockedCount, lastError = null)
     }
 
     internal fun onFailed(reason: String) {
-        _state.value = State(running = false, blockedCount = 0, lastError = reason)
+        // The service still owns this attempt until onDestroy closes its resources.
+        _state.update { it.copy(lastError = reason) }
     }
 
     internal fun onStopped() {
-        _state.update { it.copy(running = false, blockedCount = 0) }
+        pendingBlockList = emptyList()
+        _state.update { it.copy(running = false, blockedCount = 0, starting = false) }
     }
 
     /**

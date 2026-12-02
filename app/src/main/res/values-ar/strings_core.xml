@@ -2,7 +2,14 @@
 <resources>
     <!-- Core dashboard / navigation strings (feature: main, about, logs, permissions, startup). -->
     <!-- Back-press exit toast (%1$d = remaining taps). -->
-    <string name="core_exit_tap">انقر %1$d مرات أخرى للخروج</string>
+    <plurals name="core_exit_tap">
+        <item quantity="zero">عدد الضغطات المتبقية للخروج: %1$d</item>
+        <item quantity="one">عدد الضغطات المتبقية للخروج: %1$d</item>
+        <item quantity="two">عدد الضغطات المتبقية للخروج: %1$d</item>
+        <item quantity="few">اضغط %1$d مرات أخرى للخروج</item>
+        <item quantity="many">اضغط %1$d مرة أخرى للخروج</item>
+        <item quantity="other">عدد الضغطات المتبقية للخروج: %1$d</item>
+    </plurals>
 
     <!-- Dashboard metric abbreviations (kept short in every locale). -->
     <string name="core_metric_cpu">CPU</string>
@@ -69,11 +76,9 @@
     <string name="onb_terms_subtitle">راجع النقاط الرئيسية ثم اقبل للمتابعة.</string>
     <string name="onb_terms_key_sections">الأقسام الرئيسية</string>
     <string name="onb_terms_required">مطلوب للمتابعة.</string>
-    <string name="core_continue">متابعة</string>
 
     <!-- Permissions screen. -->
     <string name="core_permissions_title">الأذونات</string>
-    <string name="core_permissions_subtitle">امنح الأذونات لتفعيل جميع الميزات.</string>
     <string name="core_perm_root_title">وصول الجذر</string>
     <string name="core_perm_root_sub">مطلوب لتحسينات متقدمة.</string>
     <string name="core_perm_shizuku_title">وصول Shizuku</string>
@@ -91,13 +96,10 @@
     <string name="core_perm_notif_sub">لعرض حالة الخدمة.</string>
     <string name="core_perm_overlay_title">التراكب</string>
     <string name="core_perm_overlay_sub">لعرض مراقبي الأداء.</string>
-    <string name="core_perm_usage_title">إحصاءات الاستخدام</string>
-    <string name="core_perm_usage_sub">بموافقتك الاختيارية، راقب التطبيق الأمامي لجلسات اللعب أو الصياد الصامت. قد تُوقف تطبيقات غير الألعاب إجباريًا.</string>
     <string name="core_perm_mic_title">الميكروفون</string>
     <string name="core_perm_mic_sub">عارض اختياري لصوت الخرج لتعزيز الصوت؛ ليس لتسجيل الميكروفون.</string>
     <string name="core_perm_bt_title">البلوتوث</string>
     <string name="core_perm_bt_sub">تمييز اختياري لمخرج صوت البلوتوث لأدوات التحكم بالصوت.</string>
-    <string name="core_done">تم</string>
     <string name="core_grant">منح</string>
     <!-- Permission rows gated on Android version: shown disabled with a reason, never hidden. -->
     <string name="core_perm_need_13">يتطلب أندرويد 13 أو أحدث.</string>
@@ -110,6 +112,9 @@
     <string name="onb_perm_not_granted">غير ممنوح</string>
     <string name="onb_perm_unavailable">غير متاح</string>
     <string name="onb_perm_not_running">لا يعمل</string>
+    <string name="onb_perm_verifying">جارٍ التحقق…</string>
+    <string name="onb_perm_disconnected">غير متصل</string>
+    <string name="onb_perm_unsupported">غير مدعوم</string>
     <!-- MetricReadStatus full labels: the reason shown in place of a value on the dashboard
          and in the performance overlay, when the device never reported a number. -->
     <string name="core_read_loading">جارٍ القراءة…</string>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Escala de renderização por jogo</string>
+    <string name="gt_gm_scale_applied">Configuração verificada. Reinicie o jogo, se necessário.</string>
+    <string name="gt_gm_scale_na">Requer escala de renderização ativada, um jogo selecionado e Android 12 ou posterior. Nenhum limite de FPS é aplicado.</string>
+    <string name="gt_gm_explicit_only">Controlado manualmente nas opções do desenvolvedor</string>
+    <string name="gt_eng_un_render_scale">Para aplicar a escala de renderização do jogo, seu celular %1$s</string>
+    <string name="gt_restore_game_mode_failed">Não foi possível confirmar a restauração do modo anterior do jogo.</string>
+    <string name="gt_restore_render_scale_failed">Não foi possível confirmar a restauração da escala de renderização anterior do jogo.</string>
+    <string name="gt_res_external_display_blocked">Uma tela externa foi detectada. Alterações no tamanho e na densidade da tela padrão foram bloqueadas, pois podem afetar a tela errada no Samsung DeX e causar falhas no mapeamento de entrada. Use as configurações de tela do DeX. A escala de renderização continua sendo definida por jogo.</string>
+    <string name="gt_cache_experiment">Pré-carregamento experimental do cache</string>
+    <string name="gt_cache_warning">Opcional, por jogo. Lê os arquivos selecionados e os dados APK/OBB acessíveis durante a preparação, com limite de 3 segundos e o limite de dados escolhido. Verifica cancelamento e falta de memória entre leituras. Não descarta nem bloqueia páginas, não altera ajustes térmicos e não garante ganhos de FPS. Arquivos privados inacessíveis são ignorados. O cache pode ser liberado imediatamente.</string>
+    <string name="gt_cache_test_only">Apenas testar a pré-carga (sem Modo Jogo)</string>
+    <string name="gt_cache_enable">Pré-carregar ao preparar este jogo</string>
+    <string name="gt_cache_pick_assets">Escolher arquivos de recursos legíveis</string>
+    <string name="gt_cache_document_count">Arquivos de recursos selecionados: %1$d</string>
+    <string name="gt_cache_clear_assets">Limpar seleção de arquivos</string>
+    <string name="gt_cache_cancel">Cancelar o pré-carregamento atual</string>
+    <string name="gt_automation_battery_settings">Configurações de otimização da bateria</string>
+    <string name="gt_automation_unattended_ready">A exceção à otimização da bateria está ativa.</string>
+    <string name="gt_automation_unattended_restricted">Para iniciar em segundo plano, talvez seja necessário tocar em uma notificação.</string>
+    <string name="gt_library_select">Selecionar %1$s</string>
+    <string name="gt_automation">Automação</string>
+    <string name="gt_automation_revoke">Revogar acesso</string>
+    <string name="gt_automation_copy">Copiar token de acesso</string>
+    <string name="gt_automation_shortcut">Adicionar atalho do jogo selecionado</string>
+    <string name="gt_automation_close">Fechar</string>
+    <string name="gt_automation_continue">Toque para continuar no CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Atalho solicitado. Confirme no iniciador para adicioná-lo.</string>
+    <string name="gt_automation_shortcut_unavailable">Não foi possível solicitar o atalho. Verifique se o iniciador é compatível e se o CatSmoker está em primeiro plano.</string>
+</resources>

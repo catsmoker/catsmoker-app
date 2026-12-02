@@ -165,8 +165,10 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
             applied = report.fixedPerformance
         )
     )
-    // Null means the device carries no vendor GPU mode property at all — every non-Qualcomm SoC —
-    // so the row stays visible but grayed out with the reason, instead of disappearing entirely.
+    // Null means the device carries no vendor GPU mode property at all — every non-Qualcomm SoC,
+    // and Qualcomm ROMs whose vendor build ships neither property — so the row stays visible but
+    // grayed out with the reason, instead of disappearing entirely. Which reason depends on the
+    // device, see [gpuModeUnavailableReasonRes].
     if (report.gpuPerformanceMode != null) {
         add(
             GamingModeResultLine(
@@ -181,7 +183,12 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
                 label = stringResource(R.string.gt_gm_label_gpu),
                 value = stringResource(R.string.gt_gm_na_value),
                 applied = false,
-                reason = stringResource(R.string.gt_gm_na_qualcomm)
+                reason = stringResource(
+                    vendorControlUnavailableReasonRes(
+                        deviceMatchesControlVendor = report.qualcommVendor,
+                        vendorReason = R.string.gt_gm_na_qualcomm
+                    )
+                )
             )
         )
     }
@@ -201,7 +208,12 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
                 label = stringResource(R.string.gt_gm_label_mtk),
                 value = stringResource(R.string.gt_gm_na_value),
                 applied = false,
-                reason = stringResource(R.string.gt_gm_na_mediatek)
+                reason = stringResource(
+                    vendorControlUnavailableReasonRes(
+                        deviceMatchesControlVendor = report.mediaTekVendor,
+                        vendorReason = R.string.gt_gm_na_mediatek
+                    )
+                )
             )
         )
     }
@@ -221,7 +233,12 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
                 label = stringResource(R.string.gt_gm_label_snap),
                 value = stringResource(R.string.gt_gm_na_value),
                 applied = false,
-                reason = stringResource(R.string.gt_gm_na_snapdragon)
+                reason = stringResource(
+                    vendorControlUnavailableReasonRes(
+                        deviceMatchesControlVendor = report.qualcommVendor,
+                        vendorReason = R.string.gt_gm_na_snapdragon
+                    )
+                )
             )
         )
     }
@@ -326,26 +343,6 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
             applied = report.dndEngaged
         )
     )
-    // Null means notification access was never granted, so the second layer was never switchable
-    // on this run — grayed out with the reason instead of omitted.
-    if (report.notificationSuppression != null) {
-        add(
-            GamingModeResultLine(
-                label = stringResource(R.string.gt_gm_label_notif),
-                value = if (report.notificationSuppression) stringResource(R.string.gt_gm_notif_on) else stringResource(R.string.gt_gm_notif_off),
-                applied = report.notificationSuppression
-            )
-        )
-    } else {
-        add(
-            GamingModeResultLine(
-                label = stringResource(R.string.gt_gm_label_notif),
-                value = stringResource(R.string.gt_gm_na_value),
-                applied = false,
-                reason = stringResource(R.string.gt_gm_na_notif)
-            )
-        )
-    }
     if (report.networkWhitelisted != null) {
         add(
             GamingModeResultLine(
@@ -420,3 +417,22 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
         )
     )
 }
+
+/**
+ * Which reason explains a vendor-only control that has nothing to report.
+ *
+ * "Only on Qualcomm/MediaTek/Snapdragon devices" is a claim about the hardware, and it is wrong on
+ * a device of that very vendor whose ROM ships without the control. Measured on the POCO X3 NFC
+ * (SM7150, HyperOS, Android 15, 2026-11-27): it names itself Qualcomm through `ro.vendor.qti.*` yet
+ * carries neither `vendor.gpu.mode` nor `vendor.gfx.low_quality`, so the GPU row told its owner the
+ * opposite of their own hardware.
+ *
+ * @param deviceMatchesControlVendor whether the device is the vendor the control belongs to, from
+ *   the property dump; null when the dump could not be read, which keeps the vendor wording rather
+ *   than guessing. The kernel wording is the honest one when the vendor does match, and it is
+ *   already translated everywhere.
+ */
+internal fun vendorControlUnavailableReasonRes(
+    deviceMatchesControlVendor: Boolean?,
+    vendorReason: Int
+): Int = if (deviceMatchesControlVendor == true) R.string.gt_gm_na_kernel else vendorReason

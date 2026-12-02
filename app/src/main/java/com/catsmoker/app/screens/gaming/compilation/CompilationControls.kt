@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -360,7 +361,10 @@ internal fun boosterStatusText(state: BoosterState): String = when (val outcome 
     BoosterOutcome.Completed -> stringResource(
         R.string.booster_status_done, state.optimizedCount, state.skippedCount, state.failedCount
     )
-    BoosterOutcome.Cancelled -> stringResource(R.string.booster_status_cancelled, state.processedCount)
+    BoosterOutcome.Cancelled -> {
+        val processed = state.processedCount
+        pluralStringResource(R.plurals.booster_status_cancelled, processed, processed)
+    }
     // The engine's own words for what the device refused — not a generic failure message.
     is BoosterOutcome.Unavailable -> outcome.reason
     is BoosterOutcome.Failed -> stringResource(R.string.booster_status_failed, outcome.reason)

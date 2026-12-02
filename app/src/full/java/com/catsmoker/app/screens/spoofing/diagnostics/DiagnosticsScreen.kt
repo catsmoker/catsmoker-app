@@ -2,7 +2,6 @@ package com.catsmoker.app.screens.spoofing.diagnostics
 
 import com.catsmoker.app.R
 
-import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -36,9 +35,8 @@ import com.catsmoker.app.ui.components.SectionCard
  * `Settings.Secure.ANDROID_ID` is read on purpose: per-app identity spoofs derive
  * from it, so the real value is what makes a spoofed report checkable. It is shown
  * only to the device owner, is never transmitted, and is not used to identify the
- * user — hence the targeted lint suppression instead of dropping the row.
+ * user.
  */
-@SuppressLint("HardwareIds")
 @Composable
 fun DiagnosticsScreen(onBack: () -> Unit) {
     val context = LocalContext.current

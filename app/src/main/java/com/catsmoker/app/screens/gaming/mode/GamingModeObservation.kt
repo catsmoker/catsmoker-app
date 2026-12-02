@@ -10,7 +10,8 @@ class GamingModeObservation @Inject constructor() {
         val mode: String,
         val sessionOpen: Boolean,
         val recoveryRequired: Boolean,
-        val unavailableCount: Int
+        val unavailableCount: Int,
+        val activeGamePackage: String? = null
     )
 
     @Volatile private var source: (() -> Snapshot)? = null

@@ -2,10 +2,17 @@ package com.catsmoker.app.platform.display
 
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.os.Handler
+import android.os.Looper
 import android.view.Display
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * One mode an attached display enumerates, as the display service reports it.
@@ -76,6 +83,41 @@ class DisplayModeCatalog @Inject constructor(
 
     /** The first external display that is switched on, or null. */
     fun externalDisplay(): AttachedDisplay? = read().firstOrNull { it.isExternal && it.isOn }
+
+    /** Mode policy changes arrive asynchronously; only an observed mode counts. */
+    suspend fun awaitRefreshRate(displayId: Int, requestedHz: Float): Float? =
+        awaitDisplay(displayId) { display ->
+            display?.currentHz?.let { kotlin.math.abs(it - requestedHz) <= DisplayRateMath.HZ_TOLERANCE } == true
+        }?.currentHz
+
+    private suspend fun awaitDisplay(
+        displayId: Int,
+        ready: (AttachedDisplay?) -> Boolean
+    ): AttachedDisplay? {
+        fun List<AttachedDisplay>.target() = firstOrNull { it.id == displayId && it.isOn }
+        return withTimeoutOrNull(3_000) {
+            observe().map { it.target() }.firstOrNull(ready)
+        } ?: read().target()
+    }
+
+    fun observe() = callbackFlow {
+        val manager = context.getSystemService(DisplayManager::class.java)
+        if (manager == null) {
+            trySend(emptyList<AttachedDisplay>())
+            close()
+            return@callbackFlow
+        }
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(id: Int) = onDisplayChanged(id)
+            override fun onDisplayRemoved(id: Int) = onDisplayChanged(id)
+            override fun onDisplayChanged(id: Int) {
+                trySend(read())
+            }
+        }
+        manager.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
+        trySend(read())
+        awaitClose { manager.unregisterDisplayListener(listener) }
+    }
 
     /**
      * Whether any external display is attached and lit.

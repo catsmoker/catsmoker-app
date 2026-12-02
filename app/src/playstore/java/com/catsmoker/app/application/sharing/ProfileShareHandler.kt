@@ -12,5 +12,5 @@ import androidx.activity.ComponentActivity
  * links without referencing spoof classes (absent from this variant).
  */
 object ProfileShareHandler {
-    fun handleIntent(activity: ComponentActivity, intent: Intent?): Boolean = false
+    fun handleIntent(activity: ComponentActivity, intent: Intent?) = Unit
 }

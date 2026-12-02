@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="rb_title">Roblox · editor apenas para testes</string>
     <string name="rb_target">Meta experimental de FPS (não é FPS medido)</string>
     <string name="rb_unread">Estado do arquivo desconhecido. É necessário root ou Shizuku autorizado; atualize para ler.</string>
     <string name="rb_absent">O arquivo não existe. Aplicar irá criá-lo.</string>

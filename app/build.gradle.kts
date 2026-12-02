@@ -3,6 +3,8 @@ import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
 
 plugins {
     alias(libs.plugins.android.application)
@@ -56,7 +58,14 @@ android {
         // dozens of transitive locales dragged in by material/ads/splashscreen/work.
         // Shrinking alone cannot do this. Qualifiers match res/values-* dirs exactly;
         // in-app tags are en/ar/es/ja/zh-CN/pt-BR (AppearanceStore), en-GB is a mirror.
-        localeFilters += setOf("en", "en-rGB", "ar", "es", "ja", "zh-rCN", "pt-rBR", "fr")
+        localeFilters += setOf("en", "en-rGB", "ar", "es", "ja", "zh-rCN", "pt-rBR")
+    }
+
+    bundle {
+        language {
+            // The in-app language picker can select a language outside the system locale list.
+            enableSplit = false
+        }
     }
 
     defaultConfig {
@@ -208,12 +217,41 @@ android {
 }
 
 androidComponents.onVariants { variant ->
+    // One rule, and the signing decides it: a release build made with the production keystore
+    // serves the IDs configured in local.properties; every other build — debug, and a release build
+    // that fell back to AGP's debug key — serves the platform's own test IDs. The fallback must not
+    // depend on the build type alone: a debug-signed build hitting a real unit is invalid traffic,
+    // the one way to get an AdMob or Start.io account closed.
     val useProductionAds = variant.buildType == "release" && releaseUsesProductionSigning
-    fun adId(key: String, testId: String) =
-        if (useProductionAds) adsProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: testId
-        else testId
+    fun adId(key: String, testId: String): String =
+        if (useProductionAds) {
+            val configured = adsProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+            if (configured == null) {
+                logger.warn(
+                    "ad id $key is missing from local.properties — this production build will " +
+                        "serve the test id $testId instead"
+                )
+            }
+            configured ?: testId
+        } else {
+            testId
+        }
     fun adField(key: String, id: String) {
         requireNotNull(variant.buildConfigFields).put(key, BuildConfigField("String", "\"$id\"", null))
+    }
+    /**
+     * A placement unit that is allowed to be absent: it inherits [bannerId] rather than warning.
+     * Only the Home banner key is a required config; splitting reporting per placement must not
+     * turn an existing `local.properties` into a build warning, and an unconfigured placement that
+     * silently shares the Home unit is still correct — just less granular in the reports.
+     */
+    fun placementAdField(key: String, bannerId: String) {
+        val configured = if (useProductionAds) {
+            adsProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+        } else {
+            null
+        }
+        adField(key, configured ?: bannerId)
     }
 
     when (variant.productFlavors.single { it.first == "distribution" }.second) {
@@ -225,9 +263,22 @@ androidComponents.onVariants { variant ->
             )
             val bannerId = adId("ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/6300978111")
             adField("ADMOB_BANNER_ID", bannerId)
+            placementAdField("ADMOB_HOME_PORTRAIT_BANNER_ID", bannerId)
+            placementAdField("ADMOB_HOME_EXPANDED_BANNER_ID", bannerId)
+            placementAdField("ADMOB_HOME_LANDSCAPE_BANNER_ID", bannerId)
             adField("ADMOB_GAMING_TOOLS_BANNER_ID", adId("ADMOB_GAMING_TOOLS_BANNER_ID", bannerId))
             adField("ADMOB_ABOUT_BANNER_ID", adId("ADMOB_ABOUT_BANNER_ID", bannerId))
-            adField("ADMOB_INTERSTITIAL_ID", adId("ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712"))
+            // Not an ad unit: the device hash AdMob prints in logcat. Empty on a production build
+            // on purpose — a shipped APK must not carry a developer's device registration. A
+            // diagnostic build opts in explicitly with -PadsTestDevice=<hash>, which works for any
+            // signing, so a production unit can be checked on a phone without touching
+            // local.properties and without shipping the hash.
+            adField(
+                "ADMOB_TEST_DEVICE_ID",
+                providers.gradleProperty("adsTestDevice").orNull?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: if (useProductionAds) ""
+                    else adsProperties.getProperty("ADMOB_TEST_DEVICE_ID")?.trim().orEmpty()
+            )
         }
     }
 }
@@ -246,7 +297,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.tooling.preview)
-    implementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.runtime.tracing)
     implementation(libs.compose.material3)
     implementation(libs.backdrop)
@@ -284,6 +335,7 @@ dependencies {
     // String-based configurations: flavor-qualified accessors (fullImplementation,
     // playstoreImplementation, ...) are not available as Kotlin-DSL members here.
     add("fullImplementation", libs.startio.sdk)
+    add("fullImplementation", libs.okhttp)
     add("playstoreImplementation", libs.play.services.ads)
     add("playstoreImplementation", libs.ump)
     // Google Play Billing (remove_ads one-time product) is Play-only like AdMob.
@@ -352,12 +404,98 @@ abstract class DistributionAuditTask : DefaultTask() {
     }
 }
 
+abstract class ReleaseManifestSecurityTest : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:Input
+    abstract val distribution: Property<String>
+
+    @TaskAction
+    fun verify() {
+        val android = "http://schemas.android.com/apk/res/android"
+        val appId = "com.catsmoker.app"
+        val full = distribution.get() == "full"
+        val manifest = DocumentBuilderFactory.newInstance().apply {
+            isNamespaceAware = true
+            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        }.newDocumentBuilder().parse(mergedManifest.get().asFile)
+        val nodes = manifest.getElementsByTagName("*")
+        val elements = (0 until nodes.length).map { nodes.item(it) as Element }
+        val permissions = elements.filter { it.tagName.startsWith("uses-permission") }
+        val allowed = setOf(
+            "com.nothing.ketchum.permission.ENABLE",
+            "moe.shizuku.manager.permission.API_V23",
+            "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+            "com.google.android.gms.permission.AD_ID",
+            "$appId.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        ) + setOf(
+            "BLUETOOTH_CONNECT", "INTERNET", "ACCESS_NETWORK_STATE", "MODIFY_AUDIO_SETTINGS",
+            "RECORD_AUDIO", "POST_NOTIFICATIONS", "ACCESS_NOTIFICATION_POLICY",
+            "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "SYSTEM_ALERT_WINDOW",
+            "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "PACKAGE_USAGE_STATS",
+            "WRITE_SECURE_SETTINGS", "RECEIVE_BOOT_COMPLETED", "WAKE_LOCK",
+            "ACCESS_ADSERVICES_AD_ID", "ACCESS_ADSERVICES_ATTRIBUTION", "ACCESS_ADSERVICES_TOPICS",
+        ).map { "android.permission.$it" } + if (full) {
+            setOf("android.permission.REQUEST_INSTALL_PACKAGES", "android.permission.MANAGE_EXTERNAL_STORAGE",
+                "android.permission.ACCESS_WIFI_STATE")
+        } else {
+            setOf("com.android.vending.BILLING")
+        }
+        val actual = permissions.map { it.getAttributeNS(android, "name") }.toSet()
+        check((actual - allowed).isEmpty()) { "Unreviewed release permissions: ${actual - allowed}" }
+        check("android.permission.ACCESS_NOTIFICATION_POLICY" in actual) { "Gaming Mode needs DND policy access" }
+        val exported = mapOf(
+            "$appId.system.MainActivity" to "",
+            "$appId.screens.gaming.automation.GameAutomationActivity" to "",
+            "$appId.screens.gaming.automation.GameAutomationReceiver" to "",
+            "rikka.shizuku.ShizukuProvider" to "android.permission.INTERACT_ACROSS_USERS_FULL",
+            "androidx.work.impl.background.systemjob.SystemJobService" to "android.permission.BIND_JOB_SERVICE",
+            "androidx.work.impl.diagnostics.DiagnosticsReceiver" to "android.permission.DUMP",
+            "androidx.profileinstaller.ProfileInstallReceiver" to "android.permission.DUMP",
+        ) + if (full) mapOf("$appId.system.config.SpoofConfigProvider" to "") else emptyMap()
+        permissions.filter {
+            it.getAttributeNS(android, "name") in setOf(
+                "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"
+            )
+        }.forEach {
+            check(it.getAttributeNS(android, "maxSdkVersion") == "29") { "Legacy storage must remain capped at API 29" }
+        }
+        elements.forEach {
+            val name = it.getAttributeNS(android, "name")
+            val permission = it.getAttributeNS(android, "permission")
+            if (it.getAttributeNS(android, "exported") == "true") {
+                check(exported[name] == permission) { "Unreviewed exported component or binding permission: $name ($permission)" }
+            }
+            check(name.substringAfterLast('.') != "GamingNotificationListener" &&
+                name != "android.service.notification.NotificationListenerService" &&
+                permission != "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            ) { "Notification listener declaration reintroduced: $name" }
+            check(name != "androidx.compose.ui.tooling.PreviewActivity") { "Compose PreviewActivity is debug-only" }
+            check(full || (name.substringAfterLast('.') != "VpnFirewallService" &&
+                permission != "android.permission.BIND_VPN_SERVICE")
+            ) { "VPN service in the Play Store release: $name" }
+        }
+    }
+}
+
 // Explicit exports from AGP's selected source providers and resolved graphs. Generated
 // directories are included; no inferred main+flavor directory list or fallback assumptions.
 androidComponents.onVariants(
     androidComponents.selector().withBuildType("release")
 ) { variant ->
     val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+    val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
+    val releaseManifestTest = tasks.register<ReleaseManifestSecurityTest>("test${variantName}ManifestSecurity") {
+        group = "verification"
+        description = "Check the $variantName merged manifest for unreviewed permission or component changes"
+        mergedManifest.set(manifest)
+        distribution.set(variant.productFlavors.single { it.first == "distribution" }.second)
+    }
+    tasks.matching { it.name in setOf("check", "assemble$variantName", "bundle$variantName") }.configureEach {
+        dependsOn(releaseManifestTest)
+    }
     val runtime = configurations.named("${variant.name}RuntimeClasspath")
     val compile = configurations.named("${variant.name}CompileClasspath")
     fun graph(configuration: NamedDomainObjectProvider<Configuration>) =
@@ -386,7 +524,7 @@ androidComponents.onVariants(
     variant.sources.jniLibs?.all?.let { provider ->
         selectedSources.addAll(provider.map { groups -> groups.flatten().map { "jniLibs\t${it.asFile.absolutePath}" } })
     }
-    tasks.register<DistributionAuditTask>("write${variant.name.replaceFirstChar { it.uppercaseChar() }}Audit") {
+    tasks.register<DistributionAuditTask>("write${variantName}Audit") {
         group = "verification"
         description = "Export selected ${variant.name} sources, merged manifest and resolved compile/runtime graphs"
         mergedManifest.set(manifest)

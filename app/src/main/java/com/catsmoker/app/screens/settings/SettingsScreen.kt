@@ -4,7 +4,6 @@ import com.catsmoker.app.BuildConfig
 
 import com.catsmoker.app.R
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -36,12 +35,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.application.appearance.LocaleHelper
+import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.ui.components.CardGroup
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.InfoTopic
@@ -51,6 +48,7 @@ import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SectionLabel
 import com.catsmoker.app.ui.components.ThemeModeOptions
 import com.catsmoker.app.ui.components.languageDisplayName
+import com.catsmoker.app.ui.components.labelRes
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 
@@ -64,6 +62,7 @@ fun SettingsRoute(
 ) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val notificationAccess by viewModel.notificationAccess.collectAsStateWithLifecycle(AccessStatus.VERIFYING)
     val context = LocalContext.current
     var showAnalyticsConsent by remember { mutableStateOf(false) }
     if (showAnalyticsConsent) {
@@ -107,25 +106,11 @@ fun SettingsRoute(
         }
     }
 
-    // Common permission state is refreshed independently of distribution controls.
-    DisposableEffect(context) {
-        val owner = context as? LifecycleOwner
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshNotifications()
-            }
-        }
-        if (owner != null) owner.lifecycle.addObserver(observer)
-        onDispose {
-            if (owner != null) owner.lifecycle.removeObserver(observer)
-        }
-    }
-
     SettingsScreen(
         isSharingApk = uiState.isSharingApk,
         themeMode = uiState.themeMode,
         languageTag = uiState.languageTag,
-        notificationsEnabled = uiState.notificationsEnabled,
+        notificationAccess = notificationAccess,
         onThemeModeChanged = viewModel::onThemeModeChanged,
         onLanguageChanged = viewModel::onLanguageChanged,
         onOpenPermissions = onOpenPermissions,
@@ -164,7 +149,7 @@ fun SettingsScreen(
     isSharingApk: Boolean,
     themeMode: AppearanceStore.ThemeMode,
     languageTag: String,
-    notificationsEnabled: Boolean,
+    notificationAccess: AccessStatus,
     onThemeModeChanged: (AppearanceStore.ThemeMode) -> Unit,
     onLanguageChanged: (String) -> Unit,
     onOpenPermissions: () -> Unit,
@@ -204,10 +189,10 @@ fun SettingsScreen(
                     icon = Icons.Default.Notifications,
                     title = stringResource(R.string.sys_notifications_title),
                     summary = stringResource(
-                        if (notificationsEnabled) {
-                            R.string.sys_notifications_allowed
-                        } else {
-                            R.string.sys_notifications_blocked
+                        when (notificationAccess) {
+                            AccessStatus.GRANTED -> R.string.sys_notifications_allowed
+                            AccessStatus.DENIED -> R.string.sys_notifications_blocked
+                            else -> notificationAccess.labelRes
                         }
                     ),
                     onClick = { openNotificationSettings(context) }
@@ -412,14 +397,13 @@ fun SettingsScreen(
  * [extraContent] is a second, explicit action below the row (the Permissions card's system
  * shortcut), kept out of the clickable row so the two taps cannot be confused.
  */
-@SuppressLint("ModifierParameter")
 @Composable
 internal fun SettingsRowCard(
     icon: ImageVector,
     title: String,
-    summary: String = "",
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    summary: String = "",
     iconTint: Color = MaterialTheme.colorScheme.onSurface,
     trailing: (@Composable () -> Unit)? = null,
     extraContent: (@Composable ColumnScope.() -> Unit)? = null
@@ -588,7 +572,7 @@ fun SettingsPreview() {
             isSharingApk = false,
             themeMode = AppearanceStore.ThemeMode.SYSTEM,
             languageTag = AppearanceStore.LANGUAGE_SYSTEM,
-            notificationsEnabled = true,
+            notificationAccess = AccessStatus.GRANTED,
             onThemeModeChanged = {},
             onLanguageChanged = {},
             onOpenPermissions = {},

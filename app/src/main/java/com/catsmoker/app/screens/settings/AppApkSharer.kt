@@ -7,6 +7,8 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.content.FileProvider
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -39,16 +41,27 @@ internal object SharedApkFiles {
         return "CatSmoker-$safe.apk"
     }
 
-    /**
-     * Empties the folder and returns it, so exactly one shared APK is ever cached.
-     *
-     * The previous copy is deleted before the new one is written: keeping one file per
-     * version would grow the cache by a full APK on every update the user shared from.
-     */
-    fun prepare(cacheDir: File): File {
-        cacheDir.listFiles()?.forEach { runCatching { it.delete() } }
-        cacheDir.mkdirs()
-        return cacheDir
+    private const val MAX_KEPT_SHARES = 3
+
+    @Synchronized
+    fun publish(cacheDir: File, source: File, versionName: String): File {
+        Files.createDirectories(cacheDir.toPath())
+        val directory = Files.createTempDirectory(cacheDir.toPath(), "share-").toFile()
+        val staged = File(directory, "copy.part")
+        val target = File(directory, fileName(versionName))
+        try {
+            source.copyTo(staged)
+            Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+        } finally {
+            staged.delete()
+            if (!target.isFile) directory.delete()
+        }
+        cacheDir.listFiles().orEmpty()
+            .filter { it != directory && it.isDirectory && it.name.startsWith("share-") }
+            .sortedByDescending(File::lastModified)
+            .drop(MAX_KEPT_SHARES - 1)
+            .forEach { it.deleteRecursively() }
+        return target
     }
 }
 
@@ -145,18 +158,11 @@ internal object AppApkSharer {
         val source = info.sourceDir?.takeIf { it.isNotBlank() }?.let(::File) ?: return null
         if (!source.isFile) return null
 
-        var target: File? = null
         return try {
-            val dir = SharedApkFiles.prepare(File(context.cacheDir, SharedApkFiles.DIR))
-            val file = File(dir, SharedApkFiles.fileName(BuildConfig.VERSION_NAME))
-            target = file
-            source.inputStream().use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
-            }
+            val file = SharedApkFiles.publish(File(context.cacheDir, SharedApkFiles.DIR), source, BuildConfig.VERSION_NAME)
             file to !info.splitSourceDirs.isNullOrEmpty()
         } catch (e: Exception) {
             Log.w(TAG, "Could not copy the installed APK to cache", e)
-            runCatching { target?.delete() }
             null
         }
     }

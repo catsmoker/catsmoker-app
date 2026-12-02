@@ -5,6 +5,8 @@ import android.os.Build
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,17 +36,11 @@ object BugReportExporter {
     /** Writes the ZIP into the FileProvider-served cache dir and returns it, or null on failure. */
     fun export(context: Context, logs: List<String>): File? {
         return runCatching {
-            val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-            dir.listFiles()
-                ?.sortedByDescending { it.lastModified() }
-                ?.drop(MAX_KEPT_FILES - 1)
-                ?.forEach { runCatching { it.delete() } }
+            val dir = File(context.cacheDir, SHARE_DIR)
             CrashLogStore.prune(context)
             val crashes = CrashLogStore.list(context)
             val device = deviceInfo(context)
-            val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-            val file = File(dir, "catsmoker-report-$stamp.zip")
-            ZipOutputStream(BufferedOutputStream(FileOutputStream(file))).use { zip ->
+            publishArchive(dir) { zip ->
                 put(zip, "report.html", html(device, logs, crashes))
                 put(zip, "logs.txt", logs.joinToString("\n"))
                 put(zip, "device.txt", device)
@@ -52,8 +48,27 @@ object BugReportExporter {
                     put(zip, "crashes/${crash.name}", crash.readText())
                 }
             }
-            file
         }.getOrNull()
+    }
+
+    @Synchronized
+    internal fun publishArchive(dir: File, write: (ZipOutputStream) -> Unit): File {
+        Files.createDirectories(dir.toPath())
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        val staged = File.createTempFile("catsmoker-report-$stamp-", ".part", dir)
+        val report = File(dir, "${staged.nameWithoutExtension}.zip")
+        try {
+            ZipOutputStream(BufferedOutputStream(FileOutputStream(staged))).use(write)
+            Files.move(staged.toPath(), report.toPath(), ATOMIC_MOVE)
+        } finally {
+            staged.delete()
+        }
+        dir.listFiles().orEmpty()
+            .filter { it != report && it.isFile && it.name.startsWith("catsmoker-report-") && it.extension == "zip" }
+            .sortedByDescending(File::lastModified)
+            .drop(MAX_KEPT_FILES - 1)
+            .forEach { it.delete() }
+        return report
     }
 
     private fun put(zip: ZipOutputStream, name: String, text: String) {

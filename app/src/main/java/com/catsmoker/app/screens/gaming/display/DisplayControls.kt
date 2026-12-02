@@ -39,14 +39,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.platform.display.AttachedDisplay
-import com.catsmoker.app.platform.display.FramePacing
+import com.catsmoker.app.platform.display.DisplayRateMath
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
 import com.catsmoker.app.ui.components.ChipFlowRow
 
 /**
  * The refresh-rate card.
  *
- * One compact control for ordinary use — pick a rate the display reports, apply it — over an
+ * One compact control for ordinary use — apply the highest reported refresh rate — over an
  * expandable technical block that names the mechanism that actually ran, what the device
  * reported as supported, and which execution identity each mechanism needs. The technical half
  * is folded away by default so the card is not a scrolling dashboard.
@@ -69,12 +69,11 @@ fun DisplayCard(viewModel: DisplayViewModel = hiltViewModel()) {
         DisplayContent(
             ui = ui,
             onSelectDisplay = viewModel::select,
-            onApply = viewModel::apply,
+            onApplyMaximum = viewModel::applyMaximum,
             onRestore = viewModel::restore,
             onConfirm = viewModel::confirm,
             onRevert = viewModel::restore,
-            onSavePreference = viewModel::savePreference,
-            pacingOf = viewModel::pacingOf
+            onSavePreference = viewModel::savePreference
         )
     }
 }
@@ -83,12 +82,11 @@ fun DisplayCard(viewModel: DisplayViewModel = hiltViewModel()) {
 private fun DisplayContent(
     ui: DisplayUiState,
     onSelectDisplay: (Int) -> Unit,
-    onApply: (Float) -> Unit,
+    onApplyMaximum: () -> Unit,
     onRestore: () -> Unit,
     onConfirm: () -> Unit,
     onRevert: () -> Unit,
-    onSavePreference: (Float) -> Unit,
-    pacingOf: (Float) -> FramePacing?
+    onSavePreference: (Float) -> Unit
 ) {
     val target = ui.selected
     if (target == null) {
@@ -121,37 +119,24 @@ private fun DisplayContent(
 
     DisplayFacts(target)
 
-    val rates = target.rates
-    if (rates.isNotEmpty()) {
+    val fastest = DisplayRateMath.fastestMode(target)
+    if (fastest != null) {
         Spacer(Modifier.height(14.dp))
         Text(
-            stringResource(R.string.gt_display_available),
+            stringResource(R.string.gt_display_available) +
+                ": " + target.rates.joinToString(" · ") { "${DisplayPlanner.formatHz(it)} Hz" },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(8.dp))
-        ChipFlowRow {
-            rates.forEach { rate ->
-                FilterChip(
-                    selected = target.currentHz?.let {
-                        kotlin.math.abs(it - rate) <= 0.6f
-                    } == true,
-                    onClick = { onApply(rate) },
-                    enabled = !ui.busy,
-                    label = {
-                        Column {
-                            Text("${DisplayPlanner.formatHz(rate)} Hz", fontSize = 11.sp)
-                            pacingOf(rate)?.takeIf { it == FramePacing.UNEVEN }?.let {
-                                Text(
-                                    stringResource(R.string.gt_display_pacing_uneven),
-                                    fontSize = 8.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
+        OutlinedButton(onClick = onApplyMaximum, enabled = !ui.busy && !ui.awaitingConfirmation) {
+            Text(
+                stringResource(
+                    R.string.gt_display_maximum,
+                    DisplayPlanner.formatHz(fastest.refreshRateHz),
+                    "${fastest.width}×${fastest.height}"
                 )
-            }
+            )
         }
     }
 
@@ -166,7 +151,10 @@ private fun DisplayContent(
             )
         }
         Spacer(Modifier.width(8.dp))
-        TextButton(onClick = { onSavePreference(target.currentHz ?: rates.lastOrNull() ?: return@TextButton) }) {
+        TextButton(
+            onClick = { fastest?.let { onSavePreference(it.refreshRateHz) } },
+            enabled = fastest != null && !ui.busy && !ui.awaitingConfirmation
+        ) {
             Text(stringResource(R.string.gt_display_save_pref), fontSize = 11.sp)
         }
     }

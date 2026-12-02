@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- ========================================== -->
     <!--                 GENERAL                    -->
     <!-- ========================================== -->
@@ -54,16 +54,10 @@
     <!--              GAMING TOOLS SCREEN           -->
     <!-- ========================================== -->
     <string name="Gaming_tools_title">Gaming Tools</string>
-    <string name="gt_subtitle">Make your games run better</string>
     <string name="gt_section_your_library">YOUR GAMES</string>
     <string name="gt_no_games_detected">No games added yet — tap + to add one</string>
     <string name="gt_section_gaming_mode">GAMING MODE</string>
-    <string name="gt_section_performance">PERFORMANCE</string>
-    <string name="gt_section_graphics">GRAPHICS &amp; DISPLAY</string>
-    <string name="gt_section_overlays">OVERLAYS</string>
     <string name="gt_section_bg_apps">BACKGROUND APPS</string>
-    <string name="gt_section_focus_network">NETWORK &amp; QUIET</string>
-    <string name="gt_section_memory">MEMORY &amp; STORAGE</string>
 
     <!-- ========================================== -->
     <!--                HERO GAMING CARD            -->
@@ -115,7 +109,10 @@
     <string name="booster_running_title">Game Booster Running</string>
     <!-- Booster notification: the body is the real progress, so there is no fixed slogan here -->
     <string name="booster_notification_preparing">Reading the app list…</string>
-    <string name="booster_notification_progress">%1$d of %2$d apps</string>
+    <plurals name="booster_notification_progress">
+        <item quantity="one">%1$d of %2$d app</item>
+        <item quantity="other">%1$d of %2$d apps</item>
+    </plurals>
     <string name="booster_notification_compiling">%1$d/%2$d · compiling %3$s</string>
     <string name="booster_notification_stop">Stop</string>
     <!-- App Booster card. Plain words: the user never has to know what "compile" or "AOT" mean. -->
@@ -126,7 +123,10 @@
     <string name="booster_status_preparing">Getting your list of apps…</string>
     <string name="booster_status_compiling">Working on %1$d of %2$d: %3$s</string>
     <string name="booster_status_done">Done: %1$d improved, %2$d were already fine, %3$d could not be done.</string>
-    <string name="booster_status_cancelled">Stopped after %1$d apps.</string>
+    <plurals name="booster_status_cancelled">
+        <item quantity="one">Stopped after %1$d app.</item>
+        <item quantity="other">Stopped after %1$d apps.</item>
+    </plurals>
     <string name="booster_status_failed">Compilation stopped: %1$s</string>
     <!-- Scheduled sweep. It runs while the app is closed, so the notification is the only surface
          a skipped run has — the reason is the engine's own refusal text, not a slogan. -->

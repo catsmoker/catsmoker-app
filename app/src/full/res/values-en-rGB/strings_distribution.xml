@@ -4,7 +4,7 @@
     <string name="gt_tool_net_sub">Keep other apps off the internet.</string>
     <string name="gt_net_what_1">It stops other apps using the internet in the background, so your game gets the whole connection to itself.</string>
     <string name="gt_net_unmetered">You are on normal Wi-Fi, so Data Saver does nothing here. Use the VPN switch instead.</string>
-    <string name="legal_privacy_updated">Last updated: 2026-10-25</string>
+    <string name="legal_privacy_updated">Last updated: October 25, 2026</string>
     <string name="legal_p_local_body">Settings and app state are kept in on-device storage only: theme, language, onboarding choices, launch counters, ad preferences, update-check preferences, game library entries, spoofing profiles and per-app assignments, Gaming Mode options (DNS choice, refresh rate, cleaner patterns, suspend lists), overlay and crosshair positions, game-config backups, diagnostic logs and crash records. Nothing in this list is uploaded to the developer — there is no backend to upload it to. Uninstalling the app, or clearing its data, deletes it.</string>
     <string name="legal_p_vpn_title">7. Local VPN firewall</string>
     <string name="legal_p_vpn_body">The optional app-network firewall uses Android\u2019s VPN framework as a local on-device filter. Traffic rules are applied on the phone itself; no traffic is sent to project servers, because there are none.</string>

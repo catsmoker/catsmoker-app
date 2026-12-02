@@ -26,6 +26,11 @@ data class OnboardingState(
     fun canFinish(): Boolean = step == Step.PERMISSIONS && agreed
 
     companion object {
-        const val DEFAULT_ANALYTICS_SELECTION = true
+        /**
+         * Must agree with [com.catsmoker.app.application.privacy.AnalyticsConsent.DEFAULT_ENABLED]:
+         * a draft that starts ticked pre-selects a consent the stored default denies, which the
+         * audit recorded as a misleading step (CS-003). An unticked box is still only a draft.
+         */
+        const val DEFAULT_ANALYTICS_SELECTION = false
     }
 }

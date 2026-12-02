@@ -1,4 +1,4 @@
-﻿<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+﻿<resources>
     <!-- Device spoofing feature strings. Names use the spoof_ prefix (owned by this file). -->
     <!-- Home -->
     <string name="spoof_home_subtitle">デバイスアイデンティティとRoot隠蔽スイート</string>
@@ -84,6 +84,8 @@
     <string name="spoof_editor_subtitle">デバイスアイデンティティを偽装</string>
     <string name="spoof_editor_default_locked">デフォルトプロファイル名は変更できません。</string>
     <string name="spoof_editor_presets">クイックプリセット</string>
+    <string name="spoof_editor_group_expanded">展開済み</string>
+    <string name="spoof_editor_group_collapsed">折りたたみ済み</string>
     <string name="spoof_editor_preset_hint">テンプレートを選択…</string>
     <string name="spoof_group_hardware">ハードウェア アイデンティティ</string>
     <string name="spoof_field_brand">ブランド</string>

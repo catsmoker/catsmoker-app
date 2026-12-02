@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Settings screen + update flow + support dialog. Language endonyms stay native in every locale. -->
     <string name="sys_settings_title">Settings</string>
     <string name="sys_settings_subtitle">App configuration and preferences.</string>
@@ -20,7 +20,7 @@
     <string name="sys_theme_dynamic">Dynamic color</string>
     <string name="sys_language_title">Language</string>
     <string name="sys_lang_system">System default</string>
-    <string name="sys_cancel">CANCEL</string>
+    <string name="sys_cancel">Cancel</string>
     <string name="sys_support_title">Support the Developer</string>
     <string name="sys_support_text">Star the project on GitHub or donate to support development. Both are optional.</string>
     <string name="sys_support_star">Star on GitHub</string>

@@ -138,8 +138,11 @@ class DexoptSweepWorker @AssistedInject constructor(
             state.totalCount,
             state.currentPackage
         )
-        state.totalCount > 0 -> applicationContext.getString(
-            R.string.booster_notification_progress, state.processedCount, state.totalCount
+        state.totalCount > 0 -> applicationContext.resources.getQuantityString(
+            R.plurals.booster_notification_progress,
+            state.totalCount,
+            state.processedCount,
+            state.totalCount
         )
         else -> applicationContext.getString(R.string.booster_notification_preparing)
     }

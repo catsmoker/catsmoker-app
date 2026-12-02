@@ -1,6 +1,6 @@
 <resources>
     <!-- Play-only wording; the full build retains its local VPN disclosure. -->
-    <string name="legal_privacy_updated">最終更新: 2026-11-10</string>
+    <string name="legal_privacy_updated">最終更新: 2026年11月10日</string>
     <string name="legal_p_vpn_title">7. バックグラウンド通信の制御</string>
     <string name="legal_p_vpn_body">任意のバックグラウンド通信制御は、Androidのデータセーバー設定を使い、従量制ネットワークでのバックグラウンド通信を制限します。VPN接続を作成したり、プロジェクトのサーバーへ通信を送信したりすることはありません。</string>
     <string name="legal_p_consent_body">オプション機能 — オーバーレイ、RootやShizukuアクション、共有 — は、あなたがオンにしたときのみ動作します。機能をオフにするかアプリをアンインストールすることで同意を撤回できます。これは撤回前に実行された処理には影響しません。アンインストールするとデバイス上でのデータ収集は停止しますが、Googleに既に送信されたデータは削除されません。開発者が保有するデータの削除を求める場合は catsmoker.lab@gmail.com へメールしてください。</string>

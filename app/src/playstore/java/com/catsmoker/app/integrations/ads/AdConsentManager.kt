@@ -2,7 +2,10 @@ package com.catsmoker.app.integrations.ads
 
 import android.app.Activity
 import android.content.Context
+import com.catsmoker.app.BuildConfig
+import android.util.Log
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -79,7 +82,28 @@ object AdConsentManager {
                 scope.launch {
                     try {
                         withContext(Dispatchers.IO) {
-                            MobileAds.initialize(context.applicationContext) {
+                            // A release-signed build uses the production ad units, and those do not
+                            // fill on a development phone — the SDK returns NO_FILL (3) and the
+                            // banner collapses, which reads as "ads are broken". Registering the
+                            // device id it prints in logcat turns the same request into a test ad.
+                            // Empty unless local.properties sets ADMOB_TEST_DEVICE_ID, so a real
+                            // release carries no test configuration at all.
+                            if (BuildConfig.ADMOB_TEST_DEVICE_ID.isNotBlank()) {
+                                runCatching {
+                                    MobileAds.setRequestConfiguration(
+                                        RequestConfiguration.Builder()
+                                            .setTestDeviceIds(listOf(BuildConfig.ADMOB_TEST_DEVICE_ID))
+                                            .build()
+                                    )
+                                }
+                            }
+                            MobileAds.initialize(context.applicationContext) { status ->
+                                // An adapter that fails to initialise makes every load answer
+                                // "no fill", which reads exactly like an account problem. The
+                                // status is the only place the SDK says which one it is.
+                                status.adapterStatusMap.forEach { (name, adapter) ->
+                                    Log.d(TAG, "adapter $name: ${adapter.initializationState} ${adapter.description}")
+                                }
                                 scope.launch { initialized = true; initializing = false; refresh(context) }
                             }
                         }
@@ -90,3 +114,5 @@ object AdConsentManager {
         } catch (_: Exception) { _canLoad.value = false }
     }
 }
+
+private const val TAG = "AdConsent"

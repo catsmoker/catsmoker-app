@@ -22,16 +22,10 @@
     <string name="overlay_temp_initial">Temp: جارٍ القراءة…</string>
     <string name="overlay_headroom_initial">Head: جارٍ القراءة…</string>
     <string name="Gaming_tools_title">أدوات الألعاب</string>
-    <string name="gt_subtitle">اجعل ألعابك تعمل بشكل أفضل</string>
     <string name="gt_section_your_library">ألعابك</string>
     <string name="gt_no_games_detected">لا ألعاب مضافة بعد — اضغط + لإضافة لعبة</string>
     <string name="gt_section_gaming_mode">وضع الألعاب</string>
-    <string name="gt_section_performance">الأداء</string>
-    <string name="gt_section_graphics">الرسوميات والشاشة</string>
-    <string name="gt_section_overlays">التراكبات</string>
     <string name="gt_section_bg_apps">تطبيقات الخلفية</string>
-    <string name="gt_section_memory">الذاكرة والتخزين</string>
-    <string name="gt_section_focus_network">الشبكة والهدوء</string>
     <string name="logs_title">سجلات النظام</string>
     <string name="logs_subtitle">Live app logs for troubleshooting and support.</string>
     <string name="logs_refresh">تحديث</string>
@@ -50,7 +44,14 @@
     <string name="notif_summary_sub">انقر لفتح Catsmoker</string>
     <string name="booster_running_title">تعزيز الألعاب يعمل</string>
     <string name="booster_notification_preparing">جارٍ قراءة قائمة التطبيقات…</string>
-    <string name="booster_notification_progress">%1$d من %2$d تطبيقات</string>
+    <plurals name="booster_notification_progress">
+        <item quantity="zero">التطبيقات التي تمت معالجتها: %1$d من أصل %2$d</item>
+        <item quantity="one">التطبيقات التي تمت معالجتها: %1$d من أصل %2$d</item>
+        <item quantity="two">التطبيقات التي تمت معالجتها: %1$d من أصل %2$d</item>
+        <item quantity="few">%1$d من أصل %2$d تطبيقات</item>
+        <item quantity="many">%1$d من أصل %2$d تطبيقًا</item>
+        <item quantity="other">التطبيقات التي تمت معالجتها: %1$d من أصل %2$d</item>
+    </plurals>
     <string name="booster_notification_compiling">%1$d/%2$d · جارٍ تجهيز %3$s</string>
     <string name="booster_notification_stop">إيقاف</string>
     <string name="booster_start">بدء</string>
@@ -60,7 +61,14 @@
     <string name="booster_status_preparing">جارٍ جلب قائمة تطبيقاتك…</string>
     <string name="booster_status_compiling">جارٍ العمل على %1$d من %2$d: %3$s</string>
     <string name="booster_status_done">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</string>
-    <string name="booster_status_cancelled">توقف بعد %1$d تطبيقات.</string>
+    <plurals name="booster_status_cancelled">
+        <item quantity="zero">توقفت المعالجة. عدد التطبيقات التي تمت معالجتها: %1$d.</item>
+        <item quantity="one">توقفت المعالجة. عدد التطبيقات التي تمت معالجتها: %1$d.</item>
+        <item quantity="two">توقفت المعالجة. عدد التطبيقات التي تمت معالجتها: %1$d.</item>
+        <item quantity="few">توقفت المعالجة بعد %1$d تطبيقات.</item>
+        <item quantity="many">توقفت المعالجة بعد %1$d تطبيقًا.</item>
+        <item quantity="other">توقفت المعالجة. عدد التطبيقات التي تمت معالجتها: %1$d.</item>
+    </plurals>
     <string name="booster_status_failed">توقّف التجميع: %1$s</string>
     <string name="booster_scheduled_title">تعزيز مجدول للتطبيقات</string>
     <string name="booster_scheduled_skipped">لم يعمل: %1$s</string>

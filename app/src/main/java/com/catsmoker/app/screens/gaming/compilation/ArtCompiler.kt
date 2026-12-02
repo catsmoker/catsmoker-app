@@ -12,12 +12,22 @@ import com.catsmoker.app.platform.shell.ShellRunner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicReference
+
+private val artJobAnnouncement = Regex(
+    """Job running\. To cancel it, run 'pm art cancel ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})' in a separate shell\."""
+)
+
+internal fun artCancellationJobId(line: String): String? =
+    artJobAnnouncement.matchEntire(line.trim())?.groupValues?.get(1)
 
 /**
  * What a single-game `speed-profile` compile reported.
@@ -77,14 +87,25 @@ internal class ArtCompiler(
      */
     private val boosterActive = java.util.concurrent.atomic.AtomicBoolean(false)
     private val boosterHistoryStore = BoosterHistoryStore(context)
+    private val finishedRuns = Channel<BoosterRun>(Channel.UNLIMITED)
 
     /** Mode and start time of the sweep in flight, for its own history entry when it ends. */
     @Volatile private var activeBoosterMode: String? = null
     @Volatile private var activeBoosterStartedAt: Long = 0L
     @Volatile
     private var currentCompileProcess: Process? = null
+    @Volatile private var cancelCompile: (() -> Unit)? = null
+    private val scopedCancellation = mutableMapOf<ShellRunner.PrivilegedIdentity, Boolean>()
 
-    suspend fun loadHistory() { _boosterHistory.value = boosterHistoryStore.load() }
+    init {
+        scope.launch(Dispatchers.IO) {
+            _boosterHistory.value = boosterHistoryStore.load()
+            for (run in finishedRuns) {
+                _boosterHistory.update { (it + run).takeLast(BoosterHistoryStore.MAX_RUNS) }
+                boosterHistoryStore.record(run)
+            }
+        }
+    }
 
     /**
      * Compiles every user app with `cmd package compile` — the same command Android's own `pm
@@ -243,7 +264,7 @@ internal class ArtCompiler(
             // not be reported as a completed sweep.
             if (boosterCancelRequested.get()) return
 
-            val finished = _boosterState.value
+            val finished = finishRun(BoosterOutcome.Completed, "completed") ?: return
             addBoosterLog(
                 context.getString(
                     R.string.gt_eng_booster_done,
@@ -252,12 +273,6 @@ internal class ArtCompiler(
                     finished.failedCount
                 )
             )
-            _boosterState.value = finished.copy(
-                isRunning = false,
-                currentPackage = null,
-                outcome = BoosterOutcome.Completed
-            )
-            recordBoosterRun("completed")
         } catch (e: CancellationException) {
             markBoosterCancelled()
             throw e
@@ -304,14 +319,13 @@ internal class ArtCompiler(
             val identity = shellRunner.preferredPrivilegedIdentity()
             if (identity == null) {
                 val reason = context.getString(R.string.gt_eng_booster_no_priv)
-                _boosterState.value = BoosterState(isRunning = false, outcome = BoosterOutcome.Unavailable(reason))
+                finishRun(BoosterOutcome.Unavailable(reason))
                 return SingleCompileResult(pkg, false, false, null, reason)
             }
 
             val status = queryDexoptStatuses()[pkg]
             if (!shouldCompilePackage(status, "speed-profile", false)) {
-                _boosterState.value = BoosterState(isRunning = false, outcome = BoosterOutcome.Completed)
-                recordBoosterRun("skipped")
+                finishRun(BoosterOutcome.Completed, "skipped")
                 return SingleCompileResult(pkg, true, true, status, "")
             }
 
@@ -323,12 +337,11 @@ internal class ArtCompiler(
                     context.getString(R.string.gt_eng_booster_stopped, 0)
                 )
             }
-            _boosterState.value = if (outcome.succeeded) {
-                BoosterState(isRunning = false, outcome = BoosterOutcome.Completed)
+            if (outcome.succeeded) {
+                finishRun(BoosterOutcome.Completed, "completed")
             } else {
-                BoosterState(isRunning = false, outcome = BoosterOutcome.Failed(outcome.detail))
+                finishRun(BoosterOutcome.Failed(outcome.detail), "failed")
             }
-            recordBoosterRun(if (outcome.succeeded) "completed" else "failed")
             return SingleCompileResult(pkg, outcome.succeeded, false, status, outcome.detail)
         } catch (e: CancellationException) {
             markBoosterCancelled()
@@ -347,11 +360,17 @@ internal class ArtCompiler(
      * state holds right now. Not a read-back of anything — the counts were accumulated from
      * what the shell answered, which is the same standard a report row has to meet.
      */
-    private fun recordBoosterRun(outcome: String) {
-        val mode = activeBoosterMode ?: return
+    @Synchronized
+    private fun finishRun(outcome: BoosterOutcome, historyOutcome: String? = null): BoosterState? {
+        val mode = activeBoosterMode
         val startedAt = activeBoosterStartedAt
-        if (startedAt <= 0L) return
-        val s = _boosterState.value
+        val s = _boosterState.getAndUpdate {
+            if (it.outcome is BoosterOutcome.Running) {
+                it.copy(isRunning = false, currentPackage = null, outcome = outcome)
+            } else it
+        }
+        if (s.outcome !is BoosterOutcome.Running) return null
+        if (mode == null || startedAt <= 0L || historyOutcome == null) return s
         val run = BoosterRun(
             startedAt = startedAt,
             durationMs = System.currentTimeMillis() - startedAt,
@@ -359,19 +378,19 @@ internal class ArtCompiler(
             optimized = s.optimizedCount,
             skipped = s.skippedCount,
             failed = s.failedCount,
-            outcome = outcome
+            outcome = historyOutcome
         )
-        boosterHistoryStore.record(run)
-        _boosterHistory.update { it + run }
+        finishedRuns.trySend(run)
+        return s
     }
 
     /** Ends the run with a stated reason instead of a silent stop. */
     private fun fail(outcome: BoosterOutcome, logLine: String) {
-        addBoosterLog(logLine)
-        _boosterState.update { it.copy(isRunning = false, currentPackage = null, outcome = outcome) }
         // Only a run that actually started something is worth a history entry: Unavailable means
         // the sweep never began, and recording it would bury the runs that did.
-        if (outcome is BoosterOutcome.Failed) recordBoosterRun("failed")
+        if (finishRun(outcome, if (outcome is BoosterOutcome.Failed) "failed" else null) != null) {
+            addBoosterLog(logLine)
+        }
     }
 
     /**
@@ -413,20 +432,11 @@ internal class ArtCompiler(
      * the UI reports how far it got rather than resetting as if it had never started.
      */
     private fun markBoosterCancelled() {
-        val current = _boosterState.value
+        val current = finishRun(BoosterOutcome.Cancelled, "cancelled") ?: return
         // Only a run still in progress can be cancelled. Once it has reported how it ended —
         // completed, unavailable, failed, or already cancelled — that stands: a Stop that arrives
         // in the moment after the last package must not rewrite a finished sweep as a cancelled one.
-        if (current.outcome !is BoosterOutcome.Running) return
         addBoosterLog(context.getString(R.string.gt_eng_booster_stopped, current.processedCount))
-        _boosterState.value = current.copy(
-            isRunning = false,
-            currentPackage = null,
-            outcome = BoosterOutcome.Cancelled
-        )
-        // "Cancelled after 12" is a different fact about the sweep than "completed", and the
-        // counts of how far it got are exactly what the history row is for.
-        recordBoosterRun("cancelled")
     }
 
     private suspend fun queryDexoptStatuses(): Map<String, String> {
@@ -481,13 +491,58 @@ internal class ArtCompiler(
             if (force) add("-f")
             add(pkg)
         }.toTypedArray()
-        val rootResult = if (identity == ShellRunner.PrivilegedIdentity.ROOT) {
-            shellRunner.execCancellableRootSafeResult(*args, timeoutSeconds = COMPILE_TIMEOUT_SECONDS) { process ->
-                currentCompileProcess = process
-                if (boosterCancelRequested.get()) process?.destroy()
+        val scoped = scopedCancellation[identity] ?: run {
+            val help = shellRunner.execPrivilegedSafeResult("cmd", "package", "help", identity = identity)
+            (help?.isSuccess == true && "[-v[:LOG_TAGS]]" in help.stdout &&
+                help.stdout.lineSequence().any { it.trimStart().startsWith("cancel JOB_ID") })
+                .also { supported -> if (help?.isSuccess == true) scopedCancellation[identity] = supported }
+        }
+        if (boosterCancelRequested.get()) return CompileOutcome(false, "")
+        val jobId = AtomicReference<String>()
+        val requestStop: () -> Unit = {
+            if (!scoped) {
+                currentCompileProcess?.destroy()
+                addBoosterLog(context.getString(R.string.gt_eng_booster_compile_may_finish))
+            } else {
+                jobId.getAndSet(null)?.let { id ->
+                    scope.launch {
+                        // ART announces the ID just before it registers the cancellation signal.
+                        repeat(3) { attempt ->
+                            val result = shellRunner.execPrivilegedSafeResult("cmd", "package", "art", "cancel", id, identity = identity)
+                            if (result?.text?.trim() != "Job not found") return@launch
+                            if (attempt < 2) kotlinx.coroutines.delay(50)
+                        }
+                    }
+                }
             }
-        } else null
-        val result = rootResult ?: shellRunner.execPrivilegedSafeResult(*args, identity = identity)
+        }
+        val onOutput: (String) -> Unit = { line ->
+            artCancellationJobId(line)?.let { id ->
+                jobId.set(id)
+                if (boosterCancelRequested.get()) requestStop()
+            }
+        }
+        val compileArgs = if (scoped) args.dropLast(1).plus("-v").plus(pkg).toTypedArray() else args
+        cancelCompile = requestStop
+        val result = try {
+            val rootResult = if (identity == ShellRunner.PrivilegedIdentity.ROOT) {
+                shellRunner.execCancellableRootSafeResult(
+                    *compileArgs, timeoutSeconds = COMPILE_TIMEOUT_SECONDS, onOutputLine = onOutput
+                ) { process ->
+                    currentCompileProcess = process
+                    if (process != null && boosterCancelRequested.get() && !scoped) process.destroy()
+                }
+            } else null
+            rootResult ?: when {
+                boosterCancelRequested.get() -> null
+                scoped -> shellRunner.execStreamingShizukuSafeResult(
+                    *compileArgs, identity = identity, timeoutSeconds = COMPILE_TIMEOUT_SECONDS, onOutputLine = onOutput
+                ) ?: if (boosterCancelRequested.get()) null else shellRunner.execPrivilegedSafeResult(*args, identity = identity)
+                else -> shellRunner.execPrivilegedSafeResult(*args, identity = identity)
+            }
+        } finally {
+            cancelCompile = null
+        }
         if (result == null) {
             return CompileOutcome(false, context.getString(R.string.gt_eng_booster_access_lost), stopSweep = true)
         }
@@ -519,23 +574,17 @@ internal class ArtCompiler(
             addBoosterLog(context.getString(R.string.gt_eng_booster_idle))
             return
         }
-        // The platform forks dex2oat on our behalf, and it outlives the shell that asked for it.
-        shellRunner.killCurrentProcess()
     }
 
     /**
      * Stop from a component that is being torn down.
      *
-     * The flag and the `destroy()` run on the calling thread, so the sweep is unblocked before this
-     * returns even though the caller's scope is about to die; the `pkill` needs a coroutine and
-     * goes to the engine's own scope, which outlives the service.
+     * The scoped cancellation runs in the engine's scope, which outlives the service.
      *
      * @return true when a run was actually in progress.
      */
     fun cancelArtOptimizationNow(): Boolean {
-        if (!requestBoosterCancel()) return false
-        scope.launch { shellRunner.killCurrentProcess() }
-        return true
+        return requestBoosterCancel()
     }
 
     /**
@@ -547,10 +596,7 @@ internal class ArtCompiler(
     private fun requestBoosterCancel(): Boolean {
         if (!boosterActive.get()) return false
         boosterCancelRequested.set(true)
-        // Ends the blocking read and waitFor in runCompileCommand, so the loop reaches its next
-        // cancellation check instead of waiting out the current dexopt.
-        currentCompileProcess?.destroy()
-        currentCompileProcess = null
+        cancelCompile?.invoke()
         markBoosterCancelled()
         return true
     }

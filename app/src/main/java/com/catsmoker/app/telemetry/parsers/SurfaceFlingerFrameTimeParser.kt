@@ -1,28 +1,8 @@
 package com.catsmoker.app.telemetry.parsers
 
-
-
 /**
- * Frame-time percentiles from the same `dumpsys SurfaceFlinger --timestats -dump` the
- * dashboard already reads for its average and missed count.
- *
- * The average and the jank count were the whole frame-pacing story until now, and an
- * average is exactly what hides stutter: 60 fps can mean a clean 16 ms every frame or a
- * 33 ms hitch every third. TMPAD's command map pointed at the timestats histogram as the
- * cheaper surface than its own `--latency` pass — and it is already in every dump the
- * engine takes, so this reads what the device is already saying instead of adding a
- * second, layer-addressed command.
- *
- * Two shapes are parsed, in preference order:
- * 1. The first per-layer `present2present` histogram after an `averageFPS` — the
- *    foreground layer's frame pacing, the number the game actually produced.
- * 2. The global `presentToPresent` histogram before the layer blocks — the display's
- *    compositor pacing, used when no layer carried a histogram.
- *
- * Buckets are the histogram's own millisecond labels (`16ms=1429`). The percentile rank
- * is `ceil(samples * p / 100)`, the standard nearest-rank definition, so a window with
- * one frame still yields that frame's bucket rather than a fabricated interpolation.
- * Null means "this dump carried no histogram", never a zero.
+ * The busiest attributable layer in a SurfaceFlinger TimeStats window. Layer fields
+ * stay together so a missing histogram or FrameTimeline counter remains unavailable.
  */
 object SurfaceFlingerFrameTimeParser {
 
@@ -32,39 +12,113 @@ object SurfaceFlingerFrameTimeParser {
         val samples: Long
     )
 
-    private val LAYER_FPS = Regex("""averageFPS\s*=\s*[0-9.]+""")
+    data class GameLayer(
+        val name: String,
+        val frameCount: Int,
+        val fps: Float,
+        val frameTime: FrameTimeStats?,
+        val jankyFrames: Int?,
+        val timelineFrames: Int?
+    )
+
+    data class LayerCounters(
+        val frames: Int,
+        val histogram: Map<Int, Long>?,
+        val jankyFrames: Int?,
+        val timelineFrames: Int?
+    )
+
+    private val LAYER_NAME = Regex("""(?m)^[ \t]*layerName[ \t]*=[ \t]*(.+)$""")
+    private val SURFACE_VIEW_PREFIX = Regex("""^(?:[0-9a-fA-F]+[ \t]+)?SurfaceView(?:\[| - )""")
+    private val PACKAGE_NAME = Regex("""(?m)^[ \t]*packageName[ \t]*=[ \t]*([^\r\n]*)""")
+    private val TOTAL_FRAMES = Regex("""(?m)^[ \t]*totalFrames[ \t]*=[ \t]*(\d+)[ \t]*$""")
+    private val STATS_START = Regex("""(?m)^[ \t]*statsStart[ \t]*=[ \t]*(\d+)[ \t]*$""")
+    private val JANKY_FRAMES = Regex("""(?m)^[ \t]*jankyFrames[ \t]*=[ \t]*(\d+)[ \t]*$""")
+    private val TIMELINE_FRAMES = Regex("""(?m)^[ \t]*totalTimelineFrames[ \t]*=[ \t]*(\d+)[ \t]*$""")
     private val LAYER_HISTOGRAM = Regex("""present2present histogram is as below:""")
-    private val GLOBAL_HISTOGRAM = Regex("""presentToPresent histogram is as below:""")
     private val BUCKET = Regex("""(\d+)ms=(\d+)""")
 
-    fun parse(dump: String): FrameTimeStats? {
-        layerHistogram(dump)?.let { return it }
-        val globalStart = GLOBAL_HISTOGRAM.find(dump)?.range?.last ?: return null
-        return histogramStats(dump.substring(globalStart))
+    fun collectionStart(dump: String): Long? =
+        STATS_START.find(dump)?.groupValues?.get(1)?.toLongOrNull()
+
+    fun parseCounters(dump: String, packageName: String): Map<String, LayerCounters> {
+        val layers = LAYER_NAME.findAll(dump).toList()
+        return layers.mapIndexedNotNull { index, header ->
+            val name = header.groupValues[1].trim()
+            val block = dump.substring(header.range.last + 1, layers.getOrNull(index + 1)?.range?.first ?: dump.length)
+            val reportedPackage = PACKAGE_NAME.find(block)?.groupValues?.get(1)?.trim().orEmpty()
+            val component = SURFACE_VIEW_PREFIX.replaceFirst(name, "")
+            val belongsToGame = if (reportedPackage.isNotEmpty()) reportedPackage == packageName
+                else component.startsWith("$packageName/")
+            if (!belongsToGame) return@mapIndexedNotNull null
+
+            val frames = TOTAL_FRAMES.find(block)?.groupValues?.get(1)?.toIntOrNull()
+                ?: return@mapIndexedNotNull null
+            val histogram = LAYER_HISTOGRAM.find(block)?.let { parseHistogram(block.substring(it.range.last)) }
+            val timeline = TIMELINE_FRAMES.find(block)?.groupValues?.get(1)?.toIntOrNull()
+            val janky = JANKY_FRAMES.find(block)?.groupValues?.get(1)?.toIntOrNull()
+                ?.takeIf { timeline != null && it <= timeline }
+            name to LayerCounters(frames, histogram, janky, timeline)
+        }.groupingBy { it.first }.reduce { name, accumulated, next ->
+            // SurfaceFlinger can print the same layer once per display/render-rate bucket.
+            name to merge(accumulated.second, next.second)
+        }.mapValues { (_, entry) -> entry.second }
     }
 
-    /** The first histogram that follows an `averageFPS` line, or null when there is none. */
-    private fun layerHistogram(dump: String): FrameTimeStats? {
-        val average = LAYER_FPS.find(dump) ?: return null
-        val histogram = LAYER_HISTOGRAM.find(dump, average.range.last) ?: return null
-        return histogramStats(dump.substring(histogram.range.last))
+    private fun merge(first: LayerCounters, second: LayerCounters): LayerCounters {
+        val before = first.histogram
+        val after = second.histogram
+        val histogram = if (before != null && after != null) {
+            (before.keys + after.keys).associateWith { before.getOrDefault(it, 0) + after.getOrDefault(it, 0) }
+        } else null
+        return LayerCounters(
+            first.frames + second.frames,
+            histogram,
+            sum(first.jankyFrames, second.jankyFrames),
+            sum(first.timelineFrames, second.timelineFrames)
+        )
     }
 
-    /**
-     * Parses the first non-blank line after [text] starts — the histogram itself, because
-     * `text` begins on the header line's tail (its colon) and the buckets follow on the
-     * next line.
-     */
-    private fun histogramStats(text: String): FrameTimeStats? {
+    private fun sum(first: Int?, second: Int?): Int? =
+        if (first != null && second != null) first + second else null
+
+    fun interval(
+        previous: Map<String, LayerCounters>,
+        current: Map<String, LayerCounters>,
+        elapsedMs: Long
+    ): GameLayer? {
+        if (elapsedMs <= 0) return null
+        return current.mapNotNull { (name, after) ->
+            val before = previous[name] ?: return@mapNotNull null
+            val frames = (after.frames - before.frames).takeIf { it > 0 } ?: return@mapNotNull null
+            val timeline = delta(before.timelineFrames, after.timelineFrames)?.takeIf { it > 0 }
+            val jank = delta(before.jankyFrames, after.jankyFrames)?.takeIf { timeline != null && it <= timeline }
+            GameLayer(name, frames, frames * (1000f / elapsedMs), histogramDelta(before.histogram, after.histogram), jank, timeline)
+        }.maxWithOrNull(compareBy<GameLayer> { it.frameCount }.thenBy { it.name })
+    }
+
+    private fun delta(before: Int?, after: Int?): Int? =
+        if (before != null && after != null && after >= before) after - before else null
+
+    private fun parseHistogram(text: String): Map<Int, Long>? {
         val line = text.lineSequence()
             .drop(1)
             .firstOrNull { it.isNotBlank() }
             ?: return null
-        val buckets = BUCKET.findAll(line).mapNotNull { match ->
+        return BUCKET.findAll(line).mapNotNull { match ->
             val ms = match.groupValues[1].toIntOrNull() ?: return@mapNotNull null
             val count = match.groupValues[2].toLongOrNull() ?: return@mapNotNull null
-            if (count <= 0L) null else ms to count
-        }.toList()
+            ms to count
+        }.toMap().takeIf { it.isNotEmpty() }
+    }
+
+    private fun histogramDelta(before: Map<Int, Long>?, after: Map<Int, Long>?): FrameTimeStats? {
+        if (before == null || after == null) return null
+        val buckets = (before.keys + after.keys).sorted().map { ms ->
+            val difference = after.getOrDefault(ms, 0) - before.getOrDefault(ms, 0)
+            if (difference < 0L) return null
+            ms to difference
+        }
         val total = buckets.sumOf { it.second }
         if (total <= 0L) return null
         return FrameTimeStats(

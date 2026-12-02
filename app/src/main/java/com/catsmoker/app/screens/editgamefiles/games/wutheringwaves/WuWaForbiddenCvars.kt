@@ -101,6 +101,18 @@ object WuwaForbiddenCvars {
      * inside the directive would be parsed as part of the key (the reference's own comment
      * and fix).
      */
+    /**
+     * The byte form the deploy path uses. A preserving merge re-introduces keys the generated
+     * text dropped, so the rule has to be applied to the payload that is actually written, not
+     * only to the draft. Returns the same array when nothing is stripped, so an already-clean
+     * deploy stays byte-identical.
+     */
+    fun stripForbiddenCvars(bytes: ByteArray): ByteArray {
+        val text = String(bytes, Charsets.UTF_8)
+        val stripped = stripForbiddenCvars(text)
+        return if (stripped == text) bytes else stripped.toByteArray(Charsets.UTF_8)
+    }
+
     fun stripForbiddenCvars(iniContent: String): String {
         val sb = StringBuilder()
         for (line in iniContent.lines()) {

@@ -7,6 +7,8 @@ import java.util.Locale
 /** Overlay only generated keys; keep the live game's unrelated sections, comments and arrays. */
 object WuwaIniMerge {
     private data class Key(val section: String, val name: String, val element: String)
+    private const val BANNER_START = "; ┌───[ CATSMOKER"
+    private const val BANNER_END = "; └───"
     private data class Entry(val key: Key, val line: String, val value: String)
     private val linePattern = Regex("[^\\r\\n]+(?:\\r\\n|\\n|\\r)?|\\r\\n|\\n|\\r")
     private val frameCeilings = setOf("t.maxfps", "frameratelimit")
@@ -26,7 +28,10 @@ object WuwaIniMerge {
         }
         require(desired.isNotEmpty()) { "Generated INI has no settings." }
         if (existing == null || existing.isEmpty()) return generated
-        val source = decode(existing)
+        // Our own banner is not "the game's comment": leaving a previous deploy's banner in place
+        // made the file announce BALANCED while holding the Performance profile (CS-065). Refresh
+        // it before the line pass, so the header always describes the file being written.
+        val source = refreshOwnBanner(decode(existing), overlay)
         val newline = if ("\r\n" in source) "\r\n" else "\n"
         val seen = mutableSetOf<Key>()
         section = ""
@@ -62,6 +67,28 @@ object WuwaIniMerge {
             entries.forEach { output.append(it.line).append(newline) }
         }
         return output.toString().toByteArray(Charsets.UTF_8)
+    }
+
+    /** The CatSmoker header block of a file, or null when the file has none. */
+    private fun bannerBlock(text: String): String? {
+        val lines = text.lines()
+        val start = lines.indexOfFirst { it.trimStart().startsWith(BANNER_START) }
+        if (start < 0) return null
+        val end = lines.drop(start).indexOfFirst { it.trimStart().startsWith(BANNER_END) }
+        if (end < 0) return null
+        return lines.subList(start, start + end + 1).joinToString("\n")
+    }
+
+    /**
+     * Swaps the previously written CatSmoker banner for the one this deploy generated, leaving
+     * every other comment untouched — the merge keeps the game's own notes, but the header is ours
+     * and must name the preset and time actually written.
+     */
+    private fun refreshOwnBanner(source: String, generated: String): String {
+        val fresh = bannerBlock(generated) ?: return source
+        val stale = bannerBlock(source) ?: return source
+        if (stale == fresh) return source
+        return source.replaceFirst(stale, fresh)
     }
 
     private fun entry(section: String, line: String): Entry? {

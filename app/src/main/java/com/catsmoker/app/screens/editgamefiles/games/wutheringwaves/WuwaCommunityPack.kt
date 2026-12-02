@@ -1,5 +1,7 @@
 package com.catsmoker.app.screens.editgamefiles.games.wutheringwaves
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 
 /**
@@ -46,6 +48,11 @@ object WuwaCommunityPack {
     val KNOWN_INI_NAMES: List<String> = listOf(
         "Engine.ini", "DeviceProfiles.ini", "GameUserSettings.ini", "Scalability.ini", "Hardware.ini"
     )
+
+    internal fun keepsContents(relativePath: String): Boolean {
+        val name = relativePath.replace('\\', '/').trim('/').substringAfterLast('/')
+        return isReadmeName(name) || canonicalIniName(name) != null
+    }
 
     /** One file the picker found, addressed by its path relative to the pack root. */
     data class PackFile(val relativePath: String, val content: String)
@@ -226,5 +233,38 @@ object WuwaCommunityPack {
             }
         }
         return facts
+    }
+}
+
+internal class WuwaPackImportBudget(
+    private val maxEntries: Int = 256,
+    private val maxFileBytes: Int = 1024 * 1024,
+    private val maxTotalBytes: Int = 2 * 1024 * 1024
+) {
+    private var entries = 0
+    private var bytes = 0
+
+    fun visitEntry() {
+        require(++entries <= maxEntries) { "The pack exceeds $maxEntries entries." }
+    }
+
+    fun readFile(path: String, open: () -> InputStream): WuwaCommunityPack.PackFile {
+        if (!WuwaCommunityPack.keepsContents(path)) return WuwaCommunityPack.PackFile(path, "")
+        val limit = minOf(maxFileBytes, maxTotalBytes - bytes)
+        val output = ByteArrayOutputStream()
+        open().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer, 0, minOf(buffer.size, limit - output.size() + 1))
+                if (count < 0) break
+                require(count <= limit - output.size()) {
+                    if (limit == maxFileBytes) "$path exceeds the $maxFileBytes-byte file limit."
+                    else "Reading $path would exceed the $maxTotalBytes-byte pack limit."
+                }
+                output.write(buffer, 0, count)
+            }
+        }
+        bytes += output.size()
+        return WuwaCommunityPack.PackFile(path, output.toString(Charsets.UTF_8.name()))
     }
 }

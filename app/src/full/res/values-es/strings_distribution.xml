@@ -4,7 +4,7 @@
     <string name="gt_tool_net_sub">Mantén otras apps fuera de internet.</string>
     <string name="gt_net_what_1">Impide que otras apps usen internet en segundo plano, para que tu juego tenga toda la conexión para él.</string>
     <string name="gt_net_unmetered">Estás en un Wi-Fi normal, así que Ahorro de datos no hace nada aquí. Usa el interruptor de VPN.</string>
-    <string name="legal_privacy_updated">Última actualización: 2026-10-25</string>
+    <string name="legal_privacy_updated">Última actualización: 25 de octubre de 2026</string>
     <string name="legal_p_local_body">Los ajustes y el estado se guardan solo en el dispositivo: tema, idioma, opciones de inicio, contadores de uso, preferencias de anuncios y de actualizaciones, biblioteca de juegos, perfiles de spoofing y asignaciones por app, opciones del modo gaming (DNS, frecuencia de actualización, patrones de limpieza, listas de suspensión), posiciones del overlay y la mira, copias de seguridad de configs, registros de diagnóstico y registros de fallos. Nada de esto se sube al desarrollador \u2014 no hay servidor al cual subirlo. Desinstalar la app, o borrar sus datos, lo elimina.</string>
     <string name="legal_p_vpn_title">7. Cortafuegos VPN local</string>
     <string name="legal_p_vpn_body">El cortafuegos opcional usa el framework VPN de Android como filtro local en el dispositivo. Las reglas se aplican en el propio teléfono; ningún tráfico se envía a servidores del proyecto, porque no existen.</string>

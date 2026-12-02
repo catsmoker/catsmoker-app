@@ -13,7 +13,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -50,7 +49,8 @@ class FullSettingsViewModel @Inject constructor(
         val tagName: String,
         val downloadUrl: String?,
         val notes: String? = null,
-        val sha256Hex: String? = null
+        val sha256Hex: String? = null,
+        val sizeBytes: Long? = null
     )
 
     private val _uiState = MutableStateFlow(UiState())
@@ -231,7 +231,7 @@ class FullSettingsViewModel @Inject constructor(
     }
 
     fun startUpdateDownload() {
-        if (!SelfUpdater.SUPPORTED) return
+        if (!SelfUpdater.SUPPORTED || downloadJob?.isActive == true) return
         val dialog = _uiState.value.updateDialog ?: return
         val url = dialog.downloadUrl
         _uiState.update { it.copy(updateDialog = null) }
@@ -240,7 +240,7 @@ class FullSettingsViewModel @Inject constructor(
             return
         }
         prefs.edit { putString(PREF_PENDING_TAG, dialog.tagName) }
-        startUpdateDownload(url, dialog.sha256Hex)
+        startUpdateDownload(url, dialog.sha256Hex, dialog.sizeBytes)
     }
 
     /** Cancels an in-flight download; the pending marker stays until a verdict. */
@@ -303,7 +303,8 @@ class FullSettingsViewModel @Inject constructor(
                                         result.info.tagName,
                                         result.info.downloadUrl,
                                         result.info.notes,
-                                        result.info.sha256Hex
+                                        result.info.sha256Hex,
+                                        result.info.sizeBytes
                                     ),
                                     // Name the version, not the raw `11-2.0.5` tag.
                                     availableUpdateName = name
@@ -324,15 +325,16 @@ class FullSettingsViewModel @Inject constructor(
         }
     }
 
-    private fun startUpdateDownload(url: String, expectedSha256: String?) {
-        if (!SelfUpdater.SUPPORTED) return
-        downloadJob?.cancel()
+    private fun startUpdateDownload(url: String, expectedSha256: String?, expectedSize: Long?) {
         _uiState.update { it.copy(isUpdating = true, updateProgress = 0f) }
         downloadJob = viewModelScope.launch(Dispatchers.IO) {
+            var downloaded: java.io.File? = null
+            var handedToInstaller = false
             try {
-                val file = SelfUpdater.downloadUpdate(context, url) { progress ->
+                val file = SelfUpdater.downloadUpdate(context.cacheDir, url, expectedSize) { progress ->
                     _uiState.update { it.copy(updateProgress = progress) }
                 }
+                downloaded = file
                 if (file == null) {
                     withContext(Dispatchers.Main) {
                         _uiState.update { it.copy(isUpdating = false) }
@@ -346,7 +348,6 @@ class FullSettingsViewModel @Inject constructor(
                 val digestOk = expectedSha256 == null ||
                     SelfUpdater.sha256HexOf(file)?.equals(expectedSha256, ignoreCase = true) == true
                 if (!digestOk) {
-                    file.delete()
                     withContext(Dispatchers.Main) {
                         _uiState.update { it.copy(isUpdating = false) }
                         _toasts.tryEmit(context.getString(R.string.sys_update_rejected, "checksum"))
@@ -354,7 +355,6 @@ class FullSettingsViewModel @Inject constructor(
                     return@launch
                 }
                 if (!SelfUpdater.isCompatibleApk(context, file)) {
-                    file.delete()
                     withContext(Dispatchers.Main) {
                         _uiState.update { it.copy(isUpdating = false) }
                         _toasts.tryEmit(context.getString(R.string.sys_update_rejected, "signature"))
@@ -363,18 +363,17 @@ class FullSettingsViewModel @Inject constructor(
                 }
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(isUpdating = false) }
-                    SelfUpdater.installUpdate(context, file)
+                    handedToInstaller = SelfUpdater.installUpdate(context, file)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
-                withContext(NonCancellable + Dispatchers.Main) {
-                    _uiState.update { it.copy(isUpdating = false) }
-                }
                 throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(isUpdating = false) }
                     _toasts.tryEmit(context.getString(R.string.sys_download_failed, e.message ?: "?"))
                 }
+            } finally {
+                if (!handedToInstaller) downloaded?.delete()
             }
         }
     }

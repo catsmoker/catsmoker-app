@@ -99,15 +99,28 @@ class CrosshairLibraryRepository internal constructor(
         target
     }
 
-    fun downloadedAssets(): Set<String> {
-        if (!directory.isDirectory) return emptySet()
+    fun downloadedAssets(): Set<String> = downloadedFiles().keys
+
+    internal fun downloadedFiles(): Map<String, File> {
         return directory.listFiles().orEmpty()
             .asSequence()
             .filter { it.isFile && CrosshairAssets.isDownloadedAsset(it.name) }
-            .filter { PngValidator.isValid(it.readBytes()) }
-            .map { it.name.lowercase() }
-            .toSet()
+            .filter { runCatching { PngValidator.isValid(it.readBytes()) }.getOrDefault(false) }
+            .associateBy { it.name.lowercase() }
     }
+}
+
+internal fun mergeCrosshairEntries(
+    catalog: List<CrosshairCatalogEntry>,
+    downloads: Set<String>
+): List<CrosshairCatalogEntry> {
+    val local = downloads.mapNotNull { name ->
+        val filename = name.removePrefix("downloaded_")
+        if (!CrosshairCatalog.isValidFilename(filename)) return@mapNotNull null
+        val number = filename.removePrefix("scope").removeSuffix(".png").toIntOrNull() ?: return@mapNotNull null
+        CrosshairCatalogEntry(filename, number, "")
+    }
+    return (catalog + local).distinctBy { it.filename }.sortedBy { it.number }
 }
 
 private class GitHubCrosshairRemote : CrosshairRemote {

@@ -34,66 +34,47 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.application.distribution.VariantCapabilities
 import com.catsmoker.app.application.privacy.GamingAccessConsent
+import com.catsmoker.app.platform.permissions.AccessStatus
+import com.catsmoker.app.platform.permissions.AndroidAccess
+import com.catsmoker.app.platform.permissions.AppPermission
 import com.catsmoker.app.platform.storage.StorageAccess
-import com.catsmoker.app.screens.permissions.OnboardingFooterButton
-import com.catsmoker.app.screens.permissions.OnboardingScaffold
-import com.catsmoker.app.screens.permissions.PermissionViewModel
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.InfoSection
 import com.catsmoker.app.ui.components.InfoText
 import com.catsmoker.app.ui.components.InfoTopic
+import com.catsmoker.app.ui.components.labelRes
 
 @Composable
 fun PermissionsListScreen(
     uiState: PermissionViewModel.UiState,
-    onRefresh: () -> Unit,
+    access: AndroidAccess,
+    root: AccessStatus,
+    shizuku: AccessStatus,
+    onPermissionResult: (AppPermission) -> Unit,
     onRequestRoot: () -> Unit,
     onRequestShizuku: () -> Unit,
     onDone: () -> Unit,
@@ -112,75 +93,59 @@ fun PermissionsListScreen(
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
-    ) { onRefresh() }
+    ) { onPermissionResult(AppPermission.NOTIFICATIONS) }
 
     val storageLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { onRefresh() }
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { onPermissionResult(AppPermission.LEGACY_STORAGE) }
 
     val micLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
-    ) { onRefresh() }
+    ) { onPermissionResult(AppPermission.RECORD_AUDIO) }
 
     val bluetoothLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
-    ) { onRefresh() }
+    ) { onPermissionResult(AppPermission.BLUETOOTH) }
 
-    val notificationSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val bluetoothSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val storageSupported =
-        VariantCapabilities.HAS_ALL_FILES_ACCESS || Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+    val modernStorage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
     val essential = listOf(
         PermissionSpec(
             titleRes = R.string.core_perm_root_title,
             subtitleRes = R.string.core_perm_root_sub,
-            granted = uiState.rootGranted,
-            actionable = uiState.rootAvailable && !uiState.rootGranted,
-            statusRes = when {
-                uiState.rootGranted -> R.string.onb_perm_granted
-                !uiState.rootAvailable -> R.string.onb_perm_unavailable
-                else -> R.string.onb_perm_not_granted
-            },
-            extraRes = if (uiState.rootAvailable) null else R.string.core_perm_root_unavailable,
+            status = root,
+            actionable = root == AccessStatus.DENIED || root == AccessStatus.DISCONNECTED,
+            extraRes = if (root == AccessStatus.UNAVAILABLE) R.string.core_perm_root_unavailable else null,
             onClick = onRequestRoot
         ),
         PermissionSpec(
             titleRes = R.string.core_perm_shizuku_title,
             subtitleRes = R.string.core_perm_shizuku_sub,
-            granted = uiState.shizukuGranted,
-            actionable = (uiState.shizukuRunning || uiState.shizukuGranted) && !uiState.shizukuGranted,
-            statusRes = when {
-                uiState.shizukuGranted -> R.string.onb_perm_granted
-                uiState.shizukuRunning -> R.string.onb_perm_not_granted
-                else -> R.string.onb_perm_not_running
-            },
-            extraRes = when {
-                uiState.shizukuGranted -> null
-                uiState.shizukuRunning -> R.string.core_perm_shizuku_not_granted
-                else -> R.string.core_perm_shizuku_not_running
+            status = shizuku,
+            extraRes = when (shizuku) {
+                AccessStatus.DENIED -> R.string.core_perm_shizuku_not_granted
+                AccessStatus.DISCONNECTED, AccessStatus.UNAVAILABLE -> R.string.core_perm_shizuku_not_running
+                else -> null
             },
             onClick = onRequestShizuku
         )
     )
 
     val system = buildList {
-        if (storageSupported) {
+        if (!modernStorage || VariantCapabilities.HAS_ALL_FILES_ACCESS) {
             add(
                 PermissionSpec(
                     titleRes = R.string.core_perm_storage_title,
                     subtitleRes = R.string.core_perm_storage_sub,
-                    granted = uiState.storageGranted,
-                    actionable = !uiState.storageGranted,
-                    statusRes = if (uiState.storageGranted) R.string.onb_perm_granted
-                    else R.string.onb_perm_not_granted,
+                    status = access[if (modernStorage) AppPermission.ALL_FILES else AppPermission.LEGACY_STORAGE],
                     onClick = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            StorageAccess.settingsIntent(context)?.let {
-                                openSettings(it)
-                            }
+                        if (modernStorage) {
+                            StorageAccess.settingsIntent(context)?.let(::openSettings)
                         } else {
-                            storageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            storageLauncher.launch(arrayOf(
+                                Manifest.permission.READ_EXTERNAL_STORAGE,
+                                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                            ))
                         }
                     }
                 )
@@ -190,10 +155,7 @@ fun PermissionsListScreen(
             PermissionSpec(
                 titleRes = R.string.core_perm_battery_title,
                 subtitleRes = R.string.core_perm_battery_sub,
-                granted = uiState.batteryGranted,
-                actionable = !uiState.batteryGranted,
-                statusRes = if (uiState.batteryGranted) R.string.onb_perm_granted
-                else R.string.onb_perm_not_granted,
+                status = access[AppPermission.BATTERY_EXEMPTION],
                 onClick = {
                     openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                 }
@@ -203,11 +165,8 @@ fun PermissionsListScreen(
             PermissionSpec(
                 titleRes = R.string.core_perm_overlay_title,
                 subtitleRes = R.string.core_perm_overlay_sub,
-                granted = uiState.overlayGranted,
-                actionable = !uiState.overlayGranted,
-                statusRes = if (uiState.overlayGranted) R.string.onb_perm_granted
-                else R.string.onb_perm_not_granted,
-                extraRes = if (uiState.overlayGranted) null else R.string.core_perm_restricted_hint,
+                status = access[AppPermission.OVERLAY],
+                extraRes = if (access[AppPermission.OVERLAY].isGranted) null else R.string.core_perm_restricted_hint,
                 onClick = {
                     openSettings(
                         Intent(
@@ -224,27 +183,20 @@ fun PermissionsListScreen(
         PermissionSpec(
             titleRes = R.string.core_perm_notif_title,
             subtitleRes = R.string.core_perm_notif_sub,
-            granted = uiState.notifGranted,
-            actionable = notificationSupported && !uiState.notifGranted,
-            statusRes = when {
-                uiState.notifGranted -> R.string.onb_perm_granted
-                notificationSupported -> R.string.onb_perm_not_granted
-                else -> R.string.onb_perm_unavailable
-            },
-            extraRes = if (notificationSupported) null else R.string.core_perm_need_13,
+            status = access[AppPermission.NOTIFICATIONS],
             onClick = {
-                if (notificationSupported) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                 }
             }
         ),
         PermissionSpec(
             titleRes = R.string.core_perm_mic_title,
             subtitleRes = R.string.core_perm_mic_sub,
-            granted = uiState.micGranted,
-            actionable = !uiState.micGranted,
-            statusRes = if (uiState.micGranted) R.string.onb_perm_granted
-            else R.string.onb_perm_not_granted,
+            status = access[AppPermission.RECORD_AUDIO],
             onClick = {
                 micLauncher.launch(Manifest.permission.RECORD_AUDIO)
             }
@@ -252,16 +204,10 @@ fun PermissionsListScreen(
         PermissionSpec(
             titleRes = R.string.core_perm_bt_title,
             subtitleRes = R.string.core_perm_bt_sub,
-            granted = uiState.bluetoothGranted,
-            actionable = bluetoothSupported && !uiState.bluetoothGranted,
-            statusRes = when {
-                uiState.bluetoothGranted -> R.string.onb_perm_granted
-                bluetoothSupported -> R.string.onb_perm_not_granted
-                else -> R.string.onb_perm_unavailable
-            },
-            extraRes = if (bluetoothSupported) null else R.string.core_perm_need_12,
+            status = access[AppPermission.BLUETOOTH],
+            extraRes = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) R.string.core_perm_need_12 else null,
             onClick = {
-                if (bluetoothSupported) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                 }
             }
@@ -282,15 +228,6 @@ fun PermissionsListScreen(
         showBack = uiState.isOnboarding,
         dense = true,
         hideSubtitleWhenCompact = true,
-        progressTrailing = {
-            IconButton(onClick = onRefresh) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = stringResource(R.string.logs_refresh),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        },
         footer = {
             OnboardingFooterButton(
                 label = stringResource(R.string.onb_save_access_finish),
@@ -328,7 +265,7 @@ fun PermissionsListScreen(
                             onChange = { onAccessChange(GamingAccessConsent.INVENTORY, it) },
                             status = GamingAccessStatus.of(
                                 selected = uiState.choices.inventory,
-                                confirmed = GamingAccessConsent.INVENTORY in uiState.confirmedGamingAccess,
+                                confirmed = access.inventoryConsent,
                             ),
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -339,8 +276,8 @@ fun PermissionsListScreen(
                             onChange = { onAccessChange(GamingAccessConsent.USAGE, it) },
                             status = GamingAccessStatus.of(
                                 selected = uiState.choices.usage,
-                                confirmed = GamingAccessConsent.USAGE in uiState.confirmedGamingAccess,
-                                androidGranted = uiState.usageGranted,
+                                confirmed = access.usageConsent,
+                                android = access[AppPermission.USAGE],
                             ),
                             onRequest = {
                                 onConfirmAccessRequest(GamingAccessConsent.USAGE)
@@ -355,12 +292,12 @@ fun PermissionsListScreen(
                             onChange = { onAccessChange(GamingAccessConsent.NOTIFICATIONS, it) },
                             status = GamingAccessStatus.of(
                                 selected = uiState.choices.notifications,
-                                confirmed = GamingAccessConsent.NOTIFICATIONS in uiState.confirmedGamingAccess,
-                                androidGranted = uiState.notificationAccessGranted,
+                                confirmed = access.notificationConsent,
+                                android = access[AppPermission.DO_NOT_DISTURB],
                             ),
                             onRequest = {
                                 onConfirmAccessRequest(GamingAccessConsent.NOTIFICATIONS)
-                                openSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                openSettings(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                             },
                         )
                     }
@@ -428,6 +365,10 @@ private fun GamingAccessRow(
         GamingAccessStatus.NOT_GRANTED -> R.string.onb_perm_not_granted
         GamingAccessStatus.ANDROID_REQUIRED -> R.string.onb_android_not_granted
         GamingAccessStatus.PENDING_SAVE -> R.string.onb_access_pending_save
+        GamingAccessStatus.VERIFYING -> AccessStatus.VERIFYING.labelRes
+        GamingAccessStatus.DISCONNECTED -> AccessStatus.DISCONNECTED.labelRes
+        GamingAccessStatus.UNAVAILABLE -> AccessStatus.UNAVAILABLE.labelRes
+        GamingAccessStatus.UNSUPPORTED -> AccessStatus.UNSUPPORTED.labelRes
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
@@ -517,12 +458,13 @@ private fun GamingAccessRow(
 internal class PermissionSpec(
     @StringRes val titleRes: Int,
     @StringRes val subtitleRes: Int,
-    val granted: Boolean,
-    val actionable: Boolean,
-    @StringRes val statusRes: Int,
+    val status: AccessStatus,
+    val actionable: Boolean = status == AccessStatus.DENIED,
     @StringRes val extraRes: Int? = null,
     val onClick: () -> Unit
-)
+) {
+    val granted: Boolean get() = status.isGranted
+}
 
 @Composable
 internal fun PermissionGroup(
@@ -633,7 +575,7 @@ internal fun PermissionTile(spec: PermissionSpec, modifier: Modifier = Modifier)
             )
             Spacer(Modifier.width(5.dp))
             Text(
-                text = stringResource(spec.statusRes),
+                text = stringResource(spec.status.labelRes),
                 fontSize = 11.sp,
                 lineHeight = 13.sp,
                 maxLines = 1,

@@ -19,8 +19,8 @@ import javax.inject.Singleton
  * @param displayModes the modes switched, keyed by `DisplayManager` display id. Kept per
  *   display because an external monitor and the phone panel are restored independently.
  * @param forcedPacesetter the forced pacesetter display id that existed before, if any.
- * @param dexHighResolution DeX's timing-filter state before it was touched, or null when it
- *   was never touched — null and false are different answers and only one needs restoring.
+ * @param dexHighResolution legacy marker for a DeX filter write; old versions stored an
+ *   assumed value here. It can identify an unknown original state, never authorize a write.
  */
 data class DisplaySnapshot(
     val minRefreshRate: String? = null,
@@ -29,15 +29,18 @@ data class DisplaySnapshot(
     val forcedPacesetter: Long? = null,
     val dexHighResolution: Boolean? = null,
     val pendingConfirm: Boolean = false,
-    val recordedAt: Long = 0L
+    val recordedAt: Long = 0L,
+    val settingsTouched: Boolean? = null,
+    val pacesetterTouched: Boolean? = null
 ) {
-    val isEmpty: Boolean
-        get() = minRefreshRate == null && peakRefreshRate == null && displayModes.isEmpty() &&
-            forcedPacesetter == null && dexHighResolution == null
+    // Older snapshots used null for an unset settings row and always restored both rows.
+    val needsSettingsRestore: Boolean get() = settingsTouched != false
+    val needsPacesetterRestore: Boolean
+        get() = pacesetterTouched ?: (forcedPacesetter != null || dexHighResolution != null)
 
-    /** Nothing left to put back, so the record can be dropped. */
-    fun cleared(pending: Boolean = false): DisplaySnapshot =
-        DisplaySnapshot(pendingConfirm = pending, recordedAt = recordedAt)
+    val isEmpty: Boolean
+        get() = !needsSettingsRestore && displayModes.isEmpty() &&
+            !needsPacesetterRestore && dexHighResolution == null
 }
 
 /** A display mode remembered well enough to return to it: its id and the rate it runs at. */

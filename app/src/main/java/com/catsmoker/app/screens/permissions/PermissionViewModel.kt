@@ -1,14 +1,6 @@
 package com.catsmoker.app.screens.permissions
 
-import android.app.AppOpsManager
-import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
-import android.os.PowerManager
-import android.os.Process
-import android.provider.Settings
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,13 +8,12 @@ import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.application.appearance.LocaleHelper
 import com.catsmoker.app.application.privacy.AnalyticsConsent
 import com.catsmoker.app.application.privacy.GamingAccessConsent
-import com.catsmoker.app.features.gamingtools.engine.GamingNotificationListener
+import com.catsmoker.app.platform.permissions.AppPermission
+import com.catsmoker.app.platform.permissions.PermissionManager
 import com.catsmoker.app.platform.shell.ShellRunner
-import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -31,36 +22,21 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import rikka.shizuku.Shizuku
 
 @HiltViewModel
 class PermissionViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val shellRunner: ShellRunner,
+    private val permissions: PermissionManager,
 ) : ViewModel() {
 
     data class UiState(
         /** True while the first-run flow is running; false when reopened from Settings. */
         val isOnboarding: Boolean = true,
         val choices: OnboardingState = OnboardingState(),
-        val confirmedGamingAccess: Set<String> = emptySet(),
         val themeMode: AppearanceStore.ThemeMode = AppearanceStore.ThemeMode.SYSTEM,
         /** Applied immediately; the draft preserves the step across a process restart. */
         val languageTag: String = AppearanceStore.LANGUAGE_SYSTEM,
-        val rootGranted: Boolean = false,
-        val rootAvailable: Boolean = false,
-        val notifGranted: Boolean = false,
-        val storageGranted: Boolean = false,
-        val batteryGranted: Boolean = false,
-        val overlayGranted: Boolean = false,
-        val usageGranted: Boolean = false,
-        val notificationAccessGranted: Boolean = false,
-        val shizukuGranted: Boolean = false,
-        /** Shizuku's binder answers, whether or not this app holds the grant. */
-        val shizukuRunning: Boolean = false,
-        val micGranted: Boolean = false,
-        val bluetoothGranted: Boolean = false,
     ) {
         val isAppearanceStep: Boolean get() = isOnboarding && choices.step == OnboardingState.Step.WELCOME
         val isAgreementStep: Boolean get() = isOnboarding && choices.step == OnboardingState.Step.TERMS
@@ -75,6 +51,9 @@ class PermissionViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    val androidAccess = permissions.android
+    val rootAccess = permissions.root
+    val shizukuAccess = permissions.shizuku
 
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
@@ -104,15 +83,9 @@ class PermissionViewModel @Inject constructor(
             it.copy(
                 isOnboarding = firstRun,
                 choices = if (firstRun) draftStore.read(initial) else initial,
-                confirmedGamingAccess = confirmedGamingAccess,
                 themeMode = AppearanceStore.themeModeSync(context),
                 languageTag = AppearanceStore.languageTag(context)
             )
-        }
-        viewModelScope.launch {
-            shellRunner.shizukuHasPermission.collect { granted ->
-                _uiState.update { it.copy(shizukuGranted = granted) }
-            }
         }
     }
 
@@ -148,7 +121,6 @@ class PermissionViewModel @Inject constructor(
 
     private fun setAccessAllowed(key: String, allowed: Boolean) {
         GamingAccessConsent.setAllowed(context, key, allowed)
-        _uiState.update { it.copy(confirmedGamingAccess = readConfirmedGamingAccess()) }
     }
 
     private fun readConfirmedGamingAccess(): Set<String> = setOf(
@@ -219,7 +191,6 @@ class PermissionViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isOnboarding && !state.choices.canFinish()) return
         GamingAccessConsent.save(context, state.choices.inventory, state.choices.usage, state.choices.notifications)
-        _uiState.update { it.copy(confirmedGamingAccess = readConfirmedGamingAccess()) }
         if (state.isOnboarding) {
             context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).edit(commit = true) {
                 putBoolean("is_first_run", false)
@@ -229,103 +200,17 @@ class PermissionViewModel @Inject constructor(
         onDone()
     }
 
-    fun refreshStates() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val implemented = shellRunner.isRootImplemented()
-            val granted = shellRunner.isRootAvailable(force = true)
-            withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(rootAvailable = implemented, rootGranted = granted) }
-            }
-        }
-        shellRunner.refreshShizukuPermission()
-        _uiState.update {
-            it.copy(
-                notifGranted = checkNotificationPermission(),
-                storageGranted = checkStoragePermission(),
-                batteryGranted = checkBatteryPermission(),
-                overlayGranted = checkOverlayPermission(),
-                usageGranted = checkUsagePermission(),
-                notificationAccessGranted = checkNotificationAccess(),
-                shizukuGranted = shellRunner.shizukuHasPermission.value,
-                shizukuRunning = shellRunner.isShizukuRunning(),
-                micGranted = checkMicPermission(),
-                bluetoothGranted = checkBluetoothPermission()
-            )
-        }
-    }
-
-    private fun checkMicPermission(): Boolean =
-        context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-    private fun checkNotificationAccess(): Boolean = runCatching {
-        context.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(
-            ComponentName(context, GamingNotificationListener::class.java)
-        )
-    }.getOrDefault(false)
-
-    private fun checkBluetoothPermission(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-        } else true
+    fun onPermissionResult(permission: AppPermission) = permissions.refresh(permission)
 
     fun requestRootPermission() {
-        if (!_uiState.value.rootAvailable) {
-            _events.tryEmit(UiEvent.RootRequestFailed)
-            return
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            shellRunner.allowRootRequest()
-            // Build a *fresh* root shell instead of reusing libsu's cached one. A cached
-            // non-root shell (e.g. from an earlier denied probe) would make `Shell.cmd`
-            // reuse it silently and never re-trigger the superuser manager's prompt, so
-            // the "Grant" button appeared to do nothing. A new builder always runs `su`,
-            // which is what makes Magisk/KernelSU/APatch show their grant dialog.
-            val granted = runCatching {
-                Shell.Builder.create().setTimeout(60).build().isRoot
-            }.getOrDefault(false)
-            withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(rootGranted = granted) }
-                if (!granted) _events.tryEmit(UiEvent.RootRequestFailed)
+        viewModelScope.launch {
+            if (!shellRunner.requestRootPermission()) {
+                _events.tryEmit(UiEvent.RootRequestFailed)
             }
         }
     }
 
     fun requestShizukuPermission() {
-        try {
-            if (Shizuku.pingBinder()) {
-                Shizuku.requestPermission(0)
-            }
-        } catch (_: Exception) {}
-    }
-
-    private fun checkRootPermission(callback: (Boolean) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val isRooted = try { shellRunner.isRootAvailable(force = true) } catch (_: Exception) { false }
-            withContext(Dispatchers.Main) { callback(isRooted) }
-        }
-    }
-
-    private fun checkBatteryPermission(): Boolean =
-        (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(context.packageName)
-
-    private fun checkNotificationPermission(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        } else true
-
-    private fun checkStoragePermission(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            com.catsmoker.app.platform.storage.StorageAccess.hasModernAccess()
-        } else {
-            context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        }
-
-    private fun checkOverlayPermission(): Boolean = Settings.canDrawOverlays(context)
-
-    private fun checkUsagePermission(): Boolean = try {
-        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
-    } catch (_: Exception) {
-        false
+        viewModelScope.launch { shellRunner.requestShizukuPermission() }
     }
 }

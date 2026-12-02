@@ -178,18 +178,114 @@ object GpuTelemetryReader {
         } + "; true"
 
     /**
+     * Bounds how often a poll may touch nodes the platform has already refused.
+     *
+     * SELinux answers every `canRead()` on a kgsl/devfreq node with an `avc: denied` audit
+     * line, measured at five lines every four seconds on the POCO X3 NFC (2026-11-27) — about
+     * 4,500 lines an hour, in the very buffer this app exists to read. The refusal cannot
+     * change while the app runs, so asking again on every poll buys nothing.
+     *
+     * It is not latched forever, though: a user who grants root, a driver that finishes probing
+     * after boot, and a hotplugged devfreq directory all appear without an app restart. One poll
+     * in [reprobeAfterPolls] therefore tries the direct path again, which caps the cost at five
+     * denials every five minutes instead of thirty thousand an hour.
+     */
+    internal class DirectReadGate(private val reprobeAfterPolls: Int) {
+        init {
+            require(reprobeAfterPolls > 0) { "a gate that never re-probes cannot recover" }
+        }
+
+        private var latched = false
+        private var skippedPolls = 0
+
+        /** True when this poll should attempt file I/O; the re-probe poll clears the latch. */
+        fun allowDirectRead(): Boolean {
+            if (!latched) return true
+            if (++skippedPolls < reprobeAfterPolls) return false
+            latched = false
+            skippedPolls = 0
+            return true
+        }
+
+        /** The direct read answered: keeping it costs the log nothing, so never suppress it. */
+        fun onDirectValue() {
+            latched = false
+            skippedPolls = 0
+        }
+
+        /** A privileged batch answered, or nothing did: stop asking these nodes every poll. */
+        fun latch() {
+            latched = true
+            skippedPolls = 0
+        }
+
+        /** Exposed for the test that pins the latch's effect on the poll count. */
+        val isLatched: Boolean get() = latched
+    }
+
+    /** One poll in this many re-attempts a latched direct read; at the 4 s cadence, five minutes. */
+    private const val REPROBE_AFTER_EMPTY_POLLS = 75
+
+    /** Session-long memory of whether the vendor nodes answered the app UID directly. */
+    private val gate = DirectReadGate(REPROBE_AFTER_EMPTY_POLLS)
+
+    /**
+     * The GPU devfreq nodes from the last enumeration.
+     *
+     * Listing `/sys/class/devfreq` is itself denied to the app UID on the POCO X3 NFC
+     * (`vendor_sysfs_devfreq:… tclass=dir`, one `avc: denied` per poll), so the listing is part of
+     * what the gate suppresses — it happened on every poll even after the node reads stopped.
+     * Cached rather than skipped: the privileged batch below still wants these nodes, and devfreq
+     * directories appear or vanish only when a driver binds, which the re-probe poll covers.
+     */
+    private var devfreqNodes: List<Node>? = null
+
+    /** [candidates] for one poll, listing the devfreq root only when it is worth the syscall. */
+    private fun pollCandidates(refreshDevfreq: Boolean): List<Node> {
+        val devfreq = if (refreshDevfreq || devfreqNodes == null) {
+            devfreqGpuDirs()
+                .map { Node(File(it, "cur_freq").path, Kind.CLOCK_HZ) }
+                .also { devfreqNodes = it }
+        } else {
+            devfreqNodes.orEmpty()
+        }
+        return UTILIZATION_NODES + CLOCK_NODES + devfreq
+    }
+
+    /**
      * One poll. Direct file I/O first; when that yields nothing and privilege exists, one
      * batched shell read. Never throws: a diagnostics number is not worth the process.
      */
     suspend fun read(shellRunner: ShellRunner): Reading {
-        val nodes = candidates()
-        val direct = nodes.map { it to readDirect(it.path) }
+        // One gate decision per poll: it is also what decides whether the devfreq root may be
+        // listed again, so a latched reader does no denied syscall anywhere in the poll.
+        val probeDirect = gate.allowDirectRead()
+        val nodes = pollCandidates(refreshDevfreq = probeDirect)
+        val privileged = shellRunner.hasPrivilege()
+        val direct = if (probeDirect) {
+            nodes.map { it to readDirect(it.path) }
+        } else {
+            emptyList()
+        }
         val reading = assemble(direct, privileged = false)
-        if (reading.utilizationPercent != null || reading.clockMhz != null) return reading
-        if (!shellRunner.hasPrivilege()) return reading
+        if (reading.utilizationPercent != null || reading.clockMhz != null) {
+            gate.onDirectValue()
+            return reading
+        }
+        if (!privileged) {
+            gate.latch()
+            return reading
+        }
         val output = runCatching { shellRunner.exec(batchCommand(nodes)) }.getOrDefault("")
-        if (output.isBlank()) return assemble(direct, privileged = true)
-        return assemble(parseBatchOutput(output, nodes), privileged = true)
+        if (output.isBlank()) {
+            gate.latch()
+            return assemble(direct, privileged = true)
+        }
+        val read = assemble(parseBatchOutput(output, nodes), privileged = true)
+        // Whatever the batch produced, it either answered for the direct path or proved the
+        // nodes are absent — in both cases the next polls have nothing to gain from them.
+        gate.latch()
+        return read
     }
 
     /** One node as plain file text, or null when it does not exist / is not readable. */

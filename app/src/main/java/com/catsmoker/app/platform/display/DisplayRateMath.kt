@@ -30,6 +30,16 @@ enum class FramePacing {
  */
 object DisplayRateMath {
 
+    /** Maximize refresh first, keeping the current mode on ties. */
+    fun fastestMode(display: AttachedDisplay): DisplayMode? =
+        (display.modes + listOfNotNull(display.activeMode))
+            .filter { it.refreshRateHz.isFinite() && it.refreshRateHz > 0f }
+            .maxWithOrNull(
+                compareBy<DisplayMode> { it.refreshRateHz }
+                    .thenBy { it == display.activeMode }
+                    .thenBy { it.width.toLong() * it.height }
+            )
+
     /** Rates differing by less than this are the same rate stored differently. */
     const val HZ_TOLERANCE = 0.6f
 

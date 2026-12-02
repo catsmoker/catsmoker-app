@@ -1,38 +1,28 @@
 package com.catsmoker.app.platform.shell
 
-import com.catsmoker.app.IFileService
-
-import com.catsmoker.app.BuildConfig
-
-import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.Context
-import android.content.ServiceConnection
-import android.content.pm.PackageManager
+import android.os.Build
 import android.os.IBinder
+import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.catsmoker.app.IFileService
+import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.platform.thermal.ThermalReflectMapper
 import com.topjohnwu.superuser.Shell
+import moe.shizuku.server.IRemoteProcess
+import rikka.shizuku.Shizuku
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.lang.reflect.Method
 import java.util.concurrent.TimeUnit
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
-import rikka.shizuku.Shizuku
-import rikka.shizuku.ShizukuRemoteProcess
+
+internal const val MAX_SHIZUKU_FILE_BYTES = 8 * 1024 * 1024
 
 /**
  * Single entry point for privileged execution. Prefers root, then Shizuku (an already-bound
@@ -42,7 +32,7 @@ import rikka.shizuku.ShizukuRemoteProcess
 @Singleton
 class ShellRunner @Inject constructor(
     @ApplicationContext private val context: Context
-) : Shizuku.OnRequestPermissionResultListener {
+) {
 
     /** Outcome of a command, including the exit code so callers can tell success from silence. */
     data class ExecResult(
@@ -58,6 +48,15 @@ class ShellRunner @Inject constructor(
 
         companion object {
             val FAILED = ExecResult(-1, "", "")
+
+            /**
+             * No privileged channel answered and the caller forbade the app-UID fallback.
+             * exitCode -2 is distinct from a real exit code so a caller can tell
+             * "could not run privileged" from "ran and failed" (exit 20 and friends).
+             */
+            val NO_PRIVILEGE = ExecResult(
+                -2, "", "no privileged channel (root or Shizuku) is available"
+            )
         }
     }
 
@@ -69,280 +68,41 @@ class ShellRunner @Inject constructor(
         ROOT(0), SHELL(2000)
     }
 
-    private val _shizukuHasPermission = MutableStateFlow(false)
-    val shizukuHasPermission = _shizukuHasPermission.asStateFlow()
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val rootAccess = RootAccess(context, scope)
+    private val shizukuAccess = ShizukuAccess(context, scope)
+    val rootAccessStatus = rootAccess.status
+    val shizukuAccessState = shizukuAccess.state
 
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val appShellLock = Any()
     private var appShell: Shell? = null
 
-    @Volatile
-    private var cachedRootAvailable: Boolean? = null
-
-    @Volatile
-    private var lastRootCheckTime = 0L
-
-    @Volatile
-    private var fileService: IFileService? = null
-
-    /**
-     * When the last bind attempt failed, until when to stop retrying. A dead Shizuku made
-     * every command pay the full 3×(5 s timeout + 500 ms backoff) retry loop — the source of
-     * the multi-second "apply" the save editor showed on no-privilege devices — for a bind
-     * that cannot succeed until the user restarts Shizuku anyway.
-     */
-    @Volatile
-    private var bindBlockedUntil: Long = 0L
-
-    /** Non-null only while a bind is in flight; concurrent callers await the same result. */
-    private var pendingBind: CompletableDeferred<IFileService?>? = null
-    private val bindMutex = Mutex()
-
-    /** Live connection object; used as an identity token so a stale callback cannot clobber it. */
-    @Volatile
-    private var activeConnection: ServiceConnection? = null
-
-    private val binderReceivedListener = Shizuku.OnBinderReceivedListener { refreshShizukuPermission() }
-
-    private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        // Shizuku went away: the user service died with it, so drop the stale proxy — and
-        // allow binding again, since a restarted Shizuku can accept a fresh bind.
-        fileService = null
-        activeConnection = null
-        bindBlockedUntil = 0L
-        _shizukuHasPermission.value = false
-    }
-
-    override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
-        val granted = grantResult == PackageManager.PERMISSION_GRANTED
-        _shizukuHasPermission.value = granted
-        if (!granted) return
-        // Root outranks Shizuku, so do not spawn the helper process when root can already do the
-        // work. execResult() binds lazily if root turns out to be unavailable later.
-        scope.launch(Dispatchers.IO) {
-            if (!isRootAvailable()) {
-                bindBlockedUntil = 0L // a fresh grant makes a bind attempt meaningful again
-                bindUserService()
-            }
-        }
-    }
-
-    init {
-        try {
-            Shizuku.removeBinderReceivedListener(binderReceivedListener)
-            // Sticky: fires immediately if the binder arrived before this singleton was created.
-            Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
-            Shizuku.removeBinderDeadListener(binderDeadListener)
-            Shizuku.addBinderDeadListener(binderDeadListener)
-            Shizuku.removeRequestPermissionResultListener(this)
-            Shizuku.addRequestPermissionResultListener(this)
-        } catch (_: Throwable) {
-        }
-    }
-
     // ---------------------------------------------------------------- privileges
 
-    fun isRootAvailable(force: Boolean = false): Boolean {
-        val now = System.currentTimeMillis()
-        val cached = cachedRootAvailable
-        if (!force && cached != null && (now - lastRootCheckTime) < ROOT_CHECK_COOLDOWN_MS) {
-            return cached
-        }
-
-        val live = runCatching { Shell.getCachedShell()?.isRoot == true }.getOrDefault(false)
-        // State probes must not summon a superuser dialog. Only an explained Grant tap
-        // may opt into opening a new root shell, including after a process restart.
-        val requested = context.getSharedPreferences("privilege_consent", Context.MODE_PRIVATE)
-            .getBoolean("root_requested", false)
-        val rooted = live || (requested && runCatching { Shell.getShell().isRoot }.getOrDefault(false))
-
-        cachedRootAvailable = rooted
-        lastRootCheckTime = now
-        return rooted
+    fun refreshRootPermission() {
+        rootAccess.refresh()
     }
 
-    fun allowRootRequest() {
-        context.getSharedPreferences("privilege_consent", Context.MODE_PRIVATE).edit()
-            .putBoolean("root_requested", true).apply()
+    suspend fun requestRootPermission(): Boolean {
+        rootAccess.refresh(request = true).await()
+        return isRootAvailable()
     }
 
-    /**
-     * Whether a root implementation (`su`) is present on the device, independent of
-     * whether this app has been granted authorization. Used to tell "no root installed"
-     * apart from "root installed but not granted" — never execute `su` here, which
-     * would trigger the superuser manager's grant dialog during a mere state probe.
-     */
-    fun isRootImplemented(): Boolean {
-        val candidates = listOf(
-            "/system/bin/su", "/system/xbin/su", "/sbin/su", "/vendor/bin/su",
-            "/su/bin/su", "/data/adb/magisk/su", "/data/adb/ksu/bin/su",
-            "/data/adb/apatch/bin/su"
-        )
-        if (candidates.any { runCatching { java.io.File(it).exists() }.getOrDefault(false) }) return true
-        val path = System.getenv("PATH").orEmpty()
-        if (path.split(":").any { dir -> runCatching { java.io.File(dir, "su").exists() }.getOrDefault(false) }) return true
-        // Last resort, prompt-free: ask the shell whether `su` resolves.
-        return runCatching {
-            val process = ProcessBuilder("sh", "-c", "command -v su")
-                .redirectErrorStream(true)
-                .start()
-            val output = try {
-                val finished = process.waitFor(5, TimeUnit.SECONDS)
-                if (!finished) {
-                    process.destroyForcibly()
-                    ""
-                } else {
-                    process.inputStream.bufferedReader().readLine().orEmpty()
-                }
-            } finally {
-                if (process.isAlive) process.destroyForcibly()
-            }
-            output.isNotBlank()
-        }.getOrDefault(false)
+    fun isRootAvailable(): Boolean = rootAccess.currentShell() != null
+    fun hasPrivilege(): Boolean = isRootAvailable() || shizukuAccessState.value.canExecute
+    fun isShizukuRunning(): Boolean = shizukuAccessState.value.binderConnected
+    fun refreshShizukuPermission() = shizukuAccess.refresh()
+
+    suspend fun requestShizukuPermission(): Boolean = withContext(Dispatchers.IO) {
+        shizukuAccess.requestPermission() && shizukuAccessState.value.canExecute
     }
 
-    fun hasPrivilege(): Boolean = isRootAvailable() || _shizukuHasPermission.value
-
-    /**
-     * True when Shizuku's binder answers, regardless of whether this app holds the grant.
-     * Kept separate from [hasPrivilege] so the UI can tell "not installed/stopped" from
-     * "running but permission not granted" instead of collapsing both into "no root".
-     */
-    fun isShizukuRunning(): Boolean = try {
-        Shizuku.pingBinder()
-    } catch (_: Throwable) {
-        false
+    suspend fun verifyShizukuAccess(): ShizukuAccessState = withContext(Dispatchers.IO) {
+        shizukuAccess.verify()
+        shizukuAccessState.value
     }
 
-    /**
-     * Drops the cached user-service proxy so the next command rebinds from scratch. Callers
-     * use this when a command came back channel-less while Shizuku's binder still answers —
-     * the proxy is provably stale, and holding it only guarantees the next attempt fails the
-     * same way. Not the same as [bindBlockedUntil]'s failure block: this one *enables* a
-     * retry instead of suppressing it.
-     */
-    fun markShizukuServiceUnreachable() {
-        fileService = null
-        activeConnection = null
-        bindBlockedUntil = 0L
-    }
-
-    fun refreshShizukuPermission() {
-        if (!Shizuku.pingBinder()) {
-            // Shizuku can be killed without the binder-dead callback ever firing.
-            fileService = null
-            activeConnection = null
-            _shizukuHasPermission.value = false
-            return
-        }
-        try {
-            val granted = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-            _shizukuHasPermission.value = granted
-            if (!granted) {
-                fileService = null
-                return
-            }
-            // The root probe forks a shell, so it must not run on the caller's thread.
-            scope.launch(Dispatchers.IO) {
-                if (!isRootAvailable()) {
-                    bindBlockedUntil = 0L // binder is alive and permission granted — retry is meaningful
-                    bindUserService()
-                }
-            }
-        } catch (_: Throwable) {
-            _shizukuHasPermission.value = false
-        }
-    }
-
-    // ------------------------------------------------------------- user service
-
-    private fun userServiceArgs() = Shizuku.UserServiceArgs(
-        ComponentName(context.packageName, FILE_SERVICE_CLASS)
-    )
-        // daemon(true) keeps the helper alive across app restarts, so later binds are instant.
-        .daemon(true)
-        .processNameSuffix("service")
-        .tag(USER_SERVICE_TAG)
-        // Bumping versionCode forces Shizuku to restart the helper instead of reusing an
-        // old process whose AIDL no longer matches ours.
-        .version(BuildConfig.VERSION_CODE)
-        .debuggable(BuildConfig.DEBUG)
-
-    /**
-     * Binds the user service, retrying a few times. Concurrent callers share one attempt.
-     * @return the live proxy, or null when Shizuku is unavailable or the bind never completed.
-     */
-    private suspend fun bindUserService(): IFileService? {
-        fileService?.let { if (Shizuku.pingBinder()) return it else fileService = null }
-        if (!_shizukuHasPermission.value || !Shizuku.pingBinder()) return null
-        // A bind that just failed cannot succeed again until Shizuku itself restarts (the
-        // dead-listener clears this); stop paying the retry loop on every command meanwhile.
-        if (System.currentTimeMillis() < bindBlockedUntil) return null
-
-        val deferred: CompletableDeferred<IFileService?>
-        var isOwner = false
-        bindMutex.withLock {
-            deferred = pendingBind ?: CompletableDeferred<IFileService?>().also {
-                pendingBind = it
-                isOwner = true
-            }
-        }
-        // Someone else is already binding — just wait for their outcome.
-        if (!isOwner) return deferred.await()
-
-        try {
-            var bound: IFileService? = null
-            for (attempt in 1..MAX_BIND_RETRIES) {
-                // Completes the moment this attempt's onServiceConnected fires — the callback
-                // is the fast wake, and the deferred must exist before the connection object
-                // that closes over it.
-                val pendingConnected = CompletableDeferred<IFileService?>()
-                val connection = object : ServiceConnection {
-                    override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-                        if (activeConnection !== this) return
-                        fileService = service?.let { IFileService.Stub.asInterface(it) }
-                        pendingConnected.complete(fileService)
-                    }
-
-                    override fun onServiceDisconnected(name: ComponentName?) {
-                        if (activeConnection !== this) return
-                        fileService = null
-                    }
-                }
-                activeConnection = connection
-
-                val requested = try {
-                    Shizuku.bindUserService(userServiceArgs(), connection)
-                    true
-                } catch (t: Throwable) {
-                    Log.w(TAG, "bindUserService threw on attempt $attempt", t)
-                    false
-                }
-
-                if (requested) {
-                    // The callback path is the fast wake (await returns the moment
-                    // onServiceConnected completes the deferred); the poll loop is the safety
-                    // net for a callback that never fires. Either one returns the proxy.
-                    bound = withTimeoutOrNull(BIND_TIMEOUT_MS) {
-                        pendingConnected.await()
-                        fileService
-                    }
-                    if (bound != null) break
-                }
-            }
-            if (bound == null) {
-                Log.w(TAG, "Shizuku user service did not bind after $MAX_BIND_RETRIES attempts")
-                bindBlockedUntil = System.currentTimeMillis() + BIND_BLOCK_MS.inWholeMilliseconds
-            }
-            deferred.complete(bound)
-            return bound
-        } catch (t: Throwable) {
-            deferred.complete(null)
-            return null
-        } finally {
-            bindMutex.withLock { if (pendingBind === deferred) pendingBind = null }
-        }
-    }
+    fun markShizukuServiceUnreachable() = shizukuAccess.invalidateHelper()
 
     // ------------------------------------------------------------------ execute
 
@@ -368,10 +128,18 @@ class ShellRunner @Inject constructor(
      * exit code. [redactCommand] keeps file payloads out of failure logs. Prefer this over [exec]
      * whenever success matters: many `settings put` and
      * `cmd` invocations succeed with completely empty stdout.
+     *
+     * @param allowAppFallback when false, an unavailable privileged transport fails the call
+     *   instead of silently retrying at the app UID. See [execPrivilegedOnly].
      */
-    suspend fun execResult(command: String, redactCommand: Boolean = false): ExecResult = withContext(Dispatchers.IO) {
+    suspend fun execResult(
+        command: String,
+        redactCommand: Boolean = false,
+        allowAppFallback: Boolean = true
+    ): ExecResult = withContext(Dispatchers.IO) {
         val diagnosticCommand = if (redactCommand) "<redacted>" else command
         execPrivileged(command, diagnosticCommand)?.let { return@withContext it }
+        if (!allowAppFallback) return@withContext ExecResult.NO_PRIVILEGE
 
         // libsu's default main shell can try `su`. This fallback must stay the app UID.
         val result = runCatching { executeInShell(unprivilegedShell(), command,
@@ -382,6 +150,19 @@ class ShellRunner @Inject constructor(
         }
         result
     }
+
+    /**
+     * Registers a privileged command that must never degrade to the app UID.
+     *
+     * The `wm` family is the reason this exists: the size write lands as a secure setting, but
+     * `cmd window` is not even visible to an app UID, so a fallback turns a privileged write
+     * into an exit-20 no-op while the caller still believes it succeeded. A resolution apply
+     * that hits that path leaves the display resized but with a stale density — exactly the
+     * half-applied state the caller cannot detect. Commands that already required privilege to
+     * be attempted belong here; anything that is genuinely fine unprivileged keeps [execResult].
+     */
+    suspend fun execPrivilegedOnly(vararg args: String): ExecResult =
+        execResult(joinArgs(args), allowAppFallback = false)
 
     private fun unprivilegedShell(): Shell = synchronized(appShellLock) {
         appShell?.takeIf { it.isAlive } ?: Shell.Builder.create().setFlags(Shell.FLAG_NON_ROOT_SHELL)
@@ -397,10 +178,7 @@ class ShellRunner @Inject constructor(
     }
 
     /** Observation only: discovering UID 1000 is not a claim that it can perform a mutation. */
-    internal fun authorizedShizukuUid(): Int? = runCatching {
-        if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) null
-        else Shizuku.getUid().takeIf { it >= 0 }
-    }.getOrNull()
+    internal fun authorizedShizukuUid(): Int? = shizukuAccess.verify()?.uid
 
     internal suspend fun preferredPrivilegedIdentity(): PrivilegedIdentity? = withContext(Dispatchers.IO) {
         if (rootShellOrNull() != null) PrivilegedIdentity.ROOT else shizukuIdentity()
@@ -430,11 +208,13 @@ class ShellRunner @Inject constructor(
     internal suspend fun execCancellableRootSafeResult(
         vararg args: String,
         timeoutSeconds: Long,
+        onOutputLine: (String) -> Unit = {},
         onProcessChanged: (Process?) -> Unit
     ): ExecResult? = withContext(Dispatchers.IO) {
         if (rootShellOrNull() == null) return@withContext null
         val process = try {
-            ProcessBuilder("su", "-c", joinArgs(args)).redirectErrorStream(true).start()
+            val command = """[ "${'$'}(id -u)" = 0 ] || exit 126; exec ${joinArgs(args)}"""
+            ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
         } catch (e: Exception) {
             Log.w(TAG, "Root process could not start", e)
             return@withContext null
@@ -444,7 +224,9 @@ class ShellRunner @Inject constructor(
             onProcessChanged(process)
             var output: String? = null
             val reader = Thread {
-                output = runCatching { process.inputStream.bufferedReader().use { it.readText() } }.getOrNull()
+                output = runCatching {
+                    process.inputStream.bufferedReader().readCommandOutput(onOutputLine)
+                }.getOrNull()
             }.apply { isDaemon = true; start() }
             finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
             if (!finished) return@withContext ExecResult.FAILED
@@ -463,8 +245,25 @@ class ShellRunner @Inject constructor(
         }
     }
 
-    private fun rootShellOrNull(): Shell? =
-        if (isRootAvailable()) runCatching { Shell.getShell().takeIf { it.isRoot } }.getOrNull() else null
+    internal suspend fun execStreamingShizukuSafeResult(
+        vararg args: String,
+        identity: PrivilegedIdentity,
+        timeoutSeconds: Long,
+        onOutputLine: (String) -> Unit
+    ): ExecResult? = withContext(Dispatchers.IO) {
+        val session = shizukuAccess.verify()?.takeIf { it.canExecute && it.uid == identity.uid }
+            ?: return@withContext null
+        execShizukuRemoteRaw(
+            session, joinArgs(args), ByteArray(0), timeoutSeconds = timeoutSeconds,
+            onOutputLine = onOutputLine
+        )
+    }
+
+    private fun java.io.BufferedReader.readCommandOutput(onOutputLine: (String) -> Unit): String = useLines { lines ->
+        lines.onEach(onOutputLine).joinToString("\n")
+    }
+
+    private fun rootShellOrNull(): Shell? = rootAccess.currentShell()
 
     private fun shizukuIdentity(): PrivilegedIdentity? {
         val uid = authorizedShizukuUid() ?: return null
@@ -477,70 +276,57 @@ class ShellRunner @Inject constructor(
         identity: PrivilegedIdentity? = null
     ): ExecResult? {
         if (identity != PrivilegedIdentity.SHELL) {
-            rootShellOrNull()?.let { shell ->
-                val result = runCatching { executeInShell(shell, command, Backend(Transport.DIRECT_ROOT, 0)) }.getOrNull()
-                    ?: return ExecResult.FAILED
-                if (!result.isSuccess) Log.w(TAG, "Root exec failed (exit ${result.exitCode}): $diagnosticCommand")
-                return result
+            // A command that arrives before the shell has been built (cold start, first tap after
+            // resume) must wait for the verification instead of reporting a refusal it never got.
+            if (rootAccess.currentShell() == null) rootAccess.refresh().await()
+            // Held under RootAccess's read lock so a concurrent refresh cannot close the shell
+            // mid-read (which libsu reports as an interrupted pipe and exit -1).
+            val root = rootAccess.useShell { shell ->
+                runCatching { executeInShell(shell, command, Backend(Transport.DIRECT_ROOT, 0)) }.getOrNull()
+            }
+            if (root != null) {
+                if (!root.isSuccess) Log.w(TAG, "Root exec failed (exit ${root.exitCode}): $diagnosticCommand")
+                return root
             }
         }
-        val shizuku = shizukuIdentity() ?: return null
-        if (identity != null && shizuku != identity) return null
-        val backend = Backend(Transport.SHIZUKU, shizuku.uid)
-        bindUserService()?.let { service ->
-            if (shizukuIdentity() == shizuku) {
-                try {
-                    val remote = service.executeForResult(arrayOf("sh", "-c", command))
-                    return ExecResult(
-                        exitCode = remote.exitCode,
-                        stdout = remote.output.orEmpty(),
-                        stderr = remote.error.orEmpty(),
-                        backend = backend
-                    )
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Shizuku service exec failed, dropping proxy", t)
-                    fileService = null
-                    // Binder can lose a result after running the command. Never replay it.
-                    return ExecResult.FAILED.copy(backend = backend)
-                }
+        val session = shizukuAccess.verify()?.takeIf { it.canExecute } ?: return null
+        if (identity != null && session.uid != identity.uid) return null
+        val backend = Backend(Transport.SHIZUKU, session.uid)
+        shizukuAccess.helper(session)?.let { service ->
+            try {
+                val remote = service.executeForResult(arrayOf("sh", "-c", command))
+                return ExecResult(
+                    exitCode = remote.exitCode,
+                    stdout = remote.output.orEmpty(),
+                    stderr = remote.error.orEmpty(),
+                    backend = backend
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "Shizuku service exec failed, dropping proxy", e)
+                shizukuAccess.invalidateHelper(service)
+                // Binder can lose a result after running the command. Never replay it.
+                return ExecResult.FAILED.copy(backend = backend)
             }
         }
 
-        // The one-shot process does not need the helper. Recheck the UID in case Shizuku was
-        // restarted in a different mode while binding.
-        return if (shizukuIdentity() == shizuku) execShizukuRemote(command)?.copy(backend = backend) else null
+        return execShizukuRemoteRaw(session, command, ByteArray(0))?.copy(backend = backend)
     }
 
     /**
-     * One-shot command in Shizuku's own process (shell UID) via the private `Shizuku.newProcess`
-     * — the same reflective call BattleGrounds_GFX uses, fed [stdin] before stdout is read.
-     * This needs only the Shizuku binder and the permission grant: no user-service spawn, no
-     * bind handshake, no daemonized helper to go stale, which is exactly why it works where
-     * [bindUserService] reports "helper could not be started" (a version-gated or wedged
-     * helper leaves this channel fully alive). Both pipes are drained concurrently and the
-     * wait is bounded. A missing channel returns null; failure after launch is a failed result,
-     * since a command that Android already ran must not be tried again as the app UID.
+     * A one-shot command does not need the UserService. Use the verified server directly so
+     * a replacement Binder cannot run it under a different UID while the helper is binding.
      */
     private fun execShizukuRemoteRaw(
+        session: ShizukuAccess.Session,
         command: String,
         stdin: ByteArray,
-        preserveStdoutBytes: Boolean = false
+        preserveStdoutBytes: Boolean = false,
+        timeoutSeconds: Long = REMOTE_COMMAND_TIMEOUT_SECONDS,
+        onOutputLine: ((String) -> Unit)? = null
     ): ExecResult? {
-        if (!Shizuku.pingBinder()) return null
-        if (runCatching { Shizuku.checkSelfPermission() }.getOrNull() != PackageManager.PERMISSION_GRANTED) return null
-        val newProcess: Method = runCatching {
-            Shizuku::class.java.getDeclaredMethod(
-                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java
-            ).apply { isAccessible = true }
-        }.getOrNull() ?: return null
-
-        val process = try {
-            newProcess.invoke(null, arrayOf("sh", "-c", command), null, null)
-                as? ShizukuRemoteProcess ?: return null
-        } catch (e: Exception) {
-            Log.w(TAG, "Shizuku could not start a remote process", e)
-            return null
-        }
+        if (shizukuAccess.verify() !== session) return null
+        val remoteProcess = session.server.newProcess(arrayOf("sh", "-c", command), null, null)
+            ?: return ExecResult.FAILED
 
         var finished = false
         return try {
@@ -548,29 +334,35 @@ class ShellRunner @Inject constructor(
             // thread can deadlock the moment either pipe fills its buffer.
             var stdout: String? = null
             var stderr: String? = null
-            val stdoutStream = process.inputStream
-            val stderrStream = process.errorStream
+            // IRemoteProcess.getInputStream/ErrorStream/OutputStream return ParcelFileDescriptor.
+            val stdoutStream = ParcelFileDescriptor.AutoCloseInputStream(remoteProcess.getInputStream())
+            val stderrStream = ParcelFileDescriptor.AutoCloseInputStream(remoteProcess.getErrorStream())
             val stdoutCharset = if (preserveStdoutBytes) Charsets.ISO_8859_1 else Charsets.UTF_8
             val stdoutDrainer = Thread {
-                stdout = runCatching { stdoutStream.bufferedReader(stdoutCharset).use { it.readText() } }.getOrNull()
+                stdout = runCatching {
+                    val reader = stdoutStream.bufferedReader(stdoutCharset)
+                    if (onOutputLine == null) reader.use { it.readText() } else reader.readCommandOutput(onOutputLine)
+                }.getOrNull()
             }.apply { isDaemon = true; start() }
             val errDrainer = Thread {
-                stderr = runCatching { stderrStream.bufferedReader().use { it.readText() } }.getOrNull()
+                stderr = runCatching { stderrStream.bufferedReader(stdoutCharset).use { it.readText() } }.getOrNull()
             }.apply { isDaemon = true; start() }
 
             try {
-                val inputWritten = runCatching { process.outputStream.use { it.write(stdin) } }.isSuccess
+                val inputWritten = runCatching {
+                    ParcelFileDescriptor.AutoCloseOutputStream(remoteProcess.getOutputStream()).use { it.write(stdin) }
+                }.isSuccess
                 if (!inputWritten && stdin.isNotEmpty()) return ExecResult.FAILED
                 // Process.waitFor(timeout) polls exitValue() on the app side. The Binder proxy
                 // turns "not exited yet" into IllegalArgumentException, which that poll does not catch.
                 // Shizuku's own timed wait polls on the server, where the exception keeps its type.
-                finished = process.waitForTimeout(REMOTE_COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                finished = remoteProcess.waitForTimeout(timeoutSeconds, TimeUnit.SECONDS.name)
                 if (!finished) return ExecResult.FAILED
                 stdoutDrainer.join(DRAIN_JOIN_MILLIS)
                 errDrainer.join(DRAIN_JOIN_MILLIS)
                 if (stdoutDrainer.isAlive || errDrainer.isAlive) return ExecResult.FAILED
                 ExecResult(
-                    process.exitValue(),
+                    remoteProcess.exitValue(),
                     stdout?.let { if (preserveStdoutBytes) it else it.trimEnd('\n') } ?: return ExecResult.FAILED,
                     stderr?.trimEnd('\n') ?: return ExecResult.FAILED
                 )
@@ -584,43 +376,57 @@ class ShellRunner @Inject constructor(
             Log.w(TAG, "Shizuku remote exec lost its result", e)
             ExecResult.FAILED
         } finally {
-            if (!finished) runCatching { process.destroy() }
+            if (!finished) runCatching { remoteProcess.destroy() }
         }
     }
 
-    suspend fun trimCaches() {
-        exec("pm trim-caches 4G")
-    }
+    suspend fun trimCaches(): Boolean =
+        execPrivilegedOnly("pm", "trim-caches", "4G").isSuccess
 
     // -------------------------------------------------------------- file bytes
 
     /**
-     * Reads [path] as bytes through Shizuku. The user service is first — one binder call, no
+     * Reads [path] through a bounded file descriptor when the helper supports it, no
      * fork; the remote-shell fallback maps each stdout byte through ISO-8859-1 without trimming,
      * so non-UTF-8 bytes and trailing newlines survive.
      *
      * Three outcomes, kept distinct for the caller:
      * - non-null, non-empty — the file's bytes;
-     * - non-null, **empty** — the channel answered but nothing was read: the file is missing
-     *   or unreadable (`cat` exits 1 on both). This is the existence probe — callers must not
-     *   read it as "no channel";
-     * - null — no channel answered at all (binder gone, permission missing, reflection dead).
+     * - non-null, **empty** — an empty file or a missing path below an accessible directory;
+     * - null — unavailable, unreadable, oversized, or an interrupted transfer.
      *
      * [forceBind] makes a blocked bind pay one attempt — used by the save editor's READ step,
      * where "the helper wasn't up yet" must not read as "Shizuku is broken".
      */
     suspend fun readFileDirect(path: String, forceBind: Boolean = false): ByteArray? = withContext(Dispatchers.IO) {
-        if (forceBind) bindBlockedUntil = 0L
-        runCatching { bindUserService()?.readFile(path) }.getOrNull()
-            ?: execShizukuRemoteRaw("cat ${joinArgs(arrayOf(path))}", ByteArray(0), preserveStdoutBytes = true)?.let { result ->
-                when {
-                    result.isSuccess -> result.stdout.toByteArray(Charsets.ISO_8859_1)
-                    result.exitCode < 0 -> null
-                    // The channel ran and the read failed — a missing (or unreadable) file,
-                    // not a dead channel. Empty is the caller's "nothing there" signal.
-                    else -> ByteArray(0)
-                }
+        val session = shizukuAccess.verify()?.takeIf { it.canExecute } ?: return@withContext null
+        val service = shizukuAccess.helper(session, forceBind)
+        val bytes = if (service?.supportsDescriptorTransfer() != true) null else try {
+            service.openFileForRead(path)?.let { descriptor ->
+                ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBoundedBytes(MAX_SHIZUKU_FILE_BYTES) }
             }
+        } catch (_: Exception) {
+            return@withContext null
+        }
+        val escaped = joinArgs(arrayOf(path))
+        val missing = 44
+        bytes ?: execShizukuRemoteRaw(
+            session,
+            "p=$escaped; " +
+                "if [ ! -e \"\$p\" ] && [ ! -L \"\$p\" ]; then " +
+                "d=\$(dirname -- \"\$p\"); " +
+                "while [ ! -e \"\$d\" ] && [ ! -L \"\$d\" ]; do d=\$(dirname -- \"\$d\"); done; " +
+                "[ -d \"\$d\" ] && [ -x \"\$d\" ] && ls -a -- \"\$d\" >/dev/null || exit 1; exit $missing; fi; " +
+                "[ -f \"\$p\" ] && head -c ${MAX_SHIZUKU_FILE_BYTES + 1} -- \"\$p\"",
+            ByteArray(0), preserveStdoutBytes = true
+        )?.let { result ->
+            when {
+                result.exitCode == missing -> ByteArray(0)
+                result.isSuccess && result.stdout.length <= MAX_SHIZUKU_FILE_BYTES ->
+                    result.stdout.toByteArray(Charsets.ISO_8859_1)
+                else -> null
+            }
+        }
     }
 
     /**
@@ -632,9 +438,31 @@ class ShellRunner @Inject constructor(
      * from a false (the channel refused).
      */
     suspend fun writeFileDirect(path: String, bytes: ByteArray): Boolean? = withContext(Dispatchers.IO) {
-        runCatching { bindUserService()?.writeFile(path, bytes) }.getOrNull()
-            ?: writeFileViaRemoteShell(path, bytes)
+        if (bytes.size > MAX_SHIZUKU_FILE_BYTES) return@withContext false
+        val session = shizukuAccess.verify()?.takeIf { it.canExecute } ?: return@withContext null
+        val service = shizukuAccess.helper(session)
+        if (service?.supportsDescriptorTransfer() != true) {
+            return@withContext writeFileViaRemoteShell(session, path, bytes)
+        }
+        try {
+            val staged = File.createTempFile("shizuku-write-", ".tmp", context.cacheDir)
+            try {
+                staged.writeBytes(bytes)
+                ParcelFileDescriptor.open(staged, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+                    service.writeFileFromDescriptor(path, descriptor, bytes.size)
+                }
+            } finally {
+                staged.delete()
+            }
+        } catch (_: Exception) {
+            shizukuAccess.invalidateHelper(service)
+            // A lost Binder reply does not establish whether the write reached disk.
+            false
+        }
     }
+
+    private fun IFileService.supportsDescriptorTransfer(): Boolean =
+        runCatching { fileTransferVersion() >= 1 }.getOrDefault(false)
 
     /**
      * The remote-shell write path. A null return means the channel never answered (binder
@@ -642,19 +470,16 @@ class ShellRunner @Inject constructor(
      * those differently. The staging file is unlinked in a finally so no shell-owned leftover
      * accumulates in /data/local/tmp.
      */
-    private fun writeFileViaRemoteShell(path: String, bytes: ByteArray): Boolean? {
-        val stage = "/data/local/tmp/catsmoker_write_" + System.currentTimeMillis() + ".tmp"
-        val write = execShizukuRemoteRaw("cat > $stage", bytes)
-            ?: return null // binder/permission never answered — no channel at all
-        if (!write.isSuccess) return false
-        val copy = execShizukuRemote("cp -f ${joinArgs(arrayOf(stage))} ${joinArgs(arrayOf(path))}")
-        execShizukuRemote("rm -f ${joinArgs(arrayOf(stage))}")
-        return copy?.isSuccess
+    private fun writeFileViaRemoteShell(session: ShizukuAccess.Session, path: String, bytes: ByteArray): Boolean? {
+        val stage = "/data/local/tmp/catsmoker_write_${UUID.randomUUID()}.tmp"
+        val command = "umask 077; trap 'rm -f $stage' EXIT; cat > $stage && " +
+            "[ \"\$(wc -c < $stage)\" -eq ${bytes.size} ] && " +
+            joinArgs(arrayOf("cp", "-f", stage, path))
+        return execShizukuRemoteRaw(session, command, bytes)?.isSuccess
     }
 
-    /** [execShizukuRemoteRaw] with no stdin — the plain remote `sh -c` path. */
-    private fun execShizukuRemote(command: String): ExecResult? =
-        execShizukuRemoteRaw(command, ByteArray(0))
+    private suspend fun bindUserService() =
+        shizukuAccess.verify()?.takeIf { it.canExecute }?.let { shizukuAccess.helper(it) }
 
     // ------------------------------------------------------------------ thermal
 
@@ -670,7 +495,6 @@ class ShellRunner @Inject constructor(
      * service reads as "" so the strategy loop moves on, and foreign objects in the result
      * are skipped by the mapper rather than fabricated into readings.
      */
-    @SuppressLint("PrivateApi")
     private fun readThermalViaReflection(): String {
         return runCatching {
             val serviceManager = Class.forName("android.os.ServiceManager")
@@ -762,7 +586,12 @@ class ShellRunner @Inject constructor(
     }
 
     private suspend fun runThermalStrategy(strategy: ThermalStrategy): String = when (strategy) {
-        ThermalStrategy.REFLECTION -> readThermalViaReflection()
+        ThermalStrategy.REFLECTION ->
+            // Hidden-API enforcement (API 28+) rejects IThermalService$Stub.asInterface for any
+            // targetSdk we ship — logcat shows "max-target-o, reflection, denied" — so the attempt
+            // can only cost a warning and a Play non-SDK-interface flag. API 27 is the one level
+            // where this path was never blocked, and minSdk is 27, so it stays for exactly that.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) readThermalViaReflection() else ""
         ThermalStrategy.SYSFS_DIRECT -> readSysfsDirect()
         ThermalStrategy.DUMPSYS -> if (hasPrivilege()) exec("dumpsys thermalservice") else ""
         ThermalStrategy.SERVICE_SYSFS -> if (isRootAvailable()) {
@@ -887,39 +716,14 @@ class ShellRunner @Inject constructor(
 
     // ---------------------------------------------------------------- lifecycle
 
-    /**
-     * Best-effort cancellation of the long-running privileged work we spawn (the ART dexopt
-     * sweep). Both libsu and the Shizuku binder call are blocking, so the only lever we have
-     * is to kill the compiler process the platform forked on our behalf.
-     */
-    suspend fun killCurrentProcess() {
-        if (!hasPrivilege()) return
-        for (pattern in COMPILE_PROCESS_PATTERNS) {
-            execSafe("pkill", "-f", pattern)
-        }
-    }
-
     private companion object {
         const val TAG = "ShellRunner"
-        const val FILE_SERVICE_CLASS = "com.catsmoker.app.features.editgamefiles.service.FileService"
-        const val USER_SERVICE_TAG = "catsmoker_file_service"
-        const val ROOT_CHECK_COOLDOWN_MS = 2000L
         const val PROC_STAT = "/proc/stat"
-        // One attempt, short timeout. This used to be 3×5 s, back when the user service was the
-        // only Shizuku channel — a wedged helper then cost every command up to 16 s before
-        // failing. With execShizukuRemote as the live fallback, retries only delay the channel
-        // that actually works: a healthy daemon(true) helper answers a bind in milliseconds, so
-        // one 3 s attempt distinguishes "alive" from "wedged" just as well.
-        const val MAX_BIND_RETRIES = 1
-        val BIND_TIMEOUT_MS = 3000.milliseconds
-        /** How long a failed bind stops further attempts — see [bindBlockedUntil]. */
-        val BIND_BLOCK_MS = 10_000.milliseconds
         const val REMOTE_COMMAND_TIMEOUT_SECONDS = 30L
         const val DRAIN_JOIN_MILLIS = 1000L
         val SHELL_METACHARACTERS = charArrayOf(
             '"', '\'', '$', '`', '\\', '!', '*', '?', '[', ']', '(', ')', '{', '}',
             '|', '&', ';', '<', '>', '~', '#'
         )
-        val COMPILE_PROCESS_PATTERNS = listOf("dex2oat", "dex2oat64")
     }
 }

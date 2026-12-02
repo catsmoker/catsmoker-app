@@ -1,6 +1,7 @@
 package com.catsmoker.app.screens.gaming.display
 
 import android.os.IBinder
+import android.view.Display
 import java.lang.reflect.Method
 
 /**
@@ -32,6 +33,10 @@ object SurfaceControlBridge {
         surfaceControl?.method("getPhysicalDisplayToken", java.lang.Long.TYPE)
     }
 
+    private val getDynamicDisplayInfo: Method? by lazy {
+        surfaceControl?.method("getDynamicDisplayInfo", java.lang.Long.TYPE)
+    }
+
     private val getDesiredDisplayModeSpecs: Method? by lazy {
         surfaceControl?.methods?.firstOrNull {
             it.name == "getDesiredDisplayModeSpecs" &&
@@ -60,6 +65,7 @@ object SurfaceControlBridge {
     fun availability(): Map<String, Boolean> = mapOf(
         "displayIds" to (getPhysicalDisplayIds != null),
         "displayToken" to (getPhysicalDisplayToken != null),
+        "dynamicDisplayInfo" to (getDynamicDisplayInfo != null),
         "getSpecs" to (getDesiredDisplayModeSpecs != null),
         "setSpecs" to (setDesiredDisplayModeSpecs != null)
     )
@@ -73,18 +79,18 @@ object SurfaceControlBridge {
     }.getOrNull()
 
     /**
-     * Pins [displayId] to [modeId] with a [minHz]..[maxHz] range and returns a description of
+     * Pins [displayId] to [mode] with a [minHz]..[maxHz] range and returns a description of
      * what the composer reports afterwards.
      *
-     * The range is the part that lifts a vendor's ceiling: the composer votes
-     * `max(min, peak)`, so a minimum at the wanted rate is what holds it there. Passing the
-     * same value twice requests exactly one rate.
+     * Passing the same value twice requests exactly one physical rate. Separate render
+     * ranges remain the system's responsibility.
      *
      * @return the read-back description, or null when the write could not be attempted or was
      *   refused. Null is a refusal, never a silent success.
      */
-    fun applyModeSpecs(displayId: Long, modeId: Int, minHz: Float, maxHz: Float): String? {
+    fun applyModeSpecs(displayId: Long, mode: Display.Mode, minHz: Float, maxHz: Float): String? {
         if (!isAvailable()) return null
+        val modeId = composerModeId(displayId, mode) ?: return null
         val token = runCatching {
             getPhysicalDisplayToken?.invoke(null, displayId) as? IBinder
         }.getOrNull() ?: return null
@@ -97,10 +103,31 @@ object SurfaceControlBridge {
         setDefaultMode(specs, modeId)
         applyRange(specs, minHz, maxHz)
 
-        runCatching { setDesiredDisplayModeSpecs?.invoke(null, token, specs) }.getOrNull()
-            ?: return null
-        return describe(specs)
+        val accepted = runCatching { setDesiredDisplayModeSpecs?.invoke(null, token, specs) }.getOrNull()
+        if (accepted != true) return null
+        return currentSpecs(displayId)
     }
+
+    /** Public mode IDs are allocated by DisplayManager and cannot be sent to the composer. */
+    private fun composerModeId(displayId: Long, requested: Display.Mode): Int? = runCatching {
+        val info = getDynamicDisplayInfo?.invoke(null, displayId) ?: return null
+        val modes = (info.javaClass.getField("supportedDisplayModes").get(info) as? Array<*>)
+            ?.filterNotNull().orEmpty()
+        val activeId = info.javaClass.getField("activeDisplayModeId").getInt(info)
+        val active = modes.firstOrNull { it.javaClass.getField("id").getInt(it) == activeId }
+        val activeGroup = active?.let { it.javaClass.getField("group").getInt(it) }
+        val matches = modes.filter { mode ->
+            val type = mode.javaClass
+            val rate = (type.field("peakRefreshRate") ?: type.field("refreshRate"))?.getFloat(mode)
+            type.getField("width").getInt(mode) == requested.physicalWidth &&
+                type.getField("height").getInt(mode) == requested.physicalHeight &&
+                rate != null && kotlin.math.abs(rate - requested.refreshRate) < 0.02f
+        }
+        val selected = matches.singleOrNull() ?: matches.singleOrNull {
+            activeGroup != null && it.javaClass.getField("group").getInt(it) == activeGroup
+        } ?: return null
+        selected.javaClass.getField("id").getInt(selected)
+    }.getOrNull()
 
     /** The composer's current policy for [displayId], as a description, or null. */
     fun currentSpecs(displayId: Long): String? {
@@ -137,7 +164,7 @@ object SurfaceControlBridge {
     }
 
     /**
-     * Clamps the request and primary ranges to [minHz]..[maxHz].
+     * Sets the physical request and primary ranges to [minHz]..[maxHz].
      *
      * Both are set: the primary range is what the composer may choose from on its own, and
      * the app-request range bounds what an application may ask for. Setting only one leaves
@@ -147,7 +174,8 @@ object SurfaceControlBridge {
         for (name in RANGE_FIELD_NAMES) {
             val field = runCatching { specs.javaClass.getDeclaredField(name) }.getOrNull() ?: continue
             field.isAccessible = true
-            val range = runCatching { field.get(specs) }.getOrNull() ?: continue
+            val ranges = runCatching { field.get(specs) }.getOrNull() ?: continue
+            val range = physicalRange(ranges)
             setFps(range, MIN_FIELD_NAMES, minHz)
             setFps(range, MAX_FIELD_NAMES, maxHz)
         }
@@ -190,8 +218,9 @@ object SurfaceControlBridge {
                 .getOrNull()?.apply { isAccessible = true }
                 ?.let { runCatching { it.get(specs) }.getOrNull() }
         } ?: return null
-        val low = readFps(range, MIN_FIELD_NAMES)
-        val high = readFps(range, MAX_FIELD_NAMES)
+        val physical = physicalRange(range)
+        val low = readFps(physical, MIN_FIELD_NAMES)
+        val high = readFps(physical, MAX_FIELD_NAMES)
         if (low == null && high == null) return null
         return "${low ?: "?"}..${high ?: "?"} Hz"
     }
@@ -212,6 +241,11 @@ object SurfaceControlBridge {
 
     private fun Class<*>.method(name: String, vararg parameters: Class<*>): Method? =
         runCatching { getMethod(name, *parameters) }.getOrNull()
+
+    private fun Class<*>.field(name: String) = runCatching { getField(name) }.getOrNull()
+
+    private fun physicalRange(ranges: Any): Any =
+        ranges.javaClass.field("physical")?.get(ranges) ?: ranges
 
     /** The mode-id field's name across the releases seen so far. */
     private val DEFAULT_MODE_NAMES = listOf("defaultMode", "mDefaultMode")

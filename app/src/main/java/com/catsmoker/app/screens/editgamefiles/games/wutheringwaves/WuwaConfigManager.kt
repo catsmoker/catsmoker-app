@@ -3,13 +3,17 @@ package com.catsmoker.app.screens.editgamefiles.games.wutheringwaves
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import com.catsmoker.app.R
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -213,24 +217,7 @@ class WuwaConfigManager @Inject constructor(
         return null
     }
 
-    /** Root needs no ceremony; Shizuku must be alive and granted. Requests permission when pending. */
-    fun canDeployViaShell(): Boolean {
-        if (shellRunner.isRootAvailable()) return true
-        return try {
-            rikka.shizuku.Shizuku.pingBinder() && run {
-                if (rikka.shizuku.Shizuku.checkSelfPermission() ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    true
-                } else {
-                    rikka.shizuku.Shizuku.requestPermission(0)
-                    false
-                }
-            }
-        } catch (_: Throwable) {
-            false
-        }
-    }
+    fun canDeployViaShell(): Boolean = shellRunner.hasPrivilege()
 
     // ------------------------------------------------------------------- SAF channel
 
@@ -305,8 +292,11 @@ class WuwaConfigManager @Inject constructor(
         } ?: return PackImportResult.Failure("That folder could not be opened as a document tree.")
         val name = root.name ?: "community pack"
         val files = mutableListOf<WuwaCommunityPack.PackFile>()
-        val walkFailure = walkPackFolder(root, "", 0, files)
-        if (walkFailure != null) return PackImportResult.Failure(walkFailure)
+        try {
+            walkPackFolder(uri, DocumentsContract.getTreeDocumentId(uri), "", 0, WuwaPackImportBudget(), files)
+        } catch (e: Exception) {
+            return PackImportResult.Failure(e.message ?: "The document tree could not be read.")
+        }
         if (files.isEmpty()) return PackImportResult.Failure("That folder is empty.")
         val parsed = WuwaCommunityPack.parse(files)
         if (!parsed.isDeployable) {
@@ -332,48 +322,54 @@ class WuwaConfigManager @Inject constructor(
     }
 
     /**
-     * Collects every file under `folder`, building `/`-joined paths relative to the pack root.
-     * Returns the first failure's path, or null when the walk completed. Symlink-shaped loops
-     * cannot occur in a document tree, so depth alone bounds the recursion.
+     * Walks the provider cursor so the entry budget also bounds wide folders. Only INIs
+     * and READMEs consume the shared content budget.
      */
     private fun walkPackFolder(
-        folder: DocumentFile,
+        tree: Uri,
+        documentId: String,
         prefix: String,
         depth: Int,
+        budget: WuwaPackImportBudget,
         out: MutableList<WuwaCommunityPack.PackFile>
-    ): String? {
-        if (depth > MAX_PACK_WALK_DEPTH) return "${prefix.ifEmpty { "(pack root)" }} is nested too deep — a pack is a root plus variant folders."
-        val entries = try {
-            folder.listFiles()
-        } catch (_: Exception) {
-            null
-        } ?: return "${prefix.ifEmpty { "(pack root)" }} could not be listed."
-        for (entry in entries) {
-            val path = if (prefix.isEmpty()) entry.name ?: "(unnamed)" else "$prefix/${entry.name ?: "(unnamed)"}"
-            if (entry.isDirectory) {
-                val failure = walkPackFolder(entry, path, depth + 1, out)
-                if (failure != null) return failure
-            } else {
-                val content = try {
-                    context.contentResolver.openInputStream(entry.uri)?.use { stream ->
-                        stream.readBytes().toString(Charsets.UTF_8)
-                    }
-                } catch (_: Exception) {
-                    null
-                } ?: return "$path could not be read."
-                out.add(WuwaCommunityPack.PackFile(relativePath = path, content = content))
+    ) {
+        val folder = prefix.ifEmpty { "(pack root)" }
+        require(depth <= MAX_PACK_WALK_DEPTH) { "$folder is nested too deep — a pack is a root plus variant folders." }
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, documentId)
+        val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
+        val resolver = context.contentResolver
+        val entries = resolver.query(children, columns, null, null, null)
+        checkNotNull(entries) { "$folder could not be listed." }
+        entries.use {
+            while (it.moveToNext()) {
+                budget.visitEntry()
+                val id = it.getString(0)
+                val name = it.getString(1) ?: "(unnamed)"
+                val path = if (prefix.isEmpty()) name else "$prefix/$name"
+                if (it.getString(2) == Document.MIME_TYPE_DIR) {
+                    walkPackFolder(tree, id, path, depth + 1, budget, out)
+                } else {
+                    out.add(budget.readFile(path) {
+                        checkNotNull(resolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id))) {
+                            "$path could not be read."
+                        }
+                    })
+                }
             }
         }
-        return null
     }
 
     // ---------------------------------------------------------------- deploy
 
-    suspend fun deployViaShell(configs: Map<String, String>): DeployResult = withContext(Dispatchers.IO) {
+
+    suspend fun deployViaShell(
+        configs: Map<String, String>,
+        stripRestricted: Boolean = false
+    ): DeployResult = withContext(Dispatchers.IO) {
         if (!canDeployViaShell()) {
             return@withContext DeployResult.Failure("channel", "Neither root nor Shizuku is available — use SAF instead.")
         }
-        deployOver(ShellChannel(), configs)
+        deployOver(ShellChannel(), configs, stripRestricted)
     }
 
     /**
@@ -433,8 +429,14 @@ class WuwaConfigManager @Inject constructor(
      */
     private suspend fun deployOver(
         channel: DeviceChannel,
-        configs: Map<String, String>
-    ): DeployResult = deployBytesOver(channel, configs.mapValues { it.value.toByteArray() }, preserveExisting = true)
+        configs: Map<String, String>,
+        stripRestricted: Boolean = false
+    ): DeployResult = deployBytesOver(
+        channel,
+        configs.mapValues { it.value.toByteArray() },
+        preserveExisting = true,
+        stripRestricted = stripRestricted
+    )
 
     /**
      * The byte-exact deploy. A restore carries the backup's own bytes, which must never round-trip
@@ -444,7 +446,8 @@ class WuwaConfigManager @Inject constructor(
     private suspend fun deployBytesOver(
         channel: DeviceChannel,
         configs: Map<String, ByteArray>,
-        preserveExisting: Boolean = false
+        preserveExisting: Boolean = false,
+        stripRestricted: Boolean = false
     ): DeployResult {
         // Browsing/generating needs no install; deployment must never create a fictitious app tree.
         if (!channel.run("test", "-d", "/storage/emulated/0/Android/data/$PACKAGE").isSuccess) {
@@ -487,7 +490,11 @@ class WuwaConfigManager @Inject constructor(
                 continue
             }
             val payload = try {
-                if (preserveExisting) WuwaIniMerge.merge(priorBytes, content) else content
+                // The restricted-cvar rule has to run on the FINAL bytes: the merge keeps the
+                // keys the generated text dropped, so stripping the generated text alone is
+                // undone here (the switch used to be a no-op on every existing install).
+                val merged = if (preserveExisting) WuwaIniMerge.merge(priorBytes, content) else content
+                if (stripRestricted) WuwaForbiddenCvars.stripForbiddenCvars(merged) else merged
             } catch (error: Exception) {
                 results.add(FileDeployResult(name, backup, false, pushed = false, verified = false,
                     detail = "INI merge refused: ${error.message}"))
@@ -525,11 +532,22 @@ class WuwaConfigManager @Inject constructor(
         )
     }
 
-    suspend fun deployViaSaf(configs: Map<String, String>): DeployResult =
-        deployBytesViaSaf(configs.mapValues { it.value.toByteArray() }, preserveExisting = true)
+    suspend fun deployViaSaf(
+        configs: Map<String, String>,
+        stripRestricted: Boolean = false
+    ): DeployResult =
+        deployBytesViaSaf(
+            configs.mapValues { it.value.toByteArray() },
+            preserveExisting = true,
+            stripRestricted = stripRestricted
+        )
 
     /** [deployViaSaf]'s byte-exact form, shared with the restore path. */
-    private suspend fun deployBytesViaSaf(configs: Map<String, ByteArray>, preserveExisting: Boolean = false): DeployResult = withContext(Dispatchers.IO) {
+    private suspend fun deployBytesViaSaf(
+        configs: Map<String, ByteArray>,
+        preserveExisting: Boolean = false,
+        stripRestricted: Boolean = false
+    ): DeployResult = withContext(Dispatchers.IO) {
         val dir = safConfigDir()
             ?: return@withContext DeployResult.Failure(
                 "saf-folder",
@@ -576,17 +594,20 @@ class WuwaConfigManager @Inject constructor(
                             detail = "the provider refused to create the file"))
                         continue
                     }
-                val bytes = if (preserveExisting) WuwaIniMerge.merge(priorBytes, content) else content
+                val merged = if (preserveExisting) WuwaIniMerge.merge(priorBytes, content) else content
+                val bytes = if (stripRestricted) WuwaForbiddenCvars.stripForbiddenCvars(merged) else merged
                 if (existing != null) {
                     val latest = context.contentResolver.openInputStream(existing.uri)?.use { it.readBytes() }
                     check(latest?.contentEquals(priorBytes) == true) { "The file changed during backup; reload before deploying." }
                 }
-                val stream = runCatching { context.contentResolver.openOutputStream(target.uri, "wt") }
-                    .getOrNull()
-                    ?: runCatching { context.contentResolver.openOutputStream(target.uri, "w") }.getOrNull()
+                val stream = runCatching { context.contentResolver.openOutputStream(target.uri, "wt") }.getOrNull()
+                    ?: if (existing == null) {
+                        runCatching { context.contentResolver.openOutputStream(target.uri, "w") }.getOrNull()
+                    } else null
                 if (stream == null) {
                     results.add(FileDeployResult(name, backup, backupFailed, pushed = false, verified = false,
-                        detail = "the provider refused to open the file for writing"))
+                        detail = if (existing == null) "the provider refused to open the file for writing"
+                        else "the provider refused truncate mode, so the existing file was left untouched"))
                     continue
                 }
                 val write = runCatching { stream.use { it.write(bytes) } }
@@ -687,27 +708,61 @@ class WuwaConfigManager @Inject constructor(
      * the SAF provider (which reads in-process — byte-exact by nature).
      */
     suspend fun readClientLog(): ClientLogResult = withContext(Dispatchers.IO) {
-        if (canDeployViaShell()) {
-            val bytes = ShellChannel().readBytes(LOG_PATH)
-            if (bytes != null && bytes.isNotEmpty()) {
-                return@withContext ClientLogResult.Read(bytes, "root / Shizuku shell")
+        try {
+            if (canDeployViaShell()) {
+                val bytes = readLogViaShell()
+                if (bytes != null && bytes.isNotEmpty()) {
+                    return@withContext ClientLogResult.Read(bytes, "root / Shizuku shell")
+                }
             }
+            val safRead = readLogViaSaf()
+            if (safRead != null) return@withContext safRead
+        } catch (_: WuwaLogTooLargeException) {
+            return@withContext ClientLogResult.Failure(
+                context.getString(R.string.gf_wuwa_log_too_large, MAX_WUWA_LOG_BYTES / (1024 * 1024))
+            )
         }
-        val safRead = readLogViaSaf()
-        if (safRead != null) return@withContext safRead
         ClientLogResult.Failure(
             "Client.log could not be read — it is written only after a play session, and no root/Shizuku " +
                 "or SAF folder is available to reach it right now."
         )
     }
 
+    private suspend fun readLogViaShell(): ByteArray? {
+        val temp = runCatching { File.createTempFile("wuwa_log_", null, tempDir) }.getOrNull() ?: return null
+        try {
+            // The sentinel byte detects a growing/oversized file without copying the whole log.
+            if (!temp.delete()) return null
+            val copy = shellRunner.execSafeResult(
+                "sh", "-c", "head -c \"\$1\" -- \"\$2\" > \"\$3\"",
+                "catsmoker", (MAX_WUWA_LOG_BYTES + 1).toString(), LOG_PATH, temp.absolutePath
+            )
+            if (!copy.isSuccess) return null
+            return temp.inputStream().use { readWuwaLog(it) }
+        } catch (e: WuwaLogTooLargeException) {
+            throw e
+        } catch (_: IOException) {
+            return null
+        } catch (_: SecurityException) {
+            return null
+        } finally {
+            temp.delete()
+        }
+    }
+
     private fun readLogViaSaf(): ClientLogResult.Read? {
         // Read-only walk: the game made these directories, and a read must not add to them.
         val dir = safDir(LOGS_REL, createMissing = false) ?: return null
         val log = runCatching { dir.findFile(LOG_FILE_NAME) }.getOrNull() ?: return null
-        val bytes = runCatching {
-            context.contentResolver.openInputStream(log.uri)?.use { it.readBytes() }
-        }.getOrNull() ?: return null
+        val bytes = try {
+            context.contentResolver.openInputStream(log.uri)?.use { readWuwaLog(it) }
+        } catch (e: WuwaLogTooLargeException) {
+            throw e
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        } ?: return null
         if (bytes.isEmpty()) return null
         return ClientLogResult.Read(bytes, "SAF")
     }

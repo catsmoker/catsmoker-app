@@ -1,6 +1,6 @@
 <resources>
     <!-- Play-only wording; the full build retains its local VPN disclosure. -->
-    <string name="legal_privacy_updated">Last updated: 2026-11-10</string>
+    <string name="legal_privacy_updated">Last updated: November 10, 2026</string>
     <string name="legal_p_vpn_title">7. Background network controls</string>
     <string name="legal_p_vpn_body">The optional background-data control uses Android\u2019s Data Saver settings to restrict background traffic on metered networks. It does not create a VPN connection or send traffic to project servers.</string>
     <string name="legal_p_consent_body">Optional features \u2014 overlays, root or Shizuku actions and sharing \u2014 run only when you turn them on. You can withdraw consent by turning a feature off or uninstalling the app; this does not affect processing carried out before withdrawal. Uninstalling stops the app from collecting data on your device, but does not delete data already sent to Google. To request deletion of data the developer holds, email catsmoker.lab@gmail.com.</string>

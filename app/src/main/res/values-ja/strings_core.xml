@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Core dashboard / navigation strings (feature: main, about, logs, permissions, startup). -->
     <!-- Back-press exit toast (%1$d = remaining taps). -->
-    <string name="core_exit_tap">あと %1$d 回タップで終了</string>
+    <plurals name="core_exit_tap">
+        <item quantity="other">あと %1$d 回タップで終了</item>
+    </plurals>
 
     <!-- Dashboard metric abbreviations (kept short in every locale). -->
     <string name="core_metric_cpu">CPU</string>
@@ -43,11 +45,6 @@
     <string name="about_copyright">© 2026 CatSmoker. All rights reserved.</string>
 
     <!-- License and library names are proper nouns: kept verbatim in every locale. -->
-    <string name="about_license_apache" translatable="false">Apache License 2.0</string>
-    <string name="about_license_apache_libs" translatable="false">AndroidX, Jetpack Compose, Hilt/Dagger, Kotlin Coroutines, Gson, libsu, Shizuku API, Material Icons, Kyant Backdrop and Shapes</string>
-    <string name="about_license_google" translatable="false">Google APIs Terms of Service</string>
-    <string name="about_license_google_libs" translatable="false">Firebase Analytics</string>
-    <string name="about_license_ads" translatable="false">Ads SDK Terms</string>
 
     <!-- About screen community-button titles (brand names stay verbatim). -->
     <string name="about_social_github">GitHub</string>
@@ -75,11 +72,9 @@
     <string name="onb_terms_subtitle">要点を確認し、同意して続行してください。</string>
     <string name="onb_terms_key_sections">主要なセクション</string>
     <string name="onb_terms_required">継続には必須です。</string>
-    <string name="core_continue">続行</string>
 
     <!-- Permissions screen. -->
     <string name="core_permissions_title">権限</string>
-    <string name="core_permissions_subtitle">すべての機能を有効にするには権限を許可してください。</string>
     <string name="core_perm_root_title">Rootアクセス</string>
     <string name="core_perm_root_sub">高度な最適化に必要です。</string>
     <string name="core_perm_shizuku_title">Shizukuアクセス</string>
@@ -97,13 +92,10 @@
     <string name="core_perm_notif_sub">サービス状態の表示に必要です。</string>
     <string name="core_perm_overlay_title">オーバーレイ</string>
     <string name="core_perm_overlay_sub">パフォーマンスモニターの表示に必要です。</string>
-    <string name="core_perm_usage_title">使用状況アクセス</string>
-    <string name="core_perm_usage_sub">任意の同意により、セッション検出や Silent Hunter が前面アプリを監視します。ゲーム以外も強制停止される場合があります。</string>
     <string name="core_perm_mic_title">マイク</string>
     <string name="core_perm_mic_sub">音声ブースト用の任意の出力 Visualizer です。マイク録音ではありません。</string>
     <string name="core_perm_bt_title">Bluetooth</string>
     <string name="core_perm_bt_sub">音声制御のための任意の Bluetooth 音声出力識別です。</string>
-    <string name="core_done">完了</string>
     <string name="core_grant">許可</string>
     <!-- Permission rows gated on Android version: shown disabled with a reason, never hidden. -->
     <string name="core_perm_need_13">Android 13以降が必要です。</string>
@@ -116,6 +108,9 @@
     <string name="onb_perm_not_granted">未許可</string>
     <string name="onb_perm_unavailable">利用不可</string>
     <string name="onb_perm_not_running">未実行</string>
+    <string name="onb_perm_verifying">確認中…</string>
+    <string name="onb_perm_disconnected">未接続</string>
+    <string name="onb_perm_unsupported">非対応</string>
     <!-- MetricReadStatus full labels: the reason shown in place of a value on the dashboard
          and in the performance overlay, when the device never reported a number. -->
     <string name="core_read_loading">読み込み中…</string>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">プロファイル</string>
+    <string name="gt_tab_display">画面</string>
+    <string name="gt_tab_speed">速度</string>
+    <string name="gt_tab_overlays">オーバーレイ</string>
+    <string name="gt_tab_network">ネットワーク</string>
+    <string name="gt_tab_cleanup">クリーンアップ</string>
+    <string name="gt_workspace_apply">保存済みプロファイルを適用</string>
+    <string name="gt_automation_status_awaiting">通知での確認を待っています</string>
+    <string name="gt_automation_status_game_unavailable">マイゲームにこのゲームはありません</string>
+    <string name="gt_automation_last_delivery">直近の配信: %1$s</string>
+    <string name="gt_automation_details">実行の詳細を表示</string>
+    <string name="gt_automation_copied_template">テンプレートをコピーしました。キーは別途入力してください。</string>
+    <string name="gt_automation_copy_adb">適用用の ADB コマンドをコピー</string>
+    <string name="gt_automation_copy_intent">ブロードキャストの項目をコピー</string>
+    <string name="gt_automation_backend_unverified">Shizuku の UID %1$d を検出しました。この接続は書き込みに対応していません</string>
+    <string name="gt_view_commands">コマンドを表示</string>
+    <string name="gt_copy_commands">コピー</string>
+    <string name="gt_command_readback">読み戻し</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">確認済みの適用方式がありません</string>
+    <string name="gt_command_result">%1$s · %2$s · 終了コード %3$d</string>
+    <string name="gt_resolution_command_detail">優先する適用方式: %1$s。画面の上書き値を変更する権限が必要です。CatSmoker はサイズ、密度の順に設定し、両方を読み戻します。リセットは上書き値を削除するため、以前のカスタム値には戻りません。外部ディスプレイ接続中は変更できません。</string>
+    <string name="gt_cpu_policies">CPU 周波数ポリシー</string>
+    <string name="gt_cpu_policies_subtitle">カーネルの制限とガバナーを確認</string>
+    <string name="gt_cpu_readonly">読み取り専用 · アプリ UID · Linux sysfs。表示される周波数は実際のハードウェアクロックと異なる場合があります。</string>
+    <string name="gt_cpu_refresh">CPU ポリシーを更新</string>
+    <string name="gt_cpu_loading">CPU ポリシーを読み込み中…</string>
+    <string name="gt_cpu_no_policies">この端末に読み取り可能な CPU ポリシーのディレクトリはありません。</string>
+    <string name="gt_cpu_unreadable">利用不可</string>
+    <string name="gt_cpu_driver_governor">ドライバー: %1$s · ガバナー: %2$s</string>
+    <string name="gt_cpu_cpus">関連 CPU: %1$s · 対象 CPU: %2$s</string>
+    <string name="gt_cpu_limits">周波数の制限: %1$s – %2$s · 報告値: %3$s</string>
+    <string name="gt_cpu_hardware_limits">ハードウェアの制限: %1$s – %2$s</string>
+    <string name="gt_cpu_frequency_table">周波数テーブル: %1$s</string>
+    <string name="gt_cpu_governors">利用可能なガバナー: %1$s</string>
+    <string name="gt_search_title">ツールを検索</string>
+    <string name="gt_search_placeholder">名前または機能</string>
+    <string name="gt_search_no_match">条件に一致するツールがありません。</string>
+    <string name="gt_search_desc">名前でツールを検索</string>
+</resources>

@@ -71,6 +71,7 @@
     <string name="gt_res_unknown_screen">لم يبلغ هاتفك عن حجم شاشته، لذا لا توجد خيارات جاهزة أدناه.</string>
     <string name="gt_res_changed_to">تم التغيير إلى: %1$s</string>
     <string name="gt_res_not_changed">لم يتغير — يستخدم حجم شاشتك الأصلي</string>
+    <string name="gt_res_state_unverified">تعذّر التحقق من حجم الشاشة وكثافتها الحاليين</string>
     <string name="gt_res_what_1">يطلب من هاتفك التظاهر بأن الشاشة فيها نقاط أقل مما فيها فعلاً. عندها يكون على الألعاب رسم أقل، فتعمل بسلاسة أكبر.</string>
     <string name="gt_res_what_2">كل شيء يبدو أقل حدة قليلاً أثناء تفعيله. زر \"إعادة الضبط\" يعيده كما كان.</string>
     <string name="gt_res_what_3">الرقم الثالث، DPI، هو حجم كل شيء. القيمة الأقل تجعل النص والأزرار أصغر، والأعلى يجعلها أكبر.</string>
@@ -158,8 +159,22 @@
     <string name="gt_cleaner_cleaning">جارٍ التنظيف…</string>
     <string name="gt_cleaner_unreadable">تعذر قراءة مساحة التخزين، لذا لم يُقس شيء.</string>
     <string name="gt_cleaner_looked_empty">بحثنا في كل مكان — لا يوجد ما يُنظف.</string>
-    <string name="gt_cleaner_empty_only">%1$d أشياء للإزالة — كلها فارغة، لذا لن تُحرر مساحة.</string>
-    <string name="gt_cleaner_can_free">يمكن توفير %1$s من %2$d أشياء</string>
+    <plurals name="gt_cleaner_empty_only">
+        <item quantity="zero">العناصر الفارغة المراد إزالتها: %1$d. لن يتم تحرير مساحة.</item>
+        <item quantity="one">العناصر الفارغة المراد إزالتها: %1$d. لن يتم تحرير مساحة.</item>
+        <item quantity="two">العناصر الفارغة المراد إزالتها: %1$d. لن يتم تحرير مساحة.</item>
+        <item quantity="few">%1$d عناصر فارغة للإزالة. لن يتم تحرير مساحة.</item>
+        <item quantity="many">%1$d عنصرًا فارغًا للإزالة. لن يتم تحرير مساحة.</item>
+        <item quantity="other">العناصر الفارغة المراد إزالتها: %1$d. لن يتم تحرير مساحة.</item>
+    </plurals>
+    <plurals name="gt_cleaner_can_free">
+        <item quantity="zero">المساحة التي يمكن تحريرها: %1$s. عدد العناصر: %2$d</item>
+        <item quantity="one">المساحة التي يمكن تحريرها: %1$s. عدد العناصر: %2$d</item>
+        <item quantity="two">المساحة التي يمكن تحريرها: %1$s. عدد العناصر: %2$d</item>
+        <item quantity="few">يمكن تحرير %1$s من %2$d عناصر</item>
+        <item quantity="many">يمكن تحرير %1$s من %2$d عنصرًا</item>
+        <item quantity="other">المساحة التي يمكن تحريرها: %1$s. عدد العناصر: %2$d</item>
+    </plurals>
     <string name="gt_cleaner_limitations_title">ما تعذر فحصه:</string>
     <string name="gt_cleaner_grant">اسمح لهذا التطبيق برؤية كل الملفات</string>
     <string name="gt_cleaner_rules_title">قواعدك:</string>
@@ -177,7 +192,14 @@
     <string name="cleaner_scheduled_title">كنس مجدول للمهملات</string>
     <string name="cleaner_scheduled_scanning">جارٍ فحص المهملات…</string>
     <string name="cleaner_scheduled_cleaning">جارٍ تنظيف %1$s من المهملات…</string>
-    <string name="cleaner_scheduled_done">حُرّر %1$s في %2$d عنصر</string>
+    <plurals name="cleaner_scheduled_done">
+        <item quantity="zero">المساحة المحررة: %1$s. عدد العناصر المزالة: %2$d</item>
+        <item quantity="one">المساحة المحررة: %1$s. عدد العناصر المزالة: %2$d</item>
+        <item quantity="two">المساحة المحررة: %1$s. عدد العناصر المزالة: %2$d</item>
+        <item quantity="few">تم تحرير %1$s بإزالة %2$d عناصر</item>
+        <item quantity="many">تم تحرير %1$s بإزالة %2$d عنصرًا</item>
+        <item quantity="other">المساحة المحررة: %1$s. عدد العناصر المزالة: %2$d</item>
+    </plurals>
     <string name="cleaner_scheduled_unreadable">تعذّرت قراءة التخزين — لم يُنظَّف شيء.</string>
     <string name="cleaner_scheduled_nothing_safe">لا شيء آمن للحذف — السجلات والمخلّفات تبقى يدوية.</string>
     <string name="gt_cleaner_rules_help">إبقاء: مسار كامل أو اسم ملف يجب ألا يُنظف أبداً. تنظيف: نمط مثل .*oldgame.* يُطابق مع المسار الكامل.</string>
@@ -187,15 +209,64 @@
     <string name="gt_cleaner_found_count">%1$d · %2$s</string>
     <string name="gt_cleaner_result_nothing_failed">تعذر إزالة أي شيء</string>
     <string name="gt_cleaner_result_nothing">لم تتم إزالة أي شيء</string>
-    <string name="gt_cleaner_result_empty">تم تنظيف %1$d أشياء فارغة — لم تكن تشغل مساحة</string>
+    <plurals name="gt_cleaner_result_empty">
+        <item quantity="zero">العناصر الفارغة المزالة: %1$d. لم يتم تحرير مساحة</item>
+        <item quantity="one">العناصر الفارغة المزالة: %1$d. لم يتم تحرير مساحة</item>
+        <item quantity="two">العناصر الفارغة المزالة: %1$d. لم يتم تحرير مساحة</item>
+        <item quantity="few">تمت إزالة %1$d عناصر فارغة لم تكن تشغل مساحة</item>
+        <item quantity="many">تمت إزالة %1$d عنصرًا فارغًا لم يكن يشغل مساحة</item>
+        <item quantity="other">العناصر الفارغة المزالة: %1$d. لم يتم تحرير مساحة</item>
+    </plurals>
     <string name="gt_cleaner_result_at_least">تم توفير %1$s على الأقل</string>
     <string name="gt_cleaner_result_freed">تم توفير %1$s</string>
-    <string name="gt_cleaner_detail_deleted">تم حذف %1$d أشياء</string>
-    <string name="gt_cleaner_detail_unmeasured">%1$d منها لم يذكر حجمها، لذا فالمجموع الحقيقي أكبر قليلاً</string>
-    <string name="gt_cleaner_detail_failed_priv">%1$d لم يتركها هاتفك</string>
-    <string name="gt_cleaner_detail_failed_nopriv">%1$d تحتاج روت أو Shizuku لحذفها</string>
-    <string name="gt_cleaner_detail_gone">%1$d اختفت من تلقاء نفسها</string>
-    <string name="gt_cleaner_detail_protected">%1$d تُركت عمداً للأمان</string>
+    <plurals name="gt_cleaner_detail_deleted">
+        <item quantity="zero">عدد العناصر المحذوفة: %1$d</item>
+        <item quantity="one">عدد العناصر المحذوفة: %1$d</item>
+        <item quantity="two">عدد العناصر المحذوفة: %1$d</item>
+        <item quantity="few">تم حذف %1$d عناصر</item>
+        <item quantity="many">تم حذف %1$d عنصرًا</item>
+        <item quantity="other">عدد العناصر المحذوفة: %1$d</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_unmeasured">
+        <item quantity="zero">عناصر تعذّر قياس حجمها: %1$d. الحجم الإجمالي الفعلي أكبر</item>
+        <item quantity="one">عناصر تعذّر قياس حجمها: %1$d. الحجم الإجمالي الفعلي أكبر</item>
+        <item quantity="two">عناصر تعذّر قياس حجمها: %1$d. الحجم الإجمالي الفعلي أكبر</item>
+        <item quantity="few">تعذّر قياس حجم %1$d عناصر. الحجم الإجمالي الفعلي أكبر</item>
+        <item quantity="many">تعذّر قياس حجم %1$d عنصرًا. الحجم الإجمالي الفعلي أكبر</item>
+        <item quantity="other">عناصر تعذّر قياس حجمها: %1$d. الحجم الإجمالي الفعلي أكبر</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_priv">
+        <item quantity="zero">عناصر تعذّر حذفها: %1$d</item>
+        <item quantity="one">عناصر تعذّر حذفها: %1$d</item>
+        <item quantity="two">عناصر تعذّر حذفها: %1$d</item>
+        <item quantity="few">تعذّر حذف %1$d عناصر</item>
+        <item quantity="many">تعذّر حذف %1$d عنصرًا</item>
+        <item quantity="other">عناصر تعذّر حذفها: %1$d</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_nopriv">
+        <item quantity="zero">عناصر يتطلب حذفها صلاحية الجذر أو Shizuku: %1$d</item>
+        <item quantity="one">عناصر يتطلب حذفها صلاحية الجذر أو Shizuku: %1$d</item>
+        <item quantity="two">عناصر يتطلب حذفها صلاحية الجذر أو Shizuku: %1$d</item>
+        <item quantity="few">يتطلب حذف %1$d عناصر صلاحية الجذر أو Shizuku</item>
+        <item quantity="many">يتطلب حذف %1$d عنصرًا صلاحية الجذر أو Shizuku</item>
+        <item quantity="other">عناصر يتطلب حذفها صلاحية الجذر أو Shizuku: %1$d</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_gone">
+        <item quantity="zero">عناصر لم تعد موجودة: %1$d</item>
+        <item quantity="one">عناصر لم تعد موجودة: %1$d</item>
+        <item quantity="two">عناصر لم تعد موجودة: %1$d</item>
+        <item quantity="few">%1$d عناصر لم تعد موجودة</item>
+        <item quantity="many">%1$d عنصرًا لم يعد موجودًا</item>
+        <item quantity="other">عناصر لم تعد موجودة: %1$d</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_protected">
+        <item quantity="zero">عناصر تُركت حفاظًا على الأمان: %1$d</item>
+        <item quantity="one">عناصر تُركت حفاظًا على الأمان: %1$d</item>
+        <item quantity="two">عناصر تُركت حفاظًا على الأمان: %1$d</item>
+        <item quantity="few">تُركت %1$d عناصر حفاظًا على الأمان</item>
+        <item quantity="many">تُرك %1$d عنصرًا حفاظًا على الأمان</item>
+        <item quantity="other">عناصر تُركت حفاظًا على الأمان: %1$d</item>
+    </plurals>
     <string name="gt_cleaner_detail_trim">هاتفك مسح أيضاً بعض بقايا التطبيقات بنفسه — تلك المساحة غير محسوبة أعلاه</string>
 
     <!-- Cleaner categories -->
@@ -298,12 +369,16 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">جارٍ التطبيق…</string>
     <string name="gt_dns_checking">جارٍ التحقق مما يستخدمه هاتفك…</string>
-    <string name="gt_dns_now_using">يُستخدم الآن: %1$s</string>
+    <string name="gt_dns_now_using">الوضع المضبوط: %1$s</string>
     <string name="gt_dns_could_not_read">تعذرت القراءة</string>
     <string name="gt_dns_set_to">مضبوط على: %1$s</string>
-    <string name="gt_dns_no_servers">لم يبلغ هاتفك عن الذي يستخدمه</string>
-    <string name="gt_dns_in_use">المستخدم فعلاً الآن: %1$s</string>
-    <string name="gt_dns_validated">مشفر ومؤكد مع: %1$s</string>
+    <string name="gt_dns_no_servers">لم تُبلّغ هذه الشبكة عن أي عناوين DNS</string>
+    <string name="gt_dns_in_use">عناوين DNS التي أبلغت عنها الشبكة: %1$s</string>
+    <string name="gt_dns_reported_hostname">اسم مضيف DNS الخاص الذي أبلغ عنه Android: %1$s</string>
+    <string name="gt_focus_status_unknown">تعذّرت قراءة حالة عدم الإزعاج.</string>
+    <string name="gt_focus_change_unconfirmed">تعذّر تأكيد تغيير وضع عدم الإزعاج.</string>
+    <string name="gt_focus_session_busy">أوقف وضع الألعاب قبل تغيير وضع عدم الإزعاج على هذا الإصدار من Android.</string>
+    <string name="gf_wuwa_log_too_large">يتجاوز Client.log الحد البالغ %1$d MiB ولم تتم قراءته.</string>
     <string name="gt_dns_vpn_note">VPN مشغّل. أثناء تشغيله، يختار VPN هذا بدلاً منه، لذا لن تفعل التغييرات هنا شيئاً حتى توقفه.</string>
     <string name="gt_dns_need">يتطلب روت أو Shizuku. لا يسمح أندرويد لتطبيق عادي بتغيير هذا. ما زلت تستطيع تغييره بنفسك في الإعدادات ← الشبكة والإنترنت ← DNS الخاص.</string>
     <string name="gt_dns_auto">تلقائي</string>
@@ -328,8 +403,8 @@
     <!-- DNS engine -->
     <string name="gt_dns_old_phone">هاتفك قديم جداً لهذا. يتطلب أندرويد 9 وهاتفك أندرويد %1$s.</string>
     <string name="gt_dns_refused_provider">لم يقبل هاتفك %1$s. طُلب باستخدام %2$s ولم يحتفظ بالتغيير.</string>
-    <string name="gt_dns_set_not_switched">تم ضبط %1$s، لكن هاتفك لم يتحول إلى استخدامه.</string>
-    <string name="gt_dns_now_using_toast">يُستخدم الآن %1$s.</string>
+    <string name="gt_dns_set_not_switched">تعذّر تأكيد إعدادات DNS الخاص لـ %1$s.</string>
+    <string name="gt_dns_now_using_toast">تم حفظ إعدادات DNS الخاص لـ %1$s.</string>
     <string name="gt_dns_no_auto">لم يقبل هاتفك التحول إلى التلقائي. طُلب باستخدام %1$s ولم يحتفظ بالتغيير.</string>
     <string name="gt_dns_auto_done">تم الضبط على التلقائي.</string>
     <string name="gt_dns_no_off">لم يقبل هاتفك إيقافه. طُلب باستخدام %1$s ولم يحتفظ بالتغيير.</string>
@@ -421,7 +496,6 @@
     <string name="gt_gm_label_touch">استجابة اللمس</string>
     <string name="gt_gm_label_bg_apps">تطبيقات الخلفية</string>
     <string name="gt_gm_label_dnd">عدم الإزعاج</string>
-    <string name="gt_gm_label_notif">كنس الإشعارات</string>
     <string name="gt_gm_label_net">بيانات خلفية الألعاب</string>
     <string name="gt_gm_label_cap">الحد الأقصى لإطارات اللعبة</string>
     <string name="gt_gm_label_discard">تجاهل الأنشطة</string>
@@ -430,7 +504,6 @@
     <string name="gt_gm_fixed">وضع الأداء الثابت</string>
     <string name="gt_gm_not_applied">لم يُطبق</string>
     <string name="gt_gm_qc_perf">أداء Qualcomm</string>
-    <string name="gt_gm_qc_peak">Qualcomm، ذروة اللوحة</string>
     <string name="gt_gm_label_mtk">تعزيز الألعاب</string>
     <string name="gt_gm_mtk_on">وضع ألعاب MediaTek</string>
     <string name="gt_gm_label_snap">تعزيز المعالج</string>
@@ -451,7 +524,6 @@
     <string name="gt_gm_kb">%1$d كيلوبايت</string>
     <string name="gt_gm_label_mem">احتياطي الذاكرة</string>
     <string name="gt_gm_na_intervention">يتطلب لعبة محددة على أندرويد 12 أو أحدث.</string>
-    <string name="gt_gm_na_notif">يتطلب إذن الوصول إلى الإشعارات.</string>
     <string name="gt_gm_na_nogame">لم يتم اختيار لعبة.</string>
     <string name="gt_gm_locked_hz">مثبت %1$d Hz</string>
     <string name="gt_gm_rate_unlocked">المعدل غير مثبت</string>
@@ -463,11 +535,8 @@
     <string name="gt_gm_susp_none">لا يوجد ما يُوقف</string>
     <string name="gt_gm_dnd_on">مفعّل</string>
     <string name="gt_gm_dnd_off">متوقف</string>
-    <string name="gt_gm_notif_on">الطبقة الثانية مسلحة</string>
-    <string name="gt_gm_notif_off">معطلة</string>
     <string name="gt_gm_net_ok">غير مقيدة</string>
     <string name="gt_gm_net_no">غير مدرجة في القائمة البيضاء</string>
-    <string name="gt_gm_cap_raised">رُفع إلى ذروة اللوحة</string>
     <string name="gt_gm_cap_no">لم يُرفع</string>
     <string name="gt_downscale_title">مقياس الرسم</string>
     <string name="gt_downscale_sub">يعرض اللعبة بدقة أقل من الكاملة لمزيد من الإطارات. يتطلب إعادة تشغيل اللعبة.</string>
@@ -479,8 +548,6 @@
     <string name="gt_pointer_stock">افتراضي</string>
     <string name="gt_pointer_stock_set">سرعة اللمس افتراضية — الإعداد دون تغيير</string>
     <string name="gt_pointer_set">سرعة اللمس %1$s للعبة القادمة</string>
-    <string name="gt_gm_discard_on">مشغّل</string>
-    <string name="gt_gm_limit">عملية مخزنة واحدة</string>
     <string name="gt_gm_left_as_set">تُرك كما ضبطته</string>
     <string name="gt_gm_blocked_metered">محظور على الشبكات المحدودة</string>
     <string name="gt_gm_not_blocked">غير محظور</string>
@@ -504,8 +571,22 @@
     <string name="gt_vm_something_wrong">حدث خطأ ما</string>
     <string name="gt_vm_scan_denied">تعذرت رؤية مساحة التخزين — انظر الملاحظات أدناه</string>
     <string name="gt_vm_scan_empty">انتهى كل شيء: لا يوجد ما يُنظف</string>
-    <string name="gt_vm_scan_empty_items">تم العثور على %1$d أشياء فارغة — لا تشغل مساحة</string>
-    <string name="gt_vm_scan_found">تم العثور على %1$s في %2$d أشياء</string>
+    <plurals name="gt_vm_scan_empty_items">
+        <item quantity="zero">العناصر الفارغة التي عُثر عليها: %1$d. لا تشغل مساحة</item>
+        <item quantity="one">العناصر الفارغة التي عُثر عليها: %1$d. لا تشغل مساحة</item>
+        <item quantity="two">العناصر الفارغة التي عُثر عليها: %1$d. لا تشغل مساحة</item>
+        <item quantity="few">تم العثور على %1$d عناصر فارغة لا تشغل مساحة</item>
+        <item quantity="many">تم العثور على %1$d عنصرًا فارغًا لا يشغل مساحة</item>
+        <item quantity="other">العناصر الفارغة التي عُثر عليها: %1$d. لا تشغل مساحة</item>
+    </plurals>
+    <plurals name="gt_vm_scan_found">
+        <item quantity="zero">المساحة التي عُثر عليها: %1$s. عدد العناصر: %2$d</item>
+        <item quantity="one">المساحة التي عُثر عليها: %1$s. عدد العناصر: %2$d</item>
+        <item quantity="two">المساحة التي عُثر عليها: %1$s. عدد العناصر: %2$d</item>
+        <item quantity="few">تم العثور على %1$s في %2$d عناصر</item>
+        <item quantity="many">تم العثور على %1$s في %2$d عنصرًا</item>
+        <item quantity="other">المساحة التي عُثر عليها: %1$s. عدد العناصر: %2$d</item>
+    </plurals>
     <string name="gt_vm_scan_fail">تعذر إتمام البحث: %1$s</string>
     <string name="gt_vm_scan_first">اضغط فحص أولاً، ليكون هناك ما يُنظف</string>
     <string name="gt_vm_clean_none_ticked">لم يتم العثور على شيء في ما حددته</string>
@@ -546,6 +627,7 @@
     <string name="gt_vm_res_not_changed">لم يتغير: %1$s</string>
     <string name="gt_vm_res_size_fail">تعذر إعادة الحجم%1$s</string>
     <string name="gt_vm_res_density_fail">تعذر إعادة الحدة%1$s</string>
+    <string name="gt_vm_res_density_rolled_back">لم يُطبَّق — تعذّر ضبط الحدّة، لذا أُعيد الحجم إلى ما كان%1$s</string>
     <string name="gt_vm_res_fail_detail">: %1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">تمت إعادة الضبط — لكن هاتفك لم يؤكد ذلك</string>
     <string name="gt_vm_res_reset_done">تمت إعادة الضبط — عاد إلى %1$s</string>
@@ -564,7 +646,6 @@
     <string name="gt_eng_init">جارٍ التهيئة…</string>
     <string name="gt_eng_snapshot">جارٍ التقاط لقطة النظام…</string>
     <string name="gt_eng_snapshot_fail">تعذرت قراءة إعدادات النظام الحالية</string>
-    <string name="gt_eng_trim">جارٍ تقليم ذواكر النظام المؤقتة…</string>
     <string name="gt_eng_suspend">جارٍ إيقاف تطبيقات الخلفية مؤقتاً…</string>
     <string name="gt_eng_focus">جارٍ ضبط وضع التركيز…</string>
     <string name="gt_eng_hw">جارٍ تطبيق أقفال العتاد…</string>
@@ -630,6 +711,7 @@
     <string name="gt_eng_booster_stopped">⏹ توقف بعد %1$d من التطبيقات.</string>
     <string name="gt_eng_booster_exit">رمز الخروج %1$d</string>
     <string name="gt_eng_booster_idle">ℹ لا يعمل شيء الآن.</string>
+    <string name="gt_eng_booster_compile_may_finish">قد يواصل Android تجميع التطبيق الحالي حتى ينتهي.</string>
     <string name="gt_eng_un_data_revert">تعذر رفع حظر بيانات الخلفية — لم يجب هاتفك</string>
 
     <!-- Service notifications -->
@@ -752,4 +834,30 @@
     <string name="gt_cleaner_review_hide">إخفاء العناصر</string>
     <string name="gt_cleaner_advanced">الجدولة والقواعد</string>
     <string name="gt_cleaner_advanced_hide">إخفاء الجدولة والقواعد</string>
+    <string name="gt_display_title">معدل التحديث</string>
+    <string name="gt_display_sub">ثبّت الشاشة على معدل تدعمه</string>
+    <string name="gt_display_builtin">مدمجة</string>
+    <string name="gt_display_external">خارجية</string>
+    <string name="gt_display_no_external">لا توجد شاشة خارجية متصلة</string>
+    <string name="gt_display_now">الحالي</string>
+    <string name="gt_display_resolution">الدقة</string>
+    <string name="gt_display_mode_label">الوضع</string>
+    <string name="gt_display_mode_id">الوضع %1$d</string>
+    <string name="gt_display_available">المعدلات التي تبلغ عنها الشاشة</string>
+    <string name="gt_display_restore">استعادة الإعدادات الافتراضية</string>
+    <string name="gt_display_restoring">جارٍ الاستعادة…</string>
+    <string name="gt_display_confirm_title">هل تريد الإبقاء على هذا الوضع؟</string>
+    <string name="gt_display_confirm_text">سيتم التراجع بعد %1$d ث. إذا كانت الشاشة لا تدعم الوضع، فلن تعرض شيئًا. سيُلغى التغيير ما لم تؤكده.</string>
+    <string name="gt_display_keep">إبقاء</string>
+    <string name="gt_display_revert_now">التراجع الآن</string>
+    <string name="gt_display_technical">التفاصيل التقنية</string>
+    <string name="gt_display_backend">طريقة التطبيق</string>
+    <string name="gt_display_backend_settings">مدخلات الإعدادات</string>
+    <string name="gt_display_capabilities">الإمكانات المكتشفة</string>
+    <string name="gt_display_identity_matrix">هوية التنفيذ المتاحة لكل آلية</string>
+    <string name="gt_display_save_pref">الحفظ كتفضيل</string>
+    <string name="gt_display_saved_pref">تم حفظ %1$s هرتز للشاشة %2$s</string>
+    <string name="gt_display_saved_none">لا يوجد تفضيل محفوظ</string>
+    <string name="gt_display_unavailable">—</string>
+    <string name="gt_display_maximum">أقصى تردد · %1$s هرتز بدقة %2$s</string>
 </resources>

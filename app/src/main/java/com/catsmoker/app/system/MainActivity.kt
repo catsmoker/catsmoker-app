@@ -52,6 +52,7 @@ import com.catsmoker.app.application.sharing.ProfileShareHandler
 import com.catsmoker.app.application.startup.StartupScreen
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 

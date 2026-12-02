@@ -37,7 +37,7 @@ internal fun DistributionUpdateSettings() = Unit
 class PlayAdsSettingsViewModel @Inject constructor(val purchases: RemoveAdsRepository) : ViewModel()
 
 @Composable
-internal fun DistributionAdsSettings(@Suppress("UNUSED_PARAMETER") onOpenDonate: () -> Unit) {
+internal fun DistributionAdsSettings(onOpenDonate: () -> Unit) {
     val viewModel: PlayAdsSettingsViewModel = hiltViewModel()
     val purchases = viewModel.purchases
     val adFree by purchases.isAdFree.collectAsStateWithLifecycle()

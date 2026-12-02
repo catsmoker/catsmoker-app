@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -37,6 +38,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.application.navigation.Routes
 import com.catsmoker.app.integrations.ads.AdBanner
+import com.catsmoker.app.integrations.ads.AdPlacement
 import com.catsmoker.app.screens.settings.rememberAvailableUpdateName
 import com.catsmoker.app.telemetry.model.FpsSource
 import com.catsmoker.app.telemetry.model.MetricReadStatus
@@ -62,8 +64,7 @@ fun HomeRoute(onNavigate: (String) -> Unit) {
     val adsEnabled by viewModel.adsEnabled.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
-    // Configuration-aware read of the format; the count is substituted at press time.
-    val exitTapFormat = stringResource(R.string.core_exit_tap)
+    val resources = LocalResources.current
     var backPressedCount by remember { mutableIntStateOf(0) }
     var lastBackPressedTime by remember { mutableLongStateOf(0L) }
 
@@ -79,9 +80,10 @@ fun HomeRoute(onNavigate: (String) -> Unit) {
         if (backPressedCount >= 3) {
             (context as? Activity)?.finish()
         } else {
+            val remainingTaps = 3 - backPressedCount
             Toast.makeText(
                 context,
-                String.format(Locale.getDefault(), exitTapFormat, 3 - backPressedCount),
+                resources.getQuantityString(R.plurals.core_exit_tap, remainingTaps, remainingTaps),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -230,7 +232,7 @@ fun HomeScreen(
         // 4. Ads (Ultra Deferred)
         val adSlotHeight = if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp) 90.dp else 50.dp
         if (adsEnabled && hydrationPhase >= 3 && showAdsDeferred) {
-            AdBanner(modifier = Modifier.padding(bottom = 8.dp))
+            AdBanner(placement = AdPlacement.HOME_PORTRAIT, modifier = Modifier.padding(bottom = 8.dp))
         } else {
             Spacer(
                 modifier = Modifier
@@ -280,7 +282,7 @@ fun HomeScreen(
                 }
                 val adSlotHeight2 = if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp) 90.dp else 50.dp
                 if (adsEnabled && hydrationPhase >= 3 && showAdsDeferred) {
-                    AdBanner(modifier = Modifier.padding(bottom = 4.dp))
+                    AdBanner(placement = AdPlacement.HOME_EXPANDED, modifier = Modifier.padding(bottom = 4.dp))
                 } else {
                     Spacer(modifier = Modifier.padding(bottom = 4.dp).height(adSlotHeight2))
                 }
@@ -517,6 +519,7 @@ private fun ExpandedDashboard(
         // against the window edge rather than travel with the centred board.
         if (adsEnabled) {
             AdBanner(
+                placement = AdPlacement.HOME_LANDSCAPE,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 8.dp)

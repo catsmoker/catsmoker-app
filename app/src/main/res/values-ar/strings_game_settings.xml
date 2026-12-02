@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">مقياس التصيير لكل لعبة</string>
+    <string name="gt_gm_scale_applied">تم التحقق من الإعدادات. أعد تشغيل اللعبة عند الحاجة.</string>
+    <string name="gt_gm_scale_na">يتطلب تفعيل مقياس التصيير واختيار لعبة واستخدام Android 12 أو إصدار أحدث. لا يُفرض حد على معدل الإطارات.</string>
+    <string name="gt_gm_explicit_only">يُضبط يدويًا في خيارات المطوّر</string>
+    <string name="gt_eng_un_render_scale">لتطبيق مقياس تصيير اللعبة، هاتفك %1$s</string>
+    <string name="gt_restore_game_mode_failed">تعذّر التحقق من استعادة الوضع السابق للعبة.</string>
+    <string name="gt_restore_render_scale_failed">تعذّر التحقق من استعادة مقياس التصيير السابق للعبة.</string>
+    <string name="gt_res_external_display_blocked">تم اكتشاف شاشة خارجية. حُظر تغيير حجم الشاشة الافتراضية وكثافتها لأن التغيير قد يؤثر في شاشة غير مقصودة عند استخدام Samsung DeX ويخلّ بتعيين مواضع الإدخال. استخدم إعدادات العرض في DeX. يظل مقياس التصيير قابلاً للضبط لكل لعبة.</string>
+    <string name="gt_cache_experiment">التحميل المسبق التجريبي لذاكرة التخزين المؤقت</string>
+    <string name="gt_cache_warning">اختياري لكل لعبة. أثناء التحضير تُقرأ الملفات المحددة وبيانات APK/OBB المتاحة ضمن حد زمني قدره 3 ثوانٍ والحد المختار لحجم البيانات. يُتحقق من الإلغاء ونقص الذاكرة بين القراءات. لا تُطرد صفحات الذاكرة أو تُقفل، ولا تُغيّر إعدادات الحرارة، ولا يُضمن تحسّن معدل الإطارات. تُتخطّى ملفات اللعبة الخاصة التي يتعذّر الوصول إليها. قد تُستردّ الذاكرة المؤقتة فورًا.</string>
+    <string name="gt_cache_test_only">اختبار التحميل المسبق فقط (بدون وضع اللعب)</string>
+    <string name="gt_cache_enable">التحميل المسبق عند تحضير هذه اللعبة</string>
+    <string name="gt_cache_pick_assets">اختيار ملفات موارد قابلة للقراءة</string>
+    <string name="gt_cache_document_count">ملفات الموارد المحددة: %1$d</string>
+    <string name="gt_cache_clear_assets">مسح تحديد الملفات</string>
+    <string name="gt_cache_cancel">إلغاء التحميل المسبق الجاري</string>
+    <string name="gt_automation_battery_settings">إعدادات تحسين البطارية</string>
+    <string name="gt_automation_unattended_ready">تم تفعيل الاستثناء من تحسين البطارية.</string>
+    <string name="gt_automation_unattended_restricted">قد يتطلب البدء في الخلفية النقر على إشعار.</string>
+    <string name="gt_library_select">اختيار %1$s</string>
+    <string name="gt_automation">الأتمتة</string>
+    <string name="gt_automation_revoke">إلغاء الوصول</string>
+    <string name="gt_automation_copy">نسخ رمز الوصول</string>
+    <string name="gt_automation_shortcut">إضافة اختصار للعبة المحددة</string>
+    <string name="gt_automation_close">إغلاق</string>
+    <string name="gt_automation_continue">انقر للمتابعة في CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">تم طلب الاختصار. أكّد الإضافة في مشغّل الشاشة الرئيسية.</string>
+    <string name="gt_automation_shortcut_unavailable">تعذّر طلب الاختصار. تأكّد من أن المشغّل يدعم الاختصارات وأن CatSmoker مفتوح في المقدّمة.</string>
+</resources>

@@ -50,6 +50,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
+import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import java.io.File
 
@@ -63,28 +64,18 @@ import java.io.File
  * dialog can ask for.
  */
 @Composable
-fun AutoForceStopUsageNotice() {
+fun AutoForceStopUsageNotice(usageAccess: AccessStatus) {
     val context = LocalContext.current
     // The service reads foreground app changes from UsageStatsManager, which needs the "Usage access"
     // appop — a grant no permission dialog can ask for. Without it the poll loop runs and finds
-    // nothing, so the toggle would sit on "enabled" while doing absolutely nothing. Checked here so
-    // the card can say so instead of pretending to work.
-    val hasUsageAccess = remember {
-        runCatching {
-            val appOps = context.getSystemService(android.app.AppOpsManager::class.java)
-            // checkOpNoThrow is the non-deprecated spelling on the compile SDK and has
-            // existed since API 19, so no version branch is needed.
-            val mode = appOps?.checkOpNoThrow(
-                android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
-                android.os.Process.myUid(),
-                context.packageName
-            )
-            mode == android.app.AppOpsManager.MODE_ALLOWED
-        }.getOrDefault(false)
-    }
+    // nothing, so the toggle would sit on "enabled" while doing absolutely nothing. The status is
+    // collected from PermissionManager, so returning from the system screen updates it in place.
+    // VERIFYING renders nothing: a warning that flashes before the first probe answers would be
+    // a false alarm, not a grant.
+    val showWarning = usageAccess != AccessStatus.GRANTED && usageAccess != AccessStatus.VERIFYING
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (!hasUsageAccess) {
+        if (showWarning) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

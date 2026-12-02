@@ -71,6 +71,7 @@
     <string name="gt_res_unknown_screen">手机未报告其屏幕尺寸，因此下面没有预设选项。</string>
     <string name="gt_res_changed_to">已更改为：%1$s</string>
     <string name="gt_res_not_changed">未更改 — 使用屏幕原始尺寸</string>
+    <string name="gt_res_state_unverified">无法确认当前屏幕尺寸和像素密度</string>
     <string name="gt_res_what_1">让手机假装屏幕像素比实际更少。这样游戏需要绘制的内容更少，运行更流畅。</string>
     <string name="gt_res_what_2">开启时一切看起来稍欠清晰。按“重置”即可恢复。</string>
     <string name="gt_res_what_3">第三个数 DPI 表示所有内容显示多大。数值越小文字和按钮越小，越大则越大。</string>
@@ -158,8 +159,12 @@
     <string name="gt_cleaner_cleaning">清理中…</string>
     <string name="gt_cleaner_unreadable">存储无法读取，因此没有测得任何数据。</string>
     <string name="gt_cleaner_looked_empty">已查看所有地方 — 没有可清理的内容。</string>
-    <string name="gt_cleaner_empty_only">%1$d 个待移除项 — 全是空的，不释放空间。</string>
-    <string name="gt_cleaner_can_free">可释放 %1$s，共 %2$d 个项目</string>
+    <plurals name="gt_cleaner_empty_only">
+        <item quantity="other">%1$d 个待移除项 — 全是空的，不释放空间。</item>
+    </plurals>
+    <plurals name="gt_cleaner_can_free">
+        <item quantity="other">可释放 %1$s，共 %2$d 个项目</item>
+    </plurals>
     <string name="gt_cleaner_limitations_title">无法检查的内容：</string>
     <string name="gt_cleaner_grant">允许此应用查看所有文件</string>
     <string name="gt_cleaner_rules_title">你的规则：</string>
@@ -177,7 +182,9 @@
     <string name="cleaner_scheduled_title">计划垃圾清理</string>
     <string name="cleaner_scheduled_scanning">正在扫描垃圾…</string>
     <string name="cleaner_scheduled_cleaning">正在清理 %1$s 垃圾…</string>
-    <string name="cleaner_scheduled_done">已释放 %1$s，共 %2$d 项</string>
+    <plurals name="cleaner_scheduled_done">
+        <item quantity="other">已释放 %1$s，共 %2$d 项</item>
+    </plurals>
     <string name="cleaner_scheduled_unreadable">存储不可读——未清理任何内容。</string>
     <string name="cleaner_scheduled_nothing_safe">没有可安全删除的内容——日志和残留仍需手动处理。</string>
     <string name="gt_cleaner_rules_help">保留：绝不能清理的完整路径或文件名。清理：与完整路径匹配的模式，如 .*oldgame.*。</string>
@@ -187,15 +194,29 @@
     <string name="gt_cleaner_found_count">%1$d · %2$s</string>
     <string name="gt_cleaner_result_nothing_failed">未能移除任何内容</string>
     <string name="gt_cleaner_result_nothing">未移除任何内容</string>
-    <string name="gt_cleaner_result_empty">清理了 %1$d 个空项目 — 它们不占空间</string>
+    <plurals name="gt_cleaner_result_empty">
+        <item quantity="other">清理了 %1$d 个空项目 — 它们不占空间</item>
+    </plurals>
     <string name="gt_cleaner_result_at_least">至少释放了 %1$s</string>
     <string name="gt_cleaner_result_freed">释放了 %1$s</string>
-    <string name="gt_cleaner_detail_deleted">已删除 %1$d 个项目</string>
-    <string name="gt_cleaner_detail_unmeasured">其中 %1$d 个无法读取大小，实际总数会更多一点</string>
-    <string name="gt_cleaner_detail_failed_priv">%1$d 个手机不肯放手</string>
-    <string name="gt_cleaner_detail_failed_nopriv">%1$d 个需要 Root 或 Shizuku 才能删除</string>
-    <string name="gt_cleaner_detail_gone">%1$d 个已自行消失</string>
-    <string name="gt_cleaner_detail_protected">%1$d 个为安全起见被特意留下</string>
+    <plurals name="gt_cleaner_detail_deleted">
+        <item quantity="other">已删除 %1$d 个项目</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_unmeasured">
+        <item quantity="other">%1$d 个项目无法读取大小，实际总量更大</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_priv">
+        <item quantity="other">无法删除 %1$d 个项目</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_failed_nopriv">
+        <item quantity="other">%1$d 个项目需要 Root 或 Shizuku 才能删除</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_gone">
+        <item quantity="other">%1$d 个项目已不存在</item>
+    </plurals>
+    <plurals name="gt_cleaner_detail_protected">
+        <item quantity="other">出于安全考虑保留了 %1$d 个项目</item>
+    </plurals>
     <string name="gt_cleaner_detail_trim">手机还自行清理了一些应用残留 — 该空间未计入上方</string>
 
     <!-- Cleaner categories -->
@@ -298,12 +319,16 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">应用中…</string>
     <string name="gt_dns_checking">正在检查手机当前使用的…</string>
-    <string name="gt_dns_now_using">当前使用：%1$s</string>
+    <string name="gt_dns_now_using">配置模式：%1$s</string>
     <string name="gt_dns_could_not_read">无法读取</string>
     <string name="gt_dns_set_to">设置为：%1$s</string>
-    <string name="gt_dns_no_servers">手机未报告正在使用哪一个</string>
-    <string name="gt_dns_in_use">当前实际使用：%1$s</string>
-    <string name="gt_dns_validated">已加密并经确认：%1$s</string>
+    <string name="gt_dns_no_servers">此网络未报告 DNS 地址</string>
+    <string name="gt_dns_in_use">此网络报告的 DNS 地址：%1$s</string>
+    <string name="gt_dns_reported_hostname">Android 报告的私人 DNS 主机名：%1$s</string>
+    <string name="gt_focus_status_unknown">无法读取勿扰模式状态。</string>
+    <string name="gt_focus_change_unconfirmed">无法确认勿扰模式的更改。</string>
+    <string name="gt_focus_session_busy">在此 Android 版本上，请先停止游戏模式，再更改勿扰模式。</string>
+    <string name="gf_wuwa_log_too_large">Client.log 超过 %1$d MiB 的大小限制，未读取。</string>
     <string name="gt_dns_vpn_note">VPN 已开启。开启期间由 VPN 决定此项，因此在你关闭它之前，此处更改无效。</string>
     <string name="gt_dns_need">需要 Root 或 Shizuku。Android 不允许普通应用更改此项。你仍可在“设置 → 网络和互联网 → 私有 DNS”中自行更改。</string>
     <string name="gt_dns_auto">自动</string>
@@ -328,8 +353,8 @@
     <!-- DNS engine -->
     <string name="gt_dns_old_phone">手机太旧，不支持此项。需要 Android 9，你的是 Android %1$s。</string>
     <string name="gt_dns_refused_provider">手机不接受 %1$s。已用%2$s请求，但未保留更改。</string>
-    <string name="gt_dns_set_not_switched">%1$s 已设置，但手机未切换为使用它。</string>
-    <string name="gt_dns_now_using_toast">当前使用%1$s。</string>
+    <string name="gt_dns_set_not_switched">无法确认 %1$s 的私人 DNS 设置。</string>
+    <string name="gt_dns_now_using_toast">已保存 %1$s 的私人 DNS 设置。</string>
     <string name="gt_dns_no_auto">手机不愿切换为自动。已用%1$s请求，但未保留更改。</string>
     <string name="gt_dns_auto_done">已设为自动。</string>
     <string name="gt_dns_no_off">手机不愿关闭。已用%1$s请求，但未保留更改。</string>
@@ -421,7 +446,6 @@
     <string name="gt_gm_label_touch">触控响应</string>
     <string name="gt_gm_label_bg_apps">后台应用</string>
     <string name="gt_gm_label_dnd">勿扰模式</string>
-    <string name="gt_gm_label_notif">通知清扫</string>
     <string name="gt_gm_label_net">游戏后台数据</string>
     <string name="gt_gm_label_cap">游戏帧率上限</string>
     <string name="gt_gm_label_discard">销毁活动</string>
@@ -430,7 +454,6 @@
     <string name="gt_gm_fixed">固定性能模式</string>
     <string name="gt_gm_not_applied">未应用</string>
     <string name="gt_gm_qc_perf">高通性能</string>
-    <string name="gt_gm_qc_peak">高通，面板峰值</string>
     <string name="gt_gm_label_mtk">游戏加速</string>
     <string name="gt_gm_mtk_on">联发科游戏模式</string>
     <string name="gt_gm_label_snap">CPU加速</string>
@@ -451,7 +474,6 @@
     <string name="gt_gm_kb">%1$d KB</string>
     <string name="gt_gm_label_mem">内存保留</string>
     <string name="gt_gm_na_intervention">需要在 Android 12 或更高版本上选择游戏。</string>
-    <string name="gt_gm_na_notif">需要通知访问权限。</string>
     <string name="gt_gm_na_nogame">未选择游戏。</string>
     <string name="gt_gm_locked_hz">已锁定 %1$d Hz</string>
     <string name="gt_gm_rate_unlocked">刷新率未锁定</string>
@@ -463,11 +485,8 @@
     <string name="gt_gm_susp_none">无可暂停</string>
     <string name="gt_gm_dnd_on">已启用</string>
     <string name="gt_gm_dnd_off">已关闭</string>
-    <string name="gt_gm_notif_on">第二层已布防</string>
-    <string name="gt_gm_notif_off">已撤防</string>
     <string name="gt_gm_net_ok">不受限</string>
     <string name="gt_gm_net_no">未加白</string>
-    <string name="gt_gm_cap_raised">已提至面板峰值</string>
     <string name="gt_gm_cap_no">未提升</string>
     <string name="gt_downscale_title">渲染缩放</string>
     <string name="gt_downscale_sub">以低于全分辨率渲染游戏以提高 FPS。需重启游戏生效。</string>
@@ -479,8 +498,6 @@
     <string name="gt_pointer_stock">原始</string>
     <string name="gt_pointer_stock_set">触控速度为原始 — 设置未动</string>
     <string name="gt_pointer_set">下个游戏触控速度 %1$s</string>
-    <string name="gt_gm_discard_on">已开启</string>
-    <string name="gt_gm_limit">1 个缓存进程</string>
     <string name="gt_gm_left_as_set">保持你的设置</string>
     <string name="gt_gm_blocked_metered">按量网络下已阻止</string>
     <string name="gt_gm_not_blocked">未阻止</string>
@@ -504,8 +521,12 @@
     <string name="gt_vm_something_wrong">出了点问题</string>
     <string name="gt_vm_scan_denied">无法查看存储 — 请看下方备注</string>
     <string name="gt_vm_scan_empty">完成：没有可清理的内容</string>
-    <string name="gt_vm_scan_empty_items">找到 %1$d 个空项目 — 不占空间</string>
-    <string name="gt_vm_scan_found">找到 %1$s，共 %2$d 个项目</string>
+    <plurals name="gt_vm_scan_empty_items">
+        <item quantity="other">找到 %1$d 个空项目 — 不占空间</item>
+    </plurals>
+    <plurals name="gt_vm_scan_found">
+        <item quantity="other">找到 %1$s，共 %2$d 个项目</item>
+    </plurals>
     <string name="gt_vm_scan_fail">查找未能完成：%1$s</string>
     <string name="gt_vm_scan_first">请先按扫描，才有可清理的内容</string>
     <string name="gt_vm_clean_none_ticked">在勾选的内容中未找到任何东西</string>
@@ -546,6 +567,7 @@
     <string name="gt_vm_res_not_changed">未更改：%1$s</string>
     <string name="gt_vm_res_size_fail">未能恢复尺寸%1$s</string>
     <string name="gt_vm_res_density_fail">未能恢复清晰度%1$s</string>
+    <string name="gt_vm_res_density_rolled_back">未应用 — 无法设置清晰度，因此已恢复原来的尺寸%1$s</string>
     <string name="gt_vm_res_fail_detail">：%1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">已重置 — 但手机未予确认</string>
     <string name="gt_vm_res_reset_done">已重置 — 回到 %1$s</string>
@@ -564,7 +586,6 @@
     <string name="gt_eng_init">正在初始化…</string>
     <string name="gt_eng_snapshot">正在捕获系统快照…</string>
     <string name="gt_eng_snapshot_fail">无法读取当前系统设置</string>
-    <string name="gt_eng_trim">正在清理系统缓存…</string>
     <string name="gt_eng_suspend">正在暂停后台应用…</string>
     <string name="gt_eng_focus">正在配置专注模式…</string>
     <string name="gt_eng_hw">正在应用硬件锁定…</string>
@@ -630,6 +651,7 @@
     <string name="gt_eng_booster_stopped">⏹ 已在 %1$d 个应用后停止。</string>
     <string name="gt_eng_booster_exit">退出码 %1$d</string>
     <string name="gt_eng_booster_idle">ℹ 当前没有运行。</string>
+    <string name="gt_eng_booster_compile_may_finish">Android 可能仍会完成当前应用的编译。</string>
     <string name="gt_eng_un_data_revert">后台数据拦截未能解除 — 手机未作答</string>
 
     <!-- Service notifications -->
@@ -752,4 +774,30 @@
     <string name="gt_cleaner_review_hide">隐藏项目</string>
     <string name="gt_cleaner_advanced">计划与规则</string>
     <string name="gt_cleaner_advanced_hide">隐藏计划与规则</string>
+    <string name="gt_display_title">刷新率</string>
+    <string name="gt_display_sub">将显示器固定在它支持的刷新率</string>
+    <string name="gt_display_builtin">内置</string>
+    <string name="gt_display_external">外接</string>
+    <string name="gt_display_no_external">未连接外接显示器</string>
+    <string name="gt_display_now">当前</string>
+    <string name="gt_display_resolution">分辨率</string>
+    <string name="gt_display_mode_label">模式</string>
+    <string name="gt_display_mode_id">模式 %1$d</string>
+    <string name="gt_display_available">显示器报告的刷新率</string>
+    <string name="gt_display_restore">恢复默认设置</string>
+    <string name="gt_display_restoring">正在恢复…</string>
+    <string name="gt_display_confirm_title">保留此模式？</string>
+    <string name="gt_display_confirm_text">将在 %1$d 秒后还原。如果面板不支持此模式，屏幕将不显示任何内容。除非确认保留，否则更改将撤销。</string>
+    <string name="gt_display_keep">保留</string>
+    <string name="gt_display_revert_now">立即还原</string>
+    <string name="gt_display_technical">技术详情</string>
+    <string name="gt_display_backend">应用方式</string>
+    <string name="gt_display_backend_settings">设置条目</string>
+    <string name="gt_display_capabilities">检测到的功能</string>
+    <string name="gt_display_identity_matrix">各方式可使用的执行身份</string>
+    <string name="gt_display_save_pref">保存为偏好设置</string>
+    <string name="gt_display_saved_pref">已为 %2$s 保存 %1$s Hz</string>
+    <string name="gt_display_saved_none">没有已保存的偏好设置</string>
+    <string name="gt_display_unavailable">—</string>
+    <string name="gt_display_maximum">最高刷新率 · %2$s 下 %1$s Hz</string>
 </resources>

@@ -159,7 +159,6 @@ class SpoofDeviceViewModel @Inject constructor(
 
     override fun onCleared() {
         accessPrefs.unregisterOnSharedPreferenceChangeListener(accessListener)
-        super.onCleared()
     }
 
     /**
@@ -278,14 +277,15 @@ class SpoofDeviceViewModel @Inject constructor(
     fun refreshStatus(silent: Boolean = false) {
         _uiState.update { it.copy(isRefreshing = true) }
         viewModelScope.launch(Dispatchers.IO) {
-            val rooted = shellRunner.isRootAvailable(force = true)
+            shellRunner.refreshRootPermission()
+            val rooted = shellRunner.isRootAvailable()
             val rootProviders = if (rooted) probeRootProviders() else emptySet()
             // Re-read the Shizuku grant: the status card used to show only root, so a
             // Shizuku-only device read as "No root access detected" and nothing else —
             // true about spoofing, false about the rest of the app.
             shellRunner.refreshShizukuPermission()
             val shizukuRunning = shellRunner.isShizukuRunning()
-            val shizukuGranted = shellRunner.shizukuHasPermission.value
+            val shizukuGranted = shellRunner.shizukuAccessState.value.canExecute
             // Own prefs file, own UID on both sides: the module writes it from inside
             // our process, we read it here. A heartbeat older than this process proves
             // nothing (it was written by a previous process, possibly before the

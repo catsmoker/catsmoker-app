@@ -7,7 +7,7 @@
     <string name="legal_terms_title">Términos y condiciones</string>
     <string name="legal_website_title">Sitio web legal</string>
     <string name="legal_terms_subtitle">Reglas para usar la app.</string>
-    <string name="legal_terms_updated">Última actualización: 2026-11-10</string>
+    <string name="legal_terms_updated">Última actualización: 10 de noviembre de 2026</string>
 
     <string name="legal_p_intro">CatSmoker es una app Android de código abierto sin cuentas, sin inicio de sesión y sin servidores propios. Casi todo lo que la app conoce permanece en tu dispositivo. Esta política explica qué se almacena localmente, qué envían los SDK de terceros de la app y qué derechos tienes. CatSmoker es el \u201cProveedor del Servicio\u201d al que se refiere este texto.</string>
 
@@ -26,7 +26,7 @@
     <string name="legal_p_sharing_body">La app no sube automáticamente registros, informes de fallos ni copias de ajustes de juegos. Compartir y Exportar envían los archivos seleccionados al destino elegido; revisa antes sus detalles del dispositivo y sistema. Las reglas de copia y transferencia excluyen los datos y archivos de la app, pero las migraciones del fabricante pueden variar y pueden existir copias antiguas. Los datos de los SDK de análisis y publicidad se describen por separado.</string>
 
     <string name="legal_p_permissions_title">6. Permisos del dispositivo</string>
-    <string name="legal_p_permissions_body">Las opciones voluntarias preceden a la detección de apps, observación del primer plano y descarte de notificaciones. La detección de sesiones y Silent Hunter observan la app en primer plano mientras están activos; Silent Hunter puede detener apps que no son juegos e interrumpir mensajes. Las notificaciones descartadas no se restauran. Los archivos permiten editar y respaldar juegos; las superposiciones muestran rendimiento o mira. El permiso de audio es para un visualizador de salida opcional, no grabación; Bluetooth identifica la salida. El root se solicita con Conceder. Los permisos de Android son independientes y puedes retirar tus opciones en Ajustes.</string>
+    <string name="legal_p_permissions_body">Las opciones voluntarias preceden a la detección de apps, la observación del primer plano y el uso de No molestar durante el juego. La detección de sesiones y Silent Hunter observan la app en primer plano mientras están activos; Silent Hunter puede detener apps que no son juegos e interrumpir mensajes. CatSmoker no lee ni descarta las notificaciones de otras apps. Los archivos permiten editar y respaldar juegos; las superposiciones muestran rendimiento o mira. El permiso de audio es para un visualizador de salida opcional, no grabación; Bluetooth identifica la salida. El root se solicita con Conceder. Los permisos de Android son independientes y puedes retirar tus opciones en Ajustes.</string>
 
 
     <string name="legal_p_external_title">8. Enlaces externos y donaciones</string>
@@ -107,7 +107,7 @@
     <string name="legal_t_misc_body">Si un tribunal competente declara inválida, ilegal o inaplicable alguna disposición, se modificará solo en lo necesario para hacerla válida y aplicable, y el resto seguirá en pleno vigor. Estos Términos y la Política de Privacidad constituyen el acuerdo completo entre tú y el desarrollador sobre la Aplicación y sustituyen cualquier acuerdo o entendimiento anterior.</string>
 
     <string name="legal_t_changes_title">17. Cambios de estos términos</string>
-    <string name="legal_t_changes_body">El desarrollador puede actualizar estos Términos periódicamente. La versión vigente siempre se incluye en la app en esta pantalla, con una nueva fecha de última actualización. El desarrollador te notificará los cambios publicando los nuevos Términos aquí. Las versiones anteriores están disponibles si las solicitas en catsmoker.lab@gmail.com. Estos Términos entran en vigor el 2026-10-25.</string>
+    <string name="legal_t_changes_body">El desarrollador puede actualizar estos Términos periódicamente. La versión vigente siempre se incluye en la app en esta pantalla, con una nueva fecha de última actualización. El desarrollador te notificará los cambios publicando los nuevos Términos aquí. Las versiones anteriores están disponibles si las solicitas en catsmoker.lab@gmail.com. Estos Términos entran en vigor el 25 de octubre de 2026.</string>
 
     <string name="legal_t_contact_title">18. Contacto</string>
     <string name="legal_t_contact_body">Puedes enviar preguntas, denuncias de contenido ilícito o abuso, y solicitudes de revisión de una decisión de moderación a catsmoker.lab@gmail.com. El desarrollador responderá en un plazo razonable.</string>

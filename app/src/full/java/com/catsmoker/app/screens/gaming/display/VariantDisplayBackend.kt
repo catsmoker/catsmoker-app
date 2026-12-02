@@ -45,19 +45,17 @@ class VariantDisplayBackend @Inject constructor(
         if (!force) cachedProbe?.let { return@withContext it }
         if (!shellRunner.hasPrivilege()) {
             return@withContext DisplayProbe(reason = "Root or Shizuku is required for the privileged backends")
-                .also { cachedProbe = it }
         }
         val reply = run("probe")
             ?: return@withContext DisplayProbe(
                 shellProcess = false,
                 reason = "The privileged display helper did not return a report"
-            ).also { cachedProbe = it }
+            )
 
         val probe = DisplayProbe(
             shellProcess = reply.optString("result") == "ok",
             modeSpecs = reply.optBoolean("modeSpecs", false),
             pacesetter = reply.optBoolean("pacesetter", false),
-            dexHighResolution = reply.optBoolean("dexHighRes", false),
             pacesetterReadback = reply.optBoolean("schedulerDump", false),
             qtiDisplayConfig = reply.optBoolean("qtiDisplayConfig", false),
             uid = reply.optInt("uid", -1).takeIf { it > 0 },
@@ -70,9 +68,8 @@ class VariantDisplayBackend @Inject constructor(
     /**
      * Pins one display to a mode and a rate range through the composer's policy.
      *
-     * @param displayId a *physical* display id from the composer's own list, not a
-     *   `DisplayManager` display id — they are different namespaces and mixing them addresses
-     *   the wrong panel.
+     * @param displayId the logical DisplayManager ID. The privileged helper resolves its
+     *   physical address before calling the composer.
      */
     suspend fun applyModeSpecs(
         displayId: Long,
@@ -97,13 +94,6 @@ class VariantDisplayBackend @Inject constructor(
         val reply = if (displayId == null) run("pacesetter", "reset")
         else run("pacesetter", "force", displayId.toString())
         reply?.toOutcome() ?: BackendOutcome.refused("The privileged display helper is unavailable")
-    }
-
-    /** Lifts or reinstates Samsung DeX's external-desktop timing filter. */
-    suspend fun setDeXHighResolution(enabled: Boolean): BackendOutcome = withContext(Dispatchers.IO) {
-        val reply = run("dex-highres", if (enabled) "1" else "0")
-            ?: return@withContext BackendOutcome.refused("The privileged display helper is unavailable")
-        reply.toOutcome()
     }
 
     /** Drops the cached firmware answer, e.g. after a Shizuku restart. */
@@ -144,8 +134,10 @@ class VariantDisplayBackend @Inject constructor(
             has("enabled") -> optBoolean("enabled").toString()
             else -> null
         }
-        return if (ok) {
-            BackendOutcome(ok = true, detail = if (optBoolean("verified", true)) null else "not verified", readBack = readBack)
+        return if (ok && optBoolean("verified", true)) {
+            BackendOutcome(ok = true, readBack = readBack)
+        } else if (ok) {
+            BackendOutcome.refused("SurfaceFlinger did not confirm the requested timing")
         } else {
             BackendOutcome.refused(optString("reason").ifBlank { "The device refused the request" })
         }

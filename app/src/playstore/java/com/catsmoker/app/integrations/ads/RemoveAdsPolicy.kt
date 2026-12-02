@@ -40,6 +40,9 @@ object RemoveAdsPolicy {
     fun grantsEntitlement(productIds: Collection<String>, state: VerifiedState): Boolean =
         state == VerifiedState.PURCHASED && PRODUCT_ID in productIds
 
+    internal fun entitlementUpdate(purchased: Boolean, isOwnershipSnapshot: Boolean): Boolean? =
+        if (purchased || isOwnershipSnapshot) purchased else null
+
     /**
      * Play requires every granted non-consumable purchase to be acknowledged
      * (an unacknowledged purchase is refunded and revoked). Acknowledge only
@@ -47,4 +50,25 @@ object RemoveAdsPolicy {
      */
     fun needsAcknowledgement(entitled: Boolean, isAcknowledged: Boolean): Boolean =
         entitled && !isAcknowledged
+}
+
+/** Main-thread ownership queries are coalesced until a newer purchase or disconnect supersedes them. */
+internal class RemoveAdsOwnershipQueries {
+    private var sequence = 0L
+    private var pending: Long? = null
+
+    fun begin(): Long? {
+        if (pending != null) return null
+        return (++sequence).also { pending = it }
+    }
+
+    fun invalidate() {
+        pending = null
+    }
+
+    fun finish(request: Long): Boolean {
+        if (request != pending) return false
+        pending = null
+        return true
+    }
 }

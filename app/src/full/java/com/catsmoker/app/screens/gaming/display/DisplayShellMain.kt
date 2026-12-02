@@ -2,6 +2,7 @@ package com.catsmoker.app.screens.gaming.display
 
 import android.os.IBinder
 import android.os.Parcel
+import android.view.Display
 import org.json.JSONObject
 
 /**
@@ -45,7 +46,6 @@ object DisplayShellMain {
         "probe" -> probe()
         "mode-specs" -> modeSpecs(args)
         "pacesetter" -> pacesetter(args)
-        "dex-highres" -> dexHighRes(args)
         else -> report("error", "unknown command ${args[0]}")
     }
 
@@ -85,12 +85,17 @@ object DisplayShellMain {
      */
     private fun modeSpecs(args: Array<String>): JSONObject {
         if (args.size < 4) return report("error", "usage: mode-specs <displayId> <modeId> <minHz> <maxHz>")
-        val displayId = args[1].toLongOrNull() ?: return report("error", "bad display id")
+        val info = displayInfo(args[1])
+        val displayId = physicalDisplayId(info)
+            ?: return report("error", "the selected display has no physical address")
         val modeId = args[2].toIntOrNull() ?: return report("error", "bad mode id")
         val minHz = args[3].toFloatOrNull() ?: return report("error", "bad min hz")
         val maxHz = args.getOrNull(4)?.toFloatOrNull() ?: minHz
 
-        val specs = SurfaceControlBridge.applyModeSpecs(displayId, modeId, minHz, maxHz)
+        val mode = (info?.javaClass?.getField("supportedModes")?.get(info) as? Array<*>)
+            ?.filterIsInstance<Display.Mode>()?.firstOrNull { it.modeId == modeId }
+            ?: return report("error", "the selected display no longer offers that mode")
+        val specs = SurfaceControlBridge.applyModeSpecs(displayId, mode, minHz, maxHz)
             ?: return report("error", "SurfaceControl.setDesiredDisplayModeSpecs is unavailable")
         return report("ok", null).put("mode", modeId).put("minHz", minHz).put("maxHz", maxHz)
             .put("readBack", specs)
@@ -103,8 +108,10 @@ object DisplayShellMain {
             ?: return report("error", "this firmware has no forcePacesetter call")
         val reset = args[1] == "reset"
         val displayId = if (reset) 0L else {
-            args.getOrNull(2)?.toLongOrNull() ?: return report("error", "usage: pacesetter force <displayId>|reset")
+            physicalDisplayId(displayInfo(args.getOrNull(2)))
+                ?: return report("error", "the selected display has no physical address")
         }
+        if (schedulerForcedPacesetter() == null) return report("error", "the scheduler cannot verify monitor timing")
         val code = if (reset) codes.reset else codes.force
         transactSurfaceFlinger(code, if (reset) null else displayId)
             ?: return report("error", "SurfaceFlinger refused the timing request")
@@ -115,7 +122,7 @@ object DisplayShellMain {
         return report("ok", null)
             .put("requested", if (reset) "reset" else displayId.toString())
             .put("forcedPacesetter", forced?.displayId?.toString() ?: "none")
-            .put("verified", if (reset) forced?.displayId == null else forced?.displayId == displayId)
+            .put("verified", forced != null && (if (reset) forced.displayId == null else forced.displayId == displayId))
     }
 
     /**
@@ -153,6 +160,21 @@ object DisplayShellMain {
         manager.getMethod("getService", String::class.java).invoke(null, name) as? IBinder
     }.getOrNull()
 
+    private fun displayInfo(logicalId: String?): Any? {
+        val id = logicalId?.toIntOrNull() ?: return null
+        return runCatching {
+            val global = Class.forName("android.hardware.display.DisplayManagerGlobal")
+            val manager = global.getMethod("getInstance").invoke(null)
+            global.getMethod("getDisplayInfo", java.lang.Integer.TYPE).invoke(manager, id)
+        }.getOrNull()
+    }
+
+    /** DisplayManager uses logical IDs; SurfaceFlinger uses the physical address. */
+    private fun physicalDisplayId(info: Any?): Long? = runCatching {
+        val address = info?.javaClass?.getField("address")?.get(info) ?: return null
+        address.javaClass.getMethod("getPhysicalDisplayId").invoke(address) as? Long
+    }.getOrNull()
+
     /**
      * SurfaceFlinger's own record of a forced pacesetter, from its scheduler dump.
      *
@@ -179,21 +201,6 @@ object DisplayShellMain {
 
     /** @param displayId null when SurfaceFlinger reports nothing forced. */
     data class ForcedPacesetter(val supported: Boolean, val displayId: Long?)
-
-    // ------------------------------------------------------------------ DeX
-
-    private fun dexHighRes(args: Array<String>): JSONObject {
-        val enabled = when (args.getOrNull(1)) {
-            "1", "on", "true" -> true
-            "0", "off", "false" -> false
-            else -> return report("error", "usage: dex-highres <0|1>")
-        }
-        val call = DexBridge.highResolutionCall()
-            ?: return report("error", "this build has no DeX high-resolution call")
-        DexBridge.invoke(call, enabled)
-            ?: return report("error", "the multi-tasking service refused the request")
-        return report("ok", null).put("enabled", enabled)
-    }
 
     // ------------------------------------------------------------------ output
 

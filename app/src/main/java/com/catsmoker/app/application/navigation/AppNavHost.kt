@@ -52,8 +52,8 @@ fun AppNavHost(navController: NavHostController, startDestination: String) {
                 onOpenCrosshairLibrary = { navController.navigate(Routes.CROSSHAIR_LIBRARY) }
             )
         }
-        composable(Routes.CROSSHAIR_LIBRARY) {
-            val parentEntry = remember(navController) {
+        composable(Routes.CROSSHAIR_LIBRARY) { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(Routes.GAMING_TOOLS)
             }
             val gamingToolsViewModel: GamingToolsViewModel = hiltViewModel(parentEntry)

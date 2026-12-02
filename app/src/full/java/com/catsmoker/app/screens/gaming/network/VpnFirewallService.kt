@@ -43,7 +43,7 @@ class VpnFirewallService : VpnService() {
          * an address to exist at all, and these two are in ranges reserved for exactly this use.
          */
         private const val TUN_IPV4 = "10.111.222.1"
-        private const val TUN_IPV6 = "fd00:1:cat5:1::1"
+        private const val TUN_IPV6 = "fd00:1:ca75:1::1"
         private const val MTU = 1500
     }
 
@@ -54,11 +54,12 @@ class VpnFirewallService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            teardown()
             stopSelf()
             return START_NOT_STICKY
         }
 
+        // A repeated start must not replace the descriptor owned by this service.
+        if (tunnel != null) return START_NOT_STICKY
         val targets = firewall.consumeBlockList()
         if (targets.isEmpty()) {
             // Establishing with nothing allowed would route the entire device into a dead interface.
@@ -67,6 +68,16 @@ class VpnFirewallService : VpnService() {
             return START_NOT_STICKY
         }
 
+        try {
+            establishTunnel(targets)
+        } catch (e: RuntimeException) {
+            firewall.onFailed(getString(R.string.gt_vpn_fail_refused, e.javaClass.simpleName))
+            stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun establishTunnel(targets: List<String>) {
         startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
         CatsmokerNotifications.attachOwner(this, "VpnFirewall")
 
@@ -92,26 +103,18 @@ class VpnFirewallService : VpnService() {
         if (accepted == 0) {
             firewall.onFailed(getString(R.string.gt_vpn_fail_accept))
             stopSelf()
-            return START_NOT_STICKY
+            return
         }
 
         // Sending our own configuration Intent here is what makes Android's VPN notification lead
         // back into this app rather than to nothing.
         runCatching { builder.setConfigureIntent(mainActivityIntent()) }
 
-        val fd = try {
-            builder.establish()
-        } catch (e: Exception) {
-            // The usual cause is consent having been revoked between the check and this call.
-            firewall.onFailed(getString(R.string.gt_vpn_fail_refused, e.javaClass.simpleName))
-            stopSelf()
-            return START_NOT_STICKY
-        }
-
+        val fd = builder.establish()
         if (fd == null) {
             firewall.onFailed(getString(R.string.gt_vpn_fail_interface))
             stopSelf()
-            return START_NOT_STICKY
+            return
         }
 
         tunnel = fd
@@ -120,7 +123,6 @@ class VpnFirewallService : VpnService() {
         val note = getString(R.string.gt_svc_vpn_blocking, accepted) +
             if (ipv6Failed) getString(R.string.gt_svc_vpn_ipv4) else ""
         updateNotification(note)
-        return START_STICKY
     }
 
     private fun teardown() {
@@ -137,7 +139,7 @@ class VpnFirewallService : VpnService() {
      */
     override fun onRevoke() {
         firewall.onFailed(getString(R.string.gt_vpn_fail_revoke))
-        tunnel = null
+        // Keep the descriptor until onDestroy closes it, just as on a normal stop.
         stopSelf()
         super.onRevoke()
     }

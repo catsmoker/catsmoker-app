@@ -3,13 +3,14 @@ package com.catsmoker.app.application.privacy
 import android.content.Context
 import androidx.core.content.edit
 
-/** Feature-specific permission to access local app inventory/usage/notification keys. */
+/** Feature-specific choices for local app inventory, usage access and Gaming Mode DND. */
 object GamingAccessConsent {
     const val PREFS = "gaming_access_consent"
     private const val VERSION = "choice_version"
     const val INVENTORY = "inventory"
     const val USAGE = "usage"
-    const val NOTIFICATIONS = "notifications"
+    // The old notification-listener choice did not authorize changing the device's DND state.
+    const val NOTIFICATIONS = "gaming_dnd"
 
     fun answered(context: Context): Boolean = prefs(context).getInt(VERSION, 0) == PrivacyPolicy.VERSION
     fun allows(context: Context, key: String): Boolean = prefs(context).let {

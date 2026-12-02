@@ -29,13 +29,6 @@ sealed interface DisplayPlan {
     /** Change the rate through the AOSP settings rows. Cannot switch a mode. */
     data class Settings(val rateHz: Float, val pacing: FramePacing?) : DisplayPlan
 
-    /**
-     * Samsung DeX: lift the external-desktop timing filter, then pace applications on the
-     * monitor. The two are one plan because lifting the filter alone changes nothing the user
-     * can see — the composer still has to be told which display paces.
-     */
-    data class DeX(val monitorId: Long, val rateHz: Float?, val pacing: FramePacing?) : DisplayPlan
-
     /** The request cannot be honoured here, for [reason]. */
     data class Refused(val reason: String) : DisplayPlan
 }
@@ -50,19 +43,38 @@ sealed interface DisplayPlan {
  */
 object DisplayPlanner {
 
+    fun planMaximum(
+        target: AttachedDisplay,
+        probe: DisplayProbe,
+        canWriteSettings: Boolean
+    ): DisplayPlan {
+        val mode = DisplayRateMath.fastestMode(target)
+            ?: return DisplayPlan.Refused("This display does not report any refresh rates")
+        if (probe.modeSpecs) {
+            return DisplayPlan.Composer(
+                target.id.toLong(), mode, FramePacing.EVEN, switchesMode = mode.id != target.activeMode?.id
+            )
+        }
+        if (!target.isExternal && canWriteSettings) {
+            return DisplayPlan.Settings(mode.refreshRateHz, FramePacing.EVEN)
+        }
+        return DisplayPlan.Refused(
+            if (target.isExternal) "No compatible external-display backend is available"
+            else "Root or Shizuku, or the write-settings grant, is required"
+        )
+    }
+
     /**
      * @param target the display to change.
      * @param rateHz the rate the user asked for.
      * @param probe what the privileged backend can do here.
      * @param canWriteSettings whether the settings rows are writable (shell or WRITE_SETTINGS).
-     * @param isDeXCapable true when this is a Samsung device whose DeX switch is present.
      */
     fun plan(
         target: AttachedDisplay,
         rateHz: Float,
         probe: DisplayProbe,
-        canWriteSettings: Boolean,
-        isDeXCapable: Boolean
+        canWriteSettings: Boolean
     ): DisplayPlan {
         if (rateHz <= 0f) return DisplayPlan.Refused("No rate was requested")
 
@@ -79,13 +91,6 @@ object DisplayPlanner {
             if (peak != null && enumerated > peak + DisplayRateMath.HZ_TOLERANCE) {
                 return DisplayPlan.Refused(
                     "The monitor reports ${formatHz(peak)} Hz as its fastest mode on this connection"
-                )
-            }
-            if (isDeXCapable && probe.dexHighResolution) {
-                return DisplayPlan.DeX(
-                    monitorId = target.id.toLong(),
-                    rateHz = enumerated,
-                    pacing = pacing
                 )
             }
         }
@@ -106,11 +111,14 @@ object DisplayPlanner {
             )
         }
 
-        if (canWriteSettings) {
+        if (!target.isExternal && canWriteSettings) {
             return DisplayPlan.Settings(rateHz = enumerated, pacing = pacing)
         }
 
-        return DisplayPlan.Refused("Root or Shizuku, or the write-settings grant, is required")
+        return DisplayPlan.Refused(
+            if (target.isExternal) "No compatible external-display backend is available"
+            else "Root or Shizuku, or the write-settings grant, is required"
+        )
     }
 
     /**

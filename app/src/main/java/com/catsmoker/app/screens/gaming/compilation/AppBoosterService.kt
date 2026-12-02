@@ -160,8 +160,9 @@ class AppBoosterService : Service() {
                 state.totalCount,
                 pkg
             )
-            state.totalCount > 0 -> getString(
-                R.string.booster_notification_progress,
+            state.totalCount > 0 -> resources.getQuantityString(
+                R.plurals.booster_notification_progress,
+                state.totalCount,
                 state.processedCount,
                 state.totalCount
             )

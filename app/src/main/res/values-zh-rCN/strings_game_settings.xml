@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">按游戏设置渲染比例</string>
+    <string name="gt_gm_scale_applied">已验证配置，必要时请重启游戏</string>
+    <string name="gt_gm_scale_na">需启用渲染比例、选择游戏，且系统为 Android 12 或更高版本。不会设置帧率上限。</string>
+    <string name="gt_gm_explicit_only">在开发者选项中手动控制</string>
+    <string name="gt_eng_un_render_scale">要应用游戏的渲染比例，你的手机%1$s</string>
+    <string name="gt_restore_game_mode_failed">无法确认游戏已恢复到之前的模式。</string>
+    <string name="gt_restore_render_scale_failed">无法确认游戏已恢复之前的渲染比例。</string>
+    <string name="gt_res_external_display_blocked">检测到外接显示器。更改默认显示器的尺寸或密度可能作用于错误的 Samsung DeX 屏幕并导致输入位置偏移，因此已阻止更改。请使用 DeX 显示设置；渲染比例仍按游戏设置。</string>
+    <string name="gt_cache_experiment">实验性缓存预加载</string>
+    <string name="gt_cache_warning">按游戏启用。准备时读取选中的文件和可访问的 APK/OBB 数据，受 3 秒时限和指定字节上限约束。每次读取之间检查是否取消或内存不足。不会驱逐或锁定内存页，也不会更改温控设置或保证帧率提升。跳过无法访问的游戏私有文件。缓存数据可能立即被回收。</string>
+    <string name="gt_cache_test_only">仅测试预加载（不启用游戏模式）</string>
+    <string name="gt_cache_enable">准备此游戏时预加载</string>
+    <string name="gt_cache_pick_assets">选择可读取的资源文件</string>
+    <string name="gt_cache_document_count">已选择的资源文件：%1$d</string>
+    <string name="gt_cache_clear_assets">清除文件选择</string>
+    <string name="gt_cache_cancel">取消当前预加载</string>
+    <string name="gt_automation_battery_settings">电池优化设置</string>
+    <string name="gt_automation_unattended_ready">已允许忽略电池优化。</string>
+    <string name="gt_automation_unattended_restricted">后台启动可能需要点击通知。</string>
+    <string name="gt_library_select">选择 %1$s</string>
+    <string name="gt_automation">自动化</string>
+    <string name="gt_automation_revoke">撤销访问权限</string>
+    <string name="gt_automation_copy">复制访问令牌</string>
+    <string name="gt_automation_shortcut">添加所选游戏的快捷方式</string>
+    <string name="gt_automation_close">关闭</string>
+    <string name="gt_automation_continue">点按以在 CatSmoker 中继续</string>
+    <string name="gt_automation_shortcut_requested">已申请创建快捷方式。请在桌面启动器中确认添加。</string>
+    <string name="gt_automation_shortcut_unavailable">无法申请创建快捷方式。请检查启动器是否支持，并确保 CatSmoker 在前台运行。</string>
+</resources>

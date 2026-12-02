@@ -77,8 +77,9 @@ class CleanerSweepWorker @AssistedInject constructor(
             val result = CleaningFeature.clean(shellRunner, safe)
             postResultNotification(
                 applicationContext.getString(R.string.cleaner_scheduled_title),
-                applicationContext.getString(
-                    R.string.cleaner_scheduled_done,
+                applicationContext.resources.getQuantityString(
+                    R.plurals.cleaner_scheduled_done,
+                    result.deletedItems,
                     formatBytes(result.freedBytes),
                     result.deletedItems
                 )

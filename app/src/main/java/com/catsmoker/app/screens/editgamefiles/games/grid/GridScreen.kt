@@ -34,6 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.ui.components.CardHeading
 import com.catsmoker.app.ui.components.CatsmokerButton
@@ -66,6 +69,16 @@ fun GridRoute(onBack: (() -> Unit)? = null) {
     LaunchedEffect(viewModel, onBack == null) {
         if (onBack == null) viewModel.onShowEditorAnyway()
         if (!viewModel.uiState.value.loading) viewModel.refresh()
+    }
+    // Root or the SAF grant can arrive from another app while this editor is composed. The gates
+    // are re-read on return; the file itself is not, so a resume costs no I/O.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshAccess()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     LaunchedEffect(Unit) {

@@ -27,4 +27,9 @@
     <string name="gt_vm_vpn_unblocked">他アプリが再びインターネット使用可能に</string>
     <string name="gt_vm_vpn_unknown">AndroidがVPN許可かどうか教えてくれません (%1$s)</string>
     <string name="gt_vm_vpn_no">拒否したため何も遮断しません</string>
+    <string name="gt_svc_vpn_title">アプリの通信ブロック</string>
+    <string name="gt_svc_vpn_session">CatSmoker アプリ通信ブロック</string>
+    <string name="gt_svc_vpn_blocking">%1$d件のアプリの通信をブロック中</string>
+    <string name="gt_svc_vpn_ipv4"> · この端末ではIPv4のみ</string>
+    <string name="gt_svc_vpn_channel">アプリの通信ブロック</string>
 </resources>

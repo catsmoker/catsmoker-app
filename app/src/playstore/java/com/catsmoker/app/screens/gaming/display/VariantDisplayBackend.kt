@@ -44,7 +44,6 @@ class VariantDisplayBackend @Inject constructor(
 
     suspend fun setPacesetter(displayId: Long?): BackendOutcome = BackendOutcome.refused(refusal)
 
-    suspend fun setDeXHighResolution(enabled: Boolean): BackendOutcome = BackendOutcome.refused(refusal)
 
     /** Nothing is cached on this variant; the answer never changes. */
     fun invalidate() = Unit

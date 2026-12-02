@@ -2,7 +2,6 @@ package com.catsmoker.app.screens.gaming.performanceoverlay
 
 import com.catsmoker.app.R
 
-import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
@@ -84,7 +83,7 @@ class PerformanceOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        windowManager = getSystemService(WindowManager::class.java)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         createNotificationChannel()
     }
@@ -112,8 +111,8 @@ class PerformanceOverlayService : Service() {
                 // Re-shows a hidden window (there is nothing to drag otherwise), or runs the full
                 // start when this action was the first intent, so move mode can never be on with
                 // nothing on screen or a frozen readout.
-                if (!isRunning) startOverlay() else if (overlayView == null) showOverlay()
-                setMoveMode(true)
+                if (!isRunning) startOverlay()
+                if (isRunning && showOverlay()) setMoveMode(true)
                 return START_NOT_STICKY
             }
 
@@ -136,8 +135,9 @@ class PerformanceOverlayService : Service() {
                 if (overlayView != null) {
                     // Leaving move mode first: hiding the window while "moving" would leave the
                     // mode claiming to take taps for a window that is no longer there.
-                    setMoveMode(false)
-                    hideOverlay()
+                    if (setMoveMode(false)) hideOverlay()
+                } else if (!isRunning) {
+                    startOverlay()
                 } else {
                     showOverlay()
                 }
@@ -156,7 +156,7 @@ class PerformanceOverlayService : Service() {
      * working state instead of a windowless or frozen one.
      */
     private fun startOverlay() {
-        showOverlay()
+        if (isRunning || !showOverlay()) return
         metricsEngine.start()
         startUpdating()
         isRunning = true
@@ -167,8 +167,12 @@ class PerformanceOverlayService : Service() {
         sendBroadcast(Intent(ACTION_SERVICE_STARTED).setPackage(packageName))
     }
 
-    @SuppressLint("InflateParams")
-    private fun showOverlay() {
+    private fun showOverlay(): Boolean {
+        if (overlayView != null) return true
+        val manager = windowManager ?: run {
+            stopSelf()
+            return false
+        }
         // No parent exists: the view is attached to the WindowManager, not a ViewGroup.
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_performance, null)
         val params = WindowManager.LayoutParams(
@@ -184,17 +188,16 @@ class PerformanceOverlayService : Service() {
         }
         // addView can throw (a revoked draw-over-apps grant, a window-type refusal); the window is
         // only recorded once it is actually attached, so the toggle's label never lies about it.
-        runCatching { windowManager?.addView(view, params) }
-            .onSuccess {
-                overlayView = view
-                overlayParams = params
-                attachDragHandler(view)
-                if (isMoveMode) view.foreground = ContextCompat.getDrawable(this, R.drawable.bg_perf_move_halo)
-                // Re-clamped once the view has been measured, not against the stored value alone:
-                // the position can have been saved at a resolution the app's own Resolution Changer
-                // has since replaced, and the view's own size is part of the legal range.
-                view.post { applyStoredPosition() }
-            }
+        if (runCatching { manager.addView(view, params) }.isFailure) {
+            stopSelf()
+            return false
+        }
+        overlayView = view
+        overlayParams = params
+        attachDragHandler(view)
+        // Clamping needs the measured window size.
+        view.post { if (overlayView === view) applyStoredPosition() }
+        return true
     }
 
     /** The quick-toggle's other half: window gone, service and metrics still running. */
@@ -225,10 +228,17 @@ class PerformanceOverlayService : Service() {
                 // measures this app's frames, not the game's, and must not be passed off as FPS.
                 val fpsLabel = if (state.fpsSource == FpsSource.Choreographer) "UI FPS" else "FPS"
                 fpsView?.text = row(fpsLabel, state.fps?.toString(), state.fpsReadStatus)
-                // Frame-time percentiles ride the same dump as FPS, so they share its status: a
-                // missing p95/p99 is the histogram being absent, and the row says so rather than
-                // showing a dash that could pass for a reading.
-                frameTimeView?.text = row("P95/P99", frameTimeText(state), state.fpsReadStatus)
+                // Frame-time percentiles ride the same dump as FPS, so they share its status while
+                // a pair exists. When the pair is absent the shared status is not always the whole
+                // truth, see [frameTimeRowStatus].
+                frameTimeView?.text = row(
+                    "P95/P99",
+                    frameTimeText(state),
+                    frameTimeRowStatus(
+                        havePercentiles = state.frameTimeP95Ms != null && state.frameTimeP99Ms != null,
+                        fpsStatus = state.fpsReadStatus
+                    )
+                )
                 cpuView?.text = row("CPU", state.cpuPercentage?.let { "$it%" }, state.cpuReadStatus)
                 clusterView?.text = row("Clus", clusterText(state), state.cpuClusterReadStatus)
                 // The GPU's own row: utilization and clock together, because a clock alone
@@ -326,19 +336,21 @@ class PerformanceOverlayService : Service() {
         return if (moveMode) base else base or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
     }
 
-    private fun setMoveMode(enabled: Boolean) {
-        if (isMoveMode == enabled) return
-        isMoveMode = enabled
-
-        val view = overlayView
-        val params = overlayParams
-        if (view != null && params != null) {
-            params.flags = flagsFor(moveMode = enabled)
-            runCatching { windowManager?.updateViewLayout(view, params) }
-            // The outline is the only on-screen difference between the modes, so the panel cannot be
-            // silently taking taps with no cue that it will keep doing so.
-            view.foreground = if (enabled) ContextCompat.getDrawable(this, R.drawable.bg_perf_move_halo) else null
+    private fun setMoveMode(enabled: Boolean): Boolean {
+        if (isMoveMode == enabled) return true
+        val view = overlayView ?: return false
+        val params = overlayParams ?: return false
+        val updated = WindowManager.LayoutParams().apply {
+            copyFrom(params)
+            flags = flagsFor(moveMode = enabled)
         }
+        if (runCatching { checkNotNull(windowManager).updateViewLayout(view, updated) }.isFailure) {
+            stopSelf()
+            return false
+        }
+        overlayParams = updated
+        isMoveMode = enabled
+        view.foreground = if (enabled) ContextCompat.getDrawable(this, R.drawable.bg_perf_move_halo) else null
 
         // The notification's action is the backstop exit from move mode, so it has to track the mode.
         runCatching {
@@ -352,6 +364,7 @@ class PerformanceOverlayService : Service() {
                 .setPackage(packageName)
                 .putExtra(EXTRA_MOVE_MODE, enabled)
         )
+        return true
     }
 
     private fun attachDragHandler(view: View) {
@@ -542,14 +555,10 @@ class PerformanceOverlayService : Service() {
 
     override fun onDestroy() {
         CatsmokerNotifications.detachOwner(this, "PerfOverlay")
-        if (overlayView != null) {
-            windowManager?.removeView(overlayView)
-        }
-        overlayView = null
-        overlayParams = null
+        hideOverlay()
         isMoveMode = false
         isInMoveMode = false
-        metricsEngine.stop()
+        if (isRunning) metricsEngine.stop()
         serviceScope.cancel()
         isRunning = false
         // The overlay is gone by every path that ends here, so the boot receiver must not
@@ -605,4 +614,27 @@ class PerformanceOverlayService : Service() {
         private const val REQUEST_TOGGLE = 1
         private const val REQUEST_EXIT_MOVE_MODE = 2
     }
+}
+
+/**
+ * The status the P95/P99 row may show, given whether a percentile pair exists.
+ *
+ * The pair and the FPS number do not always come from the same place. The Choreographer fallback
+ * deliberately publishes `fps` with `frameTimeP95Ms`/`frameTimeP99Ms` set to null, because it counts
+ * this app's frames and cannot see the display's histogram — and it publishes `fpsReadStatus = Ok`
+ * in the same update. Sharing that status with the percentile row made the overlay print
+ * `P95/P99: OK` with no numbers beside it: a claim that a reading exists when none does, on every
+ * device that falls back (no SurfaceFlinger access is the ordinary case, not the exception).
+ *
+ * So a present pair keeps the FPS status (a failure there is the pair's failure too); an absent pair
+ * keeps that failure when there is one, and otherwise reports the percentiles as unsupported here,
+ * which is what they are.
+ */
+internal fun frameTimeRowStatus(
+    havePercentiles: Boolean,
+    fpsStatus: MetricReadStatus
+): MetricReadStatus = when {
+    havePercentiles -> fpsStatus
+    fpsStatus != MetricReadStatus.Ok -> fpsStatus
+    else -> MetricReadStatus.Unsupported
 }

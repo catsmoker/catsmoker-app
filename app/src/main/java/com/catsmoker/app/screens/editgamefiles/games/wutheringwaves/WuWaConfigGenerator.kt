@@ -1395,10 +1395,17 @@ object WuwaConfigGenerator {
      * and a case-mismatched override that silently no-ops would be a footgun).
      * Every occurrence is rewritten, not just the first — dedup keeps the LAST
      * occurrence, so a first-only rewrite would be silently discarded for keys the
-     * builders emit more than once. Unknown keys are ignored: overrides retune
-     * what the generator emitted, they never inject new lines (injection would
-     * bypass the forbidden-cvar strip, which runs after this merge).
+     * builders emit more than once.
+     *
+     * A key the builders never emitted is appended under `[SystemSettings]` instead of being
+     * dropped: the field's own copy says the lines are applied to Engine.ini, and a typed cvar
+     * that vanished without a word was the one complaint this pass had to answer. Appending
+     * here is safe because every later rule still runs on the result — the CVar-database
+     * hygiene pass comments an unknown key, and the forbidden-cvar strip removes a restricted
+     * one, so a user line can never bypass either.
      */
+    private const val SECTION_SYSTEM_SETTINGS = "SystemSettings"
+
     internal fun applyWuwaCvarOverrides(
         text: String,
         overrides: Map<String, String>
@@ -1414,8 +1421,13 @@ object WuwaConfigGenerator {
                 indicesByKey.getOrPut(key) { mutableListOf() }.add(i)
             }
         }
+        val appended = mutableListOf<String>()
         for ((key, newValue) in overrides) {
-            val idxs = indicesByKey[key.trim().lowercase()] ?: continue
+            val idxs = indicesByKey[key.trim().lowercase()]
+            if (idxs == null) {
+                appended.add("${key.trim()}=$newValue")
+                continue
+            }
             for (idx in idxs) {
                 val raw = lines[idx]
                 val rawEq = raw.indexOf('=')
@@ -1425,7 +1437,36 @@ object WuwaConfigGenerator {
                 }
             }
         }
-        return lines.joinToString("\n")
+        if (appended.isEmpty()) return lines.joinToString("\n")
+        return appendToSection(lines, SECTION_SYSTEM_SETTINGS, appended).joinToString("\n")
+    }
+
+    /**
+     * Inserts [added] at the end of the named section's block, creating the section at the end
+     * of the file when it is absent. Kept separate from the parser so the placement rule is
+     * testable without touching the UI.
+     */
+    internal fun appendToSection(
+        lines: List<String>,
+        section: String,
+        added: List<String>
+    ): List<String> {
+        val out = lines.toMutableList()
+        val header = "[$section]"
+        val start = out.indexOfFirst { it.trim().equals(header, ignoreCase = true) }
+        if (start < 0) {
+            if (out.isNotEmpty() && out.last().isNotBlank()) out.add("")
+            out.add(header)
+            out.addAll(added)
+            return out
+        }
+        var end = start + 1
+        while (end < out.size && !out[end].trim().startsWith("[")) end++
+        // Trim a blank separator so the new keys sit with the section body, not after a gap.
+        var insertAt = end
+        while (insertAt > start + 1 && out[insertAt - 1].isBlank()) insertAt--
+        out.addAll(insertAt, added)
+        return out
     }
 
     /**

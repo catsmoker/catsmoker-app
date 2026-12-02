@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Settings screen + update flow + support dialog. Language endonyms stay native in every locale. -->
     <string name="sys_settings_title">設定</string>
     <string name="sys_settings_subtitle">アプリの設定とプリファレンス</string>

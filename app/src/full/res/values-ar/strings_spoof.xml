@@ -80,6 +80,8 @@
     <string name="spoof_editor_subtitle">اصنع هوية جهازك.</string>
     <string name="spoof_editor_default_locked">لا يمكن تغيير اسم الملف التعريفي الافتراضي.</string>
     <string name="spoof_editor_presets">قوالب جاهزة</string>
+    <string name="spoof_editor_group_expanded">موسّع</string>
+    <string name="spoof_editor_group_collapsed">مطوي</string>
     <string name="spoof_editor_preset_hint">اختر قالباً…</string>
     <string name="spoof_group_hardware">هوية العتاد</string>
     <string name="spoof_field_brand">العلامة التجارية</string>
@@ -233,4 +235,10 @@
     <string name="spoof_toast_imported">Profile \'%1$s\' imported</string>
     <string name="spoof_error_export_failed">Could not export \'%1$s\'</string>
     <string name="spoof_error_no_share_target">No app available to share with</string>
+    <string name="spoof_error_privilege_required">لم يُنشر إعداد المحاكاة: يلزم الوصول إلى الجذر أو استخدام Shizuku للوصول إلى التطبيقات المستهدفة.</string>
+    <string name="spoof_error_vulkan_not_live">تم ضبط مفاتيح محاكاة Vulkan، لكن Vulkan ليست واجهة الرسوميات النشطة على هذا الجهاز. سيتم تجاوز مفاتيح Vulkan.</string>
+    <string name="spoof_lsposed_inactive_title">وحدة Xposed غير نشطة</string>
+    <string name="spoof_lsposed_inactive_body">لن تسري المحاكاة في هذا التطبيق حتى تفعّل وحدة CatSmoker في مدير Xposed/LSPosed وتعيد تشغيل التطبيق. يمكنك المتابعة بالتعيين الآن أو فتح المدير أولاً.</string>
+    <string name="spoof_action_open_manager">فتح المدير</string>
+    <string name="spoof_action_dismiss">إغلاق</string>
 </resources>

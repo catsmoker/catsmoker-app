@@ -170,19 +170,17 @@ fun DnsContent(
                 status.hostname?.let {
                     Text(stringResource(R.string.gt_dns_set_to, it), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                // The one line that proves anything happened. If it does not change after applying a
-                // provider, the change did not take, whatever the toast said.
                 Text(
-                    if (status.activeServers.isEmpty()) {
+                    if (status.reportedServers.isEmpty()) {
                         stringResource(R.string.gt_dns_no_servers)
                     } else {
-                        stringResource(R.string.gt_dns_in_use, status.activeServers.joinToString())
+                        stringResource(R.string.gt_dns_in_use, status.reportedServers.joinToString())
                     },
                     fontSize = 11.sp,
-                    color = if (status.activeServers.isEmpty()) Color(0xFFFFB74D) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                status.validatedPrivateDns?.let {
-                    Text(stringResource(R.string.gt_dns_validated, it), fontSize = 11.sp, color = Color(0xFF81C784))
+                status.reportedPrivateDnsHostname?.let {
+                    Text(stringResource(R.string.gt_dns_reported_hostname, it), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (status.vpnActive) {
                     Text(

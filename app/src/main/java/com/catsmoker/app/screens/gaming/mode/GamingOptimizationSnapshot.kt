@@ -27,7 +27,7 @@ data class GamingOptimizationSnapshot(
      */
     val pointerSpeed: SettingValue? = null,
     val userPreferredDisplayModeId: SettingValue?,
-    val affectedPackages: Set<String>,
+    val affectedPackages: Set<String>?,
     val uidWhitelistedBefore: Boolean = false,
     val vivoGameCubeApps: String? = null,
     val vivoSpeedModeApps: String? = null,
@@ -72,13 +72,7 @@ data class GamingOptimizationSnapshot(
      * Background Data Restriction switch rather than to this session.
      */
     val backgroundDataRestrictedBefore: Boolean = false,
-    /**
-     * `NotificationManager.getCurrentInterruptionFilter()` as it was.
-     *
-     * Deactivation used to hard-code `INTERRUPTION_FILTER_ALL`, which silently cancelled a
-     * priority-only or alarms-only Do Not Disturb the user had set for their own reasons. null means
-     * it could not be read, and the filter is then left untouched.
-     */
+    /** Read for recovery of sessions written before Gaming Mode kept its own DND record. */
     val originalInterruptionFilter: Int? = null,
     /**
      * The `device_config game_overlay` entry the target game had before Gaming Mode wrote one.
@@ -128,10 +122,9 @@ data class GamingOptimizationSnapshot(
      * Empty is the normal case on every non-MediaTek SoC (and on MediaTek builds without the
      * nodes): the activation-side gate then skips the switch entirely, so there is nothing to
      * restore. Only nodes the device actually had are recorded, so the revert touches nothing
-     * it never changed. Gson serializes the map as-is; an unreadable snapshot still parses
-     * (missing map = empty) rather than failing the whole restore.
+     * it never changed. Older snapshots can omit this map.
      */
-    val mediatekGameNodes: Map<String, String> = emptyMap(),
+    val mediatekGameNodes: Map<String, String>? = null,
     /**
      * Snapdragon widen-only priors as they were before Gaming Mode wrote them: `<policyDir>/scaling_max_freq`
      * → prior kHz text, widened cpuset node path → prior `cpus` body, and — since the kernel-node
@@ -140,7 +133,7 @@ data class GamingOptimizationSnapshot(
      * floor and ceiling, and `cpu_boost`'s input boost switch and per-CPU `cpu:freq` list. Only
      * nodes the device actually had are recorded, so the revert touches nothing it never changed.
      *
-     * Nullable (unlike [mediatekGameNodes]) on purpose: Gson materializes objects
+     * Nullable on purpose: Gson materializes objects
      * without running the Kotlin constructor, so a snapshot written before this
      * field existed carries null here rather than the declared default — and a
      * non-null access on that would throw instead of restoring. Every reader
@@ -197,6 +190,24 @@ data class GamingOptimizationSnapshot(
      */
     val memoryTuningNodes: Map<String, String>? = null
 ) {
+    internal val hasPerGameSettingsToRestore: Boolean
+        get() = activeGamePackage != null && (originalRingtoneVolume != null ||
+            (displayOverridesOwned != false && (originalBrightnessMode != null || originalRotation != null)))
+
+    internal fun restorePerGameSettings(
+        restoreVolume: (Int) -> Boolean,
+        restoreBrightnessMode: (Int) -> Boolean,
+        restoreRotation: (Int) -> Boolean
+    ): GamingOptimizationSnapshot {
+        if (!hasPerGameSettingsToRestore) return this
+        val restoreDisplay = displayOverridesOwned != false
+        return copy(
+            originalRingtoneVolume = originalRingtoneVolume?.takeIf { !restoreVolume(it) },
+            originalBrightnessMode = originalBrightnessMode?.takeIf { restoreDisplay && !restoreBrightnessMode(it) },
+            originalRotation = originalRotation?.takeIf { restoreDisplay && !restoreRotation(it) }
+        )
+    }
+
     fun toJson(): String = gson.toJson(this)
 
     companion object {

@@ -4,7 +4,7 @@
     <string name="policy_access_intro">項目ごとに選択してください。選択したアクセスを保存するか、下で個別の利用を明示的に許可するまで選択は保留です。Android の権限は付与されません。すべて解除して完了できます。情報はローカルで使い、当方のサーバーには送りません。設定 → 権限で確認や撤回ができます。</string>
     <string name="policy_inventory">ゲームライブラリ、アプリ選択、最適化、バックグラウンド制限、クリーナーの確認のため、CatSmoker から見えるインストール済みアプリを検出します。</string>
     <string name="policy_usage">セッション検出または Silent Hunter の動作中、前面のアプリを監視します。セッション検出はゲームに合わせてゲームモードを有効にします。Silent Hunter はゲーム以外も含めて直前のアプリを強制停止するため、作業やメッセージが中断される場合があります。各機能の通知から停止できます。</string>
-    <string name="policy_notifications">ゲームモードの通知抑制中、他のアプリの既存および新着通知を消去します。単なる消音ではありません。CatSmoker は消去した通知を復元できず、重要なメッセージを見逃す場合があります。この機能はメッセージ本文を読みません。抑制をオフにすると以後の通知が届きます。</string>
+    <string name="policy_notifications">ゲームモード中に Android のサイレント モードを使用します。Android の個別の許可が必要で、着信やアラームが鳴らない場合があります。CatSmoker は他のアプリの通知を読み取ったり消去したりしません。ゲームモードの終了時に、この機能が行った変更を元に戻します。</string>
     <string name="policy_save_choices">選択を保存</string>
     <string name="policy_decline">すべて拒否</string>
     <string name="policy_review_access">アプリ検出、前面アプリの監視、通知消去の選択を確認または撤回します。</string>

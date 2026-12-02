@@ -10,7 +10,13 @@ import android.os.Environment
 import com.catsmoker.app.application.distribution.VariantCapabilities
 import com.catsmoker.app.platform.shell.ShellRunner
 import java.io.File
+import java.io.IOException
+import java.nio.file.FileVisitResult
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -109,7 +115,7 @@ object CleaningFeature {
      *   confirmed gone afterwards. Legitimately 0 when everything removed was empty.
      * @param unmeasuredItems removed, but their size could not be read — so [freedBytes] is a floor,
      *   not the whole figure, and the UI has to say so.
-     * @param trimmedInternalCaches whether the framework was additionally asked to drop its own app
+     * @param trimmedInternalCaches whether the framework accepted the request to drop its own app
      *   caches. That space is not in [freedBytes] because it was never measured.
      */
     data class CleanResult(
@@ -818,13 +824,8 @@ object CleaningFeature {
                 privileged -> "Shizuku"
                 else -> "app file access only"
             }
-            var trimmedInternalCaches = false
-            if (privileged) {
-                // Asks the framework to drop its own internal app caches. That space is not part of
-                // the scanned paths, so it is deliberately left out of the freed total below.
-                shellRunner.trimCaches()
-                trimmedInternalCaches = true
-            }
+            // Framework cache trim is separate from the scanned paths and their freed-byte total.
+            val trimmedInternalCaches = privileged && shellRunner.trimCaches()
 
             var deleted = 0
             var failed = 0
@@ -846,9 +847,17 @@ object CleaningFeature {
                     }
 
                     val visible = file.exists()
-                    if (!visible && !(privileged && shellExists(shellRunner, path))) {
-                        alreadyGone++
-                        continue
+                    if (!visible) {
+                        val absent = if (privileged) shellPathAbsent(shellRunner, file)
+                            else Files.notExists(file.toPath(), LinkOption.NOFOLLOW_LINKS)
+                        if (absent == true) {
+                            alreadyGone++
+                            continue
+                        }
+                        if (absent == null || !privileged) {
+                            failed++
+                            continue
+                        }
                     }
 
                     val size = if (visible) sizeOf(file) else shellSize(shellRunner, path)
@@ -875,25 +884,48 @@ object CleaningFeature {
         }
 
     private suspend fun deleteWithFallback(file: File, shellRunner: ShellRunner, privileged: Boolean): Boolean {
-        val direct = try {
-            if (file.isDirectory) file.deleteRecursively() else file.delete()
-        } catch (_: Exception) {
-            false
+        if (file.exists()) {
+            val coroutineContext = currentCoroutineContext()
+            try {
+                Files.walkFileTree(file.toPath(), object : SimpleFileVisitor<Path>() {
+                    override fun visitFile(path: Path, attributes: BasicFileAttributes): FileVisitResult {
+                        coroutineContext.ensureActive()
+                        Files.delete(path)
+                        return FileVisitResult.CONTINUE
+                    }
+
+                    override fun postVisitDirectory(path: Path, error: IOException?): FileVisitResult {
+                        coroutineContext.ensureActive()
+                        if (error != null) throw error
+                        Files.delete(path)
+                        return FileVisitResult.CONTINUE
+                    }
+                })
+                if (Files.notExists(file.toPath(), LinkOption.NOFOLLOW_LINKS)) return true
+            } catch (_: IOException) {
+                // Android/data may only be writable through the privileged channel.
+            } catch (_: SecurityException) {
+                // Android/data may only be writable through the privileged channel.
+            }
         }
-        // A partial recursive delete returns true with the directory still standing, so the
-        // existence check is what decides, not the return value.
-        if (direct && !file.exists()) return true
         if (!privileged) return false
 
-        shellRunner.execSafe("rm", "-rf", file.absolutePath)
-        // File.exists() answers "false" for Android/data whether or not the path is really gone,
-        // so success has to be confirmed through the same channel that did the deleting.
-        return !shellExists(shellRunner, file.absolutePath)
+        return shellRunner.execPrivilegedOnly(
+            "sh", "-c", """[ -x "${'$'}2" ] && rm -rf -- "${'$'}1" && [ ! -e "${'$'}1" ] && [ ! -L "${'$'}1" ]""",
+            "clean", file.absolutePath, file.parent.orEmpty()
+        ).isSuccess
     }
 
-    /** Existence as the privileged shell sees it, which is the only view valid for Android/data. */
-    private suspend fun shellExists(shellRunner: ShellRunner, path: String): Boolean =
-        shellRunner.execSafeResult("test", "-e", path).isSuccess
+    /** A missing or unreadable reply cannot prove an Android/data entry is absent. */
+    private suspend fun shellPathAbsent(shellRunner: ShellRunner, file: File): Boolean? =
+        when (shellRunner.execPrivilegedOnly(
+            "sh", "-c", """[ -x "${'$'}2" ] || exit 2; [ ! -e "${'$'}1" ] && [ ! -L "${'$'}1" ]""",
+            "clean", file.absolutePath, file.parent.orEmpty()
+        ).exitCode) {
+            0 -> true
+            1 -> false
+            else -> null
+        }
 
     /** @return size in bytes per `du -sk`, or null when it could not be measured. */
     private suspend fun shellSize(shellRunner: ShellRunner, path: String): Long? {

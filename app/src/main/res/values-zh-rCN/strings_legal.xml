@@ -7,7 +7,7 @@
     <string name="legal_terms_title">条款与条件</string>
     <string name="legal_website_title">法律网站</string>
     <string name="legal_terms_subtitle">使用本应用的规则。</string>
-    <string name="legal_terms_updated">最后更新：2026-11-10</string>
+    <string name="legal_terms_updated">最后更新：2026年11月10日</string>
 
     <string name="legal_p_intro">CatSmoker 是一款开源 Android 应用，无账号、无登录，也没有项目方运营的服务器。应用所知的一切几乎都保留在你的设备上。本政策说明哪些数据保存在本地、应用的第三方 SDK 会发送哪些数据，以及你拥有哪些权利。下文所称“服务提供方”即 CatSmoker。</string>
 
@@ -26,7 +26,7 @@
     <string name="legal_p_sharing_body">应用不会自动上传诊断日志、崩溃报告或游戏配置备份。分享和导出会将所选文件发送到您指定的目标；请先检查设备和系统信息。备份及传输规则排除应用状态和文件，但厂商迁移行为可能不同，以前的备份也可能仍存在。分析与广告 SDK 数据另行说明。</string>
 
     <string name="legal_p_permissions_title">6. 设备权限</string>
-    <string name="legal_p_permissions_body">发现应用、监测前台应用和移除通知前，会先征求可选访问选择。会话检测和 Silent Hunter 运行时会观察前台应用；Silent Hunter 可能强停非游戏应用并中断消息。通知移除不是静音，且无法恢复。文件用于游戏编辑和备份，浮窗显示性能或准星。音频权限用于可选的输出 Visualizer，不用于录音；蓝牙用于识别音频输出。root 通过授权按钮申请。Android 权限独立，可在设置中撤回选择。</string>
+    <string name="legal_p_permissions_body">发现应用、监测前台应用及在游戏期间使用勿扰模式前，会先征求可选访问选择。会话检测和 Silent Hunter 运行时会观察前台应用；Silent Hunter 可能强停非游戏应用并中断消息。CatSmoker 不读取或移除其他应用的通知。文件用于游戏编辑和备份，浮窗显示性能或准星。音频权限用于可选的输出 Visualizer，不用于录音；蓝牙用于识别音频输出。root 通过授权按钮申请。Android 权限独立，可在设置中撤回选择。</string>
 
 
     <string name="legal_p_external_title">8. 外部链接与捐赠</string>
@@ -107,7 +107,7 @@
     <string name="legal_t_misc_body">若任何条款被有管辖权的法院认定为无效、违法或不可执行，仅应在使其有效和可执行所必需的范围内修改，其余条款继续完全有效。本条款与隐私政策构成你与开发者之间关于本应用的完整协议，并取代此前的任何协议或谅解。</string>
 
     <string name="legal_t_changes_title">17. 条款变更</string>
-    <string name="legal_t_changes_body">开发者可能不时更新本条款。当前版本始终随应用发布在本页面，并标注新的更新日期。开发者将通过在此发布新条款来通知你变更。如需旧版本，可发送邮件至 catsmoker.lab@gmail.com 索取。本条款自 2026-10-25 起生效。</string>
+    <string name="legal_t_changes_body">开发者可能不时更新本条款。当前版本始终随应用发布在本页面，并标注新的更新日期。开发者将通过在此发布新条款来通知你变更。如需旧版本，可发送邮件至 catsmoker.lab@gmail.com 索取。本条款自 2026年10月25日 起生效。</string>
 
     <string name="legal_t_contact_title">18. 联系方式</string>
     <string name="legal_t_contact_body">如有疑问、举报违法内容或滥用行为，或请求复核审核决定，请联系 catsmoker.lab@gmail.com。开发者将在合理期限内回复。</string>

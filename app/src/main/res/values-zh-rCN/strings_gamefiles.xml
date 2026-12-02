@@ -39,7 +39,6 @@
     <string name="gf_edit_files_warning">编辑游戏文件可能导致封号，风险自负。</string>
     <string name="gf_game_section">游戏</string>
     <string name="gf_tap_to_choose_game">点按选择游戏</string>
-    <string name="gf_game_label">游戏</string>
     <string name="gf_launch_game_desc">启动游戏</string>
     <string name="gf_version_label">版本</string>
     <string name="gf_choose_game_title">选择游戏</string>
@@ -55,6 +54,8 @@
     <string name="gf_file_usercustom_ini">UserCustom.ini</string>
     <string name="gf_upload_type_unsupported">该游戏没有受支持的自定义文件目标位置。</string>
     <string name="gf_upload_empty">所选文件为空——未写入任何内容。</string>
+    <string name="gf_upload_too_large">所选文件超过 %1$d KiB。未写入任何内容。</string>
+    <string name="gf_upload_unreadable">无法读取所选文件。未写入任何内容。</string>
     <string name="gf_upload_not_gvas">这不是 PUBG 的 Active.sav：文件没有 GVAS 文件头。</string>
     <string name="gf_upload_not_usercustom">这不是 PUBG 的 UserCustom.ini：缺少 [UserCustom DeviceProfile] 段。</string>
     <string name="gf_upload_verify_failed">无法在 %1$s 验证写入。不会将其报告为已应用。</string>
@@ -135,7 +136,6 @@
     <string name="gf_provider_refused_delete">提供方拒绝删除。</string>
     <string name="gf_no_backups">还没有备份——每次覆盖和重置前会自动备份一次。</string>
     <string name="gf_delete_backup_failed">无法删除该备份。</string>
-    <string name="gf_shizuku_permission_required">需要 Shizuku 权限。</string>
     <string name="gf_backup_unreadable">该备份文件无法读取。</string>
     <string name="gf_restored_backup">已恢复 %1$s 的备份。</string>
     <string name="gf_provider_refused_folder">提供方拒绝访问文件夹。</string>
@@ -179,7 +179,6 @@
     <string name="gf_grid_window_scale_caption">参考文件默认值为 80；100% 是游戏自身的完整分辨率。数值越低渲染的像素越少。</string>
     <string name="gf_grid_not_in_file">文件中还没有</string>
     <string name="gf_grid_device_holds">设备当前：%1$s</string>
-    <string name="gf_grid_device_value">设备：%1$s</string>
     <string name="gf_grid_switch_caption">多重采样和高级光照是参考方案中建议为性能保持关闭的一对；每个开关会写入其完整名称组（基础、高，以及游戏定义时的默认）。</string>
     <string name="gf_grid_no_channel_title">无可用通道</string>
     <string name="gf_grid_no_channel_body">GRID Autosport 将图形文件保存在 Android/data 中，本应用可通过两种方式访问：root 或 Shizuku shell，或 SAF——选择游戏的 Android/data 文件夹即无需任何特权。参考流程（取出文件、编辑、放回）正是 SAF 方式的自动化。</string>
@@ -233,7 +232,9 @@
     <string name="gf_hsr_preset_title">一键预设</string>
     <string name="gf_hsr_q_tier">质量等级</string>
     <string name="gf_hsr_preset_body">社区参考起点——之后所有滑块仍可微调。</string>
-    <string name="gf_hsr_pending_count">• %1$d 项待定</string>
+    <plurals name="gf_hsr_pending_count">
+        <item quantity="other">• %1$d 项待定</item>
+    </plurals>
     <string name="gf_hsr_external_changed">游戏在编辑器外更改了这些设置——刷新已载入新值。</string>
     <string name="gf_hidden_upscaling">隐藏超分</string>
     <string name="gf_hsr_hidden_body">游戏设置界面不显示的 Unity 引擎参数。除非在此处修改，否则原样保留。</string>
@@ -476,4 +477,20 @@
     <string name="gf_wuwa_cache_no_channel">清除着色器缓存需要 root 或 Shizuku。两者均不可用。</string>
     <string name="gf_wuwa_standalone_title">WuWa 配置</string>
     <string name="gf_hist_channel_shell">root / Shizuku 命令通道</string>
+    <string name="gf_change_game">切换游戏</string>
+    <string name="gf_games_rail">你的游戏</string>
+    <string name="gf_filter_games">筛选游戏</string>
+    <string name="gf_filter_clear">清除筛选条件</string>
+    <string name="gf_filter_no_matches">没有符合筛选条件的游戏。</string>
+    <string name="gf_pick_from_list">请从列表中选择游戏。</string>
+    <string name="gf_grid_row_expand">显示画质等级</string>
+    <string name="gf_grid_row_collapse">隐藏画质等级</string>
+    <string name="gf_wuwa_deploy_what">部署时写入的内容</string>
+    <string name="gf_tab_preset">预设</string>
+    <string name="gf_tab_display">显示</string>
+    <string name="gf_tab_quality">画质</string>
+    <string name="gf_tab_switches">开关</string>
+    <string name="gf_tab_advanced">高级</string>
+    <string name="gf_tab_tools">工具</string>
+    <string name="gf_tab_prefs">偏好设置</string>
 </resources>

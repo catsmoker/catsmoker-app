@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -21,10 +19,15 @@ import com.startapp.sdk.ads.banner.BannerListener
  * Full-variant banner (Start.io).
  *
  * Same FQN/signature as the playstore variant's [AdBanner] (AdMob): shared
- * screens call `AdBanner()` once and each variant links its own SDK body.
+ * screens call `AdBanner()` once and each variant links its own SDK body. The
+ * [AdPlacement] is accepted but unused — Start.io has no per-unit reporting, so
+ * every slot draws on the one app ID.
  */
 @Composable
-fun AdBanner(modifier: Modifier = Modifier) {
+fun AdBanner(
+    modifier: Modifier = Modifier,
+    placement: AdPlacement = AdPlacement.HOME_PORTRAIT
+) {
     if (LocalInspectionMode.current) return
 
     // Container size, not the configuration screen width: on foldables and in multi-window
@@ -32,26 +35,26 @@ fun AdBanner(modifier: Modifier = Modifier) {
     val containerWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val bannerHeightDp = if (containerWidth.value >= 600) 90 else 50
 
-    // The slot is reserved up front so a successful ad never shifts content, but it has to
-    // collapse when no ad arrives (blocking DNS, offline, no fill) or the gap stays forever.
-    val loadFailed = rememberSaveable { mutableStateOf(false) }
-    if (loadFailed.value) return
+    // The slot is reserved up front so a successful ad never shifts content, and it collapses
+    // while an ad is missing (blocking DNS, offline, no fill) so the gap does not hang around.
+    // A failure is retried with backoff instead of ending the session: see BannerRetryState.
+    val retry = rememberBannerRetry()
+    if (retry.gaveUp) return
+    if (retry.pending) return
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val width = maxWidth.value.toInt()
 
         // Use key to recreate the banner if width or height changes
-        key(width, bannerHeightDp) {
+        key(width, bannerHeightDp, retry.attempt) {
             AndroidView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(bannerHeightDp.dp),
                 factory = { context ->
                     val listener = object : BannerListener {
-                        override fun onReceiveAd(view: View?) {}
-                        override fun onFailedToReceiveAd(view: View?) {
-                            loadFailed.value = true
-                        }
+                        override fun onReceiveAd(view: View?) = retry.onLoaded()
+                        override fun onFailedToReceiveAd(view: View?) = retry.onFailed()
                         override fun onImpression(view: View?) {}
                         override fun onClick(view: View?) {}
                     }

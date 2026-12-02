@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">ゲームごとのレンダリング倍率</string>
+    <string name="gt_gm_scale_applied">設定を確認しました。必要に応じてゲームを再起動してください。</string>
+    <string name="gt_gm_scale_na">レンダリング倍率の有効化、ゲームの選択、Android 12 以降が必要です。FPS の上限は設定されません。</string>
+    <string name="gt_gm_explicit_only">開発者向けオプションで手動設定</string>
+    <string name="gt_eng_un_render_scale">ゲームのレンダリング倍率を適用するには、端末が%1$s</string>
+    <string name="gt_restore_game_mode_failed">ゲームの以前のモードに戻ったことを確認できませんでした。</string>
+    <string name="gt_restore_render_scale_failed">ゲームの以前のレンダリング倍率に戻ったことを確認できませんでした。</string>
+    <string name="gt_res_external_display_blocked">外部ディスプレイを検出しました。Samsung DeX で別の画面に適用され、入力位置がずれる場合があるため、既定の画面サイズと密度は変更できません。DeX の画面設定を使用してください。レンダリング倍率は引き続きゲームごとに設定できます。</string>
+    <string name="gt_cache_experiment">試験的なキャッシュ先読み</string>
+    <string name="gt_cache_warning">ゲームごとに有効にできます。準備中、選択したファイルとアクセス可能な APK/OBB データを、3 秒および指定したデータ量の範囲で読み込みます。読み込みの合間に中止とメモリ不足を確認します。ページの追い出しやロック、温度設定の変更は行わず、FPS の向上は保証されません。アクセスできないゲームの非公開ファイルは読み飛ばされます。キャッシュはすぐに解放される場合があります。</string>
+    <string name="gt_cache_test_only">先読みのみテスト（ゲーミングモードなし）</string>
+    <string name="gt_cache_enable">このゲームの準備時に先読みする</string>
+    <string name="gt_cache_pick_assets">読み込み可能なアセットを選択</string>
+    <string name="gt_cache_document_count">選択したアセットファイル: %1$d</string>
+    <string name="gt_cache_clear_assets">ファイルの選択を解除</string>
+    <string name="gt_cache_cancel">実行中の先読みを中止</string>
+    <string name="gt_automation_battery_settings">バッテリー最適化の設定</string>
+    <string name="gt_automation_unattended_ready">バッテリー最適化の対象外に設定されています。</string>
+    <string name="gt_automation_unattended_restricted">バックグラウンドでの開始には通知のタップが必要な場合があります。</string>
+    <string name="gt_library_select">%1$s を選択</string>
+    <string name="gt_automation">自動化</string>
+    <string name="gt_automation_revoke">アクセス権を取り消す</string>
+    <string name="gt_automation_copy">アクセストークンをコピー</string>
+    <string name="gt_automation_shortcut">選択中のゲームのショートカットを追加</string>
+    <string name="gt_automation_close">閉じる</string>
+    <string name="gt_automation_continue">タップして CatSmoker で続行</string>
+    <string name="gt_automation_shortcut_requested">ショートカットを要求しました。ホームアプリで追加を承認してください。</string>
+    <string name="gt_automation_shortcut_unavailable">ショートカットを要求できません。ホームアプリが対応しているか、CatSmoker が前面にあるか確認してください。</string>
+</resources>

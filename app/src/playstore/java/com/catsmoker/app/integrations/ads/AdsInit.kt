@@ -9,5 +9,5 @@ import android.app.Application
 object AdsInit {
     // Application startup cannot present a CMP. The Activity-owned privacy gate is
     // the only bootstrap; deferred startup must never initialize Mobile Ads itself.
-    fun init(@Suppress("UNUSED_PARAMETER") app: Application) = Unit
+    fun init(app: Application) = Unit
 }

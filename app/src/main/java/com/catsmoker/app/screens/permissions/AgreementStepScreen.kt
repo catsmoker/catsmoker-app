@@ -49,6 +49,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -113,7 +115,7 @@ fun AgreementStepScreen(
     agreed: Boolean,
     onAgreedChange: (Boolean) -> Unit,
     onContinue: () -> Unit,
-    analytics: Boolean = true,
+    analytics: Boolean = OnboardingState.DEFAULT_ANALYTICS_SELECTION,
     onAnalyticsChange: (Boolean) -> Unit = {},
     onBack: () -> Unit = {},
 ) {
@@ -347,9 +349,9 @@ internal fun TermsDocumentCard(
             // constant sum drifts away from what Compose reserves. Only the text inside them
             // scales, so taking away the text at the scale it was laid out at leaves the fixed
             // part, which then holds for every candidate factor.
-            var indexBlockHeightPx by remember { mutableStateOf(0) }
-            var actionsHeightPx by remember { mutableStateOf(0) }
-            var chromeScale by remember { mutableStateOf(MIN_TERMS_CARD_SCALE) }
+            var indexBlockHeightPx by remember { mutableIntStateOf(0) }
+            var actionsHeightPx by remember { mutableIntStateOf(0) }
+            var chromeScale by remember { mutableFloatStateOf(MIN_TERMS_CARD_SCALE) }
             val contentWidthPx = with(density) {
                 (maxWidth - padding * 2).roundToPx().coerceAtLeast(1)
             }

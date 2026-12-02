@@ -39,17 +39,17 @@ import kotlinx.coroutines.launch
  * granted only while Play reports it PURCHASED ([RemoveAdsPolicy]).
  *
  * Lifecycle (current Play Billing guidance, client-only app without backend):
- * connect on creation, then on every connect and on every [refresh] query both
- * the product details (for the localized price) and the owned purchases (the
- * entitlement source of truth, which also restores after reinstall). Granted
+ * query owned purchases on creation and when a banner resumes. Settings' [refresh]
+ * also requests product details for the localized price. An ownership query can
+ * restore a purchase after reinstall or clear a revoked purchase. Granted
  * purchases are acknowledged via [BillingClient.acknowledgePurchase] — Play
  * refunds unacknowledged purchases and revokes them. Pending, canceled,
  * failed and already-owned outcomes never grant anything on their own:
  * canceled is silent, pending shows a notice, already-owned re-queries.
  *
  * The last verified entitlement is cached in private prefs so a restart hides
- * ads immediately; only a successful Play query may change it afterwards, so
- * editing any preference can never unlock anything while Play is reachable.
+ * ads immediately. A completed Play purchase event can grant entitlement;
+ * only a current successful ownership query can clear it.
  * [AdManager.isEnabled] reads that same cache and ignores `ads_enabled`.
  */
 @Singleton
@@ -74,6 +74,8 @@ class RemoveAdsRepository @Inject constructor(
     private var billingClient: BillingClient? = null
     private var productDetails: ProductDetails? = null
     private var connectionInFlight = false
+    private var loadPriceOnConnect = false
+    private val ownershipQueries = RemoveAdsOwnershipQueries()
     /**
      * Last Play failure explaining why [productDetails] is null (setup non-OK,
      * product query non-OK, or OK-but-empty). Shown on the next
@@ -88,7 +90,9 @@ class RemoveAdsRepository @Inject constructor(
         com.android.billingclient.api.PurchasesUpdatedListener { result, purchases ->
             when (result.responseCode) {
                 BillingClient.BillingResponseCode.OK -> {
-                    if (purchases != null) handlePurchaseList(purchases)
+                    if (purchases != null) scope.launch {
+                        handlePurchaseList(purchases, isOwnershipSnapshot = false)
+                    }
                 }
                 BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> refresh()
                 BillingClient.BillingResponseCode.USER_CANCELED -> {
@@ -107,18 +111,26 @@ class RemoveAdsRepository @Inject constructor(
 
     /**
      * Re-checks the entitlement with Play (product price + owned purchases).
-     * Called on creation, when Settings opens/resumes, and after
+     * Called when Settings opens/resumes and after
      * already-owned outcomes, so a purchase made on another device or before
      * a reinstall is restored without paying again.
      */
     fun refresh() {
+        refreshBilling(loadPrice = true)
+    }
+
+    internal fun refreshOwnership() {
+        refreshBilling(loadPrice = false)
+    }
+
+    private fun refreshBilling(loadPrice: Boolean) {
         scope.launch {
             val client = billingClient
             if (client == null || !client.isReady) {
-                connect()
+                connect(loadPrice)
                 return@launch
             }
-            queryProductDetails(client)
+            if (loadPrice) queryProductDetails(client)
             queryPurchases(client)
         }
     }
@@ -186,37 +198,43 @@ class RemoveAdsRepository @Inject constructor(
         return client
     }
 
-    private fun connect() {
+    private fun connect(loadPrice: Boolean = false) {
         val client = ensureClient()
-        if (client.isReady || connectionInFlight) {
-            if (client.isReady) {
-                queryProductDetails(client)
-                queryPurchases(client)
-            }
+        if (client.isReady) {
+            if (loadPrice) queryProductDetails(client)
+            queryPurchases(client)
             return
         }
+        loadPriceOnConnect = loadPriceOnConnect || loadPrice
+        if (connectionInFlight) return
         connectionInFlight = true
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
-                connectionInFlight = false
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    queryProductDetails(client)
-                    queryPurchases(client)
-                } else {
-                    // Stored, not emitted: Settings opens (and therefore
-                    // refreshes) on every visit — toasting here would spam.
-                    // The next purchase tap surfaces it via launchPurchase().
-                    lastBillingError =
-                        "Billing setup ${result.responseCode}: ${result.debugMessage}"
-                    _isWorking.value = false
-                }
+                scope.launch { handleBillingSetup(result, client) }
             }
 
             override fun onBillingServiceDisconnected() {
-                connectionInFlight = false
-                // Play asks to retry; the next refresh() reconnects.
+                scope.launch {
+                    connectionInFlight = false
+                    ownershipQueries.invalidate()
+                }
+                // The next refresh reconnects.
             }
         })
+    }
+
+    private fun handleBillingSetup(result: BillingResult, client: BillingClient) {
+        connectionInFlight = false
+        val loadPrice = loadPriceOnConnect
+        loadPriceOnConnect = false
+        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+            if (loadPrice) queryProductDetails(client)
+            queryPurchases(client)
+        } else {
+            // The next purchase tap surfaces the error without toasting on every resume.
+            lastBillingError = "Billing setup ${result.responseCode}: ${result.debugMessage}"
+            _isWorking.value = false
+        }
     }
 
     private fun queryProductDetails(client: BillingClient) {
@@ -260,12 +278,15 @@ class RemoveAdsRepository @Inject constructor(
     }
 
     private fun queryPurchases(client: BillingClient) {
+        val request = ownershipQueries.begin() ?: return
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
         client.queryPurchasesAsync(params) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                handlePurchaseList(purchases)
+            scope.launch {
+                if (ownershipQueries.finish(request) && result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    handlePurchaseList(purchases, isOwnershipSnapshot = true)
+                }
             }
             // Any other outcome (offline, service down) keeps the last verified
             // cache: only a successful query may change the entitlement, and a
@@ -274,34 +295,26 @@ class RemoveAdsRepository @Inject constructor(
         }
     }
 
-    private fun handlePurchaseList(purchases: List<Purchase>) {
-        val removeAds = purchases.firstOrNull { RemoveAdsPolicy.PRODUCT_ID in it.products }
-        if (removeAds == null) {
-            // No purchase on record: never bought, refunded, or revoked after
-            // reinstall — ads stay ON.
-            setEntitled(false)
-            return
+    private fun handlePurchaseList(purchases: List<Purchase>, isOwnershipSnapshot: Boolean) {
+        val removeAds = purchases.filter { RemoveAdsPolicy.PRODUCT_ID in it.products }
+        val purchased = removeAds.firstOrNull {
+            RemoveAdsPolicy.grantsEntitlement(it.products, it.verifiedState())
         }
-        val state = when (removeAds.purchaseState) {
-            Purchase.PurchaseState.PURCHASED -> RemoveAdsPolicy.VerifiedState.PURCHASED
-            Purchase.PurchaseState.PENDING -> RemoveAdsPolicy.VerifiedState.PENDING
-            else -> RemoveAdsPolicy.VerifiedState.UNSPECIFIED
+        if (purchased == null && removeAds.any { it.purchaseState == Purchase.PurchaseState.PENDING }) {
+            emitMessage(context.getString(R.string.sys_remove_ads_pending))
         }
-        if (!RemoveAdsPolicy.grantsEntitlement(removeAds.products, state)) {
-            if (state == RemoveAdsPolicy.VerifiedState.PENDING) {
-                emitMessage(context.getString(R.string.sys_remove_ads_pending))
-            }
-            setEntitled(false)
-            return
+        val entitled = RemoveAdsPolicy.entitlementUpdate(purchased != null, isOwnershipSnapshot) ?: return
+        if (!isOwnershipSnapshot) ownershipQueries.invalidate()
+        setEntitled(entitled)
+        if (purchased != null && RemoveAdsPolicy.needsAcknowledgement(entitled, purchased.isAcknowledged)) {
+            acknowledge(purchased)
         }
-        setEntitled(true)
-        if (RemoveAdsPolicy.needsAcknowledgement(
-                entitled = true,
-                isAcknowledged = removeAds.isAcknowledged
-            )
-        ) {
-            acknowledge(removeAds)
-        }
+    }
+
+    private fun Purchase.verifiedState() = when (purchaseState) {
+        Purchase.PurchaseState.PURCHASED -> RemoveAdsPolicy.VerifiedState.PURCHASED
+        Purchase.PurchaseState.PENDING -> RemoveAdsPolicy.VerifiedState.PENDING
+        else -> RemoveAdsPolicy.VerifiedState.UNSPECIFIED
     }
 
     private fun acknowledge(purchase: Purchase) {
@@ -313,7 +326,7 @@ class RemoveAdsRepository @Inject constructor(
             .build()
         billingClient?.acknowledgePurchase(params) { result ->
             if (result.responseCode == BillingClient.BillingResponseCode.ITEM_NOT_OWNED) {
-                billingClient?.let(::queryPurchases)
+                scope.launch { billingClient?.let(::queryPurchases) }
             }
             if (BillingAcknowledgementPolicy.shouldRetry(result.responseCode)) {
                 BillingAcknowledgementWorker.enqueue(context, purchase.purchaseToken)

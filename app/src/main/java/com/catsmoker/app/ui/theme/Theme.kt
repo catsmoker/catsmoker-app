@@ -14,10 +14,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowInsetsControllerCompat
 
@@ -84,13 +84,13 @@ fun CatsmokerTheme(
     // a phone looks like fine print a metre away. Scale the font scale (not the density, so
     // dp layout is untouched) with the window width: this also reaches the hard-coded 10-11sp
     // captions inside cards, which a typography override would miss. Phones are unchanged.
-    val windowWidthDp = LocalConfiguration.current.screenWidthDp
+    val baseDensity = LocalDensity.current
+    val windowWidthDp = with(baseDensity) { LocalWindowInfo.current.containerSize.width.toDp().value }
     val textScale = when {
         windowWidthDp >= 1400 -> 1.18f
         windowWidthDp >= 840 -> 1.10f
         else -> 1f
     }
-    val baseDensity = LocalDensity.current
     val scaledDensity = remember(baseDensity, textScale) {
         Density(baseDensity.density, baseDensity.fontScale * textScale)
     }

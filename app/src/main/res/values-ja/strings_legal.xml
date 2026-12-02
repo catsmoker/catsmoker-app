@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Legal screens (Privacy Policy + Terms & Conditions). Every key here is user-visible
          and must be mirrored in all locale mirrors (see LocaleParityTest). Bodies describe
          only verified behavior; the contact address is the project's own support inbox. -->
@@ -9,7 +9,7 @@
     <string name="legal_terms_title">利用規約</string>
     <string name="legal_website_title">法的情報Webサイト</string>
     <string name="legal_terms_subtitle">アプリ利用のルール</string>
-    <string name="legal_terms_updated">最終更新: 2026-11-10</string>
+    <string name="legal_terms_updated">最終更新: 2026年11月10日</string>
 
     <string name="legal_p_intro">CatSmokerは、アカウントなし、サインインなし、プロジェクト運営サーバーなしのオープンソースAndroidアプリです。アプリが知るほぼすべての情報はデバイス上に留まります。このポリシーでは、ローカルに保存されるデータ、サードパーティSDKが送信するデータ、あなたの権利について説明します。以下で言及される「サービスプロバイダ」はCatSmokerを指します。</string>
 
@@ -28,7 +28,7 @@
     <string name="legal_p_sharing_body">アプリはログ、クラッシュ報告、ゲーム設定のバックアップを自動アップロードしません。共有とエクスポートは選択したファイルを指定先へ送ります。送信前に端末やシステムの情報を確認してください。バックアップと転送の規則はアプリの状態とファイルを除外しますが、メーカーの移行動作は異なる場合があり、以前のバックアップが残る可能性があります。分析と広告 SDK のデータは別に説明します。</string>
 
     <string name="legal_p_permissions_title">6. デバイス権限</string>
-    <string name="legal_p_permissions_body">アプリ検出、前面アプリの監視、通知消去の前に任意の選択を確認します。セッション検出と Silent Hunter は動作中の前面アプリを監視します。Silent Hunter はゲーム以外のアプリも強制停止し、メッセージを中断する場合があります。消去した通知は復元できません。ファイルはゲーム編集とバックアップ、オーバーレイは性能表示や照準に使います。音声権限は任意の出力 Visualizer 用で、録音ではありません。Bluetooth は音声出力の識別用です。root は許可ボタンから要求します。Android の権限は別で、選択は設定から撤回できます。</string>
+    <string name="legal_p_permissions_body">アプリ検出、前面アプリの監視、ゲーム中のサイレント モードを使用する前に任意の選択を確認します。セッション検出と Silent Hunter は動作中の前面アプリを監視します。Silent Hunter はゲーム以外のアプリも強制停止し、メッセージを中断する場合があります。CatSmoker は他のアプリの通知を読み取ったり消去したりしません。ファイルはゲーム編集とバックアップ、オーバーレイは性能表示や照準に使います。音声権限は任意の出力 Visualizer 用で、録音ではありません。Bluetooth は音声出力の識別用です。root は許可ボタンから要求します。Android の権限は別で、選択は設定から撤回できます。</string>
 
 
     <string name="legal_p_external_title">8. 外部リンクと寄付</string>
@@ -109,7 +109,7 @@
     <string name="legal_t_misc_body">いかなる条項も、権限ある裁判所によって無効、違法、執行不能と判断された場合、有効かつ執行可能にするために必要最小限の範囲でのみ修正され、残りの条項は完全に効力を維持します。これらの規約とプライバシーポリシーは、アプリケーションに関するあなたと開発者の間の完全な合意を構成し、以前の合意や理解に優先します。</string>
 
     <string name="legal_t_changes_title">17. これらの規約の変更</string>
-    <string name="legal_t_changes_body">開発者はこれらの規約を随時更新する場合があります。最新版は常に「最終更新」日付を更新してアプリ内この画面に同梱されます。開発者はここに新しい規約を掲載することで変更を通知します。過去版は catsmoker.lab@gmail.com へ請求すれば入手可能です。これらの規約は2026-10-25から有効です。</string>
+    <string name="legal_t_changes_body">開発者はこれらの規約を随時更新する場合があります。最新版は常に「最終更新」日付を更新してアプリ内この画面に同梱されます。開発者はここに新しい規約を掲載することで変更を通知します。過去版は catsmoker.lab@gmail.com へ請求すれば入手可能です。これらの規約は2026年10月25日から有効です。</string>
 
     <string name="legal_t_contact_title">18. 連絡先</string>
     <string name="legal_t_contact_body">質問、違法コンテンツや不正利用の報告、モデレーション決定の再検討要請は catsmoker.lab@gmail.com へ送信できます。開発者は合理的な期間内に回答します。</string>

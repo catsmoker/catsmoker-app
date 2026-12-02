@@ -4,7 +4,7 @@
     <string name="gt_tool_net_sub">让其他应用无法使用网络。</string>
     <string name="gt_net_what_1">阻止其他应用在后台使用互联网，让游戏独享整个连接。</string>
     <string name="gt_net_unmetered">你在使用普通 Wi-Fi，流量节省程序在此无效，请改用 VPN 开关。</string>
-    <string name="legal_privacy_updated">最后更新：2026-10-25</string>
+    <string name="legal_privacy_updated">最后更新：2026年10月25日</string>
     <string name="legal_p_local_body">设置与应用状态仅保存在设备存储中：主题、语言、初始选项、启动计数、广告偏好、更新检查偏好、游戏库、机型伪装配置与按应用分配、游戏模式选项（DNS 选择、刷新率、清理规则、冻结列表）、性能浮窗与准星位置、游戏配置文件备份、诊断日志与崩溃记录。以上内容均不会上传给开发者——因为根本没有可上传的后端服务器。卸载应用或清除数据即可将其删除。</string>
     <string name="legal_p_vpn_title">7. 本地 VPN 防火墙</string>
     <string name="legal_p_vpn_body">可选的应用联网防火墙使用 Android VPN 框架作为设备本地过滤器。规则在手机本机执行；不会向项目服务器发送任何流量，因为根本不存在这样的服务器。</string>

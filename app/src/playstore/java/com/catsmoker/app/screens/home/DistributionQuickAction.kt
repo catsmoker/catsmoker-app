@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.Dp
 
 @Composable
 internal fun RowScope.DistributionQuickAction(
-    @Suppress("UNUSED_PARAMETER") onNavigate: (String) -> Unit,
-    @Suppress("UNUSED_PARAMETER") contentPadding: Dp,
-    @Suppress("UNUSED_PARAMETER") iconSize: Dp
+    onNavigate: (String) -> Unit,
+    contentPadding: Dp,
+    iconSize: Dp
 ) = Unit

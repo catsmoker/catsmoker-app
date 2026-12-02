@@ -28,8 +28,11 @@ object EngineModule {
     fun provideMetricsEngine(
         @ApplicationContext context: Context,
         shellRunner: ShellRunner,
-        refreshRates: DisplayRefreshRateProvider
-    ): MetricsEngine = MetricsEngine(context, shellRunner, refreshRates)
+        refreshRates: DisplayRefreshRateProvider,
+        modeObservation: GamingModeObservation
+    ): MetricsEngine = MetricsEngine(context, shellRunner, refreshRates) {
+        modeObservation.current()?.activeGamePackage
+    }
 
     @Provides
     @Singleton

@@ -99,19 +99,20 @@ private fun CrosshairLibraryScreen(
             }
         }
 
-        when {
-            state.isLoading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally).padding(24.dp))
-            }
-            state.catalogLoadFailed -> {
-                SectionCard {
-                    Text(stringResource(R.string.gt_crosshair_catalog_error), color = MaterialTheme.colorScheme.onSurface)
-                    Button(onClick = onRetry, modifier = Modifier.padding(top = 12.dp)) {
-                        Text(stringResource(R.string.gt_crosshair_retry))
-                    }
+        val entries = state.visibleEntries
+        if (state.catalogLoadFailed) {
+            SectionCard {
+                Text(stringResource(R.string.gt_crosshair_catalog_error), color = MaterialTheme.colorScheme.onSurface)
+                Button(onClick = onRetry, modifier = Modifier.padding(top = 12.dp)) {
+                    Text(stringResource(R.string.gt_crosshair_retry))
                 }
             }
-            else -> {
+        }
+        when {
+            state.isLoading && entries.isEmpty() -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally).padding(24.dp))
+            }
+            entries.isNotEmpty() -> {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.weight(1f),
@@ -119,14 +120,15 @@ private fun CrosshairLibraryScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(state.entries, key = { it.filename }) { entry ->
+                    items(entries, key = { it.filename }) { entry ->
                         val localName = CrosshairAssets.downloadedAssetName(entry.filename)
-                        val isDownloaded = localName in state.downloadedAssets
+                        val localFile = state.downloadedFiles[localName]
+                        val isDownloaded = localFile != null
                         val isSelected = selectedAsset == localName && isDownloaded
                         SectionCard(contentPadding = 12.dp) {
                             AsyncImage(
                                 model = ImageRequest.Builder(LocalContext.current)
-                                    .data(entry.downloadUrl)
+                                    .data(localFile ?: entry.downloadUrl)
                                     .crossfade(true)
                                     .build(),
                                 contentDescription = stringResource(R.string.gt_crosshair_number, entry.number),

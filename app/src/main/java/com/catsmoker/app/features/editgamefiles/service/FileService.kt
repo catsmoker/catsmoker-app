@@ -1,5 +1,9 @@
 package com.catsmoker.app.features.editgamefiles.service
 
+import android.os.ParcelFileDescriptor
+import com.catsmoker.app.platform.io.readBoundedBytes
+import com.catsmoker.app.platform.shell.MAX_SHIZUKU_FILE_BYTES
+
 import com.catsmoker.app.IFileService
 import com.catsmoker.app.shizuku.CommandResult
 
@@ -155,6 +159,30 @@ class FileService : IFileService.Stub {
                 out.fd.sync()
             }
             true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    override fun fileTransferVersion(): Int = 1
+
+    override fun openFileForRead(path: String?): ParcelFileDescriptor? = try {
+        path?.let(::File)?.takeIf { it.isFile }?.let {
+            ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY)
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    override fun writeFileFromDescriptor(path: String?, source: ParcelFileDescriptor?, size: Int): Boolean {
+        if (source == null) return false
+        return try {
+            val data = ParcelFileDescriptor.AutoCloseInputStream(source).use {
+                if (size !in 0..MAX_SHIZUKU_FILE_BYTES) return false
+                it.readBoundedBytes(size)
+            }
+            // A broken transfer must not truncate the destination.
+            data.size == size && writeFile(path, data)
         } catch (_: Exception) {
             false
         }

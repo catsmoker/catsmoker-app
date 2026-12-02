@@ -1,6 +1,6 @@
 <resources>
     <!-- Play-only wording; the full build retains its local VPN disclosure. -->
-    <string name="legal_privacy_updated">Última actualización: 2026-11-10</string>
+    <string name="legal_privacy_updated">Última actualización: 10 de noviembre de 2026</string>
     <string name="legal_p_vpn_title">7. Controles de red en segundo plano</string>
     <string name="legal_p_vpn_body">El control opcional de datos en segundo plano usa los ajustes de Ahorro de datos de Android para restringir el tráfico en segundo plano en redes de uso medido. No crea una conexión VPN ni envía tráfico a servidores del proyecto.</string>
     <string name="legal_p_consent_body">Las funciones opcionales \u2014 overlays, acciones con root o Shizuku y compartir \u2014 solo se ejecutan cuando las activas. Puedes retirar tu consentimiento desactivando una función o desinstalando la app; esto no afecta al tratamiento realizado antes de la retirada. Desinstalar impide que la app siga recopilando datos en tu dispositivo, pero no borra los datos ya enviados a Google. Para pedir la eliminación de los datos que conserva el desarrollador, escribe a catsmoker.lab@gmail.com.</string>

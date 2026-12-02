@@ -569,9 +569,10 @@ class WuwaConfigViewModel @Inject constructor(
                 _events.emit(WuwaEvent.LaunchFolderPicker)
                 return@launch
             }
+            val strip = !_uiState.value.options.allowRestrictedCvars
             val result = when (channel) {
-                WuwaDeployChannel.SHELL -> manager.deployViaShell(files)
-                WuwaDeployChannel.SAF -> manager.deployViaSaf(files)
+                WuwaDeployChannel.SHELL -> manager.deployViaShell(files, stripRestricted = strip)
+                WuwaDeployChannel.SAF -> manager.deployViaSaf(files, stripRestricted = strip)
             }
             handleDeployResult(result, _uiState.value.preset)
         }
@@ -592,7 +593,13 @@ class WuwaConfigViewModel @Inject constructor(
             pendingSafDeploy = null
             if (parked != null) {
                 _uiState.update { it.copy(applying = true, deployFailure = null) }
-                handleDeployResult(manager.deployViaSaf(parked), _uiState.value.preset)
+                handleDeployResult(
+                    manager.deployViaSaf(
+                        parked,
+                        stripRestricted = !_uiState.value.options.allowRestrictedCvars
+                    ),
+                    _uiState.value.preset
+                )
             }
             // A parked pack deploy waited for the same grant; it runs after (never beside) a
             // parked generated deploy — only one can have been parked at a time in practice.
@@ -928,9 +935,10 @@ class WuwaConfigViewModel @Inject constructor(
             deviceFacts(),
             existing
         )
+        val strip = !state.options.allowRestrictedCvars
         val result = when {
-            manager.canDeployViaShell() -> manager.deployViaShell(configs.asMap())
-            manager.hasSafTreeUri() -> manager.deployViaSaf(configs.asMap())
+            manager.canDeployViaShell() -> manager.deployViaShell(configs.asMap(), stripRestricted = strip)
+            manager.hasSafTreeUri() -> manager.deployViaSaf(configs.asMap(), stripRestricted = strip)
             else -> null
         }
         when (result) {

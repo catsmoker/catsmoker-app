@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_workspace_profile">Profile</string>
-    <string name="gt_workspace_maintenance">Maintenance</string>
     <!--
         Section-switcher captions. One word each: the switcher draws all six side by side in a
-        single row, so a caption that needs a second line or a scroll defeats it. The long
-        headings (gt_section_graphics, gt_section_focus_network, …) remain the section titles
-        inside the content pane.
+        single row, so a caption that needs a second line or a scroll defeats it.
     -->
     <string name="gt_tab_profile">Profile</string>
     <string name="gt_tab_display">Display</string>

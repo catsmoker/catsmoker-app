@@ -1,4 +1,4 @@
-﻿<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+﻿<resources>
     <!-- Device spoofing feature strings. Names use the spoof_ prefix (owned by this file). -->
     <!-- Home -->
     <string name="spoof_home_subtitle">Device identity and root masking suite.</string>
@@ -84,6 +84,8 @@
     <string name="spoof_editor_subtitle">Forge your device identity.</string>
     <string name="spoof_editor_default_locked">The default profile name cannot be changed.</string>
     <string name="spoof_editor_presets">Quick Presets</string>
+    <string name="spoof_editor_group_expanded">Expanded</string>
+    <string name="spoof_editor_group_collapsed">Collapsed</string>
     <string name="spoof_editor_preset_hint">Select a template…</string>
     <string name="spoof_group_hardware">Hardware Identity</string>
     <string name="spoof_field_brand">Brand</string>

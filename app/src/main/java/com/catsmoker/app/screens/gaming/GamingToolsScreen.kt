@@ -492,6 +492,7 @@ fun GamingToolsScreen(
         com.catsmoker.app.screens.gaming.automation.AutomationDialog(
             selectedGame = uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg },
             canApply = hasPrivilege && !isBusy && !isActive && !isGamingSessionOpen && !gamingRecovery.isNeeded,
+            batteryExempt = uiState.batteryExempt,
             backendLabel = when {
                 uiState.isRooted -> stringResource(R.string.gt_command_backend_uid, "Root", 0)
                 uiState.isShizukuActive && uiState.authorizedShizukuUid != null ->
@@ -860,6 +861,7 @@ fun GamingToolsScreen(
                     ResolutionChangerContent(
                         native = uiState.nativeResolution,
                         activeOverride = uiState.activeOverride,
+                        resolutionStateVerified = uiState.resolutionStateVerified,
                         options = uiState.resolutionOptions,
                         selectedOptionId = uiState.selectedResolutionId,
                         width = uiState.widthInput, height = uiState.heightInput, dpi = uiState.dpiInput,
@@ -938,7 +940,20 @@ fun GamingToolsScreen(
         }
         val network: @Composable (Boolean) -> Unit = { twoColumn ->
             val dndCard: @Composable () -> Unit = {
-                FeatureToggleCard(title = stringResource(R.string.gt_tool_dnd_title), subtitle = stringResource(R.string.gt_tool_dnd_sub), icon = Icons.Default.NotificationsOff, checked = uiState.isDndEnabled, onCheckedChange = onToggleDnd)
+                val legacySession = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+                    (isGamingSessionOpen || isBusy)
+                FeatureToggleCard(
+                    title = stringResource(R.string.gt_tool_dnd_title),
+                    subtitle = stringResource(when {
+                        legacySession -> R.string.gt_focus_session_busy
+                        uiState.isDndEnabled == null -> R.string.gt_focus_status_unknown
+                        else -> R.string.gt_tool_dnd_sub
+                    }),
+                    icon = Icons.Default.NotificationsOff,
+                    checked = uiState.isDndEnabled == true,
+                    enabled = !uiState.isChangingDnd && !legacySession,
+                    onCheckedChange = onToggleDnd
+                )
             }
             val networkGroup: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
@@ -1003,7 +1018,7 @@ fun GamingToolsScreen(
                     enabled = hasPrivilege,
                     requirementNote = stringResource(R.string.gt_tool_afs_need),
                     info = InfoTopics.autoForceStop,
-                    notice = { AutoForceStopUsageNotice() },
+                    notice = { AutoForceStopUsageNotice(uiState.usageAccess) },
                     // No body of its own: the Q&A moved to the info sheet and the remaining
                     // Usage-access warning stays visible above the fold.
                     expandable = false
@@ -1084,22 +1099,31 @@ fun GamingToolsScreen(
             // Two cards side by side needs more room than the library pane does: at 792dp the
             // main pane is ~460dp, where two cards would be narrower than a phone tile.
             val twoColumn = maxWidth >= 1200.dp
-            // A labelled rail costs ~190 dp of width. Below this the workspace would give up more
-            // reading width than the vertical navigation saves, so the tab row stays.
-            val sectionRail = maxWidth >= 1180.dp
+            // On short phone windows the context and tabs take up much of the grid's height.
+            // Use a side rail when there is room for it without squeezing the library pane.
+            val compactSectionRail = !wide && maxWidth >= 600.dp && maxHeight < 360.dp
+            val sectionRail = compactSectionRail || maxWidth >= 1180.dp
             val tabs = GamingSection.entries.map {
                 SectionTab(id = it.name, label = stringResource(it.tabLabel), icon = it.icon)
             }
             val selectSection: (SectionTab) -> Unit = { picked ->
                 section = GamingSection.entries.first { it.name == picked.id }
             }
-            // One scroll owner per pane: the section body scrolls, the switcher never does.
+            val contextBar: @Composable () -> Unit = {
+                GamingContextBar(
+                    gameName = selectedGame?.appName ?: uiState.selectedGamePkg,
+                    onGlobal = onGlobalSelection,
+                    compact = !wide
+                )
+            }
+            // Keep each section's scroll position independently of the library and navigation.
             val sectionBody: @Composable (Modifier) -> Unit = { bodyModifier ->
                 sectionStates.SaveableStateProvider(section.name) {
                     Column(
                         bodyModifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                            .padding(top = 8.dp, bottom = 24.dp)
+                            .padding(top = if (compactSectionRail) 0.dp else 8.dp, bottom = 24.dp)
                     ) {
+                        if (compactSectionRail) contextBar()
                         when (section) {
                             GamingSection.PROFILE -> profile(wide, twoColumn)
                             GamingSection.GRAPHICS -> graphics()
@@ -1119,19 +1143,15 @@ fun GamingToolsScreen(
                     VerticalDivider(Modifier.fillMaxHeight())
                 }
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    GamingContextBar(
-                        gameName = selectedGame?.appName ?: uiState.selectedGamePkg,
-                        onGlobal = onGlobalSelection
-                    )
+                    if (!compactSectionRail) contextBar()
                     if (sectionRail) {
-                        // Expanded window: the sections get their own column, so no tab has to
-                        // share the row with six peers across a metre of screen.
                         Row(Modifier.weight(1f).fillMaxWidth()) {
                             SectionRail(
                                 sections = tabs,
                                 selectedId = section.name,
                                 onSelect = selectSection,
-                                modifier = Modifier.padding(top = 8.dp)
+                                modifier = Modifier.verticalScroll(rememberScrollState())
+                                    .padding(top = 8.dp)
                             )
                             VerticalDivider(Modifier.padding(horizontal = 12.dp).fillMaxHeight())
                             Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -1144,10 +1164,7 @@ fun GamingToolsScreen(
                             selectedId = section.name,
                             onSelect = selectSection
                         )
-                        // The pane starts a card's own padding below the tab row. Without this the
-                        // first card's top edge touched the row's bottom edge exactly, and the two
-                        // read as one crowded block.
-                        sectionBody(Modifier.weight(1f).padding(top = 8.dp))
+                        sectionBody(Modifier.weight(1f).padding(top = if (wide) 8.dp else 0.dp))
                     }
                 }
             }

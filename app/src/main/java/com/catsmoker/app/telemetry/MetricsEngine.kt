@@ -19,11 +19,11 @@ import com.catsmoker.app.telemetry.model.MetricReadStatus
 import com.catsmoker.app.telemetry.model.MetricsState
 import com.catsmoker.app.telemetry.parsers.CpuInfoTopParser
 import com.catsmoker.app.telemetry.parsers.CpuStatParser
-import com.catsmoker.app.telemetry.parsers.FrameStatsAggregator
 import com.catsmoker.app.telemetry.parsers.SurfaceFlingerFrameTimeParser
 import com.catsmoker.app.telemetry.parsers.ThermalHeadroom
 import com.catsmoker.app.telemetry.parsers.ThermalServiceParser
 import com.catsmoker.app.telemetry.parsers.clampFpsSample
+import com.catsmoker.app.telemetry.parsers.fallbackFps
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -34,12 +34,15 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 
 class MetricsEngine(
     private val context: Context,
     private val shellRunner: ShellRunner,
-    private val refreshRates: DisplayRefreshRateProvider? = null
+    private val refreshRates: DisplayRefreshRateProvider? = null,
+    private val activeGamePackage: () -> String? = { null }
 ) {
     private val _state = MutableStateFlow(MetricsState())
     val state: StateFlow<MetricsState> = _state.asStateFlow()
@@ -75,25 +78,20 @@ class MetricsEngine(
     /** True once `--timestats -enable` has succeeded, so dumps are worth taking. */
     private var timestatsEnabled = false
 
-    /** The last real SurfaceFlinger average, held across the empty dump that follows a clear. */
-    private var lastKnownSfFps: Int? = null
+    private var trackedGame: String? = null
+    private var lastGameCounters = emptyMap<String, SurfaceFlingerFrameTimeParser.LayerCounters>()
+    private var lastTimeStatsMs = 0L
+    private var lastTimeStatsStart: Long? = null
 
     /**
-     * The percentiles from the last fresh dump, held with [lastKnownSfFps] so the held tick
-     * describes the same window its average came from. Cleared whenever a fresh dump arrives
-     * without a histogram — a stale p95 would describe a window the average no longer covers.
+     * Whether SurfaceFlinger still owns the FPS reading. A run of lost polls hands it to the vsync
+     * fallback and a later poll in [SF_REPROBE_POLLS] takes it back — see
+     * [SurfaceFlingerChannelGate] for the ROM that made this necessary.
      */
-    private var lastKnownFrameTime: SurfaceFlingerFrameTimeParser.FrameTimeStats? = null
-
-    /** Consecutive SurfaceFlinger dumps that carried no average. */
-    private var sfFailures = 0
-
-    /**
-     * Windowed aggregation of the SurfaceFlinger samples (per-second fps + the missed count
-     * from the same dump): the average and the missed-frame share. Held repeats never enter —
-     * only fresh dumps feed it, so a held value cannot inflate the totals.
-     */
-    private val frameStats = FrameStatsAggregator()
+    private val sfGate = SurfaceFlingerChannelGate(
+        giveUpAfterLostPolls = SF_GIVE_UP_AFTER_LOST_POLLS,
+        reprobeAfterPolls = SF_REPROBE_POLLS
+    )
 
     /** Whether the vsync fallback has been launched; it is launched at most once. */
     private var choreographerStarted = false
@@ -119,15 +117,11 @@ class MetricsEngine(
         }
         isRunning = true
 
-        // 1. Slow Monitor: Privileges & Status
-        pollLoop(interval = 5.seconds) {
-            shellRunner.refreshShizukuPermission()
-            val root = shellRunner.isRootAvailable()
-            val shizuku = shellRunner.shizukuHasPermission.value
-            withContext(Dispatchers.Main) {
-                if ((_state.value.hasRoot != root) || (_state.value.hasShizuku != shizuku)) {
-                    _state.update { it.copy(hasRoot = root, hasShizuku = shizuku) }
-                }
+        scope.launch {
+            combine(shellRunner.rootAccessStatus, shellRunner.shizukuAccessState) { root, shizuku ->
+                root.isGranted to shizuku.canExecute
+            }.distinctUntilChanged().collect { (root, shizuku) ->
+                _state.update { it.copy(hasRoot = root, hasShizuku = shizuku) }
             }
         }
 
@@ -199,9 +193,9 @@ class MetricsEngine(
         choreographerStarted = false
         choreographerFpsActive = false
         timestatsEnabled = false
-        lastKnownSfFps = null
-        lastKnownFrameTime = null
-        sfFailures = 0
+        trackedGame = null
+        lastGameCounters = emptyMap()
+        sfGate.onReading()
     }
 
     private fun newScope(): CoroutineScope =
@@ -248,20 +242,22 @@ class MetricsEngine(
         }
     }
 
-    /**
-     * Picks the frame-rate channel on every tick, because privilege can arrive after start-up:
-     * Shizuku may only be granted once the user reaches the dialog, and root can be authorised at
-     * any point. SurfaceFlinger is preferred whenever it is reachable.
-     */
     private fun startFpsMonitor() = pollLoop(interval = 1.seconds, stagger = 1.seconds) {
-        if (shellRunner.hasPrivilege()) {
-            // Stop the fallback from publishing over the better reading.
-            choreographerFpsActive = false
-            pollSurfaceFlingerFps()
+        val game = activeGamePackage()
+        if (game != trackedGame) {
+            trackedGame = game
+            timestatsEnabled = false
+            lastGameCounters = emptyMap()
+            sfGate.onReading()
+            _fpsHistory.value = emptyList()
+            publishFps(null, MetricReadStatus.Loading)
+        }
+        if (game != null && shellRunner.hasPrivilege() && sfGate.shouldPoll()) {
+            pollSurfaceFlingerFps(game)
         } else {
             timestatsEnabled = false
-            lastKnownSfFps = null
-            lastKnownFrameTime = null
+            lastGameCounters = emptyMap()
+            publishFps(null, MetricReadStatus.EmptyOutput)
             if (!choreographerStarted) {
                 startChoreographerFpsMonitor()
                 choreographerStarted = true
@@ -270,65 +266,38 @@ class MetricsEngine(
         }
     }
 
-    /**
-     * Frame rate from `dumpsys SurfaceFlinger --timestats`, the same source and cadence the
-     * reference implementation uses. This measures the frames the display actually composited, so
-     * it is the game's real frame rate rather than this app's.
-     *
-     * The stats accumulate until cleared, so the average is only meaningful over a window: clearing
-     * happens in the first second of each three-second wall-clock cycle, which guarantees at least
-     * two full seconds of frames have accumulated before the next clear. Clearing on a poll counter
-     * instead would leave the very next dump empty and the reading would drop out every few
-     * seconds. A dump that comes back without an average holds the last real value for a few ticks
-     * rather than publishing a 0 the device never reported, and then reports the reading as lost.
-     */
-    private suspend fun pollSurfaceFlingerFps() {
+    /** Only publish if the selected game's layer has produced frames in this window. */
+    private suspend fun pollSurfaceFlingerFps(game: String) {
         if (!timestatsEnabled) {
-            // Start a fresh accumulation window. Do not dump yet — SurfaceFlinger needs about a
-            // second of frames before it has an average to report.
-            val started = shellRunner.execSafeResult(
-                "dumpsys", "SurfaceFlinger", "--timestats", "-clear", "-enable"
-            )
-            if (started.isSuccess) {
-                timestatsEnabled = true
-            } else {
-                publishFps(null, null, MetricReadStatus.PrivilegeDenied)
+            timestatsEnabled = shellRunner.execSafeResult("dumpsys", "SurfaceFlinger", "--timestats", "-enable").isSuccess
+            if (!timestatsEnabled) {
+                sfGate.onLost()
+                publishFps(null, MetricReadStatus.PrivilegeDenied)
+                return
             }
-            return
         }
 
         val dump = shellRunner.execSafeResult("dumpsys", "SurfaceFlinger", "--timestats", "-dump")
-        val parsed = FPS_REGEX.find(dump.stdout)?.groupValues?.get(1)?.toFloatOrNull()?.roundToInt()
-        val janky = JANKY_REGEX.find(dump.stdout)?.groupValues?.get(1)?.toIntOrNull()
-
-        if (parsed != null && parsed > 0) {
-            // The percentiles ride the same dump: one extra regex over text already in hand,
-            // not a second SurfaceFlinger command.
-            val frameTime = SurfaceFlingerFrameTimeParser.parse(dump.stdout)
-            lastKnownSfFps = parsed
-            lastKnownFrameTime = frameTime
-            sfFailures = 0
-            frameStats.push(parsed, janky)
-            publishFps(parsed, janky, MetricReadStatus.Ok, frameTime)
-        } else {
-            sfFailures++
-            val held = lastKnownSfFps
-            if (held != null && sfFailures <= FPS_STALE_TOLERANCE) {
-                // A gap right after a clear is normal; keep the last real value — and the
-                // percentiles from that same window, so the pair always describes one window.
-                publishFps(held, janky, MetricReadStatus.Ok, lastKnownFrameTime)
-            } else {
-                lastKnownSfFps = null
-                lastKnownFrameTime = null
-                publishFps(
-                    null, null,
-                    if (dump.stdout.isBlank()) MetricReadStatus.EmptyOutput else MetricReadStatus.ParseFailed
-                )
-            }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (activeGamePackage() != game) {
+            publishFps(null, MetricReadStatus.Loading)
+            return
         }
-
-        if (System.currentTimeMillis() % FPS_CLEAR_CYCLE_MS < FPS_CLEAR_WINDOW_MS) {
-            shellRunner.execSafeResult("dumpsys", "SurfaceFlinger", "--timestats", "-clear", "-enable")
+        val counters = if (dump.isSuccess) SurfaceFlingerFrameTimeParser.parseCounters(dump.stdout, game) else emptyMap()
+        val start = SurfaceFlingerFrameTimeParser.collectionStart(dump.stdout)
+        val layer = if (start == lastTimeStatsStart) {
+            SurfaceFlingerFrameTimeParser.interval(lastGameCounters, counters, now - lastTimeStatsMs)
+        } else null
+        lastGameCounters = counters
+        lastTimeStatsMs = now
+        lastTimeStatsStart = start
+        if (layer != null) {
+            sfGate.onReading()
+            choreographerFpsActive = false
+            publishFps(layer, MetricReadStatus.Ok)
+        } else {
+            sfGate.onLost()
+            publishFps(null, if (dump.isSuccess) MetricReadStatus.EmptyOutput else MetricReadStatus.ParseFailed)
         }
     }
 
@@ -343,16 +312,17 @@ class MetricsEngine(
     private fun startChoreographerFpsMonitor() {
         scope.launch(Dispatchers.Main) {
             var frameCount = 0
-            var lastTime = System.currentTimeMillis()
+            var windowStartNanos: Long? = null
             val choreographer = android.view.Choreographer.getInstance()
 
             val callback = object : android.view.Choreographer.FrameCallback {
                 override fun doFrame(frameTimeNanos: Long) {
                     if (!isRunning) return
 
-                    frameCount++
-                    val currentTime = System.currentTimeMillis()
-                    if (currentTime - lastTime >= 1000) {
+                    val windowStart = windowStartNanos ?: frameTimeNanos.also { windowStartNanos = it }
+                    if (frameTimeNanos > windowStart) frameCount++
+                    val sample = fallbackFps(frameCount, frameTimeNanos - windowStart)
+                    if (sample != null) {
                         // Count regardless, but only publish while this is the chosen channel:
                         // SurfaceFlinger's reading is the better one whenever it is available.
                         if (choreographerFpsActive) {
@@ -360,7 +330,7 @@ class MetricsEngine(
                             // display, so the count is coerced into the panel's measured range.
                             // Unknown panel facts mean no clamp, never an invented ceiling.
                             val ceiling = refreshRates?.getMaxHardwareRefreshRate()
-                            val fps = clampFpsSample(frameCount, ceiling)
+                            val fps = clampFpsSample(sample, ceiling)
                             _state.update {
                                 it.copy(
                                     fps = fps,
@@ -381,7 +351,7 @@ class MetricsEngine(
                             _fpsHistory.push(fps)
                         }
                         frameCount = 0
-                        lastTime = currentTime
+                        windowStartNanos = frameTimeNanos
                     }
 
                     choreographer.postFrameCallback(this)
@@ -393,25 +363,28 @@ class MetricsEngine(
 
     // This publisher only ever reports the SurfaceFlinger channel (the Choreographer
     // path writes fpsSource directly), so the source is fixed, not a parameter.
-    private suspend fun publishFps(
-        fps: Int?,
-        jankyFrames: Int?,
-        status: MetricReadStatus,
-        frameTime: SurfaceFlingerFrameTimeParser.FrameTimeStats? = null
-    ) = withContext(Dispatchers.Main) {
-        _state.update {
-            it.copy(
-                fps = fps,
-                jankyFrames = jankyFrames,
-                jankPercent = frameStats.snapshot().jankPercent,
-                frameTimeP95Ms = frameTime?.p95Ms,
-                frameTimeP99Ms = frameTime?.p99Ms,
-                fpsSource = FpsSource.SurfaceFlinger,
-                fpsReadStatus = status
-            )
+    private suspend fun publishFps(layer: SurfaceFlingerFrameTimeParser.GameLayer?, status: MetricReadStatus) =
+        withContext(Dispatchers.Main) {
+            // A failed probe cannot take ownership away from the running vsync fallback.
+            if (layer == null && choreographerFpsActive && _state.value.fpsSource == FpsSource.Choreographer) {
+                return@withContext
+            }
+            val fps = layer?.fps?.roundToInt()
+            val jank = layer?.jankyFrames
+            val total = layer?.timelineFrames
+            _state.update {
+                it.copy(
+                    fps = fps,
+                    jankyFrames = jank,
+                    jankPercent = if (jank != null && total != null) jank * 100f / total else null,
+                    frameTimeP95Ms = layer?.frameTime?.p95Ms,
+                    frameTimeP99Ms = layer?.frameTime?.p99Ms,
+                    fpsSource = FpsSource.SurfaceFlinger,
+                    fpsReadStatus = status
+                )
+            }
+            fps?.let { _fpsHistory.push(it) }
         }
-        fps?.let { _fpsHistory.push(it) }
-    }
 
     /**
      * Appends [value] to a bounded history, dropping the oldest entry once [HISTORY_CAP] is hit.
@@ -431,7 +404,7 @@ class MetricsEngine(
         setup = {
             previousRx = TrafficStats.getTotalRxBytes()
             previousTx = TrafficStats.getTotalTxBytes()
-            lastNetworkTime = System.currentTimeMillis()
+            lastNetworkTime = android.os.SystemClock.elapsedRealtime()
         }
     ) {
         val ram = readRam()
@@ -511,6 +484,12 @@ class MetricsEngine(
 
     private fun startHighCadencePoll() = pollLoop(interval = 4.seconds, stagger = 500.milliseconds) {
         val cpu = pollCpuPercentage()
+        // Resolved off the main thread so the state update below is a pure decision.
+        val unreadableStatus = if (procStatUsable) {
+            null
+        } else {
+            cpuStatusWhenProcStatUnreadable(shellRunner.hasPrivilege(), cpu.status)
+        }
 
         withContext(Dispatchers.Main) {
             _state.update {
@@ -518,12 +497,16 @@ class MetricsEngine(
                     // A real delta between two /proc/stat samples: the authority for total CPU.
                     cpu.percent != null ->
                         it.copy(cpuPercentage = cpu.percent, cpuReadStatus = MetricReadStatus.Ok)
-                    // /proc/stat is not readable here, so `top` in the heavy poll owns this field
-                    // and publishes its own status. Overwriting it would erase a real reading.
-                    !procStatUsable -> it
-                    // /proc/stat works, but this sample produced no usable delta — the first one
-                    // has nothing to compare against. Say so rather than keep showing a stale number.
-                    else -> it.copy(cpuPercentage = null, cpuReadStatus = cpu.status)
+                    // Privileged: `top` in the heavy poll owns this field and publishes its own
+                    // status. Overwriting it would erase a real reading.
+                    unreadableStatus == null && !procStatUsable -> it
+                    // Nothing else will ever answer: publish the reason this sample has no reading
+                    // (the first sample of a readable /proc/stat has no delta yet, and a hidden
+                    // /proc/stat without privilege is PrivilegeDenied).
+                    else -> it.copy(
+                        cpuPercentage = null,
+                        cpuReadStatus = unreadableStatus ?: cpu.status
+                    )
                 }
             }
             cpu.percent?.let { _cpuHistory.push(it) }
@@ -923,7 +906,7 @@ class MetricsEngine(
     private fun getNetworkSpeeds(): Pair<Float, Float> {
         val currentRx = TrafficStats.getTotalRxBytes()
         val currentTx = TrafficStats.getTotalTxBytes()
-        val currentTime = System.currentTimeMillis()
+        val currentTime = android.os.SystemClock.elapsedRealtime()
 
         val timeDiffSec = (currentTime - lastNetworkTime) / 1000f
         if (timeDiffSec <= 0) return 0f to 0f
@@ -976,17 +959,29 @@ class MetricsEngine(
         const val MIN_PLAUSIBLE_WATTS = 0.02
         const val MAX_PLAUSIBLE_WATTS = 150.0
 
-        val FPS_REGEX = Regex("averageFPS\\s*=\\s*([0-9.]+)")
-        val JANKY_REGEX = Regex("missedFrames\\s*=\\s*([0-9]+)")
+
+        /** Ordinary gaps after a clear do not immediately switch the channel. */
+        const val SF_GIVE_UP_AFTER_LOST_POLLS = 10
 
         /**
-         * Clear the timestats window in the first [FPS_CLEAR_WINDOW_MS] of every
-         * [FPS_CLEAR_CYCLE_MS], so at least two seconds of frames accumulate before the next clear.
+         * Resume probing promptly if a game that temporarily stopped presenting comes back.
          */
-        const val FPS_CLEAR_CYCLE_MS = 3000L
-        const val FPS_CLEAR_WINDOW_MS = 1000L
-
-        /** Consecutive empty dumps tolerated before the reading is reported as lost, not stale. */
-        const val FPS_STALE_TOLERANCE = 3
+        const val SF_REPROBE_POLLS = 5
     }
 }
+
+/**
+ * What the 4 s loop may publish for total CPU when `/proc/stat` produced no delta.
+ *
+ * With privilege, the 10 s `top` snapshot owns the field (see `pollHeavyMetrics`) and publishing
+ * here would erase a reading that came from the other channel. Without privilege
+ * that loop never runs at all — `start()` gates it — so waiting for it left the dashboard on the
+ * "loading" glyph for the whole session on a phone with neither root nor Shizuku (POCO X3 NFC,
+ * Android 15, 2026-11-27). Returning [status] turns that into the actionable `root?`.
+ *
+ * `null` therefore means "another channel owns this field", not "nothing to say".
+ */
+internal fun cpuStatusWhenProcStatUnreadable(
+    hasPrivilege: Boolean,
+    status: MetricReadStatus
+): MetricReadStatus? = if (hasPrivilege) null else status

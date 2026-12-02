@@ -4,6 +4,8 @@ import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 
 /**
  * One finished dexopt sweep, as the device actually reported it.
@@ -40,9 +42,15 @@ data class BoosterRun(
  * no apps) has nothing to look back on, and a history full of "could not run" would bury the
  * runs that did.
  */
-class BoosterHistoryStore(context: Context) {
+class BoosterHistoryStore internal constructor(
+    private val file: File,
+    private val publish: (File, File) -> Unit = { staged, target ->
+        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+    }
+) {
 
-    private val file = File(context.filesDir, "booster_history.json")
+    constructor(context: Context) : this(File(context.filesDir, "booster_history.json"))
+
     private val gson = Gson()
 
     /** The saved runs, oldest first — the caller decides which end is "newest" for the UI. */
@@ -50,7 +58,7 @@ class BoosterHistoryStore(context: Context) {
         val type = object : TypeToken<List<BoosterRun>>() {}.type
         return runCatching {
             if (!file.exists()) return emptyList()
-            gson.fromJson<List<BoosterRun>>(file.readText(), type) ?: emptyList()
+            gson.fromJson<List<BoosterRun>>(file.readText(), type).orEmpty().takeLast(MAX_RUNS)
         }.getOrDefault(emptyList())
     }
 
@@ -60,14 +68,24 @@ class BoosterHistoryStore(context: Context) {
      * A failed write is swallowed on purpose: history must never be able to fail the sweep it
      * is describing. The in-memory copy is the caller's to update.
      */
+    @Synchronized
     fun record(run: BoosterRun) {
         runCatching {
             val updated = (load() + run).takeLast(MAX_RUNS)
-            file.writeText(gson.toJson(updated))
+            val staged = File.createTempFile("booster-history-", ".tmp", file.absoluteFile.parentFile)
+            try {
+                staged.outputStream().use {
+                    it.write(gson.toJson(updated).toByteArray(Charsets.UTF_8))
+                    it.fd.sync()
+                }
+                publish(staged, file)
+            } finally {
+                staged.delete()
+            }
         }
     }
 
-    private companion object {
-        private const val MAX_RUNS = 20
+    internal companion object {
+        const val MAX_RUNS = 20
     }
 }

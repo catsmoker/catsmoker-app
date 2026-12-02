@@ -121,6 +121,23 @@ data class GamingModeReport(
      */
     val gpuPerformanceMode: Boolean? = null,
     /**
+     * Whether the device's own property dump names it as Qualcomm (`ro.vendor.qti.*`), the same
+     * probe [gpuPerformanceMode] and [qtiGameFps] use.
+     *
+     * Only the reason line for a missing vendor GPU control needs it: the row said "only on
+     * Qualcomm devices" whenever the two vendor properties were absent, which is wrong copy on a
+     * Qualcomm ROM that simply does not ship them (POCO X3 NFC, SM7150, HyperOS/Android 15,
+     * measured 2026-11-27: no `vendor.gpu.mode`, no `vendor.gfx.low_quality`, but `ro.vendor.qti.*`
+     * present). null when the probe did not run, which keeps the generic reason.
+     */
+    val qualcommVendor: Boolean? = null,
+    /**
+     * Whether the same dump names the device MediaTek, for the twin reason line on
+     * [mediaTekGameMode]. A MediaTek ROM without `/sys/module/ged/parameters` is not "a device that
+     * is not MediaTek", and the row said so.
+     */
+    val mediaTekVendor: Boolean? = null,
+    /**
      * Whether Qualcomm's `debug.vendor.qti.game.fps` hint was confirmed at the panel's measured
      * peak by reading the property back.
      *
@@ -263,16 +280,6 @@ data class GamingModeReport(
      * looks identical to a full-resolution one.
      */
     val gameInterventionDownscale: Float? = null,
-    /**
-     * Whether the second-layer notification suppression is armed.
-     *
-     * null means the user has not granted notification access, so
-     * [GamingNotificationListener] is never bound — "not applicable", not "failed". true means
-     * the listener is connected and cancelling; each individual cancellation is best-effort,
-     * so the field reports the layer being armed rather than promising every notification was
-     * swallowed.
-     */
-    val notificationSuppression: Boolean? = null,
     /**
      * Refused optimizations, as resource IDs resolved by the card at composition — never
      * pre-resolved strings (see [GamingModeNotice] for why resolving here would freeze the

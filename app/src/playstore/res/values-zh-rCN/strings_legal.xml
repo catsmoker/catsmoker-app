@@ -1,6 +1,6 @@
 <resources>
     <!-- Play-only wording; the full build retains its local VPN disclosure. -->
-    <string name="legal_privacy_updated">最后更新：2026-11-10</string>
+    <string name="legal_privacy_updated">最后更新：2026年11月10日</string>
     <string name="legal_p_vpn_title">7. 后台网络控制</string>
     <string name="legal_p_vpn_body">可选的后台流量控制使用 Android 的流量节省设置，限制按流量计费网络上的后台通信。它不会创建 VPN 连接，也不会向项目服务器发送流量。</string>
     <string name="legal_p_consent_body">可选功能——浮窗、root 或 Shizuku 操作以及分享——仅在你开启时运行。你可以通过关闭功能或卸载应用来撤回同意；这不影响撤回前已进行的处理。卸载会停止应用在你的设备上收集数据，但不会删除已发送给 Google 的数据。如需请求删除开发者持有的数据，请发送邮件至 catsmoker.lab@gmail.com。</string>

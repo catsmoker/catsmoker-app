@@ -1,28 +1,24 @@
 package com.catsmoker.app.screens.spoofing.components
-
-
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 
 /**
  * One-shot inbox for profiles received via Android SHARE/VIEW intents.
  *
- * MainActivity copies the incoming content to [pendingText] (never a Uri — the
+ * MainActivity parses the incoming content into [pending] (never a Uri — the
  * granting process may die before the user opens the Profiles screen); the Profiles
  * list takes it once and clears it. Plain in-memory state on purpose: a reboot
  * discards a pending import rather than importing it twice.
  */
 object SpoofProfileImportInbox {
-    @Volatile
-    var pendingText: String? = null
-        private set
+    private val result = MutableStateFlow<SpoofProfileSharing.ImportResult?>(null)
+    val pending = result.asStateFlow()
 
-    fun offer(text: String) {
-        if (text.isNotBlank()) pendingText = text
+    fun offer(importResult: SpoofProfileSharing.ImportResult) {
+        result.value = importResult
     }
 
     /** Returns and clears the pending import, or null when there is none. */
-    fun take(): String? {
-        val text = pendingText
-        pendingText = null
-        return text
-    }
+    fun take(): SpoofProfileSharing.ImportResult? = result.getAndUpdate { null }
 }

@@ -1,11 +1,10 @@
 <resources>
     <string name="dash_spoof_title">デバイス スプーフィング</string>
     <string name="dash_spoof_subtitle">アイデンティティとプロパティ上書き</string>
-    <string name="about_license_ads_components" translatable="false">Start.io</string>
     <string name="gt_tool_net_sub">他アプリをインターネットから遮断。</string>
     <string name="gt_net_what_1">他アプリのバックグラウンド通信を止め、ゲームが接続を独占できるようにします。</string>
     <string name="gt_net_unmetered">通常のWi-Fiなのでデータセーバーは何もしません。VPNスイッチを使ってください。</string>
-    <string name="legal_privacy_updated">最終更新: 2026-10-25</string>
+    <string name="legal_privacy_updated">最終更新: 2026年10月25日</string>
     <string name="legal_p_local_body">設定とアプリ状態はデバイス上のストレージのみに保存されます: テーマ、言語、オンボーディング選択、起動カウンター、広告プリファレンス、アップデート確認プリファレンス、ゲームライブラリエントリ、スプーフィングプロファイルとアプリごとの割り当て、ゲーミングモードオプション(DNS選択、リフレッシュレート、クリーナーパターン、サスペンドリスト)、オーバーレイとクロスヘア位置、ゲーム設定バックアップ、診断ログとクラッシュレコード。このリストのいずれも開発者にアップロードされません — アップロードするバックエンドが存在しないためです。アプリをアンインストールするか、データをクリアすると削除されます。</string>
     <string name="legal_p_vpn_title">7. ローカルVPNファイアウォール</string>
     <string name="legal_p_vpn_body">オプションのアプリネットワークファイアウォールは、AndroidのVPNフレームワークをローカルなオンデバイスフィルタとして使用します。トラフィックルールは端末上で適用され、プロジェクトサーバーへは一切送信されません — サーバーが存在しないためです。</string>

@@ -127,9 +127,7 @@ class AdditionalConfigStorage @Inject constructor(
             val staged = File.createTempFile("game-config-", ".tmp", context.cacheDir)
             try {
                 staged.writeBytes(bytes)
-                check(rootCommand("test", "-f", source.path).isSuccess) { "Target disappeared; refusing to create a new config." }
-                // Overwrite the existing inode: don't replace its owner/mode with app-cache metadata.
-                rootCommand("cp", staged.absolutePath, source.path).isSuccess
+                rootCommand("sh", "-c", REPLACE_ROOT_CONFIG, "catsmoker-config", staged.absolutePath, source.path).isSuccess
             } finally {
                 staged.delete()
             }
@@ -152,5 +150,51 @@ class AdditionalConfigStorage @Inject constructor(
     private suspend fun rootCommand(vararg args: String): ShellRunner.ExecResult {
         check(shellRunner.isRootAvailable()) { "Root access was lost; reload before retrying." }
         return shellRunner.execSafeResult("sh", "-c", "[ \"\$(id -u)\" = 0 ] || exit 1; exec \"\$@\"", "catsmoker", *args)
+    }
+
+    private companion object {
+        // Stage in the target directory so mv can publish with one rename. Refuse writes if
+        // this filesystem or root identity cannot reproduce the original file's metadata.
+        val REPLACE_ROOT_CONFIG = """
+            set -e
+            input="${'$'}1"
+            target="${'$'}2"
+            [ -f "${'$'}target" ] && [ ! -L "${'$'}target" ] || exit 1
+            metadata() { stat -c '%u:%g:%a' -- "${'$'}1"; }
+            identity() { stat -c '%d:%i:%s:%y:%z' -- "${'$'}1"; }
+            label() {
+                local listing context rest
+                listing=${'$'}(ls -Zd -- "${'$'}1") || return 1
+                read -r context rest <<EOF
+            ${'$'}listing
+            EOF
+                case "${'$'}context" in *:*:*:*) printf '%s\n' "${'$'}context";; *) return 1;; esac
+            }
+            before=${'$'}(identity "${'$'}target")
+            [ "${'$'}(stat -c '%h' -- "${'$'}target")" = 1 ] || exit 1
+            attributes=${'$'}(metadata "${'$'}target")
+            context=${'$'}(label "${'$'}target")
+            stage_dir=${'$'}(mktemp -d "${'$'}{target%/*}/.catsmoker-config.XXXXXXXX")
+            trap 'rmdir -- "${'$'}stage_dir"' EXIT
+            trap 'exit 1' HUP INT TERM
+            cd -- "${'$'}stage_dir"
+            [ "${'$'}(stat -c '%u:%a' .)" = 0:700 ] || exit 1
+            [ "${'$'}(stat -c '%d' .)" = "${'$'}(stat -c '%d' -- "${'$'}target")" ] || exit 1
+            stage=./payload
+            trap 'rm -f -- "${'$'}stage"; rmdir -- "${'$'}stage_dir"' EXIT
+            cat -- "${'$'}input" > "${'$'}stage"
+            cmp -s -- "${'$'}input" "${'$'}stage"
+            chown "${'$'}{attributes%:*}" -- "${'$'}stage"
+            chmod "${'$'}{attributes##*:}" -- "${'$'}stage"
+            if [ "${'$'}(label "${'$'}stage")" != "${'$'}context" ]; then
+                chcon "${'$'}context" -- "${'$'}stage"
+            fi
+            [ "${'$'}(metadata "${'$'}stage")" = "${'$'}attributes" ]
+            [ "${'$'}(label "${'$'}stage")" = "${'$'}context" ]
+            sync
+            [ ! -L "${'$'}target" ] && [ "${'$'}(identity "${'$'}target")" = "${'$'}before" ] || exit 1
+            mv -fT -- "${'$'}stage" "${'$'}target"
+            sync
+        """.trimIndent()
     }
 }

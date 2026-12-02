@@ -2,7 +2,6 @@ package com.catsmoker.app.screens.gaming.crosshair
 
 import com.catsmoker.app.R
 
-import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -94,7 +93,7 @@ class CrosshairOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        windowManager = getSystemService(WindowManager::class.java)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         createNotificationChannel()
     }
@@ -145,11 +144,18 @@ class CrosshairOverlayService : Service() {
         return START_NOT_STICKY
     }
 
-    @SuppressLint("InflateParams")
     private fun showOverlay(assetName: String) {
+        val manager = windowManager ?: run {
+            stopSelf()
+            return
+        }
         overlayView?.let { existing ->
-            runCatching { windowManager?.removeView(existing) }
+            if (runCatching { manager.removeViewImmediate(existing) }.isFailure) {
+                stopSelf()
+                return
+            }
             overlayView = null
+            overlayParams = null
         }
 
         // No parent exists: the view is attached to the WindowManager, not a ViewGroup.
@@ -191,20 +197,18 @@ class CrosshairOverlayService : Service() {
         view.findViewById<View>(R.id.move_halo)?.visibility =
             if (isMoveMode) View.VISIBLE else View.INVISIBLE
 
-        overlayView = view
-        overlayParams = params
         attachDragHandler(view)
 
         // `isRunning` and the broadcast are set from here rather than from onStartCommand so they
         // follow the window actually existing. addView can be refused — a revoked overlay permission
         // is the usual reason — and the UI switch must not claim a crosshair the user cannot see.
-        val added = runCatching { windowManager?.addView(view, params) }.isSuccess
-        isRunning = added
-        if (added) {
+        if (runCatching { manager.addView(view, params) }.isSuccess) {
+            overlayView = view
+            overlayParams = params
+            isRunning = true
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STARTED).setPackage(packageName))
         } else {
-            overlayView = null
-            overlayParams = null
+            isRunning = false
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
         }
@@ -223,16 +227,26 @@ class CrosshairOverlayService : Service() {
 
     private fun setMoveMode(enabled: Boolean) {
         if (isMoveMode == enabled) return
-        isMoveMode = enabled
-
+        val manager = windowManager
         val view = overlayView
         val params = overlayParams
-        if (view != null && params != null) {
-            params.flags = flagsFor(moveMode = enabled)
-            runCatching { windowManager?.updateViewLayout(view, params) }
-            view.findViewById<View>(R.id.move_halo)?.visibility =
-                if (enabled) View.VISIBLE else View.INVISIBLE
+        if (manager == null || view == null || params == null) {
+            stopSelf()
+            return
         }
+        val updated = WindowManager.LayoutParams().apply {
+            copyFrom(params)
+            flags = flagsFor(moveMode = enabled)
+        }
+        if (runCatching { manager.updateViewLayout(view, updated) }.isFailure) {
+            // A failed exit may leave a touchable overlay over the game.
+            stopSelf()
+            return
+        }
+        overlayParams = updated
+        isMoveMode = enabled
+        view.findViewById<View>(R.id.move_halo)?.visibility =
+            if (enabled) View.VISIBLE else View.INVISIBLE
 
         if (enabled) showBanner() else hideBanner()
 
@@ -383,9 +397,9 @@ class CrosshairOverlayService : Service() {
         runCatching { windowManager?.updateViewLayout(view, params) }
     }
 
-    @SuppressLint("InflateParams")
     private fun showBanner() {
         if (bannerView != null) return
+        val manager = windowManager ?: return
 
         // No parent exists: the view is attached to the WindowManager, not a ViewGroup.
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_crosshair_banner, null)
@@ -408,7 +422,7 @@ class CrosshairOverlayService : Service() {
             y = (BANNER_TOP_MARGIN_DP * resources.displayMetrics.density).roundToInt()
         }
 
-        runCatching { windowManager?.addView(view, params) }
+        runCatching { manager.addView(view, params) }
             .onSuccess { bannerView = view }
     }
 

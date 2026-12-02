@@ -80,6 +80,8 @@
     <string name="spoof_editor_subtitle">打造你的设备身份。</string>
     <string name="spoof_editor_default_locked">默认配置的名称无法更改。</string>
     <string name="spoof_editor_presets">快捷预设</string>
+    <string name="spoof_editor_group_expanded">已展开</string>
+    <string name="spoof_editor_group_collapsed">已折叠</string>
     <string name="spoof_editor_preset_hint">选择模板…</string>
     <string name="spoof_group_hardware">硬件身份</string>
     <string name="spoof_field_brand">品牌</string>
@@ -233,4 +235,10 @@
     <string name="spoof_toast_imported">Profile \'%1$s\' imported</string>
     <string name="spoof_error_export_failed">Could not export \'%1$s\'</string>
     <string name="spoof_error_no_share_target">No app available to share with</string>
+    <string name="spoof_error_privilege_required">未发布设备伪装配置：需要 Root 权限或 Shizuku 才能访问目标应用。</string>
+    <string name="spoof_error_vulkan_not_live">已设置 Vulkan 伪装配置项，但当前设备未使用 Vulkan 图形 API。这些配置项将被跳过。</string>
+    <string name="spoof_lsposed_inactive_title">Xposed 模块未启用</string>
+    <string name="spoof_lsposed_inactive_body">请在 Xposed/LSPosed 管理器中启用 CatSmoker 模块并重启此应用，否则设备伪装不会生效。你可以现在继续分配配置，也可以先打开管理器。</string>
+    <string name="spoof_action_open_manager">打开管理器</string>
+    <string name="spoof_action_dismiss">关闭</string>
 </resources>

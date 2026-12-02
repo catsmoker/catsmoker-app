@@ -10,7 +10,6 @@
     <string name="gt_context_select_tuning">Select a game to edit its saved render scale and pointer preference.</string>
     <string name="gt_context_resolution_game">Size and density affect the device, not just this game; Apply is always explicit. Render, pointer and size drafts save for the selected game.</string>
     <string name="gt_context_developer">Developer switches affect the device. Only the ANGLE driver choice below is per game; changing it applies immediately to that package.</string>
-    <string name="gt_automation_intro">Allow other apps to trigger supported CatSmoker actions.</string>
     <string name="gt_automation_on">Automation enabled</string>
     <string name="gt_automation_off">Automation disabled</string>
     <string name="gt_automation_activation_hint">Only trusted apps with your key can send requests.</string>
@@ -30,12 +29,7 @@
     <string name="gt_automation_background_simple">Prepare and Restore can run without a tap when Android permits background service starts. Otherwise, tap the continuation notification. Launching a game requires foreground interaction.</string>
     <string name="gt_automation_settings_unavailable">This device could not open battery settings. Open them from Android Settings.</string>
     <string name="gt_automation_last_result">Last action result</string>
-    <string name="gt_automation_advanced">Advanced setup and command reference</string>
     <string name="gt_advanced_hide">Hide advanced details</string>
-    <string name="gt_automation_contract_help">Send an explicit broadcast to the component below. Leave category, data and MIME type empty. Only token, operation and game String extras are accepted. Replace TOKEN with your private key. Use the installed game package, not its display name. RESTORE and QUERY_STATUS must omit game.</string>
-    <string name="gt_automation_result_help">Operations: SELECT_GAME, APPLY_SAVED, ENABLE_MODE, LAUNCH_GAME and APPLY_AND_LAUNCH require game. RESTORE, DISABLE_MODE, QUERY_SELECTION and QUERY_STATUS must omit it. Prepare applies supported saved Gaming Mode inputs, not physical resolution or game-file deployment. Query the newer matching result: accepted is not applied. Resolve missing permissions or restore an existing session before retrying. Broadcast launch requests still need a foreground tap.</string>
-    <string name="gt_cache_entry_on">Experimental · enabled for this game</string>
-    <string name="gt_cache_entry_off">Experimental · off for this game</string>
     <string name="gt_cache_experimental_badge">Experimental · optional</string>
     <string name="gt_cache_intro">Preload selected game files into temporary memory. This may reduce loading delays, but performance improvements are not guaranteed.</string>
     <string name="gt_cache_permissions">No root or Shizuku permission is needed for readable files. Choosing extra files grants read access through Android. Private or blocked game files are skipped.</string>

@@ -129,7 +129,7 @@ class RefreshRateController @Inject constructor(
                 stashed != null -> deleteMin()
                 else -> writeFloat(KEY_MIN_REFRESH_RATE, NO_CONFIG)
             }
-            prefs.edit { remove(PREF_PREVIOUS_MIN_HZ) }
+            if (ok) prefs.edit { remove(PREF_PREVIOUS_MIN_HZ) }
             return ok
         }
     }
@@ -169,8 +169,11 @@ class RefreshRateController @Inject constructor(
     fun readPeakHz(): Float? = readRaw(KEY_PEAK_REFRESH_RATE)?.trim()?.toFloatOrNull()
 
     private suspend fun deleteRow(key: String): Boolean = withContext(Dispatchers.IO) {
-        shellRunner.execSafeResult("settings", "delete", "system", key)
-        readRaw(key) == null
+        val deleted = shellRunner.execSafeResult("settings", "delete", "system", key)
+        if (!deleted.isSuccess) return@withContext false
+        val readBack = shellRunner.execSafeResult("settings", "get", "system", key)
+        // AOSP prints the nullable result with println, so an unset row is the text "null".
+        readBack.isSuccess && readBack.stdout.trim() == "null"
     }
 
     /**
@@ -302,11 +305,7 @@ class RefreshRateController @Inject constructor(
         readRaw(key)?.trim()?.toFloatOrNull()?.let { abs(it - value) < HZ_TOLERANCE } == true
     }
 
-    private suspend fun deleteMin(): Boolean = withContext(Dispatchers.IO) {
-        shellRunner.execSafeResult("settings", "delete", "system", KEY_MIN_REFRESH_RATE)
-        // Deleted reads back as unset (null) — the platform's own "no minimum".
-        readRaw(KEY_MIN_REFRESH_RATE) == null
-    }
+    private suspend fun deleteMin(): Boolean = deleteRow(KEY_MIN_REFRESH_RATE)
 
     private fun readRaw(key: String): String? {
         try {
@@ -333,6 +332,7 @@ class RefreshRateController @Inject constructor(
             "game_developer_options", Context.MODE_PRIVATE
         ).getString("previous_min_refresh_rate", null)
         if (legacy != null) {
+            prefs.edit { putString(PREF_PREVIOUS_MIN_HZ, legacy) }
             context.getSharedPreferences("game_developer_options", Context.MODE_PRIVATE)
                 .edit { remove("previous_min_refresh_rate") }
         }

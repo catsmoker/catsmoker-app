@@ -80,6 +80,8 @@
     <string name="spoof_editor_subtitle">Crea tu identidad de dispositivo.</string>
     <string name="spoof_editor_default_locked">El nombre del perfil predeterminado no se puede cambiar.</string>
     <string name="spoof_editor_presets">Preajustes rápidos</string>
+    <string name="spoof_editor_group_expanded">Expandido</string>
+    <string name="spoof_editor_group_collapsed">Contraído</string>
     <string name="spoof_editor_preset_hint">Selecciona una plantilla…</string>
     <string name="spoof_group_hardware">Identidad de hardware</string>
     <string name="spoof_field_brand">Marca</string>
@@ -233,4 +235,10 @@
     <string name="spoof_toast_imported">Profile \'%1$s\' imported</string>
     <string name="spoof_error_export_failed">Could not export \'%1$s\'</string>
     <string name="spoof_error_no_share_target">No app available to share with</string>
+    <string name="spoof_error_privilege_required">No se ha publicado la configuración de suplantación: se necesita acceso root o Shizuku para llegar a las aplicaciones de destino.</string>
+    <string name="spoof_error_vulkan_not_live">Hay claves de suplantación de Vulkan configuradas, pero Vulkan no es la API gráfica activa en este dispositivo. Se omitirán esas claves.</string>
+    <string name="spoof_lsposed_inactive_title">El módulo Xposed no está activo</string>
+    <string name="spoof_lsposed_inactive_body">La suplantación no surtirá efecto en esta aplicación hasta que actives el módulo CatSmoker en el gestor de Xposed/LSPosed y reinicies la aplicación. Puedes asignarlo ahora de todos modos o abrir primero el gestor.</string>
+    <string name="spoof_action_open_manager">Abrir gestor</string>
+    <string name="spoof_action_dismiss">Cerrar</string>
 </resources>

@@ -2,10 +2,11 @@ package com.catsmoker.app.screens.gaming.crosshair
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.catsmoker.app.screens.gaming.crosshair.CrosshairAssets
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,30 +22,34 @@ class CrosshairLibraryViewModel @Inject constructor(
 
     data class UiState(
         val entries: List<CrosshairCatalogEntry> = emptyList(),
-        val downloadedAssets: Set<String> = emptySet(),
+        val downloadedFiles: Map<String, File> = emptyMap(),
         val downloading: Set<String> = emptySet(),
         val failedDownloads: Set<String> = emptySet(),
         val isLoading: Boolean = true,
         val catalogLoadFailed: Boolean = false
-    )
+    ) {
+        val visibleEntries get() = mergeCrosshairEntries(entries, downloadedFiles.keys)
+    }
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    private var refreshJob: Job? = null
 
     init {
         refresh()
     }
 
     fun refresh() {
-        viewModelScope.launch {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, catalogLoadFailed = false) }
+            val downloaded = withContext(Dispatchers.IO) { repository.downloadedFiles() }
+            _uiState.update { it.copy(downloadedFiles = downloaded + it.downloadedFiles) }
             try {
-                val entries = withContext(Dispatchers.IO) { repository.catalog() }
-                val downloaded = withContext(Dispatchers.IO) { repository.downloadedAssets() }
+                val entries = repository.catalog()
                 _uiState.update {
                     it.copy(
                         entries = entries,
-                        downloadedAssets = downloaded,
                         isLoading = false,
                         catalogLoadFailed = false
                     )
@@ -69,11 +74,11 @@ class CrosshairLibraryViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) { repository.download(filename) }
+                val file = repository.download(filename)
                 _uiState.update {
                     it.copy(
                         downloading = it.downloading - filename,
-                        downloadedAssets = it.downloadedAssets + CrosshairAssets.downloadedAssetName(filename)
+                        downloadedFiles = it.downloadedFiles + (CrosshairAssets.downloadedAssetName(filename) to file)
                     )
                 }
             } catch (_: java.io.IOException) {

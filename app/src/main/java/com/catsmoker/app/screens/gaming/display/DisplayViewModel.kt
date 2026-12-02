@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.platform.device.isSamsung
 import com.catsmoker.app.platform.display.AttachedDisplay
-import com.catsmoker.app.platform.display.DisplayRateMath
-import com.catsmoker.app.platform.display.FramePacing
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,18 +60,15 @@ class DisplayViewModel @Inject constructor(
             // is shown, so the card never presents a state nobody agreed to.
             engine.recoverIfNeeded()
             engine.refresh()
-            syncSelection()
         }
+        viewModelScope.launch { engine.observeDisplays() }
         viewModelScope.launch {
             engine.state.collect { state ->
                 _ui.update { current ->
-                    current.copy(engine = state).let { next ->
-                        if (next.selectedDisplayId == null || state.displays.none { it.id == next.selectedDisplayId }) {
-                            next.copy(selectedDisplayId = (state.external ?: state.builtIn)?.id)
-                        } else {
-                            next
-                        }
-                    }.withSavedRate()
+                    current.copy(
+                        engine = state,
+                        selectedDisplayId = current.selectedDisplayId?.takeIf { id -> state.displays.any { it.id == id } }
+                    ).withSavedRate()
                 }
             }
         }
@@ -85,14 +80,17 @@ class DisplayViewModel @Inject constructor(
         it.copy(selectedDisplayId = displayId).withSavedRate()
     }
 
-    /** Applies [hz] to the selected display. Interactive, so a mode switch gets its countdown. */
-    fun apply(hz: Float) {
+    fun applyMaximum() {
         val target = _ui.value.selected ?: return
+        if (_ui.value.busy || _ui.value.awaitingConfirmation) return
         _ui.update { it.copy(busy = true) }
         viewModelScope.launch {
-            engine.apply(target.id, hz, interactive = true)
-            engine.refresh()
-            _ui.update { it.copy(busy = false) }
+            try {
+                engine.applyMaximum(target.id)
+                engine.refresh()
+            } finally {
+                _ui.update { it.copy(busy = false) }
+            }
         }
     }
 
@@ -114,10 +112,6 @@ class DisplayViewModel @Inject constructor(
         _ui.update { it.copy(savedHz = hz, savedScope = scope) }
     }
 
-    private fun syncSelection() {
-        _ui.update { it.copy(selectedDisplayId = (it.engine.external ?: it.engine.builtIn)?.id).withSavedRate() }
-    }
-
     private fun scopeFor(): String {
         val state = _ui.value
         val selected = state.selected
@@ -137,21 +131,4 @@ class DisplayViewModel @Inject constructor(
         return copy(savedHz = rates.rate(scope), savedScope = scope)
     }
 
-    /**
-     * Whether [hz] divides the selected display's current rate evenly, or null when the
-     * question does not apply.
-     *
-     * Only answered for an **external** display. On a panel CatSmoker can switch modes, the
-     * panel's rate becomes the chosen rate, so the frame always lands on one refresh and an
-     * "uneven" badge would be a false warning — a 90 Hz chip on a 120 Hz panel read
-     * "held unevenly" purely because the panel had not switched yet. On a monitor the signal
-     * rate stays where the cable put it while applications are paced separately, and there
-     * the mismatch is real information.
-     */
-    fun pacingOf(hz: Float): FramePacing? {
-        val display = _ui.value.selected ?: return null
-        if (!display.isExternal) return null
-        val panel = display.currentHz ?: return null
-        return DisplayRateMath.pacing(panel, hz)
-    }
 }

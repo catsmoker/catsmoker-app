@@ -7,7 +7,7 @@
     <string name="legal_terms_title">Terms &amp; Conditions</string>
     <string name="legal_website_title">Legal Website</string>
     <string name="legal_terms_subtitle">Rules for using the app.</string>
-    <string name="legal_terms_updated">Last updated: 2026-11-10</string>
+    <string name="legal_terms_updated">Last updated: November 10, 2026</string>
 
     <string name="legal_p_intro">CatSmoker is an open-source Android app with no accounts, no sign-in and no project-operated servers. Almost everything the app knows stays on your device. This policy explains what is stored locally, what the app\u2019s third-party SDKs send, and what rights you have. CatSmoker is the \u201cService Provider\u201d referred to below.</string>
 
@@ -26,7 +26,7 @@
     <string name="legal_p_sharing_body">The app has no automatic uploader for diagnostic logs, crash reports or game-config backups. Share and Export send selected files to your chosen destination. Logs may include device and system details; review them first. App backup and transfer rules exclude app state and files, but manufacturer migration behaviour can differ and older backups may still exist. Analytics and advertising SDK data are described separately.</string>
 
     <string name="legal_p_permissions_title">6. Device permissions</string>
-    <string name="legal_p_permissions_body">Optional access choices precede app discovery, all-app foreground monitoring and notification dismissal. Session detection and Silent Hunter observe the foreground app while enabled; Silent Hunter can force-stop non-game apps and interrupt messages. Notification suppression dismisses notices and cannot restore them. Files support game editing and backups; overlays show performance or a crosshair. Audio permission is for an optional output Visualizer, not a recording feature; Bluetooth identifies audio output. Root is requested from its Grant action. Android grants are separate, and choices can be withdrawn in Settings.</string>
+    <string name="legal_p_permissions_body">Optional access choices precede app discovery, all-app foreground monitoring and use of Do Not Disturb during games. Session detection and Silent Hunter observe the foreground app while enabled; Silent Hunter can force-stop non-game apps and interrupt messages. CatSmoker does not read or dismiss other apps’ notifications. Files support game editing and backups; overlays show performance or a crosshair. Audio permission is for an optional output Visualizer, not a recording feature; Bluetooth identifies audio output. Root is requested from its Grant action. Android grants are separate, and choices can be withdrawn in Settings.</string>
 
 
     <string name="legal_p_external_title">8. External links and donations</string>
@@ -107,7 +107,7 @@
     <string name="legal_t_misc_body">If any provision is held invalid, illegal or unenforceable by a court of competent jurisdiction, it will be modified only as much as necessary to make it valid and enforceable, and the remaining provisions stay in full force. These Terms and the Privacy Policy are the entire agreement between you and the developer about the Application and replace any earlier agreement or understanding.</string>
 
     <string name="legal_t_changes_title">17. Changes to these terms</string>
-    <string name="legal_t_changes_body">The developer may update these Terms from time to time. The current version always ships in the app on this screen, with a new \u201clast updated\u201d date. The developer will notify you of changes by posting the new Terms here. Previous versions are available on request at catsmoker.lab@gmail.com. These Terms are effective as of 2026-10-25.</string>
+    <string name="legal_t_changes_body">The developer may update these Terms from time to time. The current version always ships in the app on this screen, with a new \u201clast updated\u201d date. The developer will notify you of changes by posting the new Terms here. Previous versions are available on request at catsmoker.lab@gmail.com. These Terms are effective as of October 25, 2026.</string>
 
     <string name="legal_t_contact_title">18. Contact</string>
     <string name="legal_t_contact_body">Questions, reports of unlawful content or misuse, and requests for further review of a moderation decision can be sent to catsmoker.lab@gmail.com. The developer will respond within a reasonable period.</string>

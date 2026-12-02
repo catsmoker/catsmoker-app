@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="rb_title">Roblox · テスト専用ファイルエディター</string>
     <string name="rb_target">実験的な目標FPS（実測値ではありません）</string>
     <string name="rb_unread">ファイルの状態は不明です。rootまたは許可済みのShizukuが必要です。更新して読み取ってください。</string>
     <string name="rb_absent">ファイルは存在しません。適用すると作成されます。</string>

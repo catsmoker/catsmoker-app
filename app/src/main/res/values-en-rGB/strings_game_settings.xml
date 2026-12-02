@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Per-game render scale</string>
+    <string name="gt_gm_scale_applied">Configuration verified; restart the game if needed</string>
+    <string name="gt_gm_scale_na">Requires an enabled render scale, a selected game and Android 12+. No FPS cap is applied.</string>
+    <string name="gt_gm_explicit_only">Controlled manually in Developer Options</string>
+    <string name="gt_eng_un_render_scale">Applying the game\'s render scale — your phone %1$s</string>
+    <string name="gt_restore_game_mode_failed">Could not verify that the game\'s previous mode was restored.</string>
+    <string name="gt_restore_render_scale_failed">Could not verify that the game\'s previous render scale was restored.</string>
+    <string name="gt_res_external_display_blocked">External display detected. Changes to the default display size and density are blocked because they may target the wrong display in Samsung DeX and disrupt input mapping. Use DeX display settings instead; render scaling is still set per game.</string>
+    <string name="gt_cache_experiment">Experimental cache preloading</string>
+    <string name="gt_cache_warning">Optional, per game. Reads selected files and accessible APK/OBB data during preparation, with a 3-second read limit and the chosen data limit. Checks for cancellation and low memory between reads. Does not evict or lock pages, change thermal settings or guarantee higher FPS. Inaccessible private game files are skipped. Cached data may be reclaimed immediately.</string>
+    <string name="gt_cache_test_only">Test preload only (no Gaming Mode)</string>
+    <string name="gt_cache_enable">Preload when preparing this game</string>
+    <string name="gt_cache_pick_assets">Choose readable asset files</string>
+    <string name="gt_cache_document_count">Selected asset files: %1$d</string>
+    <string name="gt_cache_clear_assets">Clear selected files</string>
+    <string name="gt_cache_cancel">Cancel current preload</string>
+    <string name="gt_automation_battery_settings">Battery optimisation settings</string>
+    <string name="gt_automation_unattended_ready">Battery optimisation exemption is enabled.</string>
+    <string name="gt_automation_unattended_restricted">Background starts may require tapping a notification.</string>
+    <string name="gt_library_select">Select %1$s</string>
+    <string name="gt_automation">Automation</string>
+    <string name="gt_automation_revoke">Revoke access</string>
+    <string name="gt_automation_copy">Copy access token</string>
+    <string name="gt_automation_shortcut">Add shortcut for selected game</string>
+    <string name="gt_automation_close">Close</string>
+    <string name="gt_automation_continue">Tap to continue in CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Shortcut requested. Confirm in your launcher to add it.</string>
+    <string name="gt_automation_shortcut_unavailable">Could not request a shortcut. Check that your launcher supports it and CatSmoker is in the foreground.</string>
+</resources>

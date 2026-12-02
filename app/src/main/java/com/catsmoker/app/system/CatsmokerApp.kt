@@ -8,7 +8,7 @@ import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.application.appearance.LocaleHelper
 import com.catsmoker.app.application.privacy.AnalyticsConsent
 import com.catsmoker.app.integrations.ads.AdsInit
-import com.catsmoker.app.platform.shell.ShellRunner
+import com.catsmoker.app.platform.permissions.PermissionManager
 import com.catsmoker.app.screens.gaming.mode.BootRecoveryReceiver
 import com.catsmoker.app.screens.logs.CrashLogStore
 import com.catsmoker.app.telemetry.MetricsEngine
@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 class CatsmokerApp : Application(), Configuration.Provider {
 
     @Inject
-    lateinit var shellRunner: dagger.Lazy<ShellRunner>
+    lateinit var permissionManager: PermissionManager
 
     @Inject
     lateinit var metricsEngine: dagger.Lazy<MetricsEngine>
@@ -67,12 +67,16 @@ class CatsmokerApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        
+
+        // The privileged channels use libsu's stderr opt-in before the first root probe.
+        Shell.enableLegacyStderrRedirection = true
+        Shell.setDefaultBuilder(Shell.Builder.create().setTimeout(30))
+        permissionManager.start(this)
+
         applicationScope.launch(Dispatchers.Default) {
             // Trigger pre-warming of heavy dependencies while splash is showing
             try {
                 metricsEngine.get()
-                shellRunner.get()
             } catch (_: Exception) {}
         }
 
@@ -96,11 +100,6 @@ class CatsmokerApp : Application(), Configuration.Provider {
             CrashLogStore.install(this) { appLogCollector.currentLogs }
         }
 
-        // libsu 6.x redirects stderr only via this opt-in; the builder flag is
-        // deprecated. ShellRunner relies on the merge (result.err stays empty).
-        Shell.enableLegacyStderrRedirection = true
-        Shell.setDefaultBuilder(Shell.Builder.create().setTimeout(30))
-
         applicationScope.launch(Dispatchers.IO) {
             BootRecoveryReceiver.enqueueIfNeeded(this@CatsmokerApp)
         }
@@ -117,7 +116,6 @@ class CatsmokerApp : Application(), Configuration.Provider {
 
             // Pre-warm Hilt dependencies in the background
             metricsEngine.get()
-            shellRunner.get()
 
             // Variant ads bootstrap: Start.io on full, AdMob on playstore.
             AdsInit.init(this@CatsmokerApp)
