@@ -15,6 +15,7 @@ import javax.inject.Singleton
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Single source of truth for refresh-rate control (consolidation F3).
@@ -277,7 +278,7 @@ class RefreshRateController @Inject constructor(
         // since the grant works on every version this app supports. Without the grant there
         // is nothing to fall back to.
         if (!Settings.System.canWrite(context)) return false
-        runCatching { Settings.System.putString(context.contentResolver, key, value) }
+        ignoreFailure { Settings.System.putString(context.contentResolver, key, value) }
         return isVerified(key, value)
     }
 
@@ -300,7 +301,7 @@ class RefreshRateController @Inject constructor(
         }
         val landed = readRaw(key)?.trim()?.toFloatOrNull()?.let { abs(it - value) < HZ_TOLERANCE } == true
         if (!landed && Settings.System.canWrite(context)) {
-            runCatching { Settings.System.putFloat(context.contentResolver, key, value) }
+            ignoreFailure { Settings.System.putFloat(context.contentResolver, key, value) }
         }
         readRaw(key)?.trim()?.toFloatOrNull()?.let { abs(it - value) < HZ_TOLERANCE } == true
     }

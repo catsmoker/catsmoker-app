@@ -19,6 +19,7 @@ import com.catsmoker.app.screens.gaming.cleaning.CleanerSweepStopReceiver
 import com.catsmoker.app.screens.gaming.cleaning.CleaningFeature
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The unattended junk sweep: scan, then delete only the non-aggressive buckets.
@@ -118,7 +119,7 @@ class CleanerSweepWorker @AssistedInject constructor(
                 )
             )
             .build()
-        runCatching {
+        ignoreFailure {
             applicationContext.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
         }
     }

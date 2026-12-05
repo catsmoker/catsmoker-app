@@ -164,7 +164,7 @@ class AutoForceStopService : Service() {
             val closeAll = getString(R.string.gt_svc_afs_close_all)
             postStatus(
                 if (stoppedCount == 0) getString(R.string.gt_svc_afs_none_yet, closeAll)
-                else getString(R.string.gt_svc_afs_closed, closeAll, stoppedCount)
+                else resources.getQuantityString(R.plurals.gt_svc_afs_closed, stoppedCount, closeAll, stoppedCount)
             )
         }
     }

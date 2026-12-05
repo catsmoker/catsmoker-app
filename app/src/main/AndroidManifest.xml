@@ -112,15 +112,23 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Signature|privileged at install; read via app-ops + Shizuku/root at runtime. -->
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!--
+        Signature|privileged at install; read via app-ops + Shizuku/root at runtime. Lint's
+        "system apps only" finding is expected: the appop is the supported grant path.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <!--
         Never granted at install: it is signature|privileged. It is declared so that the adb grant
         `pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS` can actually take effect —
         without the declaration that command fails, and the animation-scale and Private DNS cards would
-        offer a channel the app could never hold. Root and Shizuku remain the normal paths.
+        offer a channel the app could never hold. Root and Shizuku remain the normal paths, and
+        the adb grant is the documented exception to lint's "system apps only" finding.
     -->
-    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <!-- Needed by the overlay boot receiver: without the declaration, BOOT_COMPLETED is never delivered. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
@@ -145,6 +153,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize" />
+        <!-- External automation apps deliver explicit broadcasts here; AutomationAccess gates them on consent. -->
         <receiver
             android:name="com.catsmoker.app.screens.gaming.automation.GameAutomationReceiver"
             android:exported="true" />
@@ -308,10 +317,13 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled foreground game detection and automatic gaming-session management with a persistent Stop action" />
         </service>
 
+        <!-- Its platform superclass is only available from API 36; the resource gate keeps it off below. -->
         <service
             android:name=".application.appfunctions.CatsmokerAppFunctionService"
+            android:enabled="@bool/app_functions_service_enabled"
             android:exported="true"
-            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE">
+            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
+            tools:targetApi="36">
             <property
                 android:name="android.app.appfunctions.schema"
                 android:value="app_functions_schema.xsd" />

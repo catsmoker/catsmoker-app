@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Also WorkManager's [Configuration.Provider]: the default initializer is removed in the manifest
@@ -91,12 +92,12 @@ class CatsmokerApp : Application(), Configuration.Provider {
         // privilege, nothing on disk). Off the main thread: first start blocks
         // ~200 ms on the reader's start grace.
         applicationScope.launch(Dispatchers.IO) {
-            runCatching { appLogCollector.ensureStarted() }
+            ignoreFailure { appLogCollector.ensureStarted() }
         }
 
         // Crash chain (M228): persists uncaught exceptions (plus the current log tail)
         // for the next exported bug report. Always delegates to the previous handler.
-        runCatching {
+        ignoreFailure {
             CrashLogStore.install(this) { appLogCollector.currentLogs }
         }
 

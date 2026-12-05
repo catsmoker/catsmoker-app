@@ -9,7 +9,6 @@
     <string name="ce_document_note">يكتب وضع المستند في المستند المحدد فقط. إذا كان نسخة مُصدَّرة، فعليك نسخها إلى مكانها يدويًا. قد يمنع Android اختيار Android/data؛ لا يتجاوز هذا المنتقي ذلك القيد.</string>
     <string name="ce_working">جارٍ التنفيذ…</string>
     <string name="ce_verified">تم التحقق من البايتات المكتوبة. لم يُتحقَّق من استخدام اللعبة لها أو من الأداء.</string>
-    <string name="ce_raw_values">القيم الداخلية الموجودة</string>
     <string name="ce_unavailable">غير موجود، أو مكرر في النطاق نفسه، أو من نوع غير متوقع — لا يمكن تعديله</string>
     <string name="ce_closed">أغلقت اللعبة وسأبقيها مغلقة.</string>
     <string name="ce_apply">نسخ احتياطي وتطبيق التغييرات</string>

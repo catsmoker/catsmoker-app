@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/res-auto"
+    appfn:displayDescription="Activate your saved Gaming Mode profile and clean up junk files and app caches."
+    appfn:instructions="Use activateGamingMode to apply the saved Gaming Mode profile. Use cleanDeviceMemory to scan for and remove junk files and app caches. Omit aggressive or set it to false; aggressive cleanup requires confirmation in CatSmoker." />

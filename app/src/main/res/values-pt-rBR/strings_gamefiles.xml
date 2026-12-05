@@ -268,7 +268,6 @@
     <string name="gf_hsr_speedup_missing">Precisa de um id de usuário conectado no arquivo</string>
     <string name="gf_hsr_skipped_scenes">Cinemáticas puladas (%1$d)</string>
     <string name="gf_hsr_skipped_voice">Falas puladas (%1$d)</string>
-    <string name="gf_apply_prefs">APLICAR PREFERÊNCIAS</string>
     <string name="gf_hsr_root_title">ROOT NECESSÁRIO</string>
     <string name="gf_hsr_root_body">O Honkai: Star Rail mantém seus ajustes gráficos no próprio armazenamento privado, que só um shell com root consegue ler e gravar. O Shizuku roda com uid de shell e não alcança o /data/data de outro app, então não existe caminho sem root para este recurso.</string>
     <string name="gf_hsr_missing_body">Nenhuma instalação do Honkai: Star Rail foi encontrada — nem as cinco variantes de pacote conhecidas (Global, CN, TW/HK/MO, Cognosphere, Samsung), nem uma varredura dinâmica de pacotes. Instale o jogo e abra-o uma vez para que ele grave seu arquivo de ajustes.</string>
@@ -298,7 +297,10 @@
     <string name="gf_wuwa_use_recommended">USAR RECOMENDADO</string>
     <string name="gf_wuwa_facts">MEDIDO NESTE DISPOSITIVO</string>
     <string name="gf_wuwa_preset_unsupported">A predefinição \"%1$s\" não é compatível.</string>
-    <string name="gf_wuwa_why_score">Por que esta pontuação (%1$d sinais, %2$d avisos)</string>
+    <plurals name="gf_wuwa_why_score">
+        <item quantity="one">Por que esta pontuação (sinais: %1$d; avisos: %2$d)</item>
+        <item quantity="other">Por que esta pontuação (sinais: %1$d; avisos: %2$d)</item>
+    </plurals>
     <string name="gf_wuwa_warnings">Avisos:</string>
     <string name="gf_wuwa_no_log_1">Não avaliados - estes eixos precisam do log de gameplay do jogo, que</string>
     <string name="gf_wuwa_no_log_2">esta tela não analisa. Eles ficam sem pontuação:</string>
@@ -370,8 +372,14 @@
     <string name="gf_fx_override_t">CVars personalizados</string>
     <string name="gf_fx_override_c">Um key=value por linha, aplicado ao Engine.ini depois que os geradores rodam. Linhas em branco, comentários com ; e linhas malformadas são ignorados; uma chave proibida ainda é removida, a menos que os CVars restritos sejam permitidos.</string>
     <string name="gf_fx_override_hint">r.BloomQuality=0</string>
-    <string name="gf_fx_override_applied">%1$d aplicados</string>
-    <string name="gf_preview_report">%1$d cvars no arquivo, %2$d removidos pela lista de integridade</string>
+    <plurals name="gf_fx_override_applied">
+        <item quantity="one">Aplicados: %1$d</item>
+        <item quantity="other">Aplicados: %1$d</item>
+    </plurals>
+    <plurals name="gf_preview_report">
+        <item quantity="one">Cvars no arquivo: %1$d; removidos pela lista de integridade: %2$d</item>
+        <item quantity="other">Cvars no arquivo: %1$d; removidos pela lista de integridade: %2$d</item>
+    </plurals>
     <string name="gf_preview_report_rejected">Removidos: %1$s</string>
     <string name="gf_preview_report_rt">Chaves do pipeline de renderização (revise em GPUs móveis): %1$s</string>
     <string name="gf_deploy">APLICAR</string>
@@ -383,7 +391,10 @@
     <string name="gf_deploy_noshell">Root/Shizuku indisponível — somente SAF. O SAF não consegue encerrar o jogo nem sincronizar o monitor de hash, e precisa que a pasta de dados Android do jogo seja escolhida uma vez.</string>
     <string name="gf_backups">BACKUPS</string>
     <string name="gf_backups_body">Os bytes que o dispositivo realmente continha antes de cada sobrescrita, do mais recente para o mais antigo. Restaurar os envia de volta pelo canal de shell.</string>
-    <string name="gf_backup_diff_detail">Engine.ini gerado em relação ao backup mais recente: %1$d linhas adicionadas, %2$d removidas.</string>
+    <plurals name="gf_backup_diff_detail">
+        <item quantity="one">Engine.ini gerado em relação ao backup mais recente: linhas adicionadas: %1$d; removidas: %2$d.</item>
+        <item quantity="other">Engine.ini gerado em relação ao backup mais recente: linhas adicionadas: %1$d; removidas: %2$d.</item>
+    </plurals>
     <string name="gf_backup_diff_same">O Engine.ini gerado é igual ao backup mais recente.</string>
     <string name="gf_restore">RESTAURAR</string>
     <string name="gf_delete">EXCLUIR</string>
@@ -405,10 +416,16 @@
     <string name="gf_packs_body">Importe uma pasta de configuração da comunidade (o formato do repositório Mobile WuWa Config: README mais uma ou mais pastas de variantes). Nada vem incluído — o que você escolher é o que você recebe, e o README do autor vem junto, literalmente, com afirmações e avisos. Cvars restritos são uma barreira, não um interruptor: uma variante que os contenha não pode ser aplicada como está e só é aplicada com essas linhas removidas, exatamente como a regra do próprio gerador.</string>
     <string name="gf_import_pack">IMPORTAR PASTA DE PACOTE</string>
     <string name="gf_importing">IMPORTANDO…</string>
-    <string name="gf_pack_meta">Importado %1$s · %2$d variante(s)</string>
+    <plurals name="gf_pack_meta">
+        <item quantity="one">Importado %1$s · %2$d variante</item>
+        <item quantity="other">Importado %1$s · %2$d variantes</item>
+    </plurals>
     <string name="gf_pack_readme">README do pacote, literal</string>
     <string name="gf_files_list">Arquivos: %1$s</string>
-    <string name="gf_pack_refused">Recusado como está — %1$d linha(s) de cvar restrito que as verificações de integridade do jogo vigiam:</string>
+    <plurals name="gf_pack_refused">
+        <item quantity="one">Recusado como está — %1$d linha de cvar restrito que as verificações de integridade do jogo vigiam:</item>
+        <item quantity="other">Recusado como está — %1$d linhas de cvar restrito que as verificações de integridade do jogo vigiam:</item>
+    </plurals>
     <string name="gf_deploy_variant">APLICAR VARIANTE</string>
     <string name="gf_deploy_stripped">APLICAR COM CVARS RESTRITOS REMOVIDOS</string>
     <string name="gf_pack_unknown">Não importado (não reconhecido): %1$s</string>
@@ -419,11 +436,17 @@
     <string name="gf_tuner_measuring">medindo…</string>
     <string name="gf_tuner_done">concluído</string>
     <string name="gf_tuner_stopped">parado</string>
-    <string name="gf_tuner_intro">A RECOMENDAÇÃO INTELIGENTE adivinha a partir dos fatos do dispositivo; isto mede de verdade. Cada rodada aplica a predefinição selecionada com a meta de taxa de quadros acima, você joga uma sessão e Medir lê o que o próprio log do jogo registrou (média, mínimo, estabilidade). Abaixo de 85%% da meta, ele desce uma predefinição na escala de qualidade e tenta de novo - até %1$d rodadas, ou menos se a meta for atingida.</string>
+    <plurals name="gf_tuner_intro">
+        <item quantity="one">A RECOMENDAÇÃO INTELIGENTE adivinha a partir dos fatos do dispositivo; isto mede de verdade. Cada rodada aplica a predefinição selecionada com a meta de taxa de quadros acima, você joga uma sessão e Medir lê o que o próprio log do jogo registrou (média, mínimo, estabilidade). Abaixo de 85%% da meta, ele desce uma predefinição na escala de qualidade e tenta de novo - até %1$d rodadas, ou menos se a meta for atingida.</item>
+        <item quantity="other">A RECOMENDAÇÃO INTELIGENTE adivinha a partir dos fatos do dispositivo; isto mede de verdade. Cada rodada aplica a predefinição selecionada com a meta de taxa de quadros acima, você joga uma sessão e Medir lê o que o próprio log do jogo registrou (média, mínimo, estabilidade). Abaixo de 85%% da meta, ele desce uma predefinição na escala de qualidade e tenta de novo - até %1$d rodadas, ou menos se a meta for atingida.</item>
+    </plurals>
     <string name="gf_start_tune">INICIAR AJUSTE AUTOMÁTICO</string>
     <string name="gf_tuner_need_channel">Precisa de um canal de aplicação — root/Shizuku ou a pasta SAF. O SAF não consegue encerrar o jogo antes de aplicar, então feche o jogo você mesmo quando o ajustador usá-lo.</string>
     <string name="gf_tuner_deploying_round">Aplicando rodada %1$d…</string>
-    <string name="gf_tuner_play_then_measure">Jogue uma sessão no jogo — o log é gravado enquanto você joga — depois volte e meça. A medição lê apenas as últimas %1$d linhas do log, então vale o que a sessão acabou de jogar.</string>
+    <plurals name="gf_tuner_play_then_measure">
+        <item quantity="one">Jogue uma sessão no jogo — o log é gravado enquanto você joga — depois volte e meça. A medição lê apenas as últimas %1$d linhas do log, então vale o que a sessão acabou de jogar.</item>
+        <item quantity="other">Jogue uma sessão no jogo — o log é gravado enquanto você joga — depois volte e meça. A medição lê apenas as últimas %1$d linhas do log, então vale o que a sessão acabou de jogar.</item>
+    </plurals>
     <string name="gf_measure_now">MEDIR AGORA</string>
     <string name="gf_stop_tuning">PARAR AJUSTE</string>
     <string name="gf_measuring_log">Medindo o log do jogo…</string>
@@ -445,8 +468,14 @@
     <string name="gf_wuwa_read_profile">Ler perfil instalado</string>
     <string name="gf_wuwa_reading">Lendo…</string>
     <string name="gf_grant_lost">Não foi possível manter esse acesso à pasta.</string>
-    <string name="gf_dep_files">%1$d arquivo(s) gerado(s), %2$d verificado(s)</string>
-    <string name="gf_dep_refused">, %1$d recusado(s): %2$s</string>
+    <plurals name="gf_dep_files">
+        <item quantity="one">Arquivos gerados: %1$d; verificados: %2$d</item>
+        <item quantity="other">Arquivos gerados: %1$d; verificados: %2$d</item>
+    </plurals>
+    <plurals name="gf_dep_refused">
+        <item quantity="one">, recusas: %1$d: %2$s</item>
+        <item quantity="other">, recusas: %1$d: %2$s</item>
+    </plurals>
     <string name="gf_dep_dot">.\u0020</string>
     <string name="gf_dep_stopped">Jogo encerrado primeiro.\u0020</string>
     <string name="gf_dep_stop_refused">Encerramento do jogo recusado — a aplicação continuou.\u0020</string>
@@ -459,15 +488,27 @@
     <string name="gf_deploy_failed">Falha ao aplicar: %1$s</string>
     <string name="gf_backup_restored_name">Backup restaurado (%1$s).</string>
     <string name="gf_pack_imported_toast">\"%1$s\" importado — %2$s.</string>
-    <string name="gf_pack_variants">%1$d variante(s): %2$s</string>
+    <plurals name="gf_pack_variants">
+        <item quantity="one">%1$d variante: %2$s</item>
+        <item quantity="other">%1$d variantes: %2$s</item>
+    </plurals>
     <string name="gf_pack_restricted">cvars restritos encontrados — essas variantes só são aplicadas com eles removidos</string>
-    <string name="gf_pack_unknown_n">%1$d arquivo(s) não reconhecido(s) deixado(s) de fora</string>
-    <string name="gf_pack_refused_toast">Recusado — \"%1$s\" contém %2$d linha(s) de cvar restrito que as verificações de integridade do jogo vigiam. Aplique com elas removidas.</string>
+    <plurals name="gf_pack_unknown_n">
+        <item quantity="one">%1$d arquivo não reconhecido deixado de fora</item>
+        <item quantity="other">%1$d arquivos não reconhecidos deixados de fora</item>
+    </plurals>
+    <plurals name="gf_pack_refused_toast">
+        <item quantity="one">Recusado — \"%1$s\" contém %2$d linha de cvar restrito que as verificações de integridade do jogo vigiam. Aplique com elas removidas.</item>
+        <item quantity="other">Recusado — \"%1$s\" contém %2$d linhas de cvar restrito que as verificações de integridade do jogo vigiam. Aplique com elas removidas.</item>
+    </plurals>
     <string name="gf_tuner_applied">%1$s aplicado com suas opções medidas.</string>
     <string name="gf_tuner_no_channel">Sem canal de aplicação — conceda root/Shizuku ou escolha a pasta SAF primeiro.</string>
     <string name="gf_tuner_dep_failed">falha ao aplicar (%1$s): %2$s</string>
     <string name="gf_tuner_no_log">Não foi possível ler o log do jogo: %1$s</string>
-    <string name="gf_tuner_no_fps">Nenhuma leitura de AverageFPS nas últimas %1$d linhas do log — o jogo só as grava enquanto você joga. Jogue uma sessão e depois meça.</string>
+    <plurals name="gf_tuner_no_fps">
+        <item quantity="one">Nenhuma leitura de AverageFPS nas últimas %1$d linhas do log — o jogo só as grava enquanto você joga. Jogue uma sessão e depois meça.</item>
+        <item quantity="other">Nenhuma leitura de AverageFPS nas últimas %1$d linhas do log — o jogo só as grava enquanto você joga. Jogue uma sessão e depois meça.</item>
+    </plurals>
     <string name="gf_tuner_round_done">Rodada %1$d aplicada — jogue uma sessão e toque em Medir.</string>
     <string name="gf_tuner_stopped_toast">Ajuste automático parado: %1$s</string>
     <string name="gf_hsr_standalone_title">Gráficos do HSR</string>

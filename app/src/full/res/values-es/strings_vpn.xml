@@ -3,7 +3,10 @@
     <string name="gt_net_what_2">Hay dos formas de hacerlo. Puedes usar una, o ambas a la vez. Tus juegos siempre se dejan en paz.</string>
     <string name="gt_net_vpn_title">Bloqueo de apps (VPN)</string>
     <string name="gt_net_vpn_sub">Funciona en Wi-Fi y datos móviles. Sin root. Usa la ranura VPN de tu teléfono.</string>
-    <string name="gt_net_vpn_on_count">Activado — deteniendo %1$d apps</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">Activado — deteniendo %1$d apps</item>
+        <item quantity="other">Activado — deteniendo %1$d apps</item>
+    </plurals>
     <string name="gt_net_vpn_error">No se pudo activar: %1$s</string>
     <string name="gt_net_vpn_how_title">¿Cómo funciona el VPN?</string>
     <string name="gt_net_vpn_how_1">Android deja que una app cree una conexión privada, llamada VPN, y elija qué apps pasan por ella. Esta app manda a las demás apps allí y luego descarta todo lo que envían. Tus juegos no pasan por ahí, así que no se tocan.</string>
@@ -29,7 +32,10 @@
     <string name="gt_vm_vpn_no">Dijiste que no, así que no se bloquea nada</string>
     <string name="gt_svc_vpn_title">Bloqueo de red de apps</string>
     <string name="gt_svc_vpn_session">Catsmoker app block</string>
-    <string name="gt_svc_vpn_blocking">Bloqueando %1$d app(s)</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">Bloqueando %1$d app(s)</item>
+        <item quantity="other">Bloqueando %1$d app(s)</item>
+    </plurals>
     <string name="gt_svc_vpn_ipv4"> · Solo IPv4 en este dispositivo</string>
     <string name="gt_svc_vpn_channel">Bloqueo de red de apps</string>
 </resources>

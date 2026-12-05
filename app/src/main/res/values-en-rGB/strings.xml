@@ -104,7 +104,10 @@
     <string name="booster_status_idle">Not started yet.</string>
     <string name="booster_status_preparing">Getting your list of apps…</string>
     <string name="booster_status_compiling">Working on %1$d of %2$d: %3$s</string>
-    <string name="booster_status_done">Done: %1$d improved, %2$d were already fine, %3$d could not be done.</string>
+    <plurals name="booster_status_done">
+        <item quantity="one">Done: %1$d improved, %2$d were already fine, %3$d could not be done.</item>
+        <item quantity="other">Done: %1$d improved, %2$d were already fine, %3$d could not be done.</item>
+    </plurals>
     <plurals name="booster_status_cancelled">
         <item quantity="one">Stopped after %1$d app.</item>
         <item quantity="other">Stopped after %1$d apps.</item>

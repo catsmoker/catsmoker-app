@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.components.InfoTopics
@@ -47,7 +48,7 @@ fun GamingModeKeepRunningSection(
         title = stringResource(R.string.gt_keep_title),
         subtitle = stringResource(R.string.gt_keep_sub),
         count = count,
-        countDescription = stringResource(R.string.gt_keep_some, count),
+        countDescription = pluralStringResource(R.plurals.gt_keep_some, count, count),
         rows = rows,
         expanded = expanded,
         onToggleExpanded = { expanded = GamingModeAppPicker.toggle(expanded) },

@@ -236,7 +236,9 @@
     <string name="gt_scan_lim_mount">このアプリは許可されているのにストレージを開けませんでした。今はマウントされていない可能性があります。</string>
     <string name="gt_scan_lim_priv">RootまたはShizukuがないと、Android 11以降ではアプリが独自に持つフォルダがこのアプリから閉じているため、それらはチェックされませんでした。</string>
     <string name="gt_scan_lim_pkgs">インストール済みアプリ一覧を読めなかったため、削除済みアプリの残骸は探しませんでした — 推測で必要なファイルを消す恐れがあるため。</string>
-    <string name="gt_scan_lim_truncated">%1$s: %2$d 個以上見つかりましたが、最初の %2$d 個のみ表示。クリーニング後に再スキャンで続きを拾えます。</string>
+    <plurals name="gt_scan_lim_truncated">
+        <item quantity="other">%1$s: %2$d 個以上見つかりましたが、最初の %2$d 個のみ表示。クリーニング後に再スキャンで続きを拾えます。</item>
+    </plurals>
     <string name="gt_scan_lim_no_datadir">%1$s が存在しないため、そこのアプリキャッシュはスキャンされませんでした。</string>
 
     <!-- Network block -->
@@ -247,8 +249,12 @@
     <string name="gt_net_ds_need">データセーバーにはRootまたはShizukuが必要です。Androidは通常アプリによる変更を許可しません。</string>
     <string name="gt_net_checking">確認中…</string>
     <string name="gt_net_unknown">端末がオン/オフを教えてくれません</string>
-    <string name="gt_net_ds_on_count">オン — %1$d アプリを遮断</string>
-    <string name="gt_net_ds_off_stopped">オフ — だが %1$d アプリはまだ停止中</string>
+    <plurals name="gt_net_ds_on_count">
+        <item quantity="other">オン — %1$d アプリを遮断</item>
+    </plurals>
+    <plurals name="gt_net_ds_off_stopped">
+        <item quantity="other">オフ — だが %1$d アプリはまだ停止中</item>
+    </plurals>
     <string name="gt_net_engaged">CatSmokerがオンにしました — オフにすると端末を元の状態に戻します。</string>
     <string name="gt_net_metered">このネットワークは従量制です。バックグラウンド通信の制限を適用できます。オン・オフの状態は上の表示で確認してください。</string>
     <string name="gt_net_unknown_net">どの種類のネットワークか判別できませんでした。</string>
@@ -262,8 +268,12 @@
     <!-- Background data engine notes -->
     <string name="gt_bdr_no_verify">端末がどのアプリを遮断したか教えてくれなかったため、何も変更しませんでした</string>
     <string name="gt_bdr_no_targets">遮断すべき他アプリが残っていませんでした</string>
-    <string name="gt_bdr_blocked">%1$d アプリを停止</string>
-    <string name="gt_bdr_blocked_some">%1$d / %2$d アプリを停止 — 端末が %3$d を拒否</string>
+    <plurals name="gt_bdr_blocked">
+        <item quantity="other">%1$d アプリを停止</item>
+    </plurals>
+    <plurals name="gt_bdr_blocked_some">
+        <item quantity="other">%1$d / %2$d アプリを停止 — 端末が %3$d を拒否</item>
+    </plurals>
     <string name="gt_bdr_saver_off">端末がデータセーバーをオンにしませんでした</string>
     <string name="gt_bdr_saver_ok">データセーバーがオンで、ゲームは通過許可済み</string>
     <string name="gt_bdr_saver_exempt">データセーバーはオンだが、これらのゲームを通せませんでした: %1$s</string>
@@ -273,8 +283,12 @@
     <string name="gt_bdr_saver_off_again">データセーバーは再びオフになりました</string>
     <string name="gt_bdr_saver_stuck">データセーバーがオフに戻りませんでした</string>
     <string name="gt_bdr_unblock_none">停止されていたアプリはありませんでした</string>
-    <string name="gt_bdr_unblock_all">%1$d アプリが再びデータ通信可能に</string>
-    <string name="gt_bdr_unblock_some">%1$d / %2$d アプリが再びデータ通信可能 — %3$d はまだ停止中</string>
+    <plurals name="gt_bdr_unblock_all">
+        <item quantity="other">%1$d アプリが再びデータ通信可能に</item>
+    </plurals>
+    <plurals name="gt_bdr_unblock_some">
+        <item quantity="other">%1$d / %2$d アプリが再びデータ通信可能 — %3$d はまだ停止中</item>
+    </plurals>
 
     <!-- VPN engine -->
 
@@ -314,7 +328,9 @@
     <string name="gt_gdo_peak_upto">画面は最大 %1$s まで可能</string>
     <string name="gt_gdo_peak_full">画面は最大 %1$s まで可能 · %2$s 以上で維持中</string>
     <string name="gt_gdo_old15">この端末は古すぎます。Android 15が必要ですが、この端末は Android %1$s です。</string>
-    <string name="gt_gdo_cap">ゲームはこの端末で 1 秒あたり %1$d フレームに制限されています</string>
+    <plurals name="gt_gdo_cap">
+        <item quantity="other">ゲームはこの端末で 1 秒あたり %1$d フレームに制限されています</item>
+    </plurals>
     <string name="gt_gdo_cap_unknown">端末がゲーム制限を教えてくれません</string>
 
     <!-- DNS card -->
@@ -416,7 +432,9 @@
     <string name="gt_booster_sched_2">ピッタリの分単位ではなく: バッテリー節約のためAndroidはバックグラウンド作業を遅らせ、他ジョブとバッチ処理するため、時計より遅れて実行されることがあります。</string>
     <string name="gt_booster_sched_3">各実行にはその瞬間にRootまたはShizukuが必要。ないときはスキップされ、通知で理由を伝えます — 完了扱いも壊れた扱いもされません。</string>
     <string name="gt_booster_sched_4">スケジュール実行は、既に完了したアプリを再実行しないため、新しいものがなければすぐに終わります。</string>
-    <string name="gt_booster_hist">%1$s — %2$d 改善, %3$d 既に最適, %4$d 拒否, 所要 %5$s%6$s</string>
+    <plurals name="gt_booster_hist">
+        <item quantity="other">%1$s — %2$d 改善, %3$d 既に最適, %4$d 拒否, 所要 %5$s%6$s</item>
+    </plurals>
     <string name="gt_booster_hist_dur">%1$d分 %2$d秒</string>
     <string name="gt_booster_hist_cancelled"> — 途中で中断</string>
     <string name="gt_booster_hist_failed"> — 失敗</string>
@@ -441,16 +459,16 @@
     <!-- Folded read-back report: collapsed by default; expanding is review only. -->
     <string name="gt_gm_details_show">最適化詳細を表示</string>
     <string name="gt_gm_details_hide">最適化詳細を隠す</string>
-    <string name="gt_gm_details_summary">%1$d / %2$d 変更が確認済み</string>
+    <plurals name="gt_gm_details_summary">
+        <item quantity="other">%1$d / %2$d 変更が確認済み</item>
+    </plurals>
     <string name="gt_gm_details_empty">この実行では変更を記録していません。</string>
     <string name="gt_gm_label_gpu">GPUモード</string>
-    <string name="gt_gm_label_fps_hint">ゲームFPSヒント</string>
     <string name="gt_gm_label_display">ディスプレイ</string>
     <string name="gt_gm_label_touch">タッチ応答</string>
     <string name="gt_gm_label_bg_apps">バックグラウンドアプリ</string>
     <string name="gt_gm_label_dnd">迷惑メール防止</string>
     <string name="gt_gm_label_net">ゲーム バックグラウンドデータ</string>
-    <string name="gt_gm_label_cap">ゲーム FPS 上限</string>
     <string name="gt_gm_label_discard">アクティビティ破棄</string>
     <string name="gt_gm_label_limit">プロセス制限</string>
     <string name="gt_gm_label_other_data">他アプリのバックグラウンドデータ</string>
@@ -476,15 +494,20 @@
     <string name="gt_gm_label_readahead">ストレージ リードアヘッド</string>
     <string name="gt_gm_kb">%1$d KB</string>
     <string name="gt_gm_label_mem">メモリ予約</string>
-    <string name="gt_gm_na_intervention">Android 12以降でゲーム選択が必要。</string>
     <string name="gt_gm_na_nogame">ゲームが選択されていません。</string>
     <string name="gt_gm_locked_hz">%1$d Hz で固定</string>
     <string name="gt_gm_rate_unlocked">レート未固定</string>
     <string name="gt_gm_touch_boost">ブースト済み</string>
     <string name="gt_gm_touch_na">非対応</string>
-    <string name="gt_gm_susp_both">%1$d 停止, %2$d 拒否</string>
-    <string name="gt_gm_susp_some">%1$d 停止</string>
-    <string name="gt_gm_susp_refused">%1$d 拒否</string>
+    <plurals name="gt_gm_susp_both">
+        <item quantity="other">%1$d 停止, %2$d 拒否</item>
+    </plurals>
+    <plurals name="gt_gm_susp_some">
+        <item quantity="other">%1$d 停止</item>
+    </plurals>
+    <plurals name="gt_gm_susp_refused">
+        <item quantity="other">%1$d 拒否</item>
+    </plurals>
     <string name="gt_gm_susp_none">停止対象なし</string>
     <string name="gt_gm_dnd_on">作動中</string>
     <string name="gt_gm_dnd_off">オフ</string>
@@ -537,8 +560,12 @@
     <string name="gt_vm_keep_will">次回スキャンから除外されます</string>
     <string name="gt_vm_pattern_bad">無効なパターンです — 例を参照してください</string>
     <string name="gt_vm_pattern_will">次回スキャンから削除対象になります</string>
-    <string name="gt_vm_ram_unknown">RAM回収: %1$d アプリ停止 — この端末ではメモリ数値が取得できません</string>
-    <string name="gt_vm_ram_done">RAM回収: %1$d MB 解放 (%2$d アプリ停止)</string>
+    <plurals name="gt_vm_ram_unknown">
+        <item quantity="other">RAM回収: %1$d アプリ停止 — この端末ではメモリ数値が取得できません</item>
+    </plurals>
+    <plurals name="gt_vm_ram_done">
+        <item quantity="other">RAM回収: %1$d MB 解放 (%2$d アプリ停止)</item>
+    </plurals>
     <string name="gt_vm_sched_on">スケジュールスイープ オン — 概ね %1$d 時間ごと、バッテリーが低くないとき。</string>
     <string name="gt_vm_sched_on_unknown">スケジュールスイープ オンだが、WorkManagerが実行時期を教えてくれません。</string>
     <string name="gt_vm_sched_off">スケジュールスイープ オフ。</string>
@@ -574,7 +601,6 @@
     <string name="gt_vm_res_fail_detail">: %1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">リセット — 端末が確認してくれませんが</string>
     <string name="gt_vm_res_reset_done">リセット — %1$s に戻りました</string>
-    <string name="gt_vm_res_reset_native">端末本来のサイズ</string>
     <string name="gt_vm_res_still">まだ変更中: %1$s</string>
     <string name="gt_vm_res_size_only_fail">サイズを変更できませんでした%1$s</string>
     <string name="gt_vm_res_density_partial">サイズ変更したがシャープネスが戻りませんでした%1$s</string>
@@ -598,14 +624,15 @@
     <string name="gt_eng_data">バックグラウンドデータ通信を制限中…</string>
     <string name="gt_eng_un_mtk">MediaTekゲームモード — 端末が切り替えを拒否しました</string>
     <string name="gt_eng_activation_fail">有効化できませんでした</string>
-    <string name="gt_eng_un_suspend">%1$dつのアプリを一時停止できませんでした</string>
+    <plurals name="gt_eng_un_suspend">
+        <item quantity="other">%1$dつのアプリを一時停止できませんでした</item>
+    </plurals>
     <string name="gt_eng_un_dnd_off">通知をサイレントにできませんでした — 端末が有効にしませんでした</string>
     <string name="gt_eng_un_dnd_perm">通知をサイレントにできませんでした — このアプリにはまだ許可されていません</string>
     <string name="gt_eng_un_refresh">画面を最速で固定しています — 端末はその設定を無視しています</string>
     <string name="gt_eng_un_touch">タッチ速度を上げられません — 端末にその設定がありません</string>
     <string name="gt_eng_un_fixed">定速モード — 端末が拒否しました</string>
     <string name="gt_eng_un_gpu">Qualcomm GPUパフォーマンスモード — 端末がスイッチを拒否しました</string>
-    <string name="gt_eng_un_qti">Qualcomm ゲームFPSヒント — 端末がスイッチを拒否しました</string>
     <string name="gt_eng_un_snap">Snapdragon CPUモード — 端末がスイッチを拒否しました</string>
     <string name="gt_eng_un_input_boost">入力ブースト — 端末がスイッチを拒否しました</string>
     <string name="gt_eng_un_governor">パフォーマンスガバナー — 端末がスイッチを拒否しました</string>
@@ -613,19 +640,22 @@
     <string name="gt_eng_un_storage">ストレージ先読み — 端末が変更を拒否しました</string>
     <string name="gt_eng_un_memory">メモリリザーブ — 端末が変更を拒否しました</string>
     <string name="gt_eng_un_vivo">vivoディスプレイモード — 端末がスイッチを拒否しました</string>
-    <string name="gt_eng_un_discard">アプリを離れた直後に閉じています — 設定を維持できませんでした</string>
-    <string name="gt_eng_un_limit">バックグラウンドアプリを制限しています — 設定を維持できませんでした</string>
     <string name="gt_eng_un_data_on">他アプリのデータ通信を停止中 — すでにオンになっていたため、そのまま維持しました</string>
     <string name="gt_eng_un_data_silent">他アプリのデータ通信を停止中 — 端末が応答しませんでした</string>
     <string name="gt_eng_un_data_fail">他アプリのデータ通信を停止中: %1$s</string>
     <string name="gt_eng_un_data_revert">バックグラウンドデータ制限を解除できませんでした — 端末が応答しませんでした</string>
-    <string name="gt_eng_un_framecap">ゲームのフレームキャップを引き上げています — 端末が%1$s</string>
     <string name="gt_eng_un_framecap_no">拒否しました: %1$s</string>
     <string name="gt_eng_un_framecap_kept">設定を維持しませんでした</string>
     <string name="gt_eng_un_pointer">タッチ速度 %1$s — 端末が拒否しました</string>
-    <string name="gt_eng_un_appops">%1$dつのアプリをバックグラウンド制限できませんでした</string>
-    <string name="gt_eng_still_suspended">%1$dつのアプリを復帰させられませんでした — まだ一時停止中、次回に再試行します</string>
-    <string name="gt_eng_still_restricted">%1$dつのアプリがまだバックグラウンド制限中 — 次回に再試行します</string>
+    <plurals name="gt_eng_un_appops">
+        <item quantity="other">%1$dつのアプリをバックグラウンド制限できませんでした</item>
+    </plurals>
+    <plurals name="gt_eng_still_suspended">
+        <item quantity="other">%1$dつのアプリを復帰させられませんでした — まだ一時停止中、次回に再試行します</item>
+    </plurals>
+    <plurals name="gt_eng_still_restricted">
+        <item quantity="other">%1$dつのアプリがまだバックグラウンド制限中 — 次回に再試行します</item>
+    </plurals>
     <string name="gt_eng_thermal">熱制御オーバーライドを解除しています — 端末が拒否しました</string>
     <string name="gt_eng_revert_fail">元に戻す処理を完了できませんでした: %1$s</string>
     <string name="gt_eng_restore_refused">%1$sを復元できませんでした — 端末がゲーミング値を維持しています</string>
@@ -649,7 +679,9 @@
     <string name="gt_trim_title">ファイルシステムトリム</string>
     <string name="gt_trim_need">RootまたはShizukuが必要です</string>
     <string name="gt_trim_done">トリム完了: %1$s 解放</string>
-    <string name="gt_trim_some">部分的に完了: %1$s 解放 — %2$d マウントが拒否</string>
+    <plurals name="gt_trim_some">
+        <item quantity="other">部分的に完了: %1$s 解放 — %2$d マウントが拒否</item>
+    </plurals>
     <string name="gt_trim_no">トリムできませんでした: %1$s</string>
     <string name="gt_trim_no_reason">端末が拒否しました</string>
     <string name="gt_trim_done_unmeasured">トリム完了 — サイズ測定不可</string>
@@ -660,10 +692,14 @@
     <string name="gt_suspend_what_1">選択したアプリはゲーミングモード起動時に一時停止されます。</string>
     <string name="gt_suspend_what_2">停止していても通知は届きます。</string>
     <string name="gt_suspend_none">追加フリーズなし</string>
-    <string name="gt_suspend_some">%1$dつのアプリ</string>
+    <plurals name="gt_suspend_some">
+        <item quantity="other">%1$dつのアプリ</item>
+    </plurals>
     <string name="gt_suspend_add">アプリを追加</string>
     <string name="gt_suspend_remove">削除</string>
-    <string name="gt_suspend_count">選択中: %1$d / 実際に停止中: %2$d</string>
+    <plurals name="gt_suspend_count">
+        <item quantity="other">選択中: %1$d / 実際に停止中: %2$d</item>
+    </plurals>
     <string name="gt_suspend_show">フリーズリストを表示</string>
     <string name="gt_suspend_hide">フリーズリストを隠す</string>
     <string name="gt_suspend_badge_frozen">停止中</string>
@@ -675,8 +711,12 @@
     <string name="gt_keep_what_1">選択したアプリはゲーミングモードによる停止から除外されます。</string>
     <string name="gt_keep_what_2">バックグラウンドで動き続けます。</string>
     <string name="gt_keep_none">除外なし</string>
-    <string name="gt_keep_some">%1$dつのアプリ</string>
-    <string name="gt_keep_summary_more">%1$s と %2$d その他</string>
+    <plurals name="gt_keep_some">
+        <item quantity="other">%1$dつのアプリ</item>
+    </plurals>
+    <plurals name="gt_keep_summary_more">
+        <item quantity="other">%1$s と %2$d その他</item>
+    </plurals>
     <string name="gt_keep_show_list">リストを表示</string>
     <string name="gt_keep_hide_list">リストを隠す</string>
     <string name="gt_keep_add">アプリを追加</string>
@@ -722,8 +762,12 @@
     <string name="gt_eng_booster_no_apps">対象アプリがありません。自分でインストールしたアプリも、ゲームに追加した内蔵アプリもありません。</string>
     <string name="gt_eng_booster_unavail">❌ %1$s</string>
     <string name="gt_eng_booster_failed">❌ 問題が発生したため停止しました: %1$s</string>
-    <string name="gt_eng_booster_found">📦 %1$d件の対象アプリが見つかりました。</string>
-    <string name="gt_eng_booster_analysis">🔍 事前確認: 処理が必要 %1$d件、処理済み %2$d件、未起動 %3$d件、読み取り不可 %4$d件。</string>
+    <plurals name="gt_eng_booster_found">
+        <item quantity="other">📦 %1$d件の対象アプリが見つかりました。</item>
+    </plurals>
+    <plurals name="gt_eng_booster_analysis">
+        <item quantity="other">🔍 事前確認: 処理が必要 %1$d件、処理済み %2$d件、未起動 %3$d件、読み取り不可 %4$d件。</item>
+    </plurals>
     <string name="gt_eng_booster_root">🔑 Rootを使用します。</string>
     <string name="gt_eng_booster_shizuku">🔑 Shizukuを使用します。</string>
     <string name="gt_eng_booster_skip_done">⏭ 処理済み: %1$s</string>
@@ -732,8 +776,12 @@
     <string name="gt_eng_booster_ok">✓ %1$s%2$s</string>
     <string name="gt_eng_booster_ok_detail"> — %1$s</string>
     <string name="gt_eng_booster_fail">✗ %1$s — %2$s</string>
-    <string name="gt_eng_booster_done">✅ 完了 — 改善 %1$d件、処理済み %2$d件、処理不可 %3$d件。</string>
-    <string name="gt_eng_booster_stopped">⏹ アプリ%1$d件の処理後に停止しました。</string>
+    <plurals name="gt_eng_booster_done">
+        <item quantity="other">✅ 完了 — 改善 %1$d件、処理済み %2$d件、処理不可 %3$d件。</item>
+    </plurals>
+    <plurals name="gt_eng_booster_stopped">
+        <item quantity="other">⏹ アプリ%1$d件の処理後に停止しました。</item>
+    </plurals>
     <string name="gt_eng_booster_exit">終了コード %1$d</string>
     <string name="gt_eng_booster_idle">ℹ 現在実行中の処理はありません。</string>
     <string name="gt_eng_booster_compile_may_finish">Android が現在のアプリのコンパイルを最後まで続ける場合があります。</string>
@@ -759,7 +807,9 @@
     <string name="gt_svc_afs_no_priv">RootまたはShizukuが必要です — Androidが他のアプリの終了を許可しないため、現在はアプリを閉じていません。</string>
     <string name="gt_svc_afs_close_all">離れたアプリをすべて自動で閉じます</string>
     <string name="gt_svc_afs_none_yet">%1$s — まだアプリを閉じていません</string>
-    <string name="gt_svc_afs_closed">%1$s — %2$d件のアプリを終了</string>
+    <plurals name="gt_svc_afs_closed">
+        <item quantity="other">%1$s — %2$d件のアプリを終了</item>
+    </plurals>
     <string name="gt_svc_afs_channel">自動強制停止</string>
     <string name="gt_svc_booster_channel">アプリブースター</string>
     <string name="gt_dns_unsupported_generic">この端末にはこの設定がありません</string>
@@ -768,13 +818,21 @@
     <string name="gt_gm_checking">前回のセッションを確認中…</string>
     <string name="gt_gm_interrupted">前回のセッションが中断されました</string>
     <string name="gt_gm_recovery_title">前回セッションのアプリ</string>
-    <string name="gt_gm_recovery_body">%1$d個のアプリがまだ停止中またはバックグラウンド制限中の可能性があります。</string>
+    <plurals name="gt_gm_recovery_body">
+        <item quantity="other">%1$d個のアプリがまだ停止中またはバックグラウンド制限中の可能性があります。</item>
+    </plurals>
     <string name="gt_gm_recovery_unverified">端末がどれかを確認できなかったため、アプリが記録したものを表示しています。</string>
     <string name="gt_gm_recovery_first">最初に前回のゲーミングモードセッションを元に戻してください。</string>
     <string name="gt_gm_restore">アプリを復元</string>
-    <string name="gt_gm_restore_done">%1$d個のアプリと%2$d個のバックグラウンド制限を復元しました。</string>
-    <string name="gt_gm_restore_partial">%1$d個のアプリと%2$d個の制限を復元しました。%3$d個はまだ対応が必要です。</string>
-    <string name="gt_gm_restore_unverified">結果を確認できませんでした。%1$d個のアプリがまだ記録に残っています — 再試行してください。</string>
+    <plurals name="gt_gm_restore_done">
+        <item quantity="other">%1$d個のアプリと%2$d個のバックグラウンド制限を復元しました。</item>
+    </plurals>
+    <plurals name="gt_gm_restore_partial">
+        <item quantity="other">%1$d個のアプリと%2$d個の制限を復元しました。%3$d個はまだ対応が必要です。</item>
+    </plurals>
+    <plurals name="gt_gm_restore_unverified">
+        <item quantity="other">結果を確認できませんでした。%1$d個のアプリがまだ記録に残っています — 再試行してください。</item>
+    </plurals>
     <string name="gt_gm_restore_active">ゲーミングモードが実行中です。アプリを復元する前にオフにしてください。</string>
     <string name="gt_gm_rescue_title">停止中のアプリを復元</string>
     <string name="gt_gm_rescue_explain">Shell または Root で停止され、CatSmoker の記録にないアプリです。別のツールが停止した可能性もあります。復元したいアプリだけを選んでください。</string>

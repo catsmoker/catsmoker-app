@@ -5,8 +5,5 @@
     <string name="policy_inventory">Detectar apps instalados visíveis ao CatSmoker para a biblioteca de jogos, seleção de apps, otimização, restrições em segundo plano e verificações de limpeza.</string>
     <string name="policy_usage">Observar qual app está em primeiro plano enquanto a detecção de sessões ou o Silent Hunter está ativo. A detecção ativa o modo de jogo para seus jogos. O Silent Hunter força a parada do app anterior, incluindo apps que não são jogos, e pode interromper tarefas ou mensagens. Pare cada recurso pela sua notificação.</string>
     <string name="policy_notifications">Usa o Não Perturbe do Android durante o Modo Jogo. Requer acesso separado no Android e pode silenciar chamadas e alarmes. O CatSmoker não lê nem dispensa notificações de outros apps. Ao encerrar, o Modo Jogo desfaz sua alteração no Não Perturbe.</string>
-    <string name="policy_save_choices">Salvar escolhas</string>
-    <string name="policy_decline">Recusar tudo</string>
-    <string name="policy_review_access">Revise ou retire suas escolhas de descoberta de apps, monitoramento do primeiro plano e dispensa de notificações.</string>
     <string name="policy_access_needed">Permita o acesso opcional correspondente nas Configurações antes de usar esta ferramenta.</string>
 </resources>

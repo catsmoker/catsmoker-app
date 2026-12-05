@@ -16,6 +16,8 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+val appFunctionMetadataFileName = "catsmoker_app_function_service.xml"
+
 // Keep signing and production ad IDs local. An ordinary release build without
 // these credentials uses AGP's debug signing config and must also use test ads.
 val signingProps = Properties()
@@ -201,6 +203,7 @@ android {
     packaging {
         resources {
             excludes += listOf(
+                "assets/$appFunctionMetadataFileName",
                 "META-INF/AL2.0",
                 "META-INF/LGPL2.1",
                 "META-INF/DEPENDENCIES",
@@ -217,6 +220,17 @@ android {
 }
 
 androidComponents.onVariants { variant ->
+    val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
+    // KSP emits this as a JVM resource. Register it as an Android asset for bundle discovery.
+    val appFunctionAssets = tasks.register<GenerateAppFunctionAssets>("generate${variantName}AppFunctionAssets") {
+        dependsOn("ksp${variantName}Kotlin")
+        metadata.set(layout.buildDirectory.file("generated/ksp/${variant.name}/resources/assets/$appFunctionMetadataFileName"))
+    }
+    requireNotNull(variant.sources.assets).addGeneratedSourceDirectory(
+        appFunctionAssets,
+        GenerateAppFunctionAssets::assetsDirectory,
+    )
+
     // One rule, and the signing decides it: a release build made with the production keystore
     // serves the IDs configured in local.properties; every other build — debug, and a release build
     // that fell back to AGP's debug key — serves the platform's own test IDs. The fallback must not
@@ -373,6 +387,21 @@ dependencies {
 ksp {
     arg("dagger.fastInit", "ENABLED")
     arg("dagger.hilt.android.internal.disableAndroidSuperclassValidation", "true")
+}
+
+abstract class GenerateAppFunctionAssets : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val metadata: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assetsDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val source = metadata.get().asFile
+        source.copyTo(assetsDirectory.file(source.name).get().asFile, overwrite = true)
+    }
 }
 
 abstract class DistributionAuditTask : DefaultTask() {

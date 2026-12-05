@@ -105,7 +105,6 @@
     <string name="core_read_privilege">needs root/Shizuku</string>
     <string name="core_read_unsupported">unsupported</string>
     <!-- Mirrored from values/ (en-GB uses the same English copy). -->
-    <string name="core_perm_need_13">Requires Android 13 or newer.</string>
     <string name="core_perm_need_12">Requires Android 12 or newer.</string>
     <string name="onb_perm_group_essential">Essential</string>
     <string name="onb_perm_group_system">System</string>
@@ -113,7 +112,6 @@
     <string name="onb_perm_granted">Granted</string>
     <string name="onb_perm_not_granted">Not granted</string>
     <string name="onb_perm_unavailable">Unavailable</string>
-    <string name="onb_perm_not_running">Not running</string>
     <string name="onb_perm_verifying">Checking…</string>
     <string name="onb_perm_disconnected">Disconnected</string>
     <string name="onb_perm_unsupported">Unsupported</string>

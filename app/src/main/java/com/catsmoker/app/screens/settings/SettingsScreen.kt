@@ -51,6 +51,7 @@ import com.catsmoker.app.ui.components.languageDisplayName
 import com.catsmoker.app.ui.components.labelRes
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
+import com.catsmoker.app.format.ignoreFailure
 
 @Composable
 fun SettingsRoute(
@@ -561,7 +562,7 @@ private fun openAppSystemSettings(context: Context) {
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
         "package:${context.packageName}".toUri()
     )
-    runCatching { context.startActivity(intent) }
+    ignoreFailure { context.startActivity(intent) }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF000000)

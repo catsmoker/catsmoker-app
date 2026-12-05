@@ -12,6 +12,7 @@ import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.catsmoker.app.format.ignoreFailure
 
 /** Fail closed until this launch's CMP update/form finishes and SDK initialization completes. */
 object AdConsentManager {
@@ -89,7 +90,7 @@ object AdConsentManager {
                             // Empty unless local.properties sets ADMOB_TEST_DEVICE_ID, so a real
                             // release carries no test configuration at all.
                             if (BuildConfig.ADMOB_TEST_DEVICE_ID.isNotBlank()) {
-                                runCatching {
+                                ignoreFailure {
                                     MobileAds.setRequestConfiguration(
                                         RequestConfiguration.Builder()
                                             .setTestDeviceIds(listOf(BuildConfig.ADMOB_TEST_DEVICE_ID))

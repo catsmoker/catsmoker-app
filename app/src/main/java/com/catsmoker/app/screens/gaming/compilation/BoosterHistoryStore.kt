@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * One finished dexopt sweep, as the device actually reported it.
@@ -70,7 +71,7 @@ class BoosterHistoryStore internal constructor(
      */
     @Synchronized
     fun record(run: BoosterRun) {
-        runCatching {
+        ignoreFailure {
             val updated = (load() + run).takeLast(MAX_RUNS)
             val staged = File.createTempFile("booster-history-", ".tmp", file.absoluteFile.parentFile)
             try {

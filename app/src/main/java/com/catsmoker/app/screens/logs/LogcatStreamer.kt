@@ -3,6 +3,7 @@ package com.catsmoker.app.screens.logs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Owns one continuous `logcat` process behind [AppLogCollector]'s app-level buffer.
@@ -63,11 +64,11 @@ class LogcatStreamer(
             Thread.sleep(START_GRACE_MS)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
-            runCatching { proc.destroy() }
+            ignoreFailure { proc.destroy() }
             return false
         }
         if (!isAlive(proc)) {
-            runCatching { proc.destroy() }
+            ignoreFailure { proc.destroy() }
             return false
         }
         process = proc
@@ -104,7 +105,7 @@ class LogcatStreamer(
     @Synchronized
     fun stop() {
         running = false
-        runCatching { process?.destroy() }
+        ignoreFailure { process?.destroy() }
         process = null
     }
 

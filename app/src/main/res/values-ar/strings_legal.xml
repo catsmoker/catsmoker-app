@@ -120,8 +120,6 @@
     <!-- Content descriptions for previously unlabeled icon-only buttons. -->
     <string name="core_desc_add">إضافة</string>
     <string name="core_desc_more">خيارات أكثر</string>
-    <string name="core_desc_save">حفظ</string>
-    <string name="core_desc_random">إنشاء قيمة عشوائية</string>
 
     <!-- Onboarding legal dialogs. -->
     <string name="core_terms_read_privacy">قراءة سياسة الخصوصية</string>

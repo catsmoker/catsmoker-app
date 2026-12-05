@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 @HiltViewModel
 class SpoofDeviceViewModel @Inject constructor(
@@ -667,7 +668,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 dir.listFiles()
                     ?.sortedByDescending { it.lastModified() }
                     ?.drop(MAX_KEPT_SHARES - 1)
-                    ?.forEach { runCatching { it.delete() } }
+                    ?.forEach { ignoreFailure { it.delete() } }
                 val safe = entry.name.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
                     .take(32).ifBlank { "profile" }
                 val file = File(dir, "catsmoker-profile-$safe.${SpoofProfileSharing.EXPORT_EXTENSION}")
@@ -787,6 +788,7 @@ class SpoofDeviceViewModel @Inject constructor(
 
     // --- App Assignments ---
 
+    // Partial visibility is intentional: unseen packages simply stay unknown to the scope picker.
     fun loadApps() {
         if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
             _uiState.update { it.copy(apps = emptyList(), isLoadingApps = false) }
@@ -1031,13 +1033,18 @@ class SpoofDeviceViewModel @Inject constructor(
                 // and a user may never read the banner as carefully as a toast they asked for.
                 val held = MagiskModuleBuilder.omittedKeys(spec).size
                 val caveat = if (held == 0) "" else
-                    context.getString(R.string.spoof_magisk_held, held)
+                    context.resources.getQuantityString(R.plurals.spoof_magisk_held, held, held)
                 // Same for the bundled APK: its size is the reason a user might not want it, so the
                 // toast says it is there rather than letting the ZIP quietly double.
                 val bundled = if (spec.companionApk != null) context.getString(R.string.spoof_magisk_bundled) else ""
                 _toasts.emit(
-                    context.getString(
-                        R.string.spoof_magisk_saved, entry.name, flashed.size, caveat, bundled
+                    context.resources.getQuantityString(
+                        R.plurals.spoof_magisk_saved,
+                        flashed.size,
+                        entry.name,
+                        flashed.size,
+                        caveat,
+                        bundled
                     )
                 )
             } catch (e: CancellationException) {
@@ -1203,10 +1210,12 @@ class SpoofDeviceViewModel @Inject constructor(
         devicePrefs.edit(commit = true) { putString(k, v) }
     }
 
+    /**
+     * The hooks read their configuration from `Settings.Global`, not from this file, so the
+     * preferences never need world access. `MODE_WORLD_READABLE` has thrown since targetSdk 24 —
+     * this app targets 37 — which made the old try/catch a no-op; private mode is the only mode this
+     * file has ever actually used in production.
+     */
     private fun openXposedPrefs(context: Context): SharedPreferences =
-        try {
-            context.getSharedPreferences(XposedConfig.PREFS_NAME, Context.MODE_WORLD_READABLE)
-        } catch (_: SecurityException) {
-            context.getSharedPreferences(XposedConfig.PREFS_NAME, Context.MODE_PRIVATE)
-        }
+        context.getSharedPreferences(XposedConfig.PREFS_NAME, Context.MODE_PRIVATE)
 }

@@ -265,7 +265,6 @@
     <string name="gf_hsr_speedup_missing">文件中需要已登录的用户 ID</string>
     <string name="gf_hsr_skipped_scenes">已跳过的过场（%1$d）</string>
     <string name="gf_hsr_skipped_voice">已跳过的语音（%1$d）</string>
-    <string name="gf_apply_prefs">应用偏好</string>
     <string name="gf_hsr_root_title">需要 ROOT</string>
     <string name="gf_hsr_root_body">Honkai: Star Rail 将图形设置保存在其私有存储中，只有 root shell 才能读写。Shizuku 运行在 shell 用户下，无法访问其他应用的 /data/data，因此此功能没有免 root 方案。</string>
     <string name="gf_hsr_missing_body">未找到 Honkai: Star Rail 安装——五个已知包变体（Global、CN、TW/HK/MO、Cognosphere、Samsung）和动态包扫描均未命中。请安装游戏并运行一次以生成设置文件。</string>
@@ -295,7 +294,9 @@
     <string name="gf_wuwa_use_recommended">使用推荐预设</string>
     <string name="gf_wuwa_facts">本机实测数据</string>
     <string name="gf_wuwa_preset_unsupported">预设“%1$s”不受支持。</string>
-    <string name="gf_wuwa_why_score">得分原因（%1$d 个信号，%2$d 个警告）</string>
+    <plurals name="gf_wuwa_why_score">
+        <item quantity="other">得分原因（%1$d 个信号，%2$d 个警告）</item>
+    </plurals>
     <string name="gf_wuwa_warnings">警告：</string>
     <string name="gf_wuwa_no_log_1">Not weighed - these axes need the game\'s gameplay log, which</string>
     <string name="gf_wuwa_no_log_2">此屏幕不分析这些内容。它们保持未评分状态：</string>
@@ -363,12 +364,16 @@
     <string name="gf_fx_override_t">自定义 CVar</string>
     <string name="gf_fx_override_c">每行一个 key=value，在生成器运行后应用于 Engine.ini。跳过空行、; 注释和格式错误的行；除非允许受限 CVar，否则被禁用的键仍会被剔除。</string>
     <string name="gf_fx_override_hint">r.BloomQuality=0</string>
-    <string name="gf_fx_override_applied">已应用 %1$d 项</string>
+    <plurals name="gf_fx_override_applied">
+        <item quantity="other">已应用 %1$d 项</item>
+    </plurals>
     <string name="gf_adv_gsr_c">Snapdragon Game Super Resolution。</string>
     <string name="gf_adv_cvardb_t">CVar 数据库清理</string>
     <string name="gf_adv_cvardb_c">注释掉未知的 cvar 和与游戏默认值匹配的行。文件更小，效果相同。</string>
     <string name="gf_wuwa_cvardb_needed">CVar 数据库仍在加载中</string>
-    <string name="gf_preview_report">文件含 %1$d 个 cvar，完整性列表剔除 %2$d 个</string>
+    <plurals name="gf_preview_report">
+        <item quantity="other">文件含 %1$d 个 cvar，完整性列表剔除 %2$d 个</item>
+    </plurals>
     <string name="gf_preview_report_rejected">已剔除：%1$s</string>
     <string name="gf_preview_report_rt">渲染管线键（请在移动 GPU 上复核）：%1$s</string>
     <string name="gf_deploy">部署</string>
@@ -380,7 +385,9 @@
     <string name="gf_deploy_noshell">Root/Shizuku 不可用——仅 SAF。SAF 无法停止游戏或同步哈希监控，且需要先选择一次游戏的 Android 数据文件夹。</string>
     <string name="gf_backups">备份</string>
     <string name="gf_backups_body">每次覆盖前设备实际持有的字节，最新在前。恢复将通过 shell 通道写回。</string>
-    <string name="gf_backup_diff_detail">生成的 Engine.ini 与最新备份对比：新增 %1$d 行，删除 %2$d 行。</string>
+    <plurals name="gf_backup_diff_detail">
+        <item quantity="other">生成的 Engine.ini 与最新备份对比：新增 %1$d 行，删除 %2$d 行。</item>
+    </plurals>
     <string name="gf_backup_diff_same">生成的 Engine.ini 与最新备份一致。</string>
     <string name="gf_restore">恢复</string>
     <string name="gf_delete">删除</string>
@@ -402,10 +409,14 @@
     <string name="gf_packs_body">导入社区配置文件夹（Mobile WuWa Config 仓库的包结构：README 加一个或多个变体文件夹）。不内置任何内容——你选的就是你得到的，作者的 README 原样附带，包括其中的说法与警告。受限 cvar 是门槛而非开关：携带它们的变体无法按原样部署，只能剥离这些行后部署，与生成器自身的规则一致。</string>
     <string name="gf_import_pack">导入包文件夹</string>
     <string name="gf_importing">导入中…</string>
-    <string name="gf_pack_meta">已导入 %1$s · %2$d 个变体</string>
+    <plurals name="gf_pack_meta">
+        <item quantity="other">已导入 %1$s · %2$d 个变体</item>
+    </plurals>
     <string name="gf_pack_readme">包 README（原文）</string>
     <string name="gf_files_list">文件：%1$s</string>
-    <string name="gf_pack_refused">按原样拒绝——%1$d 行受限 cvar 受游戏完整性检查关注：</string>
+    <plurals name="gf_pack_refused">
+        <item quantity="other">按原样拒绝——%1$d 行受限 cvar 受游戏完整性检查关注：</item>
+    </plurals>
     <string name="gf_deploy_variant">部署变体</string>
     <string name="gf_deploy_stripped">剥离受限 CVAR 后部署</string>
     <string name="gf_pack_unknown">未导入（无法识别）：%1$s</string>
@@ -416,11 +427,15 @@
     <string name="gf_tuner_measuring">测量中…</string>
     <string name="gf_tuner_done">完成</string>
     <string name="gf_tuner_stopped">已停止</string>
-    <string name="gf_tuner_intro">智能推荐基于设备数据猜测；这里改为实测。每轮以上方帧率目标部署所选预设，你游玩一局，然后测量读取游戏日志的实测（平均、最低、稳定性）。低于目标 85%% 则沿质量阶梯下调一档重试——最多 %1$d 轮，达标则提前结束。</string>
+    <plurals name="gf_tuner_intro">
+        <item quantity="other">智能推荐基于设备数据猜测；这里改为实测。每轮以上方帧率目标部署所选预设，你游玩一局，然后测量读取游戏日志的实测（平均、最低、稳定性）。低于目标 85%% 则沿质量阶梯下调一档重试——最多 %1$d 轮，达标则提前结束。</item>
+    </plurals>
     <string name="gf_start_tune">开始自动调优</string>
     <string name="gf_tuner_need_channel">需要部署通道——root/Shizuku 或 SAF 文件夹。SAF 无法在部署前停止游戏，因此使用时请手动关闭游戏。</string>
     <string name="gf_tuner_deploying_round">正在部署第 %1$d 轮…</string>
-    <string name="gf_tuner_play_then_measure">去玩一局——日志在游玩时写入——然后回来测量。测量只读取日志最后 %1$d 行，因此只统计你刚玩的内容。</string>
+    <plurals name="gf_tuner_play_then_measure">
+        <item quantity="other">去玩一局——日志在游玩时写入——然后回来测量。测量只读取日志最后 %1$d 行，因此只统计你刚玩的内容。</item>
+    </plurals>
     <string name="gf_measure_now">立即测量</string>
     <string name="gf_stop_tuning">停止调优</string>
     <string name="gf_measuring_log">正在测量游戏日志…</string>
@@ -442,8 +457,12 @@
     <string name="gf_wuwa_read_profile">读取已安装档案</string>
     <string name="gf_wuwa_reading">读取中…</string>
     <string name="gf_grant_lost">无法保留该文件夹授权。</string>
-    <string name="gf_dep_files">已生成 %1$d 个文件，验证 %2$d 个</string>
-    <string name="gf_dep_refused">，%1$d 个被拒绝：%2$s</string>
+    <plurals name="gf_dep_files">
+        <item quantity="other">已生成 %1$d 个文件，验证 %2$d 个</item>
+    </plurals>
+    <plurals name="gf_dep_refused">
+        <item quantity="other">，%1$d 个被拒绝：%2$s</item>
+    </plurals>
     <string name="gf_dep_dot">。\u0020</string>
     <string name="gf_dep_stopped">已先停止游戏。\u0020</string>
     <string name="gf_dep_stop_refused">游戏停止被拒绝——仍继续。\u0020</string>
@@ -456,15 +475,23 @@
     <string name="gf_deploy_failed">部署失败：%1$s</string>
     <string name="gf_backup_restored_name">已恢复备份（%1$s）。</string>
     <string name="gf_pack_imported_toast">已导入“%1$s”——%2$s。</string>
-    <string name="gf_pack_variants">%1$d 个变体：%2$s</string>
+    <plurals name="gf_pack_variants">
+        <item quantity="other">%1$d 个变体：%2$s</item>
+    </plurals>
     <string name="gf_pack_restricted">发现受限 cvar——这些变体只能剥离后部署</string>
-    <string name="gf_pack_unknown_n">%1$d 个无法识别的文件已排除</string>
-    <string name="gf_pack_refused_toast">已拒绝——“%1$s”携带 %2$d 行受游戏完整性检查关注的受限 cvar。请剥离后部署。</string>
+    <plurals name="gf_pack_unknown_n">
+        <item quantity="other">%1$d 个无法识别的文件已排除</item>
+    </plurals>
+    <plurals name="gf_pack_refused_toast">
+        <item quantity="other">已拒绝——“%1$s”携带 %2$d 行受游戏完整性检查关注的受限 cvar。请剥离后部署。</item>
+    </plurals>
     <string name="gf_tuner_applied">已应用 %1$s 及其实测选项。</string>
     <string name="gf_tuner_no_channel">无部署通道——请先授权 root/Shizuku 或选择 SAF 文件夹。</string>
     <string name="gf_tuner_dep_failed">部署失败（%1$s）：%2$s</string>
     <string name="gf_tuner_no_log">无法读取游戏日志：%1$s</string>
-    <string name="gf_tuner_no_fps">日志最后 %1$d 行中没有 AverageFPS 读数——游戏只在游玩时写入。请玩一局后再测量。</string>
+    <plurals name="gf_tuner_no_fps">
+        <item quantity="other">日志最后 %1$d 行中没有 AverageFPS 读数——游戏只在游玩时写入。请玩一局后再测量。</item>
+    </plurals>
     <string name="gf_tuner_round_done">第 %1$d 轮已部署——玩一局后点按测量。</string>
     <string name="gf_tuner_stopped_toast">自动调优已停止：%1$s</string>
     <string name="gf_hsr_standalone_title">HSR 画质</string>

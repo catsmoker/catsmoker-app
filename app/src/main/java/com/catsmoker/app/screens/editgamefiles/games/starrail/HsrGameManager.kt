@@ -324,13 +324,11 @@ class HsrGameManager @Inject constructor(
         if (live == null || live.isEmpty()) {
             return@withContext HsrWriteResult.Failure(HsrWriteResult.Stage.BACKUP_FAILED, "could not read the live preferences — no restore attempted")
         }
-        if (live != null && live.isNotEmpty()) {
-            if (backupStore.save(pkg, File(path).name, live) == null) {
-                return@withContext HsrWriteResult.Failure(
-                    HsrWriteResult.Stage.BACKUP_FAILED,
-                    "could not store a backup of the current file — refusing to overwrite"
-                )
-            }
+        if (backupStore.save(pkg, File(path).name, live) == null) {
+            return@withContext HsrWriteResult.Failure(
+                HsrWriteResult.Stage.BACKUP_FAILED,
+                "could not store a backup of the current file — refusing to overwrite"
+            )
         }
 
         val tempFile = File.createTempFile("hsr_restore_", ".xml", context.cacheDir)

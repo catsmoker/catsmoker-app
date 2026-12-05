@@ -37,7 +37,9 @@
     <string name="spoof_home_management">管理</string>
     <string name="spoof_home_advanced">高级工具</string>
     <string name="spoof_menu_profiles">配置文件</string>
-    <string name="spoof_menu_identities">%1$d 个身份</string>
+    <plurals name="spoof_menu_identities">
+        <item quantity="other">%1$d 个身份</item>
+    </plurals>
     <string name="spoof_menu_apps">应用</string>
     <string name="spoof_menu_hooked">已分配 %1$d 个应用</string>
     <string name="spoof_menu_safe">安全模式</string>
@@ -204,8 +206,12 @@
     <string name="spoof_error_rate">帧率必须是正数的 Hz 值</string>
     <string name="spoof_error_no_profile">请先创建一个配置</string>
     <string name="spoof_error_no_model">“%1$s”没有可刷机的机型</string>
-    <string name="spoof_magisk_saved">已将“%1$s”保存到下载文件夹（%2$d 个 props%3$s%4$s）</string>
-    <string name="spoof_magisk_held">；%1$d 项为启动安全而保留，仍在进程内生效</string>
+    <plurals name="spoof_magisk_saved">
+        <item quantity="other">已将“%1$s”保存到下载文件夹（%2$d 个 props%3$s%4$s）</item>
+    </plurals>
+    <plurals name="spoof_magisk_held">
+        <item quantity="other">；%1$d 项为启动安全而保留，仍在进程内生效</item>
+    </plurals>
     <string name="spoof_magisk_bundled">；已附带应用 APK 以便恢复</string>
     <string name="spoof_error_zip">保存 ZIP 失败：%1$s</string>
     <string name="spoof_error_no_manager">未找到 Root 管理器</string>
@@ -241,4 +247,6 @@
     <string name="spoof_xposed_inactive_body">请在 Xposed 管理器中启用 CatSmoker 模块并重启此应用，否则设备伪装不会生效。你可以现在继续分配配置，也可以先打开管理器。</string>
     <string name="spoof_action_open_manager">打开管理器</string>
     <string name="spoof_action_dismiss">关闭</string>
+    <string name="core_desc_save">保存</string>
+    <string name="core_desc_random">生成随机值</string>
 </resources>

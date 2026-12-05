@@ -7,6 +7,7 @@ import java.io.PrintWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Crash chain for the diagnostics bundle (M228): persists the last few uncaught
@@ -47,7 +48,7 @@ object CrashLogStore {
 
     /** Crash reports beyond the retention limit (export-time backstop). */
     fun prune(context: Context) {
-        list(context).drop(MAX_FILES).forEach { runCatching { it.delete() } }
+        list(context).drop(MAX_FILES).forEach { ignoreFailure { it.delete() } }
     }
 
     private class CrashHandler(
@@ -92,7 +93,7 @@ object CrashLogStore {
             dir.listFiles { f -> f.isFile }
                 ?.sortedByDescending { it.lastModified() }
                 ?.drop(MAX_FILES)
-                ?.forEach { runCatching { it.delete() } }
+                ?.forEach { ignoreFailure { it.delete() } }
         }
     }
 }

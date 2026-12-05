@@ -198,6 +198,9 @@ APK mapping must match the actual DEX R8 map ID and required mapped class
 definitions. Resource-table identity is checked even when R8 renames filenames.
 SDK assets are reviewed/pinned separately from app assets, and unknown native
 libraries/assets fail review rather than silently becoming shared.
+The App Functions schema and KSP-generated service metadata must be directly under
+`base/assets/` in the AAB and `assets/` in code-bearing APKs. Review and update the
+metadata hash in the local boundary checker when the public function contract changes.
 `tools/inspect_distribution_artifact.py` inspects existing packages using official
 bundletool/aapt2: final manifests/resources, every derived APK (including config
 splits), code/assets/native inventories, and derived DEX/native/asset hashes

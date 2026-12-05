@@ -39,7 +39,9 @@
     <string name="spoof_home_management">管理</string>
     <string name="spoof_home_advanced">高度なツール</string>
     <string name="spoof_menu_profiles">プロファイル</string>
-    <string name="spoof_menu_identities">%1$d 個のアイデンティティ</string>
+    <plurals name="spoof_menu_identities">
+        <item quantity="other">%1$d 個のアイデンティティ</item>
+    </plurals>
     <string name="spoof_menu_apps">アプリ</string>
     <string name="spoof_menu_hooked">%1$d アプリに割り当て済み</string>
     <string name="spoof_menu_safe">セーフモード</string>
@@ -212,8 +214,12 @@
     <string name="spoof_error_rate">フレームレートは正のHz数で指定してください</string>
     <string name="spoof_error_no_profile">まずプロファイルを作成してください</string>
     <string name="spoof_error_no_model">"%1$s" にはフラッシュするモデルがありません</string>
-    <string name="spoof_magisk_saved">"%1$s" をダウンロードに保存 (%2$d プロパティ%3$s%4$s)</string>
-    <string name="spoof_magisk_held">; %1$d は起動安全のため保留、プロセス内では適用</string>
+    <plurals name="spoof_magisk_saved">
+        <item quantity="other">"%1$s" をダウンロードに保存 (%2$d プロパティ%3$s%4$s)</item>
+    </plurals>
+    <plurals name="spoof_magisk_held">
+        <item quantity="other">; %1$d は起動安全のため保留、プロセス内では適用</item>
+    </plurals>
     <string name="spoof_magisk_bundled">; アプリAPKを同梱しリカバリ用に</string>
     <string name="spoof_error_zip">ZIP保存に失敗: %1$s</string>
     <string name="spoof_error_no_manager">Rootマネージャーが見つかりません</string>
@@ -251,4 +257,6 @@
     <string name="spoof_xposed_inactive_body">CatSmokerモジュールをXposedマネージャーで有効化し、アプリを再起動するまで、このアプリではスプーフィングは効きません。このまま割り当てるか、先にマネージャーを開いてください。</string>
     <string name="spoof_action_open_manager">マネージャーを開く</string>
     <string name="spoof_action_dismiss">閉じる</string>
+    <string name="core_desc_save">保存</string>
+    <string name="core_desc_random">ランダム値を生成</string>
 </resources>

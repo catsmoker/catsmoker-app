@@ -45,6 +45,7 @@ import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import kotlinx.coroutines.flow.collectLatest
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * GRID Autosport graphics editor. Cloned from the HSR Graphics screen's shape, per the house
@@ -97,7 +98,7 @@ fun GridRoute(onBack: (() -> Unit)? = null) {
     LaunchedEffect(Unit) {
         viewModel.events.collectLatest { event ->
             if (event is GridViewModel.GridEvent.LaunchFolderPicker) {
-                runCatching { folderPicker.launch(null) }
+                ignoreFailure { folderPicker.launch(null) }
             }
         }
     }

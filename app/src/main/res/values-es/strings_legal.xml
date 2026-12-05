@@ -120,8 +120,6 @@
     <!-- Content descriptions for previously unlabeled icon-only buttons. -->
     <string name="core_desc_add">Añadir</string>
     <string name="core_desc_more">Más opciones</string>
-    <string name="core_desc_save">Guardar</string>
-    <string name="core_desc_random">Generar valor aleatorio</string>
 
     <!-- Onboarding legal dialogs. -->
     <string name="core_terms_read_privacy">Leer Política de privacidad</string>

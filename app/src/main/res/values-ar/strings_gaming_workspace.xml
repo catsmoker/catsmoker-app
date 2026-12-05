@@ -39,4 +39,6 @@
     <string name="gt_search_placeholder">الاسم أو الوظيفة</string>
     <string name="gt_search_no_match">لا توجد أداة مطابقة.</string>
     <string name="gt_search_desc">البحث عن أداة باسمها</string>
+
+
 </resources>

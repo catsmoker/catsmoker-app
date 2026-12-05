@@ -57,6 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 class GamingEngine(
     private val context: Context,
@@ -513,14 +514,15 @@ class GamingEngine(
      * refuses to reach this point while a record is still outstanding.
      */
     private fun beginSession(identity: ShellRunner.PrivilegedIdentity) {
-        check(prefs.edit()
-            .putBoolean("is_active", true)
-            .putInt("session_boot_count", currentBootCount())
-            .putLong("session_started_at", System.currentTimeMillis())
-            .putInt(GamingAppChanges.SUSPENSION_UID, identity.uid)
-            .remove("affected_pkgs")
-            .remove("appops_prior")
-            .commit()) { "Session journal could not be persisted" }
+        val journaled = prefs.commitRecoveryRecord {
+            putBoolean("is_active", true)
+            putInt("session_boot_count", currentBootCount())
+            putLong("session_started_at", System.currentTimeMillis())
+            putInt(GamingAppChanges.SUSPENSION_UID, identity.uid)
+            remove("affected_pkgs")
+            remove("appops_prior")
+        }
+        check(journaled) { "Session journal could not be persisted" }
         _sessionOpen.value = true
     }
 
@@ -608,10 +610,10 @@ class GamingEngine(
             val appResult = appChanges.apply(targets, identity)
             _suspendedPackages.value = appResult.suspended
             if (appResult.suspendFailures > 0) {
-                unavailable += GamingModeNotice.Res(R.string.gt_eng_un_suspend, listOf(appResult.suspendFailures))
+                unavailable += GamingModeNotice.Plural(R.plurals.gt_eng_un_suspend, appResult.suspendFailures)
             }
             if (appResult.appOpsFailures > 0) {
-                unavailable += GamingModeNotice.Res(R.string.gt_eng_un_appops, listOf(appResult.appOpsFailures))
+                unavailable += GamingModeNotice.Plural(R.plurals.gt_eng_un_appops, appResult.appOpsFailures)
             }
 
             _state.value = GamingModeState.Enabling(0.6f, context.getString(R.string.gt_eng_focus))
@@ -908,11 +910,11 @@ class GamingEngine(
             verificationAvailable = suspensions.verified
             if (remainingSuspended.isNotEmpty()) {
                 revertProblems +=
-                    GamingModeNotice.Res(R.string.gt_eng_still_suspended, listOf(remainingSuspended.size))
+                    GamingModeNotice.Plural(R.plurals.gt_eng_still_suspended, remainingSuspended.size)
             }
             val restricted = appChanges.restoreAppOps()
             if (restricted.isNotEmpty()) {
-                revertProblems += GamingModeNotice.Res(R.string.gt_eng_still_restricted, listOf(restricted.size))
+                revertProblems += GamingModeNotice.Plural(R.plurals.gt_eng_still_restricted, restricted.size)
             }
             if (readLastSnapshot()?.preparationPolicyVersion == null) execute(PrivilegeCommands.DEVICE_IDLE_UNFORCE)
             if (prefs.getBoolean("session_fixed_performance_requested", false) ||
@@ -1268,7 +1270,7 @@ class GamingEngine(
                 shellRunner.execSafeResult("settings", "put", "global", scale.key, formatted)
             }
             if (!readsBack(scale, value) && hasWriteSecureSettings()) {
-                runCatching { Settings.Global.putFloat(context.contentResolver, scale.key, value) }
+                ignoreFailure { Settings.Global.putFloat(context.contentResolver, scale.key, value) }
             }
 
             val applied = readsBack(scale, value)
@@ -1516,7 +1518,7 @@ class GamingEngine(
             memoryTuningNodes = memoryTuningNodes.takeIf { it.isNotEmpty() }
         )
         // Durability precedes the first system write: failed storage must not create an orphan.
-        return prefs.edit().putString("last_snapshot", snapshot.toJson()).commit()
+        return prefs.commitRecoveryRecord { putString("last_snapshot", snapshot.toJson()) }
     }
 
     /**
@@ -1664,7 +1666,7 @@ class GamingEngine(
      * that carries none of the candidates logs nothing, which is itself an answer.
      */
     private suspend fun logDeviceVendorEvidence(pkg: String?) {
-        runCatching {
+        ignoreFailure {
             val oem = refreshController.probeOemKeys()
             if (oem.isNotEmpty()) {
                 logBooster(
@@ -1847,8 +1849,11 @@ class GamingEngine(
             Settings.System.SCREEN_BRIGHTNESS_MODE.takeIf { pending.originalBrightnessMode != null },
             Settings.System.ACCELEROMETER_ROTATION.takeIf { pending.originalRotation != null }
         ).map { key -> GamingModeNotice.Res(R.string.gt_eng_restore_refused, listOf(key)) }
-        if (pending != snapshot && !prefs.edit().putString("last_snapshot", pending.toJson()).commit()) {
-            return unrestored + GamingModeNotice.Res(R.string.gt_eng_revert_fail, listOf("last_snapshot"))
+        if (pending != snapshot) {
+            val journaled = prefs.commitRecoveryRecord { putString("last_snapshot", pending.toJson()) }
+            if (!journaled) {
+                return unrestored + GamingModeNotice.Res(R.string.gt_eng_revert_fail, listOf("last_snapshot"))
+            }
         }
         return unrestored
     }

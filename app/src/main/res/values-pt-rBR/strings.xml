@@ -56,7 +56,10 @@
     <string name="booster_status_idle">Ainda não iniciado.</string>
     <string name="booster_status_preparing">Obtendo sua lista de apps…</string>
     <string name="booster_status_compiling">Trabalhando em %1$d de %2$d: %3$s</string>
-    <string name="booster_status_done">Concluído: %1$d melhorados, %2$d já estavam bons, %3$d não puderam ser feitos.</string>
+    <plurals name="booster_status_done">
+        <item quantity="one">Concluído: %1$d melhorado, %2$d já estavam bons, %3$d não puderam ser feitos.</item>
+        <item quantity="other">Concluído: %1$d melhorados, %2$d já estavam bons, %3$d não puderam ser feitos.</item>
+    </plurals>
     <plurals name="booster_status_cancelled">
         <item quantity="one">Interrompido. Apps processados: %1$d.</item>
         <item quantity="other">Interrompido após processar %1$d apps.</item>

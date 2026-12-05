@@ -270,7 +270,6 @@
     <string name="gf_hsr_speedup_missing">يحتاج معرّف مستخدم مسجل في الملف</string>
     <string name="gf_hsr_skipped_scenes">مشاهد متخطاة (%1$d)</string>
     <string name="gf_hsr_skipped_voice">أصوات متخطاة (%1$d)</string>
-    <string name="gf_apply_prefs">تطبيق التفضيلات</string>
     <string name="gf_hsr_root_title">يتطلب ROOT</string>
     <string name="gf_hsr_root_body">تحفظ Honkai: Star Rail إعدادات الرسومات في تخزينها الخاص الذي لا يقرأه ولا يكتبه إلا shell الروت. يعمل Shizuku بصلاحية shell ولا يصل إلى /data/data لتطبيق آخر، فلا يوجد مسار بدون روت لهذه الميزة.</string>
     <string name="gf_hsr_missing_body">لم يتم العثور على تثبيت Honkai: Star Rail — لا المتغيرات الخمسة المعروفة (Global وCN وTW/HK/MO وCognosphere وSamsung) ولا فحص ديناميكي. ثبّت اللعبة وشغّلها مرة واحدة لتكتب ملف الإعدادات.</string>
@@ -300,7 +299,14 @@
     <string name="gf_wuwa_use_recommended">استخدام الإعداد الموصى به</string>
     <string name="gf_wuwa_facts">المقاس على هذا الجهاز</string>
     <string name="gf_wuwa_preset_unsupported">الإعداد \"%1$s\" غير مدعوم.</string>
-    <string name="gf_wuwa_why_score">لماذا هذه النقاط (%1$d إشارات، %2$d تحذيرات)</string>
+    <plurals name="gf_wuwa_why_score">
+        <item quantity="zero">لماذا هذه النقاط؟ عدد الإشارات: %1$d، عدد التحذيرات: %2$d</item>
+        <item quantity="one">لماذا هذه النقاط؟ عدد الإشارات: %1$d، عدد التحذيرات: %2$d</item>
+        <item quantity="two">لماذا هذه النقاط؟ عدد الإشارات: %1$d، عدد التحذيرات: %2$d</item>
+        <item quantity="few">لماذا هذه النقاط؟ عدد الإشارات: %1$d، عدد التحذيرات: %2$d</item>
+        <item quantity="many">لماذا هذه النقاط؟ عدد الإشارات: %1$d، عدد التحذيرات: %2$d</item>
+        <item quantity="other">لماذا هذه النقاط؟ عدد الإشارات: %1$d، عدد التحذيرات: %2$d</item>
+    </plurals>
     <string name="gf_wuwa_warnings">تحذيرات:</string>
     <string name="gf_wuwa_no_log_1">Not weighed - these axes need the game\'s gameplay log, which</string>
     <string name="gf_wuwa_no_log_2">this screen does not analyze. They stay unscored:</string>
@@ -368,12 +374,26 @@
     <string name="gf_fx_override_t">CVars مخصصة</string>
     <string name="gf_fx_override_c">سطر واحد key=value لكل سطر، يُطبق على Engine.ini بعد عمل المولدات. تُتجاهل الأسطر الفارغة وتعليقات ; والأسطر المعطوبة؛ المفتاح الممنوع يُحذف ما لم تُسمح CVars المقيدة.</string>
     <string name="gf_fx_override_hint">r.BloomQuality=0</string>
-    <string name="gf_fx_override_applied">تم تطبيق %1$d</string>
+    <plurals name="gf_fx_override_applied">
+        <item quantity="zero">تم تطبيق %1$d</item>
+        <item quantity="one">تم تطبيق %1$d</item>
+        <item quantity="two">تم تطبيق %1$d</item>
+        <item quantity="few">تم تطبيق %1$d</item>
+        <item quantity="many">تم تطبيق %1$d</item>
+        <item quantity="other">تم تطبيق %1$d</item>
+    </plurals>
     <string name="gf_adv_gsr_c">Snapdragon Game Super Resolution.</string>
     <string name="gf_adv_cvardb_t">CVar database hygiene</string>
     <string name="gf_adv_cvardb_c">Comments out unknown cvars and lines matching game defaults. Smaller file, same effect.</string>
     <string name="gf_wuwa_cvardb_needed">CVar database is still loading</string>
-    <string name="gf_preview_report">%1$d متغيرات في الملف، %2$d حذفته قائمة السلامة</string>
+    <plurals name="gf_preview_report">
+        <item quantity="zero">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
+        <item quantity="one">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
+        <item quantity="two">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
+        <item quantity="few">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
+        <item quantity="many">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
+        <item quantity="other">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
+    </plurals>
     <string name="gf_preview_report_rejected">المحذوف: %1$s</string>
     <string name="gf_preview_report_rt">مفاتيح مسار العرض (راجعها على وحدات GPU المحمولة): %1$s</string>
     <string name="gf_deploy">نشر</string>
@@ -385,7 +405,14 @@
     <string name="gf_deploy_noshell">Root/Shizuku غير متاح — SAF فقط. لا يستطيع SAF إيقاف اللعبة أو مزامنة مراقب hash، ويحتاج مجلد بيانات Android الخاص باللعبة مختارا مرة واحدة.</string>
     <string name="gf_backups">النسخ</string>
     <string name="gf_backups_body">البايتات التي كان يحملها الجهاز قبل كل كتابة، الأحدث أولا. الاستعادة تعيدها عبر قناة shell.</string>
-    <string name="gf_backup_diff_detail">ملف Engine.ini المُولّد مقابل أحدث نسخة احتياطية: %1$d أسطر مضافة، %2$d محذوفة.</string>
+    <plurals name="gf_backup_diff_detail">
+        <item quantity="zero">مقارنة ملف Engine.ini المُولّد بأحدث نسخة احتياطية: عدد الأسطر المضافة %1$d، وعدد الأسطر المحذوفة %2$d.</item>
+        <item quantity="one">مقارنة ملف Engine.ini المُولّد بأحدث نسخة احتياطية: عدد الأسطر المضافة %1$d، وعدد الأسطر المحذوفة %2$d.</item>
+        <item quantity="two">مقارنة ملف Engine.ini المُولّد بأحدث نسخة احتياطية: عدد الأسطر المضافة %1$d، وعدد الأسطر المحذوفة %2$d.</item>
+        <item quantity="few">مقارنة ملف Engine.ini المُولّد بأحدث نسخة احتياطية: عدد الأسطر المضافة %1$d، وعدد الأسطر المحذوفة %2$d.</item>
+        <item quantity="many">مقارنة ملف Engine.ini المُولّد بأحدث نسخة احتياطية: عدد الأسطر المضافة %1$d، وعدد الأسطر المحذوفة %2$d.</item>
+        <item quantity="other">مقارنة ملف Engine.ini المُولّد بأحدث نسخة احتياطية: عدد الأسطر المضافة %1$d، وعدد الأسطر المحذوفة %2$d.</item>
+    </plurals>
     <string name="gf_backup_diff_same">ملف Engine.ini المُولّد يطابق أحدث نسخة احتياطية.</string>
     <string name="gf_restore">استعادة</string>
     <string name="gf_delete">حذف</string>
@@ -407,10 +434,24 @@
     <string name="gf_packs_body">استورد مجلد إعدادات مجتمعي (شكل حزمة مستودع Mobile WuWa Config: ملف README مع مجلد متغير واحد أو أكثر). لا شيء مدمج — ما تختاره هو ما تحصل عليه، ويأتي README المؤلف كما هو بادعاءاته وتحذيراته. cvars المقيدة بوابة وليست خيارا: المتغير الذي يحملها لا يمكن نشره كما هو ويُنشر فقط بعد حذف تلك الأسطر، تماما كقاعدة المولد نفسه.</string>
     <string name="gf_import_pack">استيراد مجلد</string>
     <string name="gf_importing">جارٍ الاستيراد…</string>
-    <string name="gf_pack_meta">استُورد %1$s · %2$d متغيرات</string>
+    <plurals name="gf_pack_meta">
+        <item quantity="zero">استُورد %1$s · عدد المتغيرات: %2$d</item>
+        <item quantity="one">استُورد %1$s · عدد المتغيرات: %2$d</item>
+        <item quantity="two">استُورد %1$s · عدد المتغيرات: %2$d</item>
+        <item quantity="few">استُورد %1$s · عدد المتغيرات: %2$d</item>
+        <item quantity="many">استُورد %1$s · عدد المتغيرات: %2$d</item>
+        <item quantity="other">استُورد %1$s · عدد المتغيرات: %2$d</item>
+    </plurals>
     <string name="gf_pack_readme">README الحزمة حرفيا</string>
     <string name="gf_files_list">الملفات: %1$s</string>
-    <string name="gf_pack_refused">مرفوض كما هو — %1$d أسطر cvar مقيدة تراقبها فحوصات سلامة اللعبة:</string>
+    <plurals name="gf_pack_refused">
+        <item quantity="zero">رُفضت الحزمة كما هي — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %1$d</item>
+        <item quantity="one">رُفضت الحزمة كما هي — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %1$d</item>
+        <item quantity="two">رُفضت الحزمة كما هي — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %1$d</item>
+        <item quantity="few">رُفضت الحزمة كما هي — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %1$d</item>
+        <item quantity="many">رُفضت الحزمة كما هي — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %1$d</item>
+        <item quantity="other">رُفضت الحزمة كما هي — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %1$d</item>
+    </plurals>
     <string name="gf_deploy_variant">نشر المتغير</string>
     <string name="gf_deploy_stripped">النشر مع حذف CVARS المقيدة</string>
     <string name="gf_pack_unknown">لم يُستورد (غير معروف): %1$s</string>
@@ -421,11 +462,25 @@
     <string name="gf_tuner_measuring">جارٍ القياس…</string>
     <string name="gf_tuner_done">تم</string>
     <string name="gf_tuner_stopped">متوقف</string>
-    <string name="gf_tuner_intro">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</string>
+    <plurals name="gf_tuner_intro">
+        <item quantity="zero">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</item>
+        <item quantity="one">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</item>
+        <item quantity="two">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</item>
+        <item quantity="few">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</item>
+        <item quantity="many">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</item>
+        <item quantity="other">التوصية الذكية تخمّن من حقائق الجهاز؛ هذا يقيس بدلا من ذلك. كل جولة تنشر الإعداد المختار مع هدف الإطارات أعلاه، تلعب جلسة، ثم يقيس ما سجله سجل اللعبة نفسه (المتوسط والأدنى والاستقرار). تحت 85%% من الهدف ينزل إعدادا واحدا في السلم ويحاول مجددا — حتى %1$d جولات، أو أقل إذا تحقق الهدف.</item>
+    </plurals>
     <string name="gf_start_tune">بدء الضبط التلقائي</string>
     <string name="gf_tuner_need_channel">يحتاج قناة نشر — root/Shizuku أو مجلد SAF. لا يستطيع SAF إيقاف اللعبة قبل النشر، فأغلق اللعبة بنفسك عندما يستخدمه الضابط.</string>
     <string name="gf_tuner_deploying_round">جارٍ نشر الجولة %1$d…</string>
-    <string name="gf_tuner_play_then_measure">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</string>
+    <plurals name="gf_tuner_play_then_measure">
+        <item quantity="zero">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</item>
+        <item quantity="one">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</item>
+        <item quantity="two">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</item>
+        <item quantity="few">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</item>
+        <item quantity="many">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</item>
+        <item quantity="other">العب جلسة في اللعبة — يُكتب السجل أثناء اللعب — ثم عد وقِس. يقيس آخر %1$d سطرا من السجل فقط، فما لعبته للتو هو ما يُحتسب.</item>
+    </plurals>
     <string name="gf_measure_now">قِس الآن</string>
     <string name="gf_stop_tuning">إيقاف الضبط</string>
     <string name="gf_measuring_log">جارٍ قياس سجل اللعبة…</string>
@@ -447,8 +502,22 @@
     <string name="gf_wuwa_read_profile">قراءة الملف المثبّت</string>
     <string name="gf_wuwa_reading">جارٍ القراءة…</string>
     <string name="gf_grant_lost">تعذر الاحتفاظ بإذن ذلك المجلد.</string>
-    <string name="gf_dep_files">%1$d ملفات مولدة، %2$d تم التحقق منها</string>
-    <string name="gf_dep_refused">، %1$d مرفوضة: %2$s</string>
+    <plurals name="gf_dep_files">
+        <item quantity="zero">عدد الملفات المولّدة: %1$d، وعدد الملفات التي تم التحقق منها: %2$d</item>
+        <item quantity="one">عدد الملفات المولّدة: %1$d، وعدد الملفات التي تم التحقق منها: %2$d</item>
+        <item quantity="two">عدد الملفات المولّدة: %1$d، وعدد الملفات التي تم التحقق منها: %2$d</item>
+        <item quantity="few">عدد الملفات المولّدة: %1$d، وعدد الملفات التي تم التحقق منها: %2$d</item>
+        <item quantity="many">عدد الملفات المولّدة: %1$d، وعدد الملفات التي تم التحقق منها: %2$d</item>
+        <item quantity="other">عدد الملفات المولّدة: %1$d، وعدد الملفات التي تم التحقق منها: %2$d</item>
+    </plurals>
+    <plurals name="gf_dep_refused">
+        <item quantity="zero">، عدد الملفات المرفوضة: %1$d — %2$s</item>
+        <item quantity="one">، عدد الملفات المرفوضة: %1$d — %2$s</item>
+        <item quantity="two">، عدد الملفات المرفوضة: %1$d — %2$s</item>
+        <item quantity="few">، عدد الملفات المرفوضة: %1$d — %2$s</item>
+        <item quantity="many">، عدد الملفات المرفوضة: %1$d — %2$s</item>
+        <item quantity="other">، عدد الملفات المرفوضة: %1$d — %2$s</item>
+    </plurals>
     <string name="gf_dep_dot">.\u0020</string>
     <string name="gf_dep_stopped">توقفت اللعبة أولا.\u0020</string>
     <string name="gf_dep_stop_refused">رُفض إيقاف اللعبة — استمر النشر.\u0020</string>
@@ -461,15 +530,43 @@
     <string name="gf_deploy_failed">فشل النشر: %1$s</string>
     <string name="gf_backup_restored_name">تمت استعادة النسخة (%1$s).</string>
     <string name="gf_pack_imported_toast">استُورد \"%1$s\" — %2$s.</string>
-    <string name="gf_pack_variants">%1$d متغيرات: %2$s</string>
+    <plurals name="gf_pack_variants">
+        <item quantity="zero">عدد المتغيرات: %1$d — %2$s</item>
+        <item quantity="one">عدد المتغيرات: %1$d — %2$s</item>
+        <item quantity="two">عدد المتغيرات: %1$d — %2$s</item>
+        <item quantity="few">عدد المتغيرات: %1$d — %2$s</item>
+        <item quantity="many">عدد المتغيرات: %1$d — %2$s</item>
+        <item quantity="other">عدد المتغيرات: %1$d — %2$s</item>
+    </plurals>
     <string name="gf_pack_restricted">وجدت cvars مقيدة — تلك المتغيرات تُنشر مقصوصة فقط</string>
-    <string name="gf_pack_unknown_n">%1$d ملفات غير معروفة مستبعدة</string>
-    <string name="gf_pack_refused_toast">مرفوض — \"%1$s\" يحمل %2$d أسطر cvar مقيدة تراقبها فحوصات سلامة اللعبة. انشره مقصوصا بدلا من ذلك.</string>
+    <plurals name="gf_pack_unknown_n">
+        <item quantity="zero">عدد الملفات غير المعروفة المستبعدة: %1$d</item>
+        <item quantity="one">عدد الملفات غير المعروفة المستبعدة: %1$d</item>
+        <item quantity="two">عدد الملفات غير المعروفة المستبعدة: %1$d</item>
+        <item quantity="few">عدد الملفات غير المعروفة المستبعدة: %1$d</item>
+        <item quantity="many">عدد الملفات غير المعروفة المستبعدة: %1$d</item>
+        <item quantity="other">عدد الملفات غير المعروفة المستبعدة: %1$d</item>
+    </plurals>
+    <plurals name="gf_pack_refused_toast">
+        <item quantity="zero">رُفضت الحزمة \"%1$s\" — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %2$d. انشر النسخة المنقّحة بدلاً منها.</item>
+        <item quantity="one">رُفضت الحزمة \"%1$s\" — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %2$d. انشر النسخة المنقّحة بدلاً منها.</item>
+        <item quantity="two">رُفضت الحزمة \"%1$s\" — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %2$d. انشر النسخة المنقّحة بدلاً منها.</item>
+        <item quantity="few">رُفضت الحزمة \"%1$s\" — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %2$d. انشر النسخة المنقّحة بدلاً منها.</item>
+        <item quantity="many">رُفضت الحزمة \"%1$s\" — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %2$d. انشر النسخة المنقّحة بدلاً منها.</item>
+        <item quantity="other">رُفضت الحزمة \"%1$s\" — عدد أسطر cvar المقيّدة التي تراقبها فحوصات سلامة اللعبة: %2$d. انشر النسخة المنقّحة بدلاً منها.</item>
+    </plurals>
     <string name="gf_tuner_applied">طُبق %1$s مع خياراته المقاسة.</string>
     <string name="gf_tuner_no_channel">لا قناة نشر — امنح root/Shizuku أو اختر مجلد SAF أولا.</string>
     <string name="gf_tuner_dep_failed">فشل النشر (%1$s): %2$s</string>
     <string name="gf_tuner_no_log">تعذر قراءة سجل اللعبة: %1$s</string>
-    <string name="gf_tuner_no_fps">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</string>
+    <plurals name="gf_tuner_no_fps">
+        <item quantity="zero">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</item>
+        <item quantity="one">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</item>
+        <item quantity="two">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</item>
+        <item quantity="few">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</item>
+        <item quantity="many">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</item>
+        <item quantity="other">لا قراءات AverageFPS في آخر %1$d سطرا من السجل — اللعبة تكتبها أثناء اللعب فقط. العب جلسة ثم قِس.</item>
+    </plurals>
     <string name="gf_tuner_round_done">نُشرت الجولة %1$d — العب جلسة ثم انقر قياس.</string>
     <string name="gf_tuner_stopped_toast">توقف الضبط التلقائي: %1$s</string>
     <string name="gf_hsr_standalone_title">رسومات HSR</string>
@@ -498,4 +595,21 @@
     <string name="gf_tab_advanced">متقدم</string>
     <string name="gf_tab_tools">الأدوات</string>
     <string name="gf_tab_prefs">التفضيلات</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </resources>

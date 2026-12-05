@@ -3,7 +3,14 @@
     <string name="gt_net_what_2">توجد طريقتان لفعل ذلك. يمكنك استخدام واحدة أو الاثنتين معاً. ألعابك تُترك دائماً.</string>
     <string name="gt_net_vpn_title">حظر التطبيقات (VPN)</string>
     <string name="gt_net_vpn_sub">يعمل على Wi-Fi وبيانات الهاتف. لا يحتاج روت. يستخدم فتحة VPN في هاتفك.</string>
-    <string name="gt_net_vpn_on_count">مشغّل — يوقف %1$d من التطبيقات</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="zero">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="one">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="two">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="few">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="many">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="other">مشغّل — يوقف %1$d من التطبيقات</item>
+    </plurals>
     <string name="gt_net_vpn_error">تعذر تشغيله: %1$s</string>
     <string name="gt_net_vpn_how_title">كيف يعمل VPN؟</string>
     <string name="gt_net_vpn_how_1">يسمح أندرويد لتطبيق بإنشاء اتصال خاص، يسمى VPN، واختيار التطبيقات التي تمر عبره. هذا التطبيق يرسل التطبيقات الأخرى إليه ثم يسقط كل ما ترسله. ألعابك لا تمر عبره إطلاقاً، فلا يمسها شيء.</string>
@@ -29,7 +36,14 @@
     <string name="gt_vm_vpn_no">قلت لا، لذا لا يُحظر شيء</string>
     <string name="gt_svc_vpn_title">حظر شبكة التطبيقات</string>
     <string name="gt_svc_vpn_session">Catsmoker app block</string>
-    <string name="gt_svc_vpn_blocking">يحظر %1$d من التطبيقات</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="zero">يحظر %1$d من التطبيقات</item>
+        <item quantity="one">يحظر %1$d من التطبيقات</item>
+        <item quantity="two">يحظر %1$d من التطبيقات</item>
+        <item quantity="few">يحظر %1$d من التطبيقات</item>
+        <item quantity="many">يحظر %1$d من التطبيقات</item>
+        <item quantity="other">يحظر %1$d من التطبيقات</item>
+    </plurals>
     <string name="gt_svc_vpn_ipv4"> · IPv4 فقط على هذا الجهاز</string>
     <string name="gt_svc_vpn_channel">حظر شبكة التطبيقات</string>
 </resources>

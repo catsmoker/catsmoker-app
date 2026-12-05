@@ -71,12 +71,12 @@ class WuwaPresetStore(private val prefs: SharedPreferences) {
             return runCatching {
                 val options = gson.fromJson(json, WuwaConfigGenerator.Options::class.java)
                 // Gson leaves absent keys null on Kotlin data classes instead of applying
-                // the declared defaults — reject the partial rather than surfacing it.
-                if (options == null || options.mode == null || options.cvarOverrides == null) {
-                    null
-                } else {
-                    options
-                }
+                // the declared defaults — reject the partial rather than surfacing it. The
+                // nullable views keep the check honest: the declarations promise non-null,
+                // the parser does not.
+                val mode: Any? = options?.mode
+                val cvarOverrides: Any? = options?.cvarOverrides
+                if (options == null || mode == null || cvarOverrides == null) null else options
             }.getOrNull()
         }
     }

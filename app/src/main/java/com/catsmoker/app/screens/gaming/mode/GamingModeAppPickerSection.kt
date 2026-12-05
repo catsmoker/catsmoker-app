@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -229,8 +230,9 @@ internal fun GamingModeAppPickerSection(
                     // The phrasing is generic ("A, B and 2 more"); the resource keeps its
                     // historic name because both pickers share it.
                     val summary = if (preview.hiddenCount > 0) {
-                        stringResource(
-                            R.string.gt_keep_summary_more,
+                        pluralStringResource(
+                            R.plurals.gt_keep_summary_more,
+                            preview.hiddenCount,
                             preview.labels.joinToString(", "),
                             preview.hiddenCount
                         )

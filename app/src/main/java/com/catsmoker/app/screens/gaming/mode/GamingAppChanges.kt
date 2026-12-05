@@ -41,7 +41,7 @@ internal class GamingAppChanges(
             pending += pkg
             // Persist before asking Android: Binder may apply the change before cancellation,
             // loss of the reply, or process death. Only a positive read-back retires the entry.
-            check(prefs.edit().putStringSet("affected_pkgs", pending.toSet()).commit()) {
+            check(prefs.commitRecoveryRecord { putStringSet("affected_pkgs", pending.toSet()) }) {
                 "Could not persist the Gaming Mode suspension record"
             }
             val result = shellRunner.execPrivilegedSafeResult(*PrivilegeCommands.suspendArgs(pkg), identity = identity)
@@ -67,7 +67,7 @@ internal class GamingAppChanges(
             val original = readAppOp(pkg, identity) ?: continue
             if (original == "ignore") continue // already restricted; this session doesn't own it
             appOps[pkg] = original
-            check(prefs.edit().putStringSet("appops_prior", AppOpsRecord.encode(appOps)).commit()) {
+            check(prefs.commitRecoveryRecord { putStringSet("appops_prior", AppOpsRecord.encode(appOps)) }) {
                 "Could not persist the Gaming Mode background restriction record"
             }
             val set = shellRunner.execPrivilegedSafeResult(

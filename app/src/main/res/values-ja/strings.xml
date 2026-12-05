@@ -118,7 +118,9 @@
     <string name="booster_status_idle">未開始</string>
     <string name="booster_status_preparing">アプリ一覧を取得中…</string>
     <string name="booster_status_compiling">%1$d / %2$d 処理中: %3$s</string>
-    <string name="booster_status_done">完了: %1$d 改善, %2$d 既に最適, %3$d 失敗</string>
+    <plurals name="booster_status_done">
+        <item quantity="other">完了: %1$d 改善, %2$d 既に最適, %3$d 失敗</item>
+    </plurals>
     <plurals name="booster_status_cancelled">
         <item quantity="other">%1$d件のアプリを処理した時点で停止しました。</item>
     </plurals>

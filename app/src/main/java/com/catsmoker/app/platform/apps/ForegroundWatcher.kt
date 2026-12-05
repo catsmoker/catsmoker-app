@@ -54,7 +54,9 @@ object ForegroundWatcher {
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+            // ACTIVITY_RESUMED is the API 29 name for the event value MOVE_TO_FOREGROUND carried
+            // before it; older devices emit that same value, so one comparison covers both.
+            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
                 latest = event.packageName
             }
         }

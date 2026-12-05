@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The single owner of the user's analytics choice and of its effect on the SDK.
@@ -74,10 +75,11 @@ object AnalyticsConsent {
      * itself is already persisted, so a failure here is retried next launch.
      */
     private fun apply(context: Context, enabled: Boolean) {
-        runCatching {
+        ignoreFailure {
             if (FirebaseApp.getApps(context).isEmpty()) {
-                if (!enabled) return@runCatching
-                if (FirebaseApp.initializeApp(context) == null) return@runCatching
+                // A disabled choice must not start the bundled SDK at all.
+                if (!enabled) return@ignoreFailure
+                if (FirebaseApp.initializeApp(context) == null) return@ignoreFailure
             }
             val analytics = FirebaseAnalytics.getInstance(context)
             // Analytics collection is not advertising consent. Keep advertising uses denied here;

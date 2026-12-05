@@ -31,6 +31,7 @@ import com.catsmoker.app.screens.gaming.display.DisplayApplyReport
 import com.catsmoker.app.screens.gaming.display.DisplayEngine
 import com.catsmoker.app.screens.gaming.display.DisplayRateStore
 import com.catsmoker.app.screens.gaming.mode.GamingOptimizationSnapshot
+import com.catsmoker.app.format.ignoreFailure
 
 @Singleton
 class GameAutomation @Inject constructor(
@@ -59,12 +60,12 @@ class GameAutomation @Inject constructor(
     private val _delivery = MutableStateFlow(AutomationStatus.afterProcessStart(prefs.getString("last_delivery", null)))
     val delivery = _delivery.asStateFlow()
 
-    // Bundle.get checks the actual type, including optional extras.
+    // Bundle.getString checks the actual value type, including optional extras.
     fun parse(intent: Intent): AutomationProtocol.Request? = runCatching {
         if (intent.action != AutomationProtocol.ACTION || intent.data != null ||
             intent.clipData != null || intent.selector != null || intent.type != null) return null
         val extras = intent.extras ?: return null
-        if (extras.keySet().any { it !in AutomationProtocol.keys || extras.get(it) !is String }) return null
+        if (extras.keySet().any { it !in AutomationProtocol.keys || extras.getString(it) == null }) return null
         if (!access.accepts(extras.getString("token")) || !consented()) return null
         AutomationProtocol.parse(
             extras.getString("operation"),
@@ -267,6 +268,8 @@ class GameAutomation @Inject constructor(
                                 is com.catsmoker.app.screens.gaming.mode.GamingModeNotice.Raw -> it.text
                                 is com.catsmoker.app.screens.gaming.mode.GamingModeNotice.Res ->
                                     context.getString(it.resId, *it.args.toTypedArray())
+                                is com.catsmoker.app.screens.gaming.mode.GamingModeNotice.Plural ->
+                                    context.resources.getQuantityString(it.resId, it.count, it.count)
                             }
                         }))
                         put("operations", report)
@@ -369,7 +372,7 @@ class GameAutomation @Inject constructor(
      * restore record and its pending-confirmation flag survives a restart.
      */
     fun launchDisplay(request: AutomationProtocol.Request): String {
-        scope.launch { runCatching { runRequest(request) } }
+        scope.launch { ignoreFailure { runRequest(request) } }
         return "accepted"
     }
 

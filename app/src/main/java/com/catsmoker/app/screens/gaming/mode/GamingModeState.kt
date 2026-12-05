@@ -1,5 +1,6 @@
 package com.catsmoker.app.screens.gaming.mode
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 
 sealed class GamingModeState {
@@ -89,6 +90,7 @@ data class GamingModeRestoreResult(
  */
 sealed interface GamingModeNotice {
     data class Res(@StringRes val resId: Int, val args: List<Any> = emptyList()) : GamingModeNotice
+    data class Plural(@PluralsRes val resId: Int, val count: Int) : GamingModeNotice
     data class Raw(val text: String) : GamingModeNotice
 }
 

@@ -9,7 +9,6 @@
     <string name="ce_document_note">Document mode writes only the selected document. If it is an exported copy, copy it back yourself. Android may block selecting Android/data; this picker does not bypass that restriction.</string>
     <string name="ce_working">Working…</string>
     <string name="ce_verified">Written bytes verified. Game consumption and performance have not been verified.</string>
-    <string name="ce_raw_values">Existing raw settings</string>
     <string name="ce_unavailable">Absent, repeated in the same scope, or unexpected type — not editable</string>
     <string name="ce_closed">I have closed the game and will keep it closed.</string>
     <string name="ce_apply">Back up and apply changes</string>

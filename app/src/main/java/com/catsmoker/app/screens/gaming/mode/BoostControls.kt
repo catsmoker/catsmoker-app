@@ -51,6 +51,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.catsmoker.app.R
 import java.io.File
+import com.catsmoker.app.ui.components.CatsmokerSlider
 
 @Composable
 fun BoostContent(level: Int, outputDevice: String?, onLevelChange: (Int) -> Unit) {
@@ -59,7 +60,7 @@ fun BoostContent(level: Int, outputDevice: String?, onLevelChange: (Int) -> Unit
     var draft by remember(level) { mutableFloatStateOf(level.toFloat()) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.gt_boost_extra, draft.toInt()), color = MaterialTheme.colorScheme.primary)
-        Slider(
+        CatsmokerSlider(
             value = draft,
             onValueChange = { draft = it },
             onValueChangeFinished = { onLevelChange(draft.toInt()) },

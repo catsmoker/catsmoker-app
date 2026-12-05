@@ -55,7 +55,9 @@
     <string name="booster_status_idle">尚未开始。</string>
     <string name="booster_status_preparing">正在获取应用列表…</string>
     <string name="booster_status_compiling">正在处理第 %1$d / %2$d 个：%3$s</string>
-    <string name="booster_status_done">完成：%1$d 个已优化，%2$d 个原本就正常，%3$d 个无法完成。</string>
+    <plurals name="booster_status_done">
+        <item quantity="other">完成：%1$d 个已优化，%2$d 个原本就正常，%3$d 个无法完成。</item>
+    </plurals>
     <plurals name="booster_status_cancelled">
         <item quantity="other">处理 %1$d 个应用后已停止。</item>
     </plurals>

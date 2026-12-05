@@ -6,7 +6,7 @@ package com.catsmoker.app.screens.spoofing.hooks
  * The property-key spellings a profile answers beyond the literal keys it carries.
  *
  * Two readers share this vocabulary: the module's Java lookup
- * ([LSPosedModule.lookupProp], which every `SystemProperties`, Build-field and `getprop`
+ * ([XposedModule.lookupProp], which every `SystemProperties`, Build-field and `getprop`
  * subprocess read goes through) and the native hook channel ([NativeSpoofChannel]), which
  * serializes the same rules into its payload. Answering on one side only is exactly the
  * disagreement those channels exist to prevent, so the lists are authored here once.

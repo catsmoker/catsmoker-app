@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import kotlinx.coroutines.flow.collectLatest
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Wuthering Waves config generator. Cloned from the HSR Graphics screen's shape rather than
@@ -83,7 +85,7 @@ fun WuwaConfigRoute(onBack: (() -> Unit)? = null) {
                 is WuwaConfigViewModel.WuwaEvent.Toast ->
                     Toast.makeText(context, event.message, if (event.isLong) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
                 is WuwaConfigViewModel.WuwaEvent.LaunchFolderPicker ->
-                    runCatching { folderPicker.launch(null) }
+                    ignoreFailure { folderPicker.launch(null) }
             }
         }
     }
@@ -103,7 +105,7 @@ fun WuwaConfigRoute(onBack: (() -> Unit)? = null) {
         onCleanShaderCache = viewModel::cleanShaderCache,
         onRestoreBackup = viewModel::onRestoreBackup,
         onApplyRecommendation = viewModel::applyRecommendation,
-        onImportPack = { runCatching { packFolderPicker.launch(null) } },
+        onImportPack = { ignoreFailure { packFolderPicker.launch(null) } },
         onDeployPackVariant = viewModel::deployCommunityVariant,
         onDeployPackVariantStripped = viewModel::deployCommunityVariantStripped,
         onDeletePack = viewModel::deleteCommunityPack,
@@ -434,7 +436,7 @@ fun WuwaConfigScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text(
-                        stringResource(R.string.gf_fx_override_applied, uiState.options.cvarOverrides.size),
+                        pluralStringResource(R.plurals.gf_fx_override_applied, uiState.options.cvarOverrides.size, uiState.options.cvarOverrides.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -489,7 +491,7 @@ fun WuwaConfigScreen(
                 uiState.engineReport?.let { report ->
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        stringResource(R.string.gf_preview_report, report.accepted, report.rejected.size),
+                        pluralStringResource(R.plurals.gf_preview_report, report.accepted, report.accepted, report.rejected.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -610,7 +612,7 @@ fun WuwaConfigScreen(
                             if (diff.added == 0 && diff.removed == 0)
                                 stringResource(R.string.gf_backup_diff_same)
                             else
-                                stringResource(R.string.gf_backup_diff_detail, diff.added, diff.removed),
+                                pluralStringResource(R.plurals.gf_backup_diff_detail, diff.added, diff.added, diff.removed),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -780,7 +782,7 @@ private fun CommunityPacksCard(
                 TextButton(onClick = { onDeletePack(pack.id) }) { Text(stringResource(R.string.gf_delete)) }
             }
             Text(
-                stringResource(R.string.gf_pack_meta, pack.formattedImportedAt(), pack.variants.size),
+                pluralStringResource(R.plurals.gf_pack_meta, pack.variants.size, pack.formattedImportedAt(), pack.variants.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -843,7 +845,7 @@ private fun CommunityPacksCard(
                         } else {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                stringResource(R.string.gf_pack_refused, variant.forbiddenCount),
+                                pluralStringResource(R.plurals.gf_pack_refused, variant.forbiddenCount, variant.forbiddenCount),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -918,7 +920,7 @@ private fun AutoTuneCard(
 
         if (tuner == null || tuner.stage == WuwaBenchmarkTuner.TunerStage.IDLE) {
             Text(
-                stringResource(R.string.gf_tuner_intro, WuwaBenchmarkTuner.MAX_ROUNDS),
+                pluralStringResource(R.plurals.gf_tuner_intro, WuwaBenchmarkTuner.MAX_ROUNDS, WuwaBenchmarkTuner.MAX_ROUNDS),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -950,7 +952,7 @@ private fun AutoTuneCard(
             WuwaBenchmarkTuner.TunerStage.WAITING_FOR_PLAY -> {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.gf_tuner_play_then_measure, WuwaBenchmarkTuner.LINE_WINDOW),
+                    pluralStringResource(R.plurals.gf_tuner_play_then_measure, WuwaBenchmarkTuner.LINE_WINDOW, WuwaBenchmarkTuner.LINE_WINDOW),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1097,7 +1099,7 @@ private fun RecommendCard(
         }
         Spacer(modifier = Modifier.height(8.dp))
         CollapsibleExplainer(
-            title = stringResource(R.string.gf_wuwa_why_score, rec.signals.size, rec.warnings.size),
+            title = pluralStringResource(R.plurals.gf_wuwa_why_score, rec.signals.size, rec.signals.size, rec.warnings.size),
             lines = buildList {
                 // The readings the score was built on, verbatim — including the ones that
                 // scored zero. Then the axes that fired, then the ones with no reading.
@@ -1211,7 +1213,10 @@ private fun WuwaDeploySheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        )
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)

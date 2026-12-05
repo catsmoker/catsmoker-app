@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,7 +57,7 @@ fun GamingModeSuspensionSection(
         title = stringResource(R.string.gt_suspend_title),
         subtitle = stringResource(R.string.gt_suspend_sub),
         count = count,
-        countDescription = stringResource(R.string.gt_suspend_some, count),
+        countDescription = pluralStringResource(R.plurals.gt_suspend_some, count, count),
         rows = rows,
         expanded = expanded,
         onToggleExpanded = { expanded = GamingModeAppPicker.toggle(expanded) },
@@ -66,7 +67,7 @@ fun GamingModeSuspensionSection(
         statusText = if (rows.isEmpty()) {
             null
         } else {
-            stringResource(R.string.gt_suspend_count, count, frozenCount)
+            pluralStringResource(R.plurals.gt_suspend_count, count, count, frozenCount)
         },
         showText = stringResource(R.string.gt_suspend_show),
         hideText = stringResource(R.string.gt_suspend_hide),

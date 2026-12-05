@@ -39,7 +39,10 @@
     <string name="spoof_home_management">Management</string>
     <string name="spoof_home_advanced">Advanced Tools</string>
     <string name="spoof_menu_profiles">Profiles</string>
-    <string name="spoof_menu_identities">%1$d Identities</string>
+    <plurals name="spoof_menu_identities">
+        <item quantity="one">%1$d Identity</item>
+        <item quantity="other">%1$d Identities</item>
+    </plurals>
     <string name="spoof_menu_apps">Apps</string>
     <string name="spoof_menu_hooked">%1$d Apps Assigned</string>
     <string name="spoof_menu_safe">Safe Mode</string>
@@ -212,8 +215,14 @@
     <string name="spoof_error_rate">Frame rate must be a positive number of Hz</string>
     <string name="spoof_error_no_profile">Create a profile first</string>
     <string name="spoof_error_no_model">\"%1$s\" has no model to flash</string>
-    <string name="spoof_magisk_saved">Saved \"%1$s\" to Downloads (%2$d props%3$s%4$s)</string>
-    <string name="spoof_magisk_held">; %1$d held back for boot safety, still applied in-process</string>
+    <plurals name="spoof_magisk_saved">
+        <item quantity="one">Saved \"%1$s\" to Downloads (%2$d prop%3$s%4$s)</item>
+        <item quantity="other">Saved \"%1$s\" to Downloads (%2$d props%3$s%4$s)</item>
+    </plurals>
+    <plurals name="spoof_magisk_held">
+        <item quantity="one">; %1$d held back for boot safety, still applied in-process</item>
+        <item quantity="other">; %1$d held back for boot safety, still applied in-process</item>
+    </plurals>
     <string name="spoof_magisk_bundled">; app APK bundled for recovery</string>
     <string name="spoof_error_zip">Failed to save ZIP: %1$s</string>
     <string name="spoof_error_no_manager">No Root Manager found</string>
@@ -251,4 +260,6 @@
     <string name="spoof_xposed_inactive_body">Spoofing will not take effect in this app until the Catsmoker module is enabled in your Xposed manager and the app is restarted. Assign now anyway, or open the manager first.</string>
     <string name="spoof_action_open_manager">Open Manager</string>
     <string name="spoof_action_dismiss">Dismiss</string>
+    <string name="core_desc_save">Save</string>
+    <string name="core_desc_random">Generate random value</string>
 </resources>

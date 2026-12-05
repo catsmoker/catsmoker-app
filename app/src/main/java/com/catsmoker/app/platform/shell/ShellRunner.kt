@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 internal const val MAX_SHIZUKU_FILE_BYTES = 8 * 1024 * 1024
 
@@ -237,10 +238,10 @@ class ShellRunner @Inject constructor(
             Log.w(TAG, "Root process lost its result", e)
             ExecResult.FAILED
         } finally {
-            if (!finished) runCatching { process.destroyForcibly() }
-            runCatching { process.inputStream.close() }
-            runCatching { process.errorStream.close() }
-            runCatching { process.outputStream.close() }
+            if (!finished) ignoreFailure { process.destroyForcibly() }
+            ignoreFailure { process.inputStream.close() }
+            ignoreFailure { process.errorStream.close() }
+            ignoreFailure { process.outputStream.close() }
             onProcessChanged(null)
         }
     }
@@ -367,8 +368,8 @@ class ShellRunner @Inject constructor(
                     stderr?.trimEnd('\n') ?: return ExecResult.FAILED
                 )
             } finally {
-                runCatching { stdoutStream.close() }
-                runCatching { stderrStream.close() }
+                ignoreFailure { stdoutStream.close() }
+                ignoreFailure { stderrStream.close() }
             }
         } catch (e: Exception) {
             // The command may already have taken effect; a lost response must not replay it
@@ -376,7 +377,7 @@ class ShellRunner @Inject constructor(
             Log.w(TAG, "Shizuku remote exec lost its result", e)
             ExecResult.FAILED
         } finally {
-            if (!finished) runCatching { remoteProcess.destroy() }
+            if (!finished) ignoreFailure { remoteProcess.destroy() }
         }
     }
 

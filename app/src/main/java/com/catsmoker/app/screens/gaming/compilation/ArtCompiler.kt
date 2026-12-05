@@ -158,7 +158,7 @@ internal class ArtCompiler(
                 fail(BoosterOutcome.Unavailable(reason), context.getString(R.string.gt_eng_booster_unavail, reason))
                 return
             }
-            addBoosterLog(context.getString(R.string.gt_eng_booster_found, apps.size))
+            addBoosterLog(context.resources.getQuantityString(R.plurals.gt_eng_booster_found, apps.size, apps.size))
             _boosterState.update { it.copy(totalCount = apps.size) }
 
             addBoosterLog(
@@ -176,8 +176,9 @@ internal class ArtCompiler(
             logBooster(
                 BoosterLogType.ANALYZING,
                 null,
-                context.getString(
-                    R.string.gt_eng_booster_analysis,
+                context.resources.getQuantityString(
+                    R.plurals.gt_eng_booster_analysis,
+                    analysis.appsNeedingOptimization,
                     analysis.appsNeedingOptimization,
                     analysis.appsAlreadyOptimized,
                     analysis.appsWithNoProfile,
@@ -266,8 +267,9 @@ internal class ArtCompiler(
 
             val finished = finishRun(BoosterOutcome.Completed, "completed") ?: return
             addBoosterLog(
-                context.getString(
-                    R.string.gt_eng_booster_done,
+                context.resources.getQuantityString(
+                    R.plurals.gt_eng_booster_done,
+                    finished.optimizedCount,
                     finished.optimizedCount,
                     finished.skippedCount,
                     finished.failedCount
@@ -334,7 +336,7 @@ internal class ArtCompiler(
                 markBoosterCancelled()
                 return SingleCompileResult(
                     pkg, false, false, status,
-                    context.getString(R.string.gt_eng_booster_stopped, 0)
+                    context.resources.getQuantityString(R.plurals.gt_eng_booster_stopped, 0, 0)
                 )
             }
             if (outcome.succeeded) {
@@ -436,7 +438,7 @@ internal class ArtCompiler(
         // Only a run still in progress can be cancelled. Once it has reported how it ended —
         // completed, unavailable, failed, or already cancelled — that stands: a Stop that arrives
         // in the moment after the last package must not rewrite a finished sweep as a cancelled one.
-        addBoosterLog(context.getString(R.string.gt_eng_booster_stopped, current.processedCount))
+        addBoosterLog(context.resources.getQuantityString(R.plurals.gt_eng_booster_stopped, current.processedCount, current.processedCount))
     }
 
     private suspend fun queryDexoptStatuses(): Map<String, String> {

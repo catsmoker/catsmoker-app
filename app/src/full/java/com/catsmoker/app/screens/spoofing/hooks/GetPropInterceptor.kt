@@ -9,6 +9,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.TimeUnit
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Makes `getprop` subprocess calls agree with the hooked `SystemProperties` reads.
@@ -45,32 +46,32 @@ internal class GetPropInterceptor(
             }
         }
 
-        runCatching { XposedHelpers.findAndHookMethod(ProcessBuilder::class.java, "start", hook) }
+        ignoreFailure { XposedHelpers.findAndHookMethod(ProcessBuilder::class.java, "start", hook) }
         // Every Runtime.exec shape: any unhooked one reopens the SystemProperties-vs-subprocess
         // disagreement this interceptor exists to close. Each install is individually guarded.
-        runCatching {
+        ignoreFailure {
             XposedHelpers.findAndHookMethod(
                 Runtime::class.java, "exec",
                 Array<String>::class.java, Array<String>::class.java, File::class.java, hook
             )
         }
-        runCatching {
+        ignoreFailure {
             XposedHelpers.findAndHookMethod(Runtime::class.java, "exec", String::class.java, hook)
         }
-        runCatching {
+        ignoreFailure {
             XposedHelpers.findAndHookMethod(
                 Runtime::class.java, "exec", String::class.java, Array<String>::class.java, hook
             )
         }
-        runCatching {
+        ignoreFailure {
             XposedHelpers.findAndHookMethod(Runtime::class.java, "exec", Array<String>::class.java, hook)
         }
-        runCatching {
+        ignoreFailure {
             XposedHelpers.findAndHookMethod(
                 Runtime::class.java, "exec", Array<String>::class.java, Array<String>::class.java, hook
             )
         }
-        runCatching {
+        ignoreFailure {
             XposedHelpers.findAndHookMethod(
                 Runtime::class.java, "exec",
                 String::class.java, Array<String>::class.java, File::class.java, hook
@@ -232,12 +233,12 @@ internal class GetPropInterceptor(
         if (stream == null) return ""
         val out = StringBuilder()
         val drainer = Thread {
-            runCatching { out.append(stream.readBytes().toString(Charsets.UTF_8)) }
+            ignoreFailure { out.append(stream.readBytes().toString(Charsets.UTF_8)) }
         }.apply { isDaemon = true; start() }
         drainer.join(COMMAND_TIMEOUT_MILLIS)
         if (drainer.isAlive) {
-            runCatching { process.destroyForcibly() }
-            runCatching { stream.close() }
+            ignoreFailure { process.destroyForcibly() }
+            ignoreFailure { stream.close() }
             return ""
         }
         return out.toString()
@@ -246,7 +247,7 @@ internal class GetPropInterceptor(
     private fun exitCodeOf(process: Process): Int = try {
         val finished = process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         if (!finished) {
-            runCatching { process.destroyForcibly() }
+            ignoreFailure { process.destroyForcibly() }
             -1
         } else {
             process.exitValue()

@@ -23,6 +23,7 @@ import dagger.assisted.AssistedInject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The recurring ART dexopt sweep: the same engine run the App Booster button starts
@@ -63,7 +64,7 @@ class DexoptSweepWorker @AssistedInject constructor(
         return coroutineScope {
             val progressJob = launch {
                 gamingEngine.boosterState.collect { state ->
-                    runCatching {
+                    ignoreFailure {
                         applicationContext.getSystemService(NotificationManager::class.java)
                             ?.notify(NOTIFICATION_ID, buildNotification(state))
                     }

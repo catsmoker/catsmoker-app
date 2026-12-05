@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.catsmoker.app.format.ignoreFailure
 
 enum class AppPermission {
     NOTIFICATIONS, RECORD_AUDIO, BLUETOOTH, LEGACY_STORAGE, ALL_FILES, BATTERY_EXEMPTION,
@@ -106,7 +107,7 @@ class PermissionManager @Inject constructor(
         application.registerActivityLifecycleCallbacks(this)
         observedOps.keys.forEach { op ->
             // Some OEMs reject watching particular operations. Resume and check() still read them.
-            runCatching { appOps?.startWatchingMode(op, context.packageName, opListener) }
+            ignoreFailure { appOps?.startWatchingMode(op, context.packageName, opListener) }
         }
         consentPrefs.registerOnSharedPreferenceChangeListener(consentListener)
         val filter = IntentFilter(NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED)

@@ -56,7 +56,10 @@
     <string name="booster_status_idle">Aún sin empezar.</string>
     <string name="booster_status_preparing">Obteniendo tu lista de apps…</string>
     <string name="booster_status_compiling">Trabajando en %1$d de %2$d: %3$s</string>
-    <string name="booster_status_done">Listo: %1$d mejoradas, %2$d ya estaban bien, %3$d no se pudieron hacer.</string>
+    <plurals name="booster_status_done">
+        <item quantity="one">Listo: %1$d mejorada, %2$d ya estaban bien, %3$d no se pudieron hacer.</item>
+        <item quantity="other">Listo: %1$d mejoradas, %2$d ya estaban bien, %3$d no se pudieron hacer.</item>
+    </plurals>
     <plurals name="booster_status_cancelled">
         <item quantity="one">Detenido tras %1$d app.</item>
         <item quantity="other">Detenido tras %1$d apps.</item>

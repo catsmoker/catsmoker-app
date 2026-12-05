@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -111,8 +112,9 @@ fun GamingModeDetailsSection(
                     text = if (summary.total == 0) {
                         stringResource(R.string.gt_gm_details_empty)
                     } else {
-                        stringResource(
-                            R.string.gt_gm_details_summary,
+                        pluralStringResource(
+                            R.plurals.gt_gm_details_summary,
+                            summary.total,
                             summary.confirmed,
                             summary.total
                         )
@@ -328,9 +330,22 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
             label = stringResource(R.string.gt_gm_label_bg_apps),
             value = when {
                 report.suspendedPackages > 0 && report.suspendFailures > 0 ->
-                    stringResource(R.string.gt_gm_susp_both, report.suspendedPackages, report.suspendFailures)
-                report.suspendedPackages > 0 -> stringResource(R.string.gt_gm_susp_some, report.suspendedPackages)
-                report.suspendFailures > 0 -> stringResource(R.string.gt_gm_susp_refused, report.suspendFailures)
+                    pluralStringResource(
+                        R.plurals.gt_gm_susp_both,
+                        report.suspendedPackages,
+                        report.suspendedPackages,
+                        report.suspendFailures
+                    )
+                report.suspendedPackages > 0 -> pluralStringResource(
+                    R.plurals.gt_gm_susp_some,
+                    report.suspendedPackages,
+                    report.suspendedPackages
+                )
+                report.suspendFailures > 0 -> pluralStringResource(
+                    R.plurals.gt_gm_susp_refused,
+                    report.suspendFailures,
+                    report.suspendFailures
+                )
                 else -> stringResource(R.string.gt_gm_susp_none)
             },
             applied = report.suspendedPackages > 0

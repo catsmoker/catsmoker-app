@@ -354,8 +354,9 @@ object CleaningFeature {
             // A capped bucket is still a partial answer, so say so rather than presenting the first
             // 2000 paths as the whole picture.
             for (category in buckets.truncated) {
-                limitations += context.getString(
-                    R.string.gt_scan_lim_truncated,
+                limitations += context.resources.getQuantityString(
+                    R.plurals.gt_scan_lim_truncated,
+                    MAX_PATHS_PER_CATEGORY,
                     context.getString(categoryStringRes(category)),
                     MAX_PATHS_PER_CATEGORY
                 )

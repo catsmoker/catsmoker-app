@@ -65,7 +65,7 @@ class SpoofConfigProvider : ContentProvider() {
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         if (method == METHOD_GET_MODULE_APK) {
             // The Xposed module extracts its native bridge from this APK while running in a
-            // target process. LSPosed/Vector may load module code from memory, so the
+            // target process. Xposed may load module code from memory, so the
             // module cannot always derive the path from its classloader; this is the
             // authoritative answer. It exposes only the (world-readable) APK path.
             val sourceDir = context?.applicationInfo?.sourceDir ?: return null

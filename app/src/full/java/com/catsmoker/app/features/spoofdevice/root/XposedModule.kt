@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import android.view.Display
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.catsmoker.app.screens.spoofing.games.monsterhunter.hookMonsterHunterGpm
 import com.catsmoker.app.screens.spoofing.hooks.AndroidIdDerivation
@@ -58,7 +59,7 @@ private const val RATE_TOLERANCE_HZ = 0.5f
  *
  * An app with no assigned profile is left completely alone — no hooks are installed at all.
  */
-class LSPosedModule : IXposedHookLoadPackage {
+class XposedModule : IXposedHookLoadPackage {
 
     /** Resolved profile for this process. Empty means "do not spoof this app". */
     @Volatile
@@ -256,8 +257,7 @@ class LSPosedModule : IXposedHookLoadPackage {
         null
     }
 
-    // CatSmoker sends this broadcast to a different process. The flags overload is
-    // available from API 26; older Android versions ignore the inlined export flag.
+    // CatSmoker sends this broadcast to a different process.
     private fun registerReceiver(context: Context, lpparam: XC_LoadPackage.LoadPackageParam) {
         if (receiverRegistered) return
         receiverRegistered = true
@@ -266,7 +266,7 @@ class LSPosedModule : IXposedHookLoadPackage {
         }
         val filter = IntentFilter(XposedConfig.ACTION_CONFIG_CHANGED)
         try {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         } catch (_: Throwable) {
             receiverRegistered = false
         }
@@ -1040,7 +1040,9 @@ class LSPosedModule : IXposedHookLoadPackage {
         val listHook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 if (!emulatorFilesHidden()) return
-                val files = param.result as? Array<java.io.File> ?: return
+                val raw = param.result as? Array<*> ?: return
+                val files = raw.mapNotNull { it as? java.io.File }
+                if (files.size != raw.size) return
                 val kept = files.filter { !EmulatorArtifacts.isHidden(it.absolutePath) }
                 if (kept.size != files.size) param.result = kept.toTypedArray()
             }

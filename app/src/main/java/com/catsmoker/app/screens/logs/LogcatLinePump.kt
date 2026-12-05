@@ -1,6 +1,7 @@
 package com.catsmoker.app.screens.logs
 
 import java.io.InputStream
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Pulls lines out of a streaming `logcat` stdout without ever blocking the caller: each
@@ -59,6 +60,6 @@ class LogcatLinePump(
     }
 
     fun close() {
-        runCatching { input.close() }
+        ignoreFailure { input.close() }
     }
 }

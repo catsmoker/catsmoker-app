@@ -9,7 +9,6 @@
     <string name="ce_document_note">El modo documento solo escribe en el documento seleccionado. Si es una copia exportada, debes copiarla de vuelta. Android puede impedir seleccionar Android/data; este selector no elude esa restricción.</string>
     <string name="ce_working">Procesando…</string>
     <string name="ce_verified">Bytes escritos verificados. No se ha verificado que el juego los use ni su rendimiento.</string>
-    <string name="ce_raw_values">Valores internos existentes</string>
     <string name="ce_unavailable">Ausente, repetido en el mismo ámbito o de tipo inesperado — no editable</string>
     <string name="ce_closed">He cerrado el juego y lo mantendré cerrado.</string>
     <string name="ce_apply">Crear copia y aplicar cambios</string>

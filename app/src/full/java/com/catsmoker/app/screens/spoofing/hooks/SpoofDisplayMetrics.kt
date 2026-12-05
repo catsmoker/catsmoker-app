@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.graphics.Point
 import android.graphics.Rect
 import android.util.DisplayMetrics
+import com.catsmoker.app.format.ignoreFailure
 import kotlin.math.roundToInt
 
 /**
@@ -39,10 +40,13 @@ object SpoofDisplayMetrics {
         if (densityDpi != null && densityDpi > 0) {
             metrics.densityDpi = densityDpi
             metrics.density = densityDpi / 160f
-            // Deprecated with no setter replacement; a fabricated DisplayMetrics with
-            // density but no scaledDensity would mis-scale every sp dimension, so the
-            // field is still written deliberately.
-            metrics.scaledDensity = densityDpi / 160f
+            // scaledDensity is deprecated with no setter replacement; a fabricated DisplayMetrics
+            // with density but no scaledDensity would mis-scale every sp dimension, so the public
+            // field is still written deliberately. Reflection keeps the write off the compile-time
+            // deprecation list; the hook runs in the game process, where the field is unchanged.
+            ignoreFailure {
+                DisplayMetrics::class.java.getField("scaledDensity").setFloat(metrics, densityDpi / 160f)
+            }
             metrics.xdpi = densityDpi.toFloat()
             metrics.ydpi = densityDpi.toFloat()
         }

@@ -44,6 +44,7 @@ import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import kotlinx.coroutines.launch
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * One crypto destination. The coin/network names stay verbatim (data, like the addresses —
@@ -161,7 +162,7 @@ fun DonateScreen(onBack: () -> Unit) {
                         copyLabel = stringResource(R.string.donate_copy),
                         onCopy = { copy(DonateData.BINANCE_QR_URL) },
                         actionLabel = stringResource(R.string.donate_open),
-                        onAction = { runCatching { uriHandler.openUri(DonateData.BINANCE_QR_URL) } },
+                        onAction = { ignoreFailure { uriHandler.openUri(DonateData.BINANCE_QR_URL) } },
                         iconRes = R.drawable.ic_qr,
                         iconTint = BinanceYellow
                     )
@@ -181,7 +182,7 @@ fun DonateScreen(onBack: () -> Unit) {
                         copyLabel = stringResource(R.string.donate_copy),
                         onCopy = { copy(paypalUrl) },
                         actionLabel = stringResource(R.string.donate_open),
-                        onAction = { runCatching { uriHandler.openUri(paypalUrl) } },
+                        onAction = { ignoreFailure { uriHandler.openUri(paypalUrl) } },
                         iconRes = R.drawable.ic_paypal,
                         iconTint = PayPalBlue
                     )

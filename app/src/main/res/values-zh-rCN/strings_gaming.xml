@@ -235,7 +235,9 @@
     <string name="gt_scan_lim_mount">即使已授权，存储仍无法打开，可能当前未挂载。</string>
     <string name="gt_scan_lim_priv">没有 Root 或 Shizuku 时，应用存放自身文件的目录在 Android 11 及更新版本中对此应用关闭，因此未检查。</string>
     <string name="gt_scan_lim_pkgs">无法读取已安装应用列表，因此未查找已卸载应用的残留 — 猜测可能删除仍被需要的应用文件。</string>
-    <string name="gt_scan_lim_truncated">%1$s：找到超过 %2$d 个，仅列出前 %2$d 个。清理后重新扫描以查看其余。</string>
+    <plurals name="gt_scan_lim_truncated">
+        <item quantity="other">%1$s：找到超过 %2$d 个，仅列出前 %2$d 个。清理后重新扫描以查看其余。</item>
+    </plurals>
     <string name="gt_scan_lim_no_datadir">%1$s 不存在，因此未扫描其中的应用缓存。</string>
 
     <!-- Network block -->
@@ -246,8 +248,12 @@
     <string name="gt_net_ds_need">流量节省程序需要 Root 或 Shizuku。Android 不允许普通应用更改它。</string>
     <string name="gt_net_checking">检查中…</string>
     <string name="gt_net_unknown">手机不愿告知此项处于开启还是关闭</string>
-    <string name="gt_net_ds_on_count">已开启 — 正在阻止 %1$d 个应用</string>
-    <string name="gt_net_ds_off_stopped">已关闭 — 但仍有 %1$d 个应用被阻止</string>
+    <plurals name="gt_net_ds_on_count">
+        <item quantity="other">已开启 — 正在阻止 %1$d 个应用</item>
+    </plurals>
+    <plurals name="gt_net_ds_off_stopped">
+        <item quantity="other">已关闭 — 但仍有 %1$d 个应用被阻止</item>
+    </plurals>
     <string name="gt_net_engaged">由 Catsmoker 开启 — 关闭将恢复手机原状。</string>
     <string name="gt_net_metered">当前网络按流量计费，可以应用后台流量限制；是否开启请查看上方状态。</string>
     <string name="gt_net_unknown_net">无法判断当前网络类型。</string>
@@ -261,8 +267,12 @@
     <!-- Background data engine notes -->
     <string name="gt_bdr_no_verify">手机不愿告知哪些应用被阻止，因此未更改任何内容</string>
     <string name="gt_bdr_no_targets">没有其他可阻止的应用了</string>
-    <string name="gt_bdr_blocked">已阻止 %1$d 个应用</string>
-    <string name="gt_bdr_blocked_some">已阻止 %1$d 个（共 %2$d 个）— %3$d 个被手机拒绝</string>
+    <plurals name="gt_bdr_blocked">
+        <item quantity="other">已阻止 %1$d 个应用</item>
+    </plurals>
+    <plurals name="gt_bdr_blocked_some">
+        <item quantity="other">已阻止 %1$d 个（共 %2$d 个）— %3$d 个被手机拒绝</item>
+    </plurals>
     <string name="gt_bdr_saver_off">手机不愿开启流量节省程序</string>
     <string name="gt_bdr_saver_ok">流量节省程序已开启，游戏已放行</string>
     <string name="gt_bdr_saver_exempt">流量节省程序已开启，但这些游戏未能放行：%1$s</string>
@@ -272,8 +282,12 @@
     <string name="gt_bdr_saver_off_again">流量节省程序已重新关闭</string>
     <string name="gt_bdr_saver_stuck">流量节省程序不愿重新关闭</string>
     <string name="gt_bdr_unblock_none">没有应用曾被阻止</string>
-    <string name="gt_bdr_unblock_all">%1$d 个应用可重新使用数据</string>
-    <string name="gt_bdr_unblock_some">其中 %1$d 个（共 %2$d 个）可重新使用数据 — 仍有 %3$d 个被阻止</string>
+    <plurals name="gt_bdr_unblock_all">
+        <item quantity="other">%1$d 个应用可重新使用数据</item>
+    </plurals>
+    <plurals name="gt_bdr_unblock_some">
+        <item quantity="other">其中 %1$d 个（共 %2$d 个）可重新使用数据 — 仍有 %3$d 个被阻止</item>
+    </plurals>
 
     <!-- VPN engine -->
 
@@ -313,7 +327,9 @@
     <string name="gt_gdo_peak_upto">你的屏幕最高可达 %1$s</string>
     <string name="gt_gdo_peak_full">你的屏幕最高可达 %1$s · 当前保持在 %2$s 或更高</string>
     <string name="gt_gdo_old15">手机太旧，不支持此项。需要 Android 15，你的是 Android %1$s。</string>
-    <string name="gt_gdo_cap">你的手机上游戏被限制为每秒 %1$d 帧</string>
+    <plurals name="gt_gdo_cap">
+        <item quantity="other">你的手机上游戏被限制为每秒 %1$d 帧</item>
+    </plurals>
     <string name="gt_gdo_cap_unknown">手机未说明其游戏限制是多少</string>
 
     <!-- DNS card -->
@@ -413,7 +429,9 @@
     <string name="gt_booster_sched_2">只是“不时”而非准点：为省电，Android 会延迟后台任务并批量执行，因此运行可能比时钟晚到。</string>
     <string name="gt_booster_sched_3">每次运行当时仍需 Root 或 Shizuku 可用。若不可用，该次将被跳过并用通知说明原因——既不算完成，也不算损坏。</string>
     <string name="gt_booster_sched_4">计划运行从不重复已完成的应用，因此无新内容时会很快结束。</string>
-    <string name="gt_booster_hist">%1$s — %2$d 个已优化，%3$d 个本就正常，%4$d 个被拒绝，用时 %5$s%6$s</string>
+    <plurals name="gt_booster_hist">
+        <item quantity="other">%1$s — %2$d 个已优化，%3$d 个本就正常，%4$d 个被拒绝，用时 %5$s%6$s</item>
+    </plurals>
     <string name="gt_booster_hist_dur">%1$d分%2$d秒</string>
     <string name="gt_booster_hist_cancelled"> — 提前停止</string>
     <string name="gt_booster_hist_failed"> — 出错</string>
@@ -438,16 +456,16 @@
     <!-- Folded read-back report: collapsed by default; expanding is review only. -->
     <string name="gt_gm_details_show">查看优化详情</string>
     <string name="gt_gm_details_hide">隐藏优化详情</string>
-    <string name="gt_gm_details_summary">已确认 %1$d 项，共 %2$d 项更改</string>
+    <plurals name="gt_gm_details_summary">
+        <item quantity="other">已确认 %1$d 项，共 %2$d 项更改</item>
+    </plurals>
     <string name="gt_gm_details_empty">本次运行未记录任何更改。</string>
     <string name="gt_gm_label_gpu">GPU 模式</string>
-    <string name="gt_gm_label_fps_hint">游戏 FPS 提示</string>
     <string name="gt_gm_label_display">显示</string>
     <string name="gt_gm_label_touch">触控响应</string>
     <string name="gt_gm_label_bg_apps">后台应用</string>
     <string name="gt_gm_label_dnd">勿扰模式</string>
     <string name="gt_gm_label_net">游戏后台数据</string>
-    <string name="gt_gm_label_cap">游戏帧率上限</string>
     <string name="gt_gm_label_discard">销毁活动</string>
     <string name="gt_gm_label_limit">进程上限</string>
     <string name="gt_gm_label_other_data">其他应用后台数据</string>
@@ -473,15 +491,20 @@
     <string name="gt_gm_label_readahead">存储预读</string>
     <string name="gt_gm_kb">%1$d KB</string>
     <string name="gt_gm_label_mem">内存保留</string>
-    <string name="gt_gm_na_intervention">需要在 Android 12 或更高版本上选择游戏。</string>
     <string name="gt_gm_na_nogame">未选择游戏。</string>
     <string name="gt_gm_locked_hz">已锁定 %1$d Hz</string>
     <string name="gt_gm_rate_unlocked">刷新率未锁定</string>
     <string name="gt_gm_touch_boost">已提升</string>
     <string name="gt_gm_touch_na">不支持</string>
-    <string name="gt_gm_susp_both">已暂停 %1$d 个，拒绝 %2$d 个</string>
-    <string name="gt_gm_susp_some">已暂停 %1$d 个</string>
-    <string name="gt_gm_susp_refused">拒绝 %1$d 个</string>
+    <plurals name="gt_gm_susp_both">
+        <item quantity="other">已暂停 %1$d 个，拒绝 %2$d 个</item>
+    </plurals>
+    <plurals name="gt_gm_susp_some">
+        <item quantity="other">已暂停 %1$d 个</item>
+    </plurals>
+    <plurals name="gt_gm_susp_refused">
+        <item quantity="other">拒绝 %1$d 个</item>
+    </plurals>
     <string name="gt_gm_susp_none">无可暂停</string>
     <string name="gt_gm_dnd_on">已启用</string>
     <string name="gt_gm_dnd_off">已关闭</string>
@@ -534,8 +557,12 @@
     <string name="gt_vm_keep_will">自下次扫描起将被保留</string>
     <string name="gt_vm_pattern_bad">这不是有效模式 — 请看示例</string>
     <string name="gt_vm_pattern_will">自下次扫描起将被清理</string>
-    <string name="gt_vm_ram_unknown">RAM 回收：已停止 %1$d 个应用 — 此设备上无内存数据</string>
-    <string name="gt_vm_ram_done">RAM 回收：已释放 %1$d MB（已停止 %2$d 个应用）</string>
+    <plurals name="gt_vm_ram_unknown">
+        <item quantity="other">RAM 回收：已停止 %1$d 个应用 — 此设备上无内存数据</item>
+    </plurals>
+    <plurals name="gt_vm_ram_done">
+        <item quantity="other">RAM 回收：已释放 %1$d MB（已停止 %2$d 个应用）</item>
+    </plurals>
     <string name="gt_vm_sched_on">计划扫描已开启 — 大约每 %1$d 小时，在电量不低时运行。</string>
     <string name="gt_vm_sched_on_unknown">计划扫描已开启，但 WorkManager 未说明何时运行。</string>
     <string name="gt_vm_sched_off">计划扫描已关闭。</string>
@@ -571,7 +598,6 @@
     <string name="gt_vm_res_fail_detail">：%1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">已重置 — 但手机未予确认</string>
     <string name="gt_vm_res_reset_done">已重置 — 回到 %1$s</string>
-    <string name="gt_vm_res_reset_native">屏幕原始尺寸</string>
     <string name="gt_vm_res_still">仍处于更改：%1$s</string>
     <string name="gt_vm_res_size_only_fail">未能更改尺寸%1$s</string>
     <string name="gt_vm_res_density_partial">尺寸已变，但清晰度未变%1$s</string>
@@ -591,7 +617,9 @@
     <string name="gt_eng_hw">正在应用硬件锁定…</string>
     <string name="gt_eng_dev">正在应用开发者选项…</string>
     <string name="gt_eng_data">正在限制后台数据…</string>
-    <string name="gt_eng_un_suspend">%1$d 个应用未能暂停</string>
+    <plurals name="gt_eng_un_suspend">
+        <item quantity="other">%1$d 个应用未能暂停</item>
+    </plurals>
     <string name="gt_eng_un_dnd_off">静音通知 — 手机未开启</string>
     <string name="gt_eng_un_dnd_perm">静音通知 — 此应用尚未获准</string>
     <string name="gt_eng_un_refresh">保持屏幕最高速 — 手机忽略该设置</string>
@@ -599,7 +627,6 @@
     <string name="gt_eng_un_pointer">触控速度 %1$s — 被手机拒绝</string>
     <string name="gt_eng_un_fixed">稳定速度模式 — 被手机拒绝</string>
     <string name="gt_eng_un_gpu">高通 GPU 性能模式 — 手机拒绝切换</string>
-    <string name="gt_eng_un_qti">高通游戏 FPS 提示 — 手机拒绝切换</string>
     <string name="gt_eng_un_mtk">联发科游戏模式 — 手机拒绝切换</string>
     <string name="gt_eng_un_snap">骁龙CPU模式 — 手机拒绝切换</string>
     <string name="gt_eng_un_input_boost">输入加速 — 手机拒绝切换</string>
@@ -608,18 +635,21 @@
     <string name="gt_eng_un_storage">存储预读 — 手机拒绝更改</string>
     <string name="gt_eng_un_memory">内存保留 — 手机拒绝更改</string>
     <string name="gt_eng_un_vivo">vivo 显示模式 — 手机拒绝切换</string>
-    <string name="gt_eng_un_discard">离开即关闭应用 — 设置未能保持</string>
-    <string name="gt_eng_un_limit">限制后台应用 — 设置未能保持</string>
     <string name="gt_eng_un_data_on">阻止其他应用使用数据本已开启，因此保持你的设置</string>
     <string name="gt_eng_un_data_silent">阻止其他应用使用数据 — 手机未作答</string>
     <string name="gt_eng_un_data_fail">阻止其他应用使用数据：%1$s</string>
-    <string name="gt_eng_un_framecap">提高游戏自身帧率上限 — 手机%1$s</string>
     <string name="gt_eng_un_framecap_no">拒绝：%1$s</string>
     <string name="gt_eng_un_framecap_kept">未保留设置</string>
     <string name="gt_eng_activation_fail">激活失败</string>
-    <string name="gt_eng_still_suspended">%1$d 个应用未能唤醒 — 仍被暂停，下次重试</string>
-    <string name="gt_eng_still_restricted">%1$d 个应用仍被限制后台运行 — 下次重试</string>
-    <string name="gt_eng_un_appops">%1$d 个应用未能限制后台运行</string>
+    <plurals name="gt_eng_still_suspended">
+        <item quantity="other">%1$d 个应用未能唤醒 — 仍被暂停，下次重试</item>
+    </plurals>
+    <plurals name="gt_eng_still_restricted">
+        <item quantity="other">%1$d 个应用仍被限制后台运行 — 下次重试</item>
+    </plurals>
+    <plurals name="gt_eng_un_appops">
+        <item quantity="other">%1$d 个应用未能限制后台运行</item>
+    </plurals>
     <string name="gt_eng_thermal">清除温控覆盖 — 手机拒绝</string>
     <string name="gt_eng_revert_fail">未能完成还原：%1$s</string>
     <string name="gt_eng_restore_refused">无法恢复 %1$s，手机仍保留游戏值</string>
@@ -637,8 +667,12 @@
     <string name="gt_eng_booster_no_apps">没有可处理的应用 — 没有你安装的，也没有加入游戏的内置应用。</string>
     <string name="gt_eng_booster_unavail">❌ %1$s</string>
     <string name="gt_eng_booster_failed">❌ 因出错而停止：%1$s</string>
-    <string name="gt_eng_booster_found">📦 找到 %1$d 个待处理应用。</string>
-    <string name="gt_eng_booster_analysis">🔍 预检：%1$d 个需处理，%2$d 个已就绪，%3$d 个尚未打开，%4$d 个无法读取。</string>
+    <plurals name="gt_eng_booster_found">
+        <item quantity="other">📦 找到 %1$d 个待处理应用。</item>
+    </plurals>
+    <plurals name="gt_eng_booster_analysis">
+        <item quantity="other">🔍 预检：%1$d 个需处理，%2$d 个已就绪，%3$d 个尚未打开，%4$d 个无法读取。</item>
+    </plurals>
     <string name="gt_eng_booster_root">🔑 使用 Root。</string>
     <string name="gt_eng_booster_shizuku">🔑 使用 Shizuku。</string>
     <string name="gt_eng_booster_skip_done">⏭ 已完成：%1$s</string>
@@ -647,8 +681,12 @@
     <string name="gt_eng_booster_ok">✓ %1$s%2$s</string>
     <string name="gt_eng_booster_ok_detail"> — %1$s</string>
     <string name="gt_eng_booster_fail">✗ %1$s — %2$s</string>
-    <string name="gt_eng_booster_done">✅ 完成 — %1$d 个已优化，%2$d 个本就正常，%3$d 个未能完成。</string>
-    <string name="gt_eng_booster_stopped">⏹ 已在 %1$d 个应用后停止。</string>
+    <plurals name="gt_eng_booster_done">
+        <item quantity="other">✅ 完成 — %1$d 个已优化，%2$d 个本就正常，%3$d 个未能完成。</item>
+    </plurals>
+    <plurals name="gt_eng_booster_stopped">
+        <item quantity="other">⏹ 已在 %1$d 个应用后停止。</item>
+    </plurals>
     <string name="gt_eng_booster_exit">退出码 %1$d</string>
     <string name="gt_eng_booster_idle">ℹ 当前没有运行。</string>
     <string name="gt_eng_booster_compile_may_finish">Android 可能仍会完成当前应用的编译。</string>
@@ -677,7 +715,9 @@
     <string name="gt_svc_afs_no_priv">需要 Root 或 Shizuku — Android 拒绝关闭其他应用，未关闭任何内容</string>
     <string name="gt_svc_afs_close_all">关闭你离开的每个应用</string>
     <string name="gt_svc_afs_none_yet">%1$s — 尚未关闭</string>
-    <string name="gt_svc_afs_closed">%1$s — 已关闭 %2$d 个</string>
+    <plurals name="gt_svc_afs_closed">
+        <item quantity="other">%1$s — 已关闭 %2$d 个</item>
+    </plurals>
     <string name="gt_svc_afs_channel">自动强制停止</string>
     <string name="gt_svc_booster_channel">应用加速器</string>
     <string name="gt_dns_unsupported_generic">你的手机没有此设置</string>
@@ -700,7 +740,9 @@
     <string name="gt_trim_title">整理存储</string>
     <string name="gt_trim_need">需要 Root — shell 无法整理存储</string>
     <string name="gt_trim_done">已整理 %1$s</string>
-    <string name="gt_trim_some">已整理 %1$s — %2$d 个挂载点被拒绝</string>
+    <plurals name="gt_trim_some">
+        <item quantity="other">已整理 %1$s — %2$d 个挂载点被拒绝</item>
+    </plurals>
     <string name="gt_trim_no">整理无报告：%1$s</string>
     <string name="gt_trim_no_reason">设备什么都没说</string>
     <string name="gt_trim_done_unmeasured">整理完成 — 此手机不会报告释放了多少空间。</string>
@@ -710,7 +752,9 @@
     <string name="gt_suspend_what_1">此处选择的应用将在游戏模式启动时被挂起，作为自动扫描的补充 — 适用于扫描保护或看不到的后台应用。</string>
     <string name="gt_suspend_what_2">所有冻结项都会在关闭游戏模式时经同一验证路径唤醒。无论如何选择，当前游戏和 Catsmoker 本身永不冻结。</string>
     <string name="gt_suspend_none">无额外应用 — 仅自动扫描</string>
-    <string name="gt_suspend_some">已选 %1$d 个应用</string>
+    <plurals name="gt_suspend_some">
+        <item quantity="other">已选 %1$d 个应用</item>
+    </plurals>
     <string name="gt_suspend_add">添加应用</string>
     <string name="gt_suspend_remove">移除</string>
     <!-- Keep-running list: user exceptions the Gaming Mode suspend sweep must leave running. -->
@@ -719,8 +763,12 @@
     <string name="gt_keep_what_1">游戏模式启动时，自动扫描会冻结后台应用。此处选择的应用将改为保持运行 — 玩游戏时仍可使用。更改将在下次启动游戏模式时生效。</string>
     <string name="gt_keep_what_2">应用只能保留或冻结，不能两者兼有：在此选择会将其从「额外挂起应用」中移除，反之亦然。无论如何选择，当前游戏和 Catsmoker 本身始终保留。</string>
     <string name="gt_keep_none">无例外 — 由自动扫描决定</string>
-    <string name="gt_keep_some">保持运行 %1$d 个应用</string>
-    <string name="gt_keep_summary_more">%1$s 等 %2$d 个</string>
+    <plurals name="gt_keep_some">
+        <item quantity="other">保持运行 %1$d 个应用</item>
+    </plurals>
+    <plurals name="gt_keep_summary_more">
+        <item quantity="other">%1$s 等 %2$d 个</item>
+    </plurals>
     <string name="gt_keep_show_list">显示列表</string>
     <string name="gt_keep_hide_list">隐藏列表</string>
     <string name="gt_keep_add">添加应用</string>
@@ -741,12 +789,20 @@
     <string name="gt_gm_checking">正在检查上次会话…</string>
     <string name="gt_gm_interrupted">上次会话已中断</string>
     <string name="gt_gm_recovery_title">上次会话中的应用</string>
-    <string name="gt_gm_recovery_body">可能有 %1$d 个应用仍被冻结或后台访问受限。</string>
+    <plurals name="gt_gm_recovery_body">
+        <item quantity="other">可能有 %1$d 个应用仍被冻结或后台访问受限。</item>
+    </plurals>
     <string name="gt_gm_recovery_unverified">手机未确认具体是哪些，以下为本应用记录的结果。</string>
     <string name="gt_gm_restore">恢复应用</string>
-    <string name="gt_gm_restore_done">已恢复 %1$d 个应用和 %2$d 项后台限制。</string>
-    <string name="gt_gm_restore_partial">已恢复 %1$d 个应用和 %2$d 项限制，仍有 %3$d 项待处理。</string>
-    <string name="gt_gm_restore_unverified">无法确认结果。记录中仍有 %1$d 个应用，请重试。</string>
+    <plurals name="gt_gm_restore_done">
+        <item quantity="other">已恢复 %1$d 个应用和 %2$d 项后台限制。</item>
+    </plurals>
+    <plurals name="gt_gm_restore_partial">
+        <item quantity="other">已恢复 %1$d 个应用和 %2$d 项限制，仍有 %3$d 项待处理。</item>
+    </plurals>
+    <plurals name="gt_gm_restore_unverified">
+        <item quantity="other">无法确认结果。记录中仍有 %1$d 个应用，请重试。</item>
+    </plurals>
     <string name="gt_gm_restore_active">游戏模式正在运行。请先关闭再恢复应用。</string>
     <string name="gt_gm_rescue_title">恢复已暂停的应用</string>
     <string name="gt_gm_rescue_explain">这些应用被 Shell 或 Root 暂停，但不在 CatSmoker 的记录中。也可能是其他工具暂停的。请只选择要恢复的应用。</string>
@@ -760,7 +816,9 @@
     <string name="gt_gm_rescue_unreadable">无法读取已暂停的应用。请检查 Root 或 Shizuku 权限后重试。</string>
     <string name="gt_gm_revert_needed">上次会话的设置可能仍在生效。关闭游戏模式即可恢复。</string>
     <string name="gt_gm_error_session_open">本次会话的部分设置可能仍在生效。请用电源按钮撤销。</string>
-    <string name="gt_suspend_count">%1$d 个已选择 · %2$d 个当前已冻结</string>
+    <plurals name="gt_suspend_count">
+        <item quantity="other">%1$d 个已选择 · %2$d 个当前已冻结</item>
+    </plurals>
     <string name="gt_suspend_show">显示应用</string>
     <string name="gt_suspend_hide">隐藏应用</string>
     <string name="gt_suspend_badge_frozen">已冻结</string>

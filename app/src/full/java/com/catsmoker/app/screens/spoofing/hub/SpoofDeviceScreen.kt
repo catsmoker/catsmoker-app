@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -300,7 +301,7 @@ fun SpoofDeviceScreen(
             ) {
                 SpoofMenuCard(
                     title = stringResource(R.string.spoof_menu_profiles),
-                    subtitle = stringResource(R.string.spoof_menu_identities, uiState.profiles.size),
+                    subtitle = pluralStringResource(R.plurals.spoof_menu_identities, uiState.profiles.size, uiState.profiles.size),
                     icon = Icons.Default.AccountBox,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigate(SpoofRoutes.SPOOF_PROFILES) }

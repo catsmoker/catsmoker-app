@@ -3,6 +3,7 @@ package com.catsmoker.app.application.sharing
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.catsmoker.app.screens.spoofing.components.SpoofProfileImportInbox
 import com.catsmoker.app.screens.spoofing.components.SpoofProfileImportReader
@@ -32,7 +33,8 @@ object ProfileShareHandler {
                 runCatching {
                     val text = when (action) {
                         Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
-                            ?: (intent.extras?.get(Intent.EXTRA_STREAM) as? Uri)?.let { readProfileUri(activity, it) }
+                            ?: IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                                ?.let { readProfileUri(activity, it) }
                         else -> intent.data?.let { readProfileUri(activity, it) }
                     }
                     text?.takeIf {

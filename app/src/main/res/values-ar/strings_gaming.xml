@@ -285,7 +285,14 @@
     <string name="gt_scan_lim_mount">تعذر فتح مساحة التخزين رغم السماح لهذا التطبيق. قد لا تكون موصولة الآن.</string>
     <string name="gt_scan_lim_priv">بدون روت أو Shizuku، المجلدات التي تحتفظ فيها التطبيقات بملفاتها مغلقة أمام هذا التطبيق في أندرويد 11 والأحدث، لذا لم تُفحص.</string>
     <string name="gt_scan_lim_pkgs">تعذرت قراءة قائمة تطبيقاتك المثبتة، لذا لم يُبحث عن بقايا التطبيقات المحذوفة — التخمين قد يحذف ملفات ما زال تطبيق يحتاجها.</string>
-    <string name="gt_scan_lim_truncated">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</string>
+    <plurals name="gt_scan_lim_truncated">
+        <item quantity="zero">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</item>
+        <item quantity="one">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</item>
+        <item quantity="two">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</item>
+        <item quantity="few">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</item>
+        <item quantity="many">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</item>
+        <item quantity="other">%1$s: تم العثور على أكثر من %2$d وسيُعرض أول %2$d فقط. افحص مجدداً بعد التنظيف لالتقاط الباقي.</item>
+    </plurals>
     <string name="gt_scan_lim_no_datadir">%1$s غير موجود، لذا لم تُفحص ذواكر التطبيقات المؤقتة هناك.</string>
 
     <!-- Network block -->
@@ -296,8 +303,22 @@
     <string name="gt_net_ds_need">توفير البيانات يحتاج روت أو Shizuku. لا يسمح أندرويد لتطبيق عادي بتغييره.</string>
     <string name="gt_net_checking">جارٍ التحقق…</string>
     <string name="gt_net_unknown">لم يخبرنا هاتفك إن كان هذا مشغلاً أم متوقفاً</string>
-    <string name="gt_net_ds_on_count">مشغّل — يوقف %1$d من التطبيقات</string>
-    <string name="gt_net_ds_off_stopped">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</string>
+    <plurals name="gt_net_ds_on_count">
+        <item quantity="zero">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="one">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="two">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="few">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="many">مشغّل — يوقف %1$d من التطبيقات</item>
+        <item quantity="other">مشغّل — يوقف %1$d من التطبيقات</item>
+    </plurals>
+    <plurals name="gt_net_ds_off_stopped">
+        <item quantity="zero">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
+        <item quantity="one">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
+        <item quantity="two">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
+        <item quantity="few">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
+        <item quantity="many">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
+        <item quantity="other">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
+    </plurals>
     <string name="gt_net_engaged">شغّله Catsmoker — إيقافه يعيد هاتفك كما كان.</string>
     <string name="gt_net_metered">هذه الشبكة محدودة. يمكن تطبيق قيود بيانات الخلفية هنا؛ راجع حالة التشغيل أو الإيقاف أعلاه.</string>
     <string name="gt_net_unknown_net">تعذر معرفة نوع الشبكة التي أنت عليها.</string>
@@ -311,8 +332,22 @@
     <!-- Background data engine notes -->
     <string name="gt_bdr_no_verify">لم يقل هاتفك أي التطبيقات محظورة، لذا لم يُغيَّر شيء</string>
     <string name="gt_bdr_no_targets">لم يتبقَّ تطبيقات أخرى لحظرها</string>
-    <string name="gt_bdr_blocked">تم إيقاف %1$d من التطبيقات</string>
-    <string name="gt_bdr_blocked_some">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</string>
+    <plurals name="gt_bdr_blocked">
+        <item quantity="zero">تم إيقاف %1$d من التطبيقات</item>
+        <item quantity="one">تم إيقاف %1$d من التطبيقات</item>
+        <item quantity="two">تم إيقاف %1$d من التطبيقات</item>
+        <item quantity="few">تم إيقاف %1$d من التطبيقات</item>
+        <item quantity="many">تم إيقاف %1$d من التطبيقات</item>
+        <item quantity="other">تم إيقاف %1$d من التطبيقات</item>
+    </plurals>
+    <plurals name="gt_bdr_blocked_some">
+        <item quantity="zero">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</item>
+        <item quantity="one">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</item>
+        <item quantity="two">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</item>
+        <item quantity="few">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</item>
+        <item quantity="many">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</item>
+        <item quantity="other">تم إيقاف %1$d من %2$d من التطبيقات — قال هاتفك لا لـ %3$d</item>
+    </plurals>
     <string name="gt_bdr_saver_off">لم يقبل هاتفك تشغيل توفير البيانات</string>
     <string name="gt_bdr_saver_ok">توفير البيانات مشغّل وألعابك مسموحة</string>
     <string name="gt_bdr_saver_exempt">توفير البيانات مشغّل، لكن تعذر السماح لهذه الألعاب: %1$s</string>
@@ -322,8 +357,22 @@
     <string name="gt_bdr_saver_off_again">توفير البيانات متوقف مجدداً</string>
     <string name="gt_bdr_saver_stuck">لم يقبل توفير البيانات أن يتوقف مجدداً</string>
     <string name="gt_bdr_unblock_none">لم تكن هناك تطبيقات متوقفة</string>
-    <string name="gt_bdr_unblock_all">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</string>
-    <string name="gt_bdr_unblock_some">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</string>
+    <plurals name="gt_bdr_unblock_all">
+        <item quantity="zero">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</item>
+        <item quantity="one">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</item>
+        <item quantity="two">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</item>
+        <item quantity="few">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</item>
+        <item quantity="many">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</item>
+        <item quantity="other">يمكن لـ %1$d من التطبيقات استخدام البيانات مجدداً</item>
+    </plurals>
+    <plurals name="gt_bdr_unblock_some">
+        <item quantity="zero">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</item>
+        <item quantity="one">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</item>
+        <item quantity="two">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</item>
+        <item quantity="few">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</item>
+        <item quantity="many">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</item>
+        <item quantity="other">يمكن لـ %1$d من %2$d من التطبيقات استخدام البيانات مجدداً — ما زال %3$d متوقفاً</item>
+    </plurals>
 
     <!-- VPN engine -->
 
@@ -363,7 +412,14 @@
     <string name="gt_gdo_peak_upto">يمكن لشاشتك أن تصل إلى %1$s</string>
     <string name="gt_gdo_peak_full">يمكن لشاشتك أن تصل إلى %1$s · وهي مثبتة عند %2$s أو أعلى</string>
     <string name="gt_gdo_old15">هاتفك قديم جداً لهذا. يتطلب أندرويد 15 وهاتفك أندرويد %1$s.</string>
-    <string name="gt_gdo_cap">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</string>
+    <plurals name="gt_gdo_cap">
+        <item quantity="zero">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</item>
+        <item quantity="one">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</item>
+        <item quantity="two">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</item>
+        <item quantity="few">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</item>
+        <item quantity="many">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</item>
+        <item quantity="other">الألعاب محدودة بـ %1$d إطاراً في الثانية على هاتفك</item>
+    </plurals>
     <string name="gt_gdo_cap_unknown">لا يقول هاتفك ما هو حد الألعاب فيه</string>
 
     <!-- DNS card -->
@@ -463,7 +519,14 @@
     <string name="gt_booster_sched_2">من حين لآخر، وليس بالدقيقة: لتوفير البطارية، يؤخر أندرويد عمل الخلفية ويجمعه مع مهام أخرى، فقد يصل التشغيل متأخراً عما تقوله الساعة.</string>
     <string name="gt_booster_sched_3">كل تشغيل ما زال يحتاج روت أو Shizuku متوفراً في تلك اللحظة. وعند غيابه، يُتخطى التشغيل مع إشعار يذكر السبب — لا يُحسب كمنجز ولا كمعطوب.</string>
     <string name="gt_booster_sched_4">التشغيل المجدول لا يعيد أبداً التطبيقات المنجزة، فالذي لا يجد جديداً ينتهي بسرعة.</string>
-    <string name="gt_booster_hist">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</string>
+    <plurals name="gt_booster_hist">
+        <item quantity="zero">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</item>
+        <item quantity="one">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</item>
+        <item quantity="two">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</item>
+        <item quantity="few">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</item>
+        <item quantity="many">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</item>
+        <item quantity="other">%1$s — %2$d محسّنة، %3$d كانت سليمة، %4$d مرفوضة، استغرق %5$s%6$s</item>
+    </plurals>
     <string name="gt_booster_hist_dur">%1$dد %2$dث</string>
     <string name="gt_booster_hist_cancelled"> — توقف مبكراً</string>
     <string name="gt_booster_hist_failed"> — حدث خطأ</string>
@@ -488,16 +551,21 @@
     <!-- Folded read-back report: collapsed by default; expanding is review only. -->
     <string name="gt_gm_details_show">عرض تفاصيل التحسينات</string>
     <string name="gt_gm_details_hide">إخفاء تفاصيل التحسينات</string>
-    <string name="gt_gm_details_summary">تم تأكيد %1$d من %2$d من التغييرات</string>
+    <plurals name="gt_gm_details_summary">
+        <item quantity="zero">تم تأكيد %1$d من %2$d من التغييرات</item>
+        <item quantity="one">تم تأكيد %1$d من %2$d من التغييرات</item>
+        <item quantity="two">تم تأكيد %1$d من %2$d من التغييرات</item>
+        <item quantity="few">تم تأكيد %1$d من %2$d من التغييرات</item>
+        <item quantity="many">تم تأكيد %1$d من %2$d من التغييرات</item>
+        <item quantity="other">تم تأكيد %1$d من %2$d من التغييرات</item>
+    </plurals>
     <string name="gt_gm_details_empty">لم يُسجَّل أي تغيير في هذه الجلسة.</string>
     <string name="gt_gm_label_gpu">وضع GPU</string>
-    <string name="gt_gm_label_fps_hint">تلميح FPS للألعاب</string>
     <string name="gt_gm_label_display">الشاشة</string>
     <string name="gt_gm_label_touch">استجابة اللمس</string>
     <string name="gt_gm_label_bg_apps">تطبيقات الخلفية</string>
     <string name="gt_gm_label_dnd">عدم الإزعاج</string>
     <string name="gt_gm_label_net">بيانات خلفية الألعاب</string>
-    <string name="gt_gm_label_cap">الحد الأقصى لإطارات اللعبة</string>
     <string name="gt_gm_label_discard">تجاهل الأنشطة</string>
     <string name="gt_gm_label_limit">حد العمليات</string>
     <string name="gt_gm_label_other_data">بيانات خلفية التطبيقات الأخرى</string>
@@ -523,15 +591,35 @@
     <string name="gt_gm_label_readahead">القراءة المسبقة للتخزين</string>
     <string name="gt_gm_kb">%1$d كيلوبايت</string>
     <string name="gt_gm_label_mem">احتياطي الذاكرة</string>
-    <string name="gt_gm_na_intervention">يتطلب لعبة محددة على أندرويد 12 أو أحدث.</string>
     <string name="gt_gm_na_nogame">لم يتم اختيار لعبة.</string>
     <string name="gt_gm_locked_hz">مثبت %1$d Hz</string>
     <string name="gt_gm_rate_unlocked">المعدل غير مثبت</string>
     <string name="gt_gm_touch_boost">معزز</string>
     <string name="gt_gm_touch_na">غير مدعوم</string>
-    <string name="gt_gm_susp_both">%1$d موقوفة، %2$d مرفوضة</string>
-    <string name="gt_gm_susp_some">%1$d موقوفة</string>
-    <string name="gt_gm_susp_refused">%1$d مرفوضة</string>
+    <plurals name="gt_gm_susp_both">
+        <item quantity="zero">%1$d موقوفة، %2$d مرفوضة</item>
+        <item quantity="one">%1$d موقوفة، %2$d مرفوضة</item>
+        <item quantity="two">%1$d موقوفة، %2$d مرفوضة</item>
+        <item quantity="few">%1$d موقوفة، %2$d مرفوضة</item>
+        <item quantity="many">%1$d موقوفة، %2$d مرفوضة</item>
+        <item quantity="other">%1$d موقوفة، %2$d مرفوضة</item>
+    </plurals>
+    <plurals name="gt_gm_susp_some">
+        <item quantity="zero">%1$d موقوفة</item>
+        <item quantity="one">%1$d موقوفة</item>
+        <item quantity="two">%1$d موقوفة</item>
+        <item quantity="few">%1$d موقوفة</item>
+        <item quantity="many">%1$d موقوفة</item>
+        <item quantity="other">%1$d موقوفة</item>
+    </plurals>
+    <plurals name="gt_gm_susp_refused">
+        <item quantity="zero">%1$d مرفوضة</item>
+        <item quantity="one">%1$d مرفوضة</item>
+        <item quantity="two">%1$d مرفوضة</item>
+        <item quantity="few">%1$d مرفوضة</item>
+        <item quantity="many">%1$d مرفوضة</item>
+        <item quantity="other">%1$d مرفوضة</item>
+    </plurals>
     <string name="gt_gm_susp_none">لا يوجد ما يُوقف</string>
     <string name="gt_gm_dnd_on">مفعّل</string>
     <string name="gt_gm_dnd_off">متوقف</string>
@@ -594,8 +682,22 @@
     <string name="gt_vm_keep_will">سيُترك اعتباراً من الفحص التالي</string>
     <string name="gt_vm_pattern_bad">هذا ليس نمطاً صالحاً — انظر الأمثلة</string>
     <string name="gt_vm_pattern_will">سيُنظف اعتباراً من الفحص التالي</string>
-    <string name="gt_vm_ram_unknown">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</string>
-    <string name="gt_vm_ram_done">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</string>
+    <plurals name="gt_vm_ram_unknown">
+        <item quantity="zero">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</item>
+        <item quantity="one">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</item>
+        <item quantity="two">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</item>
+        <item quantity="few">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</item>
+        <item quantity="many">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</item>
+        <item quantity="other">استعادة الذاكرة: تم إيقاف %1$d من التطبيقات — أرقام الذاكرة غير متوفرة على هذا الجهاز</item>
+    </plurals>
+    <plurals name="gt_vm_ram_done">
+        <item quantity="zero">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</item>
+        <item quantity="one">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</item>
+        <item quantity="two">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</item>
+        <item quantity="few">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</item>
+        <item quantity="many">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</item>
+        <item quantity="other">استعادة الذاكرة: تم تحرير %1$d MB (%2$d من التطبيقات الموقوفة)</item>
+    </plurals>
     <string name="gt_vm_sched_on">الفحص المجدول مشغّل — كل %1$d ساعة تقريباً، عندما لا تكون البطارية منخفضة.</string>
     <string name="gt_vm_sched_on_unknown">الفحص المجدول مشغّل، لكن WorkManager لم يقل متى يعمل.</string>
     <string name="gt_vm_sched_off">الفحص المجدول متوقف.</string>
@@ -631,7 +733,6 @@
     <string name="gt_vm_res_fail_detail">: %1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">تمت إعادة الضبط — لكن هاتفك لم يؤكد ذلك</string>
     <string name="gt_vm_res_reset_done">تمت إعادة الضبط — عاد إلى %1$s</string>
-    <string name="gt_vm_res_reset_native">حجم شاشتك الأصلي</string>
     <string name="gt_vm_res_still">ما زال متغيراً: %1$s</string>
     <string name="gt_vm_res_size_only_fail">تعذر تغيير الحجم%1$s</string>
     <string name="gt_vm_res_density_partial">تغير الحجم، لكن الحدة لم تتغير%1$s</string>
@@ -651,7 +752,14 @@
     <string name="gt_eng_hw">جارٍ تطبيق أقفال العتاد…</string>
     <string name="gt_eng_dev">جارٍ تطبيق خيارات المطور…</string>
     <string name="gt_eng_data">جارٍ تقييد بيانات الخلفية…</string>
-    <string name="gt_eng_un_suspend">تعذر إيقاف %1$d من التطبيقات مؤقتاً</string>
+    <plurals name="gt_eng_un_suspend">
+        <item quantity="zero">تعذر إيقاف %1$d من التطبيقات مؤقتاً</item>
+        <item quantity="one">تعذر إيقاف %1$d من التطبيقات مؤقتاً</item>
+        <item quantity="two">تعذر إيقاف %1$d من التطبيقات مؤقتاً</item>
+        <item quantity="few">تعذر إيقاف %1$d من التطبيقات مؤقتاً</item>
+        <item quantity="many">تعذر إيقاف %1$d من التطبيقات مؤقتاً</item>
+        <item quantity="other">تعذر إيقاف %1$d من التطبيقات مؤقتاً</item>
+    </plurals>
     <string name="gt_eng_un_dnd_off">كتم الإشعارات — لم يشغّله هاتفك</string>
     <string name="gt_eng_un_dnd_perm">كتم الإشعارات — لم يُسمح لهذا التطبيق بفعل ذلك بعد</string>
     <string name="gt_eng_un_refresh">إبقاء الشاشة بأقصى سرعة — هاتفك يتجاهل هذا الإعداد</string>
@@ -659,7 +767,6 @@
     <string name="gt_eng_un_pointer">سرعة اللمس %1$s — هاتفك رفضها</string>
     <string name="gt_eng_un_fixed">وضع السرعة الثابتة — رفضه هاتفك</string>
     <string name="gt_eng_un_gpu">وضع أداء GPU من Qualcomm — رفض هاتفك التبديل</string>
-    <string name="gt_eng_un_qti">تلميح FPS للألعاب من Qualcomm — رفض هاتفك التبديل</string>
     <string name="gt_eng_un_mtk">وضع ألعاب MediaTek — رفض هاتفك التبديل</string>
     <string name="gt_eng_un_snap">وضع Snapdragon — رفض هاتفك التبديل</string>
     <string name="gt_eng_un_input_boost">تعزيز الإدخال — رفض هاتفك التبديل</string>
@@ -668,18 +775,36 @@
     <string name="gt_eng_un_storage">القراءة المسبقة للتخزين — رفض هاتفك التغيير</string>
     <string name="gt_eng_un_memory">احتياطي الذاكرة — رفض هاتفك التغيير</string>
     <string name="gt_eng_un_vivo">وضع عرض vivo — رفض هاتفك التبديل</string>
-    <string name="gt_eng_un_discard">إغلاق التطبيقات فور مغادرتها — لم يثبت الإعداد</string>
-    <string name="gt_eng_un_limit">تقييد تطبيقات الخلفية — لم يثبت الإعداد</string>
     <string name="gt_eng_un_data_on">إيقاف استخدام التطبيقات الأخرى للبيانات كان مشغلاً فعلاً، فتُرك كما ضبطته</string>
     <string name="gt_eng_un_data_silent">إيقاف استخدام التطبيقات الأخرى للبيانات — لم يجب هاتفك</string>
     <string name="gt_eng_un_data_fail">إيقاف استخدام التطبيقات الأخرى للبيانات: %1$s</string>
-    <string name="gt_eng_un_framecap">رفع حد إطارات اللعبة — هاتفك %1$s</string>
     <string name="gt_eng_un_framecap_no">قال لا: %1$s</string>
     <string name="gt_eng_un_framecap_kept">لم يحتفظ بالإعداد</string>
     <string name="gt_eng_activation_fail">فشل التفعيل</string>
-    <string name="gt_eng_still_suspended">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</string>
-    <string name="gt_eng_still_restricted">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</string>
-    <string name="gt_eng_un_appops">تعذر تقييد %1$d من التطبيقات في الخلفية</string>
+    <plurals name="gt_eng_still_suspended">
+        <item quantity="zero">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="one">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="two">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="few">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="many">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="other">تعذر إيقاظ %1$d من التطبيقات — ما زالت متوقفة، ستُعاد المحاولة في المرة التالية</item>
+    </plurals>
+    <plurals name="gt_eng_still_restricted">
+        <item quantity="zero">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="one">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="two">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="few">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="many">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</item>
+        <item quantity="other">%1$d من التطبيقات ما زالت مقيّدة في الخلفية — ستُعاد المحاولة في المرة التالية</item>
+    </plurals>
+    <plurals name="gt_eng_un_appops">
+        <item quantity="zero">تعذر تقييد %1$d من التطبيقات في الخلفية</item>
+        <item quantity="one">تعذر تقييد %1$d من التطبيقات في الخلفية</item>
+        <item quantity="two">تعذر تقييد %1$d من التطبيقات في الخلفية</item>
+        <item quantity="few">تعذر تقييد %1$d من التطبيقات في الخلفية</item>
+        <item quantity="many">تعذر تقييد %1$d من التطبيقات في الخلفية</item>
+        <item quantity="other">تعذر تقييد %1$d من التطبيقات في الخلفية</item>
+    </plurals>
     <string name="gt_eng_thermal">مسح تجاوز الحرارة — قال هاتفك لا</string>
     <string name="gt_eng_revert_fail">تعذر إتمام التراجع: %1$s</string>
     <string name="gt_eng_restore_refused">تعذّرت استعادة %1$s - احتفظ الهاتف بقيمة اللعب</string>
@@ -697,8 +822,22 @@
     <string name="gt_eng_booster_no_apps">لا توجد تطبيقات للعمل عليها — لا شيء ثبّته بنفسك، ولا تطبيق مدمج أضفته إلى ألعابك.</string>
     <string name="gt_eng_booster_unavail">❌ %1$s</string>
     <string name="gt_eng_booster_failed">❌ توقف لأن خطأ ما حدث: %1$s</string>
-    <string name="gt_eng_booster_found">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</string>
-    <string name="gt_eng_booster_analysis">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</string>
+    <plurals name="gt_eng_booster_found">
+        <item quantity="zero">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</item>
+        <item quantity="one">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</item>
+        <item quantity="two">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</item>
+        <item quantity="few">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</item>
+        <item quantity="many">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</item>
+        <item quantity="other">📦 تم العثور على %1$d من التطبيقات للعمل عليها.</item>
+    </plurals>
+    <plurals name="gt_eng_booster_analysis">
+        <item quantity="zero">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</item>
+        <item quantity="one">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</item>
+        <item quantity="two">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</item>
+        <item quantity="few">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</item>
+        <item quantity="many">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</item>
+        <item quantity="other">🔍 فحص مسبق: %1$d تحتاج عملاً، %2$d جاهزة، %3$d لم تُفتح بعد، %4$d غير مقروءة.</item>
+    </plurals>
     <string name="gt_eng_booster_root">🔑 يستخدم الروت.</string>
     <string name="gt_eng_booster_shizuku">🔑 يستخدم Shizuku.</string>
     <string name="gt_eng_booster_skip_done">⏭ منجز فعلاً: %1$s</string>
@@ -707,8 +846,22 @@
     <string name="gt_eng_booster_ok">✓ %1$s%2$s</string>
     <string name="gt_eng_booster_ok_detail"> — %1$s</string>
     <string name="gt_eng_booster_fail">✗ %1$s — %2$s</string>
-    <string name="gt_eng_booster_done">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</string>
-    <string name="gt_eng_booster_stopped">⏹ توقف بعد %1$d من التطبيقات.</string>
+    <plurals name="gt_eng_booster_done">
+        <item quantity="zero">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</item>
+        <item quantity="one">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</item>
+        <item quantity="two">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</item>
+        <item quantity="few">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</item>
+        <item quantity="many">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</item>
+        <item quantity="other">✅ تم — %1$d محسّنة، %2$d كانت سليمة، %3$d تعذر إنجازها.</item>
+    </plurals>
+    <plurals name="gt_eng_booster_stopped">
+        <item quantity="zero">⏹ توقف بعد %1$d من التطبيقات.</item>
+        <item quantity="one">⏹ توقف بعد %1$d من التطبيقات.</item>
+        <item quantity="two">⏹ توقف بعد %1$d من التطبيقات.</item>
+        <item quantity="few">⏹ توقف بعد %1$d من التطبيقات.</item>
+        <item quantity="many">⏹ توقف بعد %1$d من التطبيقات.</item>
+        <item quantity="other">⏹ توقف بعد %1$d من التطبيقات.</item>
+    </plurals>
     <string name="gt_eng_booster_exit">رمز الخروج %1$d</string>
     <string name="gt_eng_booster_idle">ℹ لا يعمل شيء الآن.</string>
     <string name="gt_eng_booster_compile_may_finish">قد يواصل Android تجميع التطبيق الحالي حتى ينتهي.</string>
@@ -737,7 +890,14 @@
     <string name="gt_svc_afs_no_priv">يتطلب روت أو Shizuku — يرفض أندرويد إغلاق التطبيقات الأخرى، لا يُغلق شيء</string>
     <string name="gt_svc_afs_close_all">إغلاق كل تطبيق تغادره</string>
     <string name="gt_svc_afs_none_yet">%1$s — لم يُغلق شيء بعد</string>
-    <string name="gt_svc_afs_closed">%1$s — تم إغلاق %2$d</string>
+    <plurals name="gt_svc_afs_closed">
+        <item quantity="zero">%1$s — تم إغلاق %2$d</item>
+        <item quantity="one">%1$s — تم إغلاق %2$d</item>
+        <item quantity="two">%1$s — تم إغلاق %2$d</item>
+        <item quantity="few">%1$s — تم إغلاق %2$d</item>
+        <item quantity="many">%1$s — تم إغلاق %2$d</item>
+        <item quantity="other">%1$s — تم إغلاق %2$d</item>
+    </plurals>
     <string name="gt_svc_afs_channel">إيقاف تلقائي قسري</string>
     <string name="gt_svc_booster_channel">مسرّع التطبيقات</string>
     <string name="gt_dns_unsupported_generic">هاتفك لا يحتوي على هذا الإعداد</string>
@@ -760,7 +920,14 @@
     <string name="gt_trim_title">تقليم التخزين</string>
     <string name="gt_trim_need">يتطلب روت — لا يمكن تقليم التخزين دون صلاحيات</string>
     <string name="gt_trim_done">تم تقليم %1$s</string>
-    <string name="gt_trim_some">تم تقليم %1$s — رفض %2$d موضعًا</string>
+    <plurals name="gt_trim_some">
+        <item quantity="zero">تم تقليم %1$s — رفض %2$d موضعًا</item>
+        <item quantity="one">تم تقليم %1$s — رفض %2$d موضعًا</item>
+        <item quantity="two">تم تقليم %1$s — رفض %2$d موضعًا</item>
+        <item quantity="few">تم تقليم %1$s — رفض %2$d موضعًا</item>
+        <item quantity="many">تم تقليم %1$s — رفض %2$d موضعًا</item>
+        <item quantity="other">تم تقليم %1$s — رفض %2$d موضعًا</item>
+    </plurals>
     <string name="gt_trim_no">لم يبلغ التقليم عن شيء: %1$s</string>
     <string name="gt_trim_no_reason">الجهاز لم يقل شيئًا</string>
     <string name="gt_trim_done_unmeasured">اكتمل التقليم — هذا الهاتف لا يبلغ عن مقدار المساحة التي تم تحريرها.</string>
@@ -770,7 +937,14 @@
     <string name="gt_suspend_what_1">التطبيقات التي تختارها هنا تُجمّد عند بدء وضع الألعاب، إضافة إلى المسح التلقائي — لتطبيقات الخلفية التي يحميها المسح أو لا يراها.</string>
     <string name="gt_suspend_what_2">كل ما جُمّد يُوقظ عند إيقاف وضع الألعاب، عبر المسار المؤكد نفسه. اللعبة النشطة وهذا التطبيق نفسه لا يُجمّدان أبدًا مهما اخترت.</string>
     <string name="gt_suspend_none">لا تطبيقات إضافية — المسح التلقائي فقط</string>
-    <string name="gt_suspend_some">المختار: %1$d</string>
+    <plurals name="gt_suspend_some">
+        <item quantity="zero">المختار: %1$d</item>
+        <item quantity="one">المختار: %1$d</item>
+        <item quantity="two">المختار: %1$d</item>
+        <item quantity="few">المختار: %1$d</item>
+        <item quantity="many">المختار: %1$d</item>
+        <item quantity="other">المختار: %1$d</item>
+    </plurals>
     <string name="gt_suspend_add">أضف تطبيقًا</string>
     <string name="gt_suspend_remove">إزالة</string>
     <!-- Keep-running list: user exceptions the Gaming Mode suspend sweep must leave running. -->
@@ -779,8 +953,22 @@
     <string name="gt_keep_what_1">يُجمّد المسح التلقائي تطبيقات الخلفية عند بدء وضع الألعاب. التطبيقات المختارة هنا تُترك قيد التشغيل بدلاً من ذلك — تبقى قابلة للاستخدام أثناء اللعب. تُطبَّق التغييرات في المرة التالية التي يبدأ فيها وضع الألعاب.</string>
     <string name="gt_keep_what_2">يمكن إبقاء التطبيق أو تجميده، وليس كليهما: اختيار تطبيق هنا يزيله من «تطبيقات مجمدة إضافية» والعكس. اللعبة النشطة وهذا التطبيق نفسه يبقيان دائمًا مهما اخترت.</string>
     <string name="gt_keep_none">لا استثناءات — المسح التلقائي يقرر</string>
-    <string name="gt_keep_some">تبقى قيد التشغيل: %1$d</string>
-    <string name="gt_keep_summary_more">%1$s و%2$d أخرى</string>
+    <plurals name="gt_keep_some">
+        <item quantity="zero">تبقى قيد التشغيل: %1$d</item>
+        <item quantity="one">تبقى قيد التشغيل: %1$d</item>
+        <item quantity="two">تبقى قيد التشغيل: %1$d</item>
+        <item quantity="few">تبقى قيد التشغيل: %1$d</item>
+        <item quantity="many">تبقى قيد التشغيل: %1$d</item>
+        <item quantity="other">تبقى قيد التشغيل: %1$d</item>
+    </plurals>
+    <plurals name="gt_keep_summary_more">
+        <item quantity="zero">%1$s و%2$d أخرى</item>
+        <item quantity="one">%1$s و%2$d أخرى</item>
+        <item quantity="two">%1$s و%2$d أخرى</item>
+        <item quantity="few">%1$s و%2$d أخرى</item>
+        <item quantity="many">%1$s و%2$d أخرى</item>
+        <item quantity="other">%1$s و%2$d أخرى</item>
+    </plurals>
     <string name="gt_keep_show_list">عرض القائمة</string>
     <string name="gt_keep_hide_list">إخفاء القائمة</string>
     <string name="gt_keep_add">أضف تطبيقًا</string>
@@ -801,12 +989,40 @@
     <string name="gt_gm_checking">جارٍ فحص الجلسة الأخيرة…</string>
     <string name="gt_gm_interrupted">قُوطعت الجلسة الأخيرة</string>
     <string name="gt_gm_recovery_title">تطبيقات من الجلسة الأخيرة</string>
-    <string name="gt_gm_recovery_body">قد يظل %1$d تطبيق مجمّدًا أو مقيّد الوصول في الخلفية.</string>
+    <plurals name="gt_gm_recovery_body">
+        <item quantity="zero">عدد التطبيقات التي قد تظل مجمّدة أو مقيّدة في الخلفية: %1$d.</item>
+        <item quantity="one">عدد التطبيقات التي قد تظل مجمّدة أو مقيّدة في الخلفية: %1$d.</item>
+        <item quantity="two">عدد التطبيقات التي قد تظل مجمّدة أو مقيّدة في الخلفية: %1$d.</item>
+        <item quantity="few">عدد التطبيقات التي قد تظل مجمّدة أو مقيّدة في الخلفية: %1$d.</item>
+        <item quantity="many">عدد التطبيقات التي قد تظل مجمّدة أو مقيّدة في الخلفية: %1$d.</item>
+        <item quantity="other">عدد التطبيقات التي قد تظل مجمّدة أو مقيّدة في الخلفية: %1$d.</item>
+    </plurals>
     <string name="gt_gm_recovery_unverified">لم يؤكد الهاتف أي التطبيقات، لذا هذه هي القائمة التي سجّلها التطبيق.</string>
     <string name="gt_gm_restore">استعادة التطبيقات</string>
-    <string name="gt_gm_restore_done">تمت استعادة %1$d تطبيق و%2$d قيد خلفية.</string>
-    <string name="gt_gm_restore_partial">تمت استعادة %1$d تطبيق و%2$d قيد. ما زال %3$d بحاجة إلى معالجة.</string>
-    <string name="gt_gm_restore_unverified">تعذّر تأكيد النتيجة. ما زال %1$d تطبيق في السجل — أعد المحاولة.</string>
+    <plurals name="gt_gm_restore_done">
+        <item quantity="zero">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
+        <item quantity="one">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
+        <item quantity="two">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
+        <item quantity="few">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
+        <item quantity="many">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
+        <item quantity="other">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
+    </plurals>
+    <plurals name="gt_gm_restore_partial">
+        <item quantity="zero">عدد التطبيقات المستعادة: %1$d، وعدد القيود المستعادة: %2$d، وعدد العمليات المعلّقة: %3$d.</item>
+        <item quantity="one">عدد التطبيقات المستعادة: %1$d، وعدد القيود المستعادة: %2$d، وعدد العمليات المعلّقة: %3$d.</item>
+        <item quantity="two">عدد التطبيقات المستعادة: %1$d، وعدد القيود المستعادة: %2$d، وعدد العمليات المعلّقة: %3$d.</item>
+        <item quantity="few">عدد التطبيقات المستعادة: %1$d، وعدد القيود المستعادة: %2$d، وعدد العمليات المعلّقة: %3$d.</item>
+        <item quantity="many">عدد التطبيقات المستعادة: %1$d، وعدد القيود المستعادة: %2$d، وعدد العمليات المعلّقة: %3$d.</item>
+        <item quantity="other">عدد التطبيقات المستعادة: %1$d، وعدد القيود المستعادة: %2$d، وعدد العمليات المعلّقة: %3$d.</item>
+    </plurals>
+    <plurals name="gt_gm_restore_unverified">
+        <item quantity="zero">تعذّر تأكيد النتيجة. عدد التطبيقات المتبقية في السجل: %1$d. أعد المحاولة.</item>
+        <item quantity="one">تعذّر تأكيد النتيجة. عدد التطبيقات المتبقية في السجل: %1$d. أعد المحاولة.</item>
+        <item quantity="two">تعذّر تأكيد النتيجة. عدد التطبيقات المتبقية في السجل: %1$d. أعد المحاولة.</item>
+        <item quantity="few">تعذّر تأكيد النتيجة. عدد التطبيقات المتبقية في السجل: %1$d. أعد المحاولة.</item>
+        <item quantity="many">تعذّر تأكيد النتيجة. عدد التطبيقات المتبقية في السجل: %1$d. أعد المحاولة.</item>
+        <item quantity="other">تعذّر تأكيد النتيجة. عدد التطبيقات المتبقية في السجل: %1$d. أعد المحاولة.</item>
+    </plurals>
     <string name="gt_gm_restore_active">وضع الألعاب يعمل. أوقفه قبل استعادة التطبيقات.</string>
     <string name="gt_gm_rescue_title">استعادة التطبيقات المعلّقة</string>
     <string name="gt_gm_rescue_explain">أوقفت Shell أو صلاحيات الروت هذه التطبيقات مؤقتًا، لكنها غير مسجلة في CatSmoker. ربما أوقفتها أداة أخرى. اختر فقط التطبيقات التي تريد استعادتها.</string>
@@ -820,7 +1036,14 @@
     <string name="gt_gm_rescue_unreadable">تعذّر قراءة التطبيقات المعلّقة. تحقّق من صلاحيات الروت أو Shizuku وأعد المحاولة.</string>
     <string name="gt_gm_revert_needed">قد تظل إعدادات الجلسة الأخيرة مطبّقة. أوقف وضع الألعاب لاستعادتها.</string>
     <string name="gt_gm_error_session_open">قد يكون جزء من هذه الجلسة مطبّقًا. استخدم زر الطاقة للتراجع.</string>
-    <string name="gt_suspend_count">%1$d محدد · %2$d مجمّد الآن</string>
+    <plurals name="gt_suspend_count">
+        <item quantity="zero">%1$d محدد · %2$d مجمّد الآن</item>
+        <item quantity="one">%1$d محدد · %2$d مجمّد الآن</item>
+        <item quantity="two">%1$d محدد · %2$d مجمّد الآن</item>
+        <item quantity="few">%1$d محدد · %2$d مجمّد الآن</item>
+        <item quantity="many">%1$d محدد · %2$d مجمّد الآن</item>
+        <item quantity="other">%1$d محدد · %2$d مجمّد الآن</item>
+    </plurals>
     <string name="gt_suspend_show">عرض التطبيقات</string>
     <string name="gt_suspend_hide">إخفاء التطبيقات</string>
     <string name="gt_suspend_badge_frozen">مجمّد</string>
@@ -860,4 +1083,39 @@
     <string name="gt_display_saved_none">لا يوجد تفضيل محفوظ</string>
     <string name="gt_display_unavailable">—</string>
     <string name="gt_display_maximum">أقصى تردد · %1$s هرتز بدقة %2$s</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </resources>

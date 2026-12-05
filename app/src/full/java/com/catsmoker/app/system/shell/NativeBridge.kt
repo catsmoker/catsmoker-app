@@ -45,7 +45,7 @@ object NativeBridge {
 
     /**
      * Loads the bridge the module route uses: `System.loadLibrary` resolves through the calling
-     * class's loader, and the LSPosed/Vector module loader answers with the packaged zip path
+     * class's loader, and the Xposed module loader answers with the packaged zip path
      * (`<apk>!/lib/<abi>/libcatsmoker_bridge.so`), which the linker maps without extraction.
      *
      * Preferred over [preload] in a target process because of what that load *triggers*: the

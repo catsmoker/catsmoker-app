@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import androidx.core.app.LocaleManagerCompat
 import java.util.Locale
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Manual per-app locale wrapping (no appcompat dependency in this app, so
@@ -77,7 +78,7 @@ object LocaleHelper {
         }.getOrNull()
         if (launch != null) {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            runCatching { context.startActivity(launch) }
+            ignoreFailure { context.startActivity(launch) }
         }
         Runtime.getRuntime().exit(0)
     }

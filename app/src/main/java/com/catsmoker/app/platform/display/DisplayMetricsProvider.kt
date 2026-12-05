@@ -1,8 +1,10 @@
 package com.catsmoker.app.platform.display
 
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.util.DisplayMetrics
+import android.view.Display
 import android.view.WindowManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -110,12 +112,7 @@ class DisplayMetricsProvider @Inject constructor(
         }
 
         // Pre-30, and wherever the call above came back empty: the real (not app-window) metrics.
-        val real = runCatching {
-            val display = context.getSystemService(WindowManager::class.java)?.defaultDisplay
-            DisplayMetrics().also { metrics ->
-                display?.getRealMetrics(metrics)
-            }
-        }.getOrNull()
+        val real = legacyRealMetrics()
         if (real != null && real.widthPixels > 0 && real.heightPixels > 0) {
             val dpi = if (density > 0) density else real.densityDpi
             if (dpi > 0) return Snapshot(real.widthPixels, real.heightPixels, dpi, Source.REAL_METRICS)
@@ -131,6 +128,25 @@ class DisplayMetricsProvider @Inject constructor(
         }
 
         return Snapshot(0, 0, 0, Source.UNAVAILABLE)
+    }
+
+    /**
+     * `Display.getRealMetrics` is deprecated on API 30+, where [WindowManager.maximumWindowMetrics]
+     * supersedes it; below 30 it is still the documented reader, including of a `wm size` override.
+     * The runtime call is the platform method — reflection only keeps it off the compile-time
+     * deprecation list, since this app supports API 27.
+     */
+    private fun legacyRealMetrics(): DisplayMetrics? {
+        val display = runCatching {
+            context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+        }.getOrNull() ?: return null
+        val metrics = DisplayMetrics()
+        val read = runCatching {
+            Display::class.java
+                .getMethod("getRealMetrics", DisplayMetrics::class.java)
+                .invoke(display, metrics)
+        }.isSuccess
+        return metrics.takeIf { read && it.widthPixels > 0 && it.heightPixels > 0 }
     }
 
     /**

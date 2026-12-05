@@ -10,6 +10,7 @@ import com.catsmoker.app.shizuku.CommandResult
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Runs inside the Shizuku user-service process (shell UID). Every method must drain both
@@ -83,9 +84,9 @@ class FileService : IFileService.Stub {
         val finished = process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         if (!finished) {
             process.destroyForcibly()
-            runCatching { process.inputStream.close() }
-            runCatching { process.errorStream.close() }
-            runCatching { process.outputStream.close() }
+            ignoreFailure { process.inputStream.close() }
+            ignoreFailure { process.errorStream.close() }
+            ignoreFailure { process.outputStream.close() }
             stdoutReader.join(DRAIN_JOIN_MILLIS)
             stderrReader.join(DRAIN_JOIN_MILLIS)
             result.exitCode = -1
@@ -96,9 +97,9 @@ class FileService : IFileService.Stub {
 
         stdoutReader.join(DRAIN_JOIN_MILLIS)
         stderrReader.join(DRAIN_JOIN_MILLIS)
-        runCatching { process.inputStream.close() }
-        runCatching { process.errorStream.close() }
-        runCatching { process.outputStream.close() }
+        ignoreFailure { process.inputStream.close() }
+        ignoreFailure { process.errorStream.close() }
+        ignoreFailure { process.outputStream.close() }
         result.output = stdout.toString().trimEnd('\n')
         result.error = stderr.toString().trimEnd('\n')
         result.exitCode = process.exitValue()

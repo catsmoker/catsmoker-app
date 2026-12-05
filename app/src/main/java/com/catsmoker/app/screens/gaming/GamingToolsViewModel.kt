@@ -1276,8 +1276,17 @@ class GamingToolsViewModel @Inject constructor(
         val result = gamingEngine.manualBoostRam()
         val message = when {
             result.freedMb == null ->
-                context.getString(R.string.gt_vm_ram_unknown, result.stoppedCount)
-            else -> context.getString(R.string.gt_vm_ram_done, result.freedMb, result.stoppedCount)
+                context.resources.getQuantityString(
+                    R.plurals.gt_vm_ram_unknown,
+                    result.stoppedCount,
+                    result.stoppedCount
+                )
+            else -> context.resources.getQuantityString(
+                R.plurals.gt_vm_ram_done,
+                result.stoppedCount,
+                result.freedMb,
+                result.stoppedCount
+            )
         }
         _uiState.update { it.copy(isBoostingRam = false, ramResult = message) }
         _toasts.emit(message)
@@ -1315,7 +1324,12 @@ class GamingToolsViewModel @Inject constructor(
                 is StorageTrim.Outcome.Measured -> {
                     val total = formatBytes(outcome.trimmed.totalBytes)
                     if (outcome.trimmed.failedMounts > 0) {
-                        context.getString(R.string.gt_trim_some, total, outcome.trimmed.failedMounts)
+                        context.resources.getQuantityString(
+                            R.plurals.gt_trim_some,
+                            outcome.trimmed.failedMounts,
+                            total,
+                            outcome.trimmed.failedMounts
+                        )
                     } else {
                         context.getString(R.string.gt_trim_done, total)
                     }

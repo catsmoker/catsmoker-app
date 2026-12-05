@@ -25,6 +25,7 @@ import java.io.File
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The crosshair overlay, and its reposition (move) mode.
@@ -251,7 +252,7 @@ class CrosshairOverlayService : Service() {
         if (enabled) showBanner() else hideBanner()
 
         // The notification's action is the backstop exit from move mode, so it has to track the mode.
-        runCatching {
+        ignoreFailure {
             getSystemService(NotificationManager::class.java)
                 ?.notify(NOTIFICATION_ID, buildNotification())
         }
@@ -296,7 +297,7 @@ class CrosshairOverlayService : Service() {
                         val (x, y) = clampToDisplay(startX + dx.roundToInt(), startY + dy.roundToInt())
                         params.x = x
                         params.y = y
-                        runCatching { windowManager?.updateViewLayout(view, params) }
+                        ignoreFailure { windowManager?.updateViewLayout(view, params) }
                     }
                     true
                 }
@@ -374,7 +375,7 @@ class CrosshairOverlayService : Service() {
         if (x != params.x || y != params.y) {
             params.x = x
             params.y = y
-            runCatching { windowManager?.updateViewLayout(view, params) }
+            ignoreFailure { windowManager?.updateViewLayout(view, params) }
         }
     }
 
@@ -394,7 +395,7 @@ class CrosshairOverlayService : Service() {
         val (x, y) = clampToDisplay(positionStore.offsetX, positionStore.offsetY)
         params.x = x
         params.y = y
-        runCatching { windowManager?.updateViewLayout(view, params) }
+        ignoreFailure { windowManager?.updateViewLayout(view, params) }
     }
 
     private fun showBanner() {
@@ -428,7 +429,7 @@ class CrosshairOverlayService : Service() {
 
     private fun hideBanner() {
         bannerView?.let { view ->
-            runCatching { windowManager?.removeView(view) }
+            ignoreFailure { windowManager?.removeView(view) }
             bannerView = null
         }
     }
@@ -510,7 +511,7 @@ class CrosshairOverlayService : Service() {
     override fun onDestroy() {
         CatsmokerNotifications.detachOwner(this, "Crosshair")
         hideBanner()
-        overlayView?.let { runCatching { windowManager?.removeView(it) } }
+        overlayView?.let { ignoreFailure { windowManager?.removeView(it) } }
         overlayView = null
         overlayParams = null
         isMoveMode = false

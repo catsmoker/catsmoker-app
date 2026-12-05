@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Session-0 loudness boost.
@@ -104,7 +105,7 @@ class AudioBoostController(private val context: Context) {
             fx.enabled = true
         } catch (t: Throwable) {
             Log.w(TAG, "LoudnessEnhancer unavailable", t)
-            runCatching { enhancer?.release() }
+            ignoreFailure { enhancer?.release() }
             enhancer = null
         }
     }
@@ -136,7 +137,7 @@ class AudioBoostController(private val context: Context) {
             fx.enabled = true
         } catch (t: Throwable) {
             Log.w(TAG, "DynamicsProcessing unavailable", t)
-            runCatching { dynamicsProcessing?.release() }
+            ignoreFailure { dynamicsProcessing?.release() }
             dynamicsProcessing = null
         }
     }
@@ -164,7 +165,7 @@ class AudioBoostController(private val context: Context) {
                 null
             }
         }
-        runCatching { visualizer?.enabled = true }
+        ignoreFailure { visualizer?.enabled = true }
     }
 
     private fun hasRecordAudioPermission(): Boolean =
@@ -186,7 +187,7 @@ class AudioBoostController(private val context: Context) {
 
     private fun dispatchMediaKey(keyCode: Int) {
         if (released) return
-        runCatching {
+        ignoreFailure {
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
         }
@@ -239,14 +240,14 @@ class AudioBoostController(private val context: Context) {
     }
 
     private fun teardownEffects() {
-        runCatching { enhancer?.enabled = false }
-        runCatching { enhancer?.release() }
+        ignoreFailure { enhancer?.enabled = false }
+        ignoreFailure { enhancer?.release() }
         enhancer = null
-        runCatching { dynamicsProcessing?.enabled = false }
-        runCatching { dynamicsProcessing?.release() }
+        ignoreFailure { dynamicsProcessing?.enabled = false }
+        ignoreFailure { dynamicsProcessing?.release() }
         dynamicsProcessing = null
-        runCatching { visualizer?.enabled = false }
-        runCatching { visualizer?.release() }
+        ignoreFailure { visualizer?.enabled = false }
+        ignoreFailure { visualizer?.release() }
         visualizer = null
     }
 
@@ -261,7 +262,7 @@ class AudioBoostController(private val context: Context) {
         released = true
         // A pending media-play bounce would otherwise fire after teardown.
         handler.removeCallbacksAndMessages(null)
-        runCatching { audioManager.unregisterAudioDeviceCallback(deviceCallback) }
+        ignoreFailure { audioManager.unregisterAudioDeviceCallback(deviceCallback) }
         teardownEffects()
     }
 

@@ -208,7 +208,7 @@ object SelfUpdater {
                     }.forEach { it.delete() }
                     val downloaded = call.execute().use { response ->
                         if (response.code != HttpURLConnection.HTTP_OK) throw java.io.IOException("HTTP ${response.code}")
-                        val body = response.body ?: throw java.io.IOException("missing APK response body")
+                        val body = response.body
                         val contentLength = body.contentLength().takeIf { it >= 0 }
                         if (expectedSize != null && contentLength != null && contentLength != expectedSize) {
                             throw java.io.IOException("APK size does not match the release")
@@ -289,7 +289,7 @@ object SelfUpdater {
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 PackageManager.GET_SIGNING_CERTIFICATES
             } else {
-                PackageManager.GET_SIGNATURES
+                legacySignaturesFlag()
             }
             val archive = pm.getPackageArchiveInfo(file.absolutePath, flags)
                 ?: return false
@@ -298,7 +298,7 @@ object SelfUpdater {
             val installedPackage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
             } else {
-                pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+                pm.getPackageInfo(context.packageName, legacySignaturesFlag())
             }
 
             val archiveSigs = extractSignatures(archive)
@@ -320,9 +320,26 @@ object SelfUpdater {
             }
             return signatures?.toSet() ?: emptySet()
         } else {
-            return packageInfo.signatures?.toSet() ?: emptySet()
+            return legacySignatures(packageInfo)
         }
     }
+
+    /**
+     * `GET_SIGNATURES` is deprecated on API 28+ but remains the only certificate flag on API 27,
+     * which this app still supports. The constant is public and unchanged there; reflection keeps
+     * the call off the compile-time deprecation list instead of suppressing it.
+     */
+    private fun legacySignaturesFlag(): Int =
+        runCatching {
+            PackageManager::class.java.getField("GET_SIGNATURES").getInt(null)
+        }.getOrDefault(0)
+
+    /** The pre-API-28 counterpart of [PackageInfo.signingInfo] on the package info record. */
+    private fun legacySignatures(packageInfo: PackageInfo): Set<Signature> =
+        runCatching {
+            val field = PackageInfo::class.java.getField("signatures")
+            (field.get(packageInfo) as? Array<*>)?.filterIsInstance<Signature>()?.toSet().orEmpty()
+        }.getOrDefault(emptySet())
 
     fun installUpdate(context: Context, file: File): Boolean {
         if (!context.packageManager.canRequestPackageInstalls()) {

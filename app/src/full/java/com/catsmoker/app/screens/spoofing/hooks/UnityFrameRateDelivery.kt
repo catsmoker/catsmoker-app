@@ -1,18 +1,20 @@
 package com.catsmoker.app.screens.spoofing.hooks
 
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.util.Log
-import android.view.WindowManager
+import android.view.Display
 import com.catsmoker.app.system.config.SpoofConfigProvider
 import com.catsmoker.app.system.shell.NativeBridge
 import de.robv.android.xposed.XposedBridge
 import java.io.File
 import java.util.zip.ZipFile
 import kotlin.math.roundToInt
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * M152 delivery: raises a Unity game's internal frame-rate cap to the panel peak from
@@ -175,21 +177,21 @@ object UnityFrameRateDelivery {
             // its inode, and no other process should use an old stamp.
             dir.listFiles { f ->
                 f.name.startsWith("libcatsmoker_bridge-$abi-") && f.name != out.name
-            }?.forEach { runCatching { it.delete() } }
+            }?.forEach { ignoreFailure { it.delete() } }
             return out.absolutePath
         }
     }
 
     /**
      * Locates this module's APK from inside the target process:
-     * 1. the config provider (authoritative under LSPosed/Vector, which may load module
+     * 1. the config provider (authoritative under the Xposed framework, which may load module
      *    code from memory and leave no APK path in the classloader);
      * 2. the class's own code source;
      * 3. the module classloader's dex path list.
      * Any failure returns null; the caller aborts without side effects.
      */
     private fun findOwnApk(context: Context): String? {
-        runCatching {
+        ignoreFailure {
             val bundle = context.contentResolver.call(
                 SpoofConfigProvider.CONFIG_URI,
                 SpoofConfigProvider.METHOD_GET_MODULE_APK,
@@ -199,13 +201,13 @@ object UnityFrameRateDelivery {
             val path = bundle?.getString(SpoofConfigProvider.COLUMN_APK)
             if (path != null && File(path).isFile) return path
         }
-        runCatching {
+        ignoreFailure {
             val location = UnityFrameRateDelivery::class.java.protectionDomain
-                ?.codeSource?.location ?: return@runCatching
+                ?.codeSource?.location ?: return@ignoreFailure
             val file = File(location.toURI())
             if (file.isFile && file.name.endsWith(".apk")) return file.absolutePath
         }
-        runCatching {
+        ignoreFailure {
             var loader: ClassLoader? = UnityFrameRateDelivery::class.java.classLoader
             while (loader != null) {
                 val pathList = runCatching {
@@ -237,7 +239,7 @@ object UnityFrameRateDelivery {
     /** Highest supported display mode rate (the spoof hook may narrow the list to its tier). */
     private fun panelPeak(context: Context): Int {
         val display = runCatching {
-            (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay
+            context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
         }.getOrNull() ?: return 0
         val rates = runCatching { display.supportedModes.map { it.refreshRate } }
             .getOrDefault(emptyList())
@@ -250,6 +252,6 @@ object UnityFrameRateDelivery {
     /** Logcat for the app-side log; Xposed log too, where a field report can reach it. */
     private fun log(message: String) {
         Log.i(TAG, message)
-        runCatching { XposedBridge.log("$TAG: $message") }
+        ignoreFailure { XposedBridge.log("$TAG: $message") }
     }
 }

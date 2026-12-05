@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
+import com.catsmoker.app.format.ignoreFailure
 
 class MetricsEngine(
     private val context: Context,
@@ -178,7 +179,7 @@ class MetricsEngine(
         }
         val listener = thermalStatusListener ?: return
         thermalStatusListener = null
-        runCatching {
+        ignoreFailure {
             val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
             power?.removeThermalStatusListener(listener)
         }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.catsmoker.app.format.ignoreFailure
 
 /** Owns the exact libsu shell whose UID was verified. libsu's default cached shell is unrelated. */
 internal class RootAccess(context: Context, private val scope: CoroutineScope) {
@@ -117,7 +118,7 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
         val write = shellIo.writeLock()
         write.lock()
         try {
-            runCatching { shell.close() }
+            ignoreFailure { shell.close() }
         } finally {
             write.unlock()
         }

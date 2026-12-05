@@ -64,6 +64,10 @@
             android:authorities="${applicationId}.startappinitprovider"
             tools:node="remove" />
 
+        <!-- Return ads build a WebView before the user asks for an ad; the SDK reads this flag
+             at init, and its runtime/init-params switch is deprecated. -->
+        <meta-data android:name="com.startapp.sdk.RETURN_ADS_ENABLED" android:value="false" />
+
         <!--
             Full-only local VPN: BIND_VPN_SERVICE is enforced by the system, so it
             is declared on the service rather than requested at install. Following

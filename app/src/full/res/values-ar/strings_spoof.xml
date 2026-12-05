@@ -37,7 +37,14 @@
     <string name="spoof_home_management">الإدارة</string>
     <string name="spoof_home_advanced">أدوات متقدمة</string>
     <string name="spoof_menu_profiles">الملفات التعريفية</string>
-    <string name="spoof_menu_identities">%1$d من الهويات</string>
+    <plurals name="spoof_menu_identities">
+        <item quantity="zero">%1$d من الهويات</item>
+        <item quantity="one">%1$d من الهويات</item>
+        <item quantity="two">%1$d من الهويات</item>
+        <item quantity="few">%1$d من الهويات</item>
+        <item quantity="many">%1$d من الهويات</item>
+        <item quantity="other">%1$d من الهويات</item>
+    </plurals>
     <string name="spoof_menu_apps">التطبيقات</string>
     <string name="spoof_menu_hooked">%1$d تطبيق مُعيَّن</string>
     <string name="spoof_menu_safe">الوضع الآمن</string>
@@ -204,8 +211,22 @@
     <string name="spoof_error_rate">يجب أن يكون معدل الإطارات عدداً موجباً من Hz</string>
     <string name="spoof_error_no_profile">أنشئ ملفاً تعريفياً أولاً</string>
     <string name="spoof_error_no_model">لا يحمل \"%1$s\" طرازاً للتفليش</string>
-    <string name="spoof_magisk_saved">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</string>
-    <string name="spoof_magisk_held">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</string>
+    <plurals name="spoof_magisk_saved">
+        <item quantity="zero">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</item>
+        <item quantity="one">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</item>
+        <item quantity="two">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</item>
+        <item quantity="few">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</item>
+        <item quantity="many">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</item>
+        <item quantity="other">تم حفظ \"%1$s\" في التنزيلات (%2$d props%3$s%4$s)</item>
+    </plurals>
+    <plurals name="spoof_magisk_held">
+        <item quantity="zero">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</item>
+        <item quantity="one">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</item>
+        <item quantity="two">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</item>
+        <item quantity="few">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</item>
+        <item quantity="many">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</item>
+        <item quantity="other">؛ %1$d مستبعدة لسلامة الإقلاع، وما زالت تُطبق داخل العملية</item>
+    </plurals>
     <string name="spoof_magisk_bundled">؛ APK التطبيق مرفق للاسترداد</string>
     <string name="spoof_error_zip">تعذّر حفظ ZIP: %1$s</string>
     <string name="spoof_error_no_manager">لم يتم العثور على مدير روت</string>
@@ -241,4 +262,6 @@
     <string name="spoof_xposed_inactive_body">لن تسري المحاكاة في هذا التطبيق حتى تفعّل وحدة CatSmoker في مدير Xposed وتعيد تشغيل التطبيق. يمكنك المتابعة بالتعيين الآن أو فتح المدير أولاً.</string>
     <string name="spoof_action_open_manager">فتح المدير</string>
     <string name="spoof_action_dismiss">إغلاق</string>
+    <string name="core_desc_save">حفظ</string>
+    <string name="core_desc_random">إنشاء قيمة عشوائية</string>
 </resources>

@@ -167,7 +167,7 @@ class GameDeveloperOptions @Inject constructor(
                 context.getString(R.string.gt_needs_root_shizuku_change)
             },
             detail = if (cap != null) {
-                context.getString(R.string.gt_gdo_cap, cap)
+                context.resources.getQuantityString(R.plurals.gt_gdo_cap, cap, cap)
             } else {
                 context.getString(R.string.gt_gdo_cap_unknown)
             }

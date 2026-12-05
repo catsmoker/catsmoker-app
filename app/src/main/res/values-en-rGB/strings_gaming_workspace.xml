@@ -14,7 +14,7 @@
     <string name="gt_automation_copied_template">Template copied. Insert your key separately.</string>
     <string name="gt_automation_copy_adb">Copy ADB apply command</string>
     <string name="gt_automation_copy_intent">Copy broadcast fields</string>
-    <string name="gt_automation_backend_unverified">Shizuku UID %1$d detected; writes are not supported through this connection</string>
+    <string name="gt_automation_backend_unverified">Shizuku detected (UID: %1$d); this connection does not support writes.</string>
     <string name="gt_view_commands">View commands</string>
     <string name="gt_copy_commands">Copy</string>
     <string name="gt_command_readback">Read back</string>

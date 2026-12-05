@@ -5,6 +5,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Detects which graphics API is actually live on this device, so spoof keys are only published
@@ -96,8 +97,8 @@ class GraphicsApiDetector @Inject constructor(
             val finished = process.waitFor(10, TimeUnit.SECONDS)
             if (!finished) {
                 process.destroyForcibly()
-                runCatching { process.outputStream.close() }
-                runCatching { process.inputStream.close() }
+                ignoreFailure { process.outputStream.close() }
+                ignoreFailure { process.inputStream.close() }
                 return ""
             }
             reader.join(1_000)
@@ -106,8 +107,8 @@ class GraphicsApiDetector @Inject constructor(
             ""
         } finally {
             if (process.isAlive) process.destroyForcibly()
-            runCatching { process.outputStream.close() }
-            runCatching { process.inputStream.close() }
+            ignoreFailure { process.outputStream.close() }
+            ignoreFailure { process.inputStream.close() }
         }
     }
 

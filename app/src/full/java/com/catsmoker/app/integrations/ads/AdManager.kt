@@ -2,7 +2,6 @@ package com.catsmoker.app.integrations.ads
 
 import android.content.Context
 import androidx.core.content.edit
-import com.startapp.sdk.adsbase.StartAppSDK
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,6 +26,7 @@ class AdManager @Inject constructor(
         val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
         prefs.edit { putBoolean("ads_enabled", enabled) }
         _adsEnabled.value = enabled
-        StartAppSDK.enableReturnAds(enabled)
+        // Return ads are fixed off at init (see AdsInit): Start.io's runtime switch is deprecated.
+        // The preference still gates every banner immediately through [adsEnabled].
     }
 }

@@ -268,7 +268,6 @@
     <string name="gf_hsr_speedup_missing">ファイルにログインユーザーIDが必要</string>
     <string name="gf_hsr_skipped_scenes">スキップしたシーン (%1$d)</string>
     <string name="gf_hsr_skipped_voice">スキップしたボイス (%1$d)</string>
-    <string name="gf_apply_prefs">設定を適用</string>
     <string name="gf_hsr_root_title">ROOT必須</string>
     <string name="gf_hsr_root_body">崩壊:スターレイルはグラフィック設定を独自のプライベートストレージに保持しており、Rootシェルのみが読み書きできます。ShizukuはシェルUIDで動作し、他アプリの /data/data には到達できないため、この機能に非Rootパスはありません。</string>
     <string name="gf_hsr_missing_body">崩壊:スターレイルのインストールが見つかりません — 既知の5パッケージ(グローバル、CN、TW/HK/MO、Cognosphere、Samsung)も動的スキャンも該当なし。ゲームをインストールし、一度実行して設定ファイルを書き出させてください。</string>
@@ -298,7 +297,9 @@
     <string name="gf_wuwa_use_recommended">推奨を使用</string>
     <string name="gf_wuwa_facts">このデバイスで実測</string>
     <string name="gf_wuwa_preset_unsupported">プリセット \"%1$s\" は非対応です。</string>
-    <string name="gf_wuwa_why_score">このスコアの理由 (%1$d シグナル, %2$d 警告)</string>
+    <plurals name="gf_wuwa_why_score">
+        <item quantity="other">このスコアの理由 (%1$d シグナル, %2$d 警告)</item>
+    </plurals>
     <string name="gf_wuwa_warnings">警告:</string>
     <string name="gf_wuwa_no_log_1">非加重 — これらの軸にはゲームのゲームプレイルログが必要ですが、</string>
     <string name="gf_wuwa_no_log_2">この画面では分析しません。非スコアのまま:</string>
@@ -370,8 +371,12 @@
     <string name="gf_fx_override_t">カスタム CVars</string>
     <string name="gf_fx_override_c">1行に1つ key=value、ビルダー実行後に Engine.ini へ適用。空行、;コメント、不正な行はスキップ。制限付きcvar許可がオンでない限り、禁止キーも除去されます。</string>
     <string name="gf_fx_override_hint">r.BloomQuality=0</string>
-    <string name="gf_fx_override_applied">%1$d 適用</string>
-    <string name="gf_preview_report">ファイル内 %1$d cvar, 整合性リストで %2$d 除去</string>
+    <plurals name="gf_fx_override_applied">
+        <item quantity="other">%1$d 適用</item>
+    </plurals>
+    <plurals name="gf_preview_report">
+        <item quantity="other">ファイル内 %1$d cvar, 整合性リストで %2$d 除去</item>
+    </plurals>
     <string name="gf_preview_report_rejected">除去: %1$s</string>
     <string name="gf_preview_report_rt">レンダーパイプライン キー (モバイルGPUで要確認): %1$s</string>
     <string name="gf_deploy">デプロイ</string>
@@ -383,7 +388,9 @@
     <string name="gf_deploy_noshell">Root/Shizuku不可 — SAFのみ。SAFはゲーム停止やハッシュ監視同期ができず、ゲームのAndroid dataフォルダを一度選ぶ必要があります。</string>
     <string name="gf_backups">バックアップ</string>
     <string name="gf_backups_body">各上書き前のデバイスが実際に保持していたバイト、新しい順。復元はシェルチャネルで押し戻します。</string>
-    <string name="gf_backup_diff_detail">生成Engine.ini vs 最新バックアップ: %1$d 行追加, %2$d 行削除。</string>
+    <plurals name="gf_backup_diff_detail">
+        <item quantity="other">生成Engine.ini vs 最新バックアップ: %1$d 行追加, %2$d 行削除。</item>
+    </plurals>
     <string name="gf_backup_diff_same">生成Engine.iniは最新バックアップと一致します。</string>
     <string name="gf_restore">復元</string>
     <string name="gf_delete">削除</string>
@@ -405,10 +412,14 @@
     <string name="gf_packs_body">コミュニティ設定フォルダをインポート (Mobile WuWa Configリポジトリのパック形状: README + 1つ以上のバリアントフォルダ)。何も同梱されません — 選んだものがそのまま得られ、作者のREADMEが主張と警告込みでそのまま同梱されます。制限付きcvarはゲートでありフラグではありません: それらを含むバリアントはそのままではデプロイできず、それらの行を除去した場合のみデプロイ可能。生成器のルールと同じです。</string>
     <string name="gf_import_pack">パックフォルダをインポート</string>
     <string name="gf_importing">インポート中…</string>
-    <string name="gf_pack_meta">%1$s をインポート · %2$d バリアント</string>
+    <plurals name="gf_pack_meta">
+        <item quantity="other">%1$s をインポート · %2$d バリアント</item>
+    </plurals>
     <string name="gf_pack_readme">パック README、そのまま</string>
     <string name="gf_files_list">ファイル: %1$s</string>
-    <string name="gf_pack_refused">そのままでは拒否 — ゲームの整合性チェックが監視する制限付きcvar %1$d 行:</string>
+    <plurals name="gf_pack_refused">
+        <item quantity="other">そのままでは拒否 — ゲームの整合性チェックが監視する制限付きcvar %1$d 行:</item>
+    </plurals>
     <string name="gf_deploy_variant">バリアントをデプロイ</string>
     <string name="gf_deploy_stripped">制限付きcvar除去してデプロイ</string>
     <string name="gf_pack_unknown">インポートせず (未認識): %1$s</string>
@@ -419,11 +430,15 @@
     <string name="gf_tuner_measuring">測定中…</string>
     <string name="gf_tuner_done">完了</string>
     <string name="gf_tuner_stopped">停止</string>
-    <string name="gf_tuner_intro">スマート推奨はデバイス事実から推測します。これは実測します。各ラウンドで、上記フレームレート目標で選択プリセットをデプロイし、あなたはセッションをプレイし、Measureでゲーム自身のログが記録したもの(平均、最小、安定性)を読み取ります。目標の85%%未満なら画質ラダーを1段階下げて再試行 — 最大 %1$d ラウンド、目標達成ならより少なく。</string>
+    <plurals name="gf_tuner_intro">
+        <item quantity="other">スマート推奨はデバイス事実から推測します。これは実測します。各ラウンドで、上記フレームレート目標で選択プリセットをデプロイし、あなたはセッションをプレイし、Measureでゲーム自身のログが記録したもの(平均、最小、安定性)を読み取ります。目標の85%%未満なら画質ラダーを1段階下げて再試行 — 最大 %1$d ラウンド、目標達成ならより少なく。</item>
+    </plurals>
     <string name="gf_start_tune">オートチューン開始</string>
     <string name="gf_tuner_need_channel">デプロイチャネルが必要 — Root/ShizukuまたはSAFフォルダ。SAFはデプロイ前にゲームを停止できないため、チューナー使用時は自分でゲームを閉じてください。</string>
     <string name="gf_tuner_deploying_round">ラウンド %1$d デプロイ中…</string>
-    <string name="gf_tuner_play_then_measure">ゲームでセッションをプレイ — ログはプレイ中に書かれます — 戻って測定。測定はログの最後の %1$d 行のみを読むため、直近のセッションがカウントされます。</string>
+    <plurals name="gf_tuner_play_then_measure">
+        <item quantity="other">ゲームでセッションをプレイ — ログはプレイ中に書かれます — 戻って測定。測定はログの最後の %1$d 行のみを読むため、直近のセッションがカウントされます。</item>
+    </plurals>
     <string name="gf_measure_now">今すぐ測定</string>
     <string name="gf_stop_tuning">チューニング停止</string>
     <string name="gf_measuring_log">ゲームログを測定中…</string>
@@ -445,8 +460,12 @@
     <string name="gf_wuwa_read_profile">インストール済みプロファイルを読み取り</string>
     <string name="gf_wuwa_reading">読み取り中…</string>
     <string name="gf_grant_lost">そのフォルダ権限を維持できませんでした。</string>
-    <string name="gf_dep_files">%1$d ファイル生成, %2$d 検証済み</string>
-    <string name="gf_dep_refused">, %1$d 拒否: %2$s</string>
+    <plurals name="gf_dep_files">
+        <item quantity="other">%1$d ファイル生成, %2$d 検証済み</item>
+    </plurals>
+    <plurals name="gf_dep_refused">
+        <item quantity="other">, %1$d 拒否: %2$s</item>
+    </plurals>
     <string name="gf_dep_dot">.\u0020</string>
     <string name="gf_dep_stopped">ゲーム先に停止.\u0020</string>
     <string name="gf_dep_stop_refused">ゲーム停止拒否 — デプロイ継続.\u0020</string>
@@ -459,15 +478,23 @@
     <string name="gf_deploy_failed">デプロイ失敗: %1$s</string>
     <string name="gf_backup_restored_name">バックアップ復元 (%1$s)。</string>
     <string name="gf_pack_imported_toast">\"%1$s\" をインポート — %2$s。</string>
-    <string name="gf_pack_variants">%1$d バリアント: %2$s</string>
+    <plurals name="gf_pack_variants">
+        <item quantity="other">%1$d バリアント: %2$s</item>
+    </plurals>
     <string name="gf_pack_restricted">制限付きcvar検出 — それらのバリアントは除去版のみデプロイ可能</string>
-    <string name="gf_pack_unknown_n">%1$d 未認識ファイルを除外</string>
-    <string name="gf_pack_refused_toast">拒否 — \"%1$s\" はゲームの整合性チェックが監視する制限付きcvar %2$d 行を含む。除去版でデプロイしてください。</string>
+    <plurals name="gf_pack_unknown_n">
+        <item quantity="other">%1$d 未認識ファイルを除外</item>
+    </plurals>
+    <plurals name="gf_pack_refused_toast">
+        <item quantity="other">拒否 — \"%1$s\" はゲームの整合性チェックが監視する制限付きcvar %2$d 行を含む。除去版でデプロイしてください。</item>
+    </plurals>
     <string name="gf_tuner_applied">%1$s を測定オプション付きで適用。</string>
     <string name="gf_tuner_no_channel">デプロイチャネルなし — 先にRoot/Shizukuを許可するかSAFフォルダを選択してください。</string>
     <string name="gf_tuner_dep_failed">デプロイ失敗 (%1$s): %2$s</string>
     <string name="gf_tuner_no_log">ゲームログを読めませんでした: %1$s</string>
-    <string name="gf_tuner_no_fps">ログの最後の %1$d 行に AverageFPS の記録なし — ゲームはプレイ中のみ書き込みます。セッションをプレイしてから測定してください。</string>
+    <plurals name="gf_tuner_no_fps">
+        <item quantity="other">ログの最後の %1$d 行に AverageFPS の記録なし — ゲームはプレイ中のみ書き込みます。セッションをプレイしてから測定してください。</item>
+    </plurals>
     <string name="gf_tuner_round_done">ラウンド %1$d デプロイ完了 — セッションをプレイしてから Measure をタップ。</string>
     <string name="gf_tuner_stopped_toast">オートチューン停止: %1$s</string>
     <string name="gf_hsr_standalone_title">HSR グラフィックス</string>

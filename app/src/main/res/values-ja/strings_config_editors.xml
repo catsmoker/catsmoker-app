@@ -9,7 +9,6 @@
     <string name="ce_document_note">ドキュメントモードでは選択したドキュメントのみを書き換えます。書き出したコピーの場合は、自分で元の場所に戻してください。AndroidではAndroid/dataの選択が禁止される場合があり、この選択画面で制限を回避することはできません。</string>
     <string name="ce_working">処理中…</string>
     <string name="ce_verified">書き込んだバイト列を検証しました。ゲームが設定を使用するかや性能は未検証です。</string>
-    <string name="ce_raw_values">既存の内部設定値</string>
     <string name="ce_unavailable">項目がない、同じスコープ内で重複、または想定外の型 — 編集不可</string>
     <string name="ce_closed">ゲームを終了しました。終了したままにします。</string>
     <string name="ce_apply">バックアップして変更を適用</string>

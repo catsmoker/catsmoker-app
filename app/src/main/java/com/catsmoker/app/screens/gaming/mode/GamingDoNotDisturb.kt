@@ -99,7 +99,7 @@ internal class GamingDoNotDisturb(
                 // The recorded global filter belongs to the pre-upgrade OS.
                 true
             }
-            restored && (!recorded || prefs.edit().remove(RESTORE_KEY).commit())
+            restored && (!recorded || prefs.commitRecoveryRecord { remove(RESTORE_KEY) })
         } catch (e: CancellationException) {
             throw e
         } catch (_: RuntimeException) {
@@ -128,7 +128,7 @@ internal class GamingDoNotDisturb(
     }
 
     private fun saveRestoreRecord(filter: Int): Boolean =
-        prefs.edit().putInt(RESTORE_KEY, filter).commit()
+        prefs.commitRecoveryRecord { putInt(RESTORE_KEY, filter) }
 
     // Android applies a filter change asynchronously; verify before reporting it as applied.
     private suspend fun await(check: () -> Boolean): Boolean {

@@ -13,6 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * Changes which DNS resolver the device uses, through Android's Private DNS setting.
@@ -234,7 +235,7 @@ class DnsFeature @Inject constructor(
             if (readGlobal(key) == value) return true
         }
         if (canWriteGlobalDirectly()) {
-            runCatching { Settings.Global.putString(context.contentResolver, key, value) }
+            ignoreFailure { Settings.Global.putString(context.contentResolver, key, value) }
         }
         return readGlobal(key) == value
     }

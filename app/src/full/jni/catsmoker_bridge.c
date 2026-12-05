@@ -25,7 +25,7 @@ Java_com_catsmoker_app_system_shell_NativeBridge_nativeVersion(JNIEnv *env, jcla
 /* Direct ELF resolution of il2cpp icalls (M152).
  *
  * Why not dlopen: on Android 10+ every ClassLoader gets its own linker namespace,
- * so an LSPosed-loaded module .so cannot see the game's libil2cpp.so by SONAME —
+ * so a framework-loaded module .so cannot see the game's libil2cpp.so by SONAME —
  * dlopen either fails or, by full path, loads a SECOND UNINITIALIZED copy whose
  * icall table is empty (all resolves NULL). Both failure modes were observed live.
  * The reference project solves the same problem with xdl (solist walk); this does

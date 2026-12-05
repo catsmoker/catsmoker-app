@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The auto-tune benchmark loop: deploy a preset, wait for the user to play a session, measure
@@ -119,7 +120,7 @@ object WuwaBenchmarkTuner {
     }
 
     internal fun saveState(state: TunerState, storeFile: File, publish: (File, File) -> Unit) {
-        runCatching {
+        ignoreFailure {
             val staged = File.createTempFile("${storeFile.name}.", ".tmp", storeFile.absoluteFile.parentFile)
             try {
                 staged.outputStream().use { stream ->

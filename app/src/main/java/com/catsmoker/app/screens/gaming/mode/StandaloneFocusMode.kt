@@ -91,7 +91,7 @@ internal class StandaloneFocusMode(private val context: Context, private val pre
             if (active() == true) return true
             // Older Android exposes only a global filter; don't take over existing user DND.
             if (current != INTERRUPTION_FILTER_ALL) return false
-            if (!prefs.edit().putInt(RESTORE_KEY, current).commit()) return false
+            if (!prefs.commitRecoveryRecord { putInt(RESTORE_KEY, current) }) return false
             nm.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
             return await { active() == true }
         }
@@ -101,7 +101,7 @@ internal class StandaloneFocusMode(private val context: Context, private val pre
             nm.setInterruptionFilter(previous)
             if (!await { nm.currentInterruptionFilter == previous }) return false
         }
-        return prefs.edit().remove(RESTORE_KEY).commit()
+        return prefs.commitRecoveryRecord { remove(RESTORE_KEY) }
     }
 
     private suspend fun await(check: () -> Boolean): Boolean {

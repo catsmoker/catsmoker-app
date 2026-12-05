@@ -5,7 +5,7 @@
  * instead of the device. The Java hooks cannot reach those readers, and a process answering two
  * different models to two readers is worse off than one answering the real device to both.
  *
- * Where the hook engine comes from: LSPosed/Vector's native module API. The module declares this
+ * Where the hook engine comes from: the Xposed framework's native module API. The module declares this
  * library in its full-only assets/native_init; the framework's do_dlopen hook notices the load
  * and calls the native_init export below with {version, hookFunc, unhookFunc} (Dobby inline
  * hooking, provided by the framework — nothing is bundled here). On a framework without that API

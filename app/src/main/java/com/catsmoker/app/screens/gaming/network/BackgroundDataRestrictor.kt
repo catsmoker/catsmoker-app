@@ -148,9 +148,9 @@ class BackgroundDataRestrictor @Inject constructor(
                 blacklisted += targets.filter { it in nowRestricted }
                 val refused = targets.size - blacklisted.size
                 perAppNote = if (refused == 0) {
-                    context.getString(R.string.gt_bdr_blocked, blacklisted.size)
+                    context.resources.getQuantityString(R.plurals.gt_bdr_blocked, blacklisted.size, blacklisted.size)
                 } else {
-                    context.getString(R.string.gt_bdr_blocked_some, blacklisted.size, targets.size, refused)
+                    context.resources.getQuantityString(R.plurals.gt_bdr_blocked_some, targets.size, blacklisted.size, targets.size, refused)
                 }
             }
         }
@@ -248,9 +248,10 @@ class BackgroundDataRestrictor @Inject constructor(
 
         val unblockNote = when {
             blocked.isEmpty() -> context.getString(R.string.gt_bdr_unblock_none)
-            stillBlocked.isEmpty() -> context.getString(R.string.gt_bdr_unblock_all, blocked.size)
-            else -> context.getString(
-                R.string.gt_bdr_unblock_some,
+            stillBlocked.isEmpty() -> context.resources.getQuantityString(R.plurals.gt_bdr_unblock_all, blocked.size, blocked.size)
+            else -> context.resources.getQuantityString(
+                R.plurals.gt_bdr_unblock_some,
+                blocked.size,
                 blocked.size - stillBlocked.size,
                 blocked.size,
                 stillBlocked.size

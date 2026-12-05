@@ -3,7 +3,9 @@
     <string name="gt_net_what_2">有两种方式，可任选其一或同时使用。你的游戏永远不受影响。</string>
     <string name="gt_net_vpn_title">应用拦截（VPN）</string>
     <string name="gt_net_vpn_sub">适用于 Wi-Fi 和移动数据。无需 Root。占用手机的 VPN 通道。</string>
-    <string name="gt_net_vpn_on_count">已开启 — 正在阻止 %1$d 个应用</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">已开启 — 正在阻止 %1$d 个应用</item>
+    </plurals>
     <string name="gt_net_vpn_error">无法开启：%1$s</string>
     <string name="gt_net_vpn_how_title">VPN 方式如何工作？</string>
     <string name="gt_net_vpn_how_1">Android 允许应用建立名为 VPN 的私有连接，并选择哪些应用经过它。此应用把其他应用送入其中并丢弃它们发送的一切。你的游戏完全不经过它，因此不受影响。</string>
@@ -29,7 +31,9 @@
     <string name="gt_vm_vpn_no">你点了拒绝，因此没有阻止任何内容</string>
     <string name="gt_svc_vpn_title">应用断网</string>
     <string name="gt_svc_vpn_session">Catsmoker app block</string>
-    <string name="gt_svc_vpn_blocking">正在阻止 %1$d 个应用</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">正在阻止 %1$d 个应用</item>
+    </plurals>
     <string name="gt_svc_vpn_ipv4"> · 此设备仅 IPv4</string>
     <string name="gt_svc_vpn_channel">应用断网</string>
 </resources>

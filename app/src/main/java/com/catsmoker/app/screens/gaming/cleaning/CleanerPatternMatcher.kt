@@ -64,12 +64,8 @@ object CleanerPatternMatcher {
         patterns.any { it.matches(absolutePath) }
 
     /** @return true when [pattern] is regular-expression text that can actually be compiled. */
-    fun isValidBlacklistPattern(pattern: String): Boolean = try {
-        pattern.toRegex()
-        true
-    } catch (_: Exception) {
-        false
-    }
+    fun isValidBlacklistPattern(pattern: String): Boolean =
+        runCatching { pattern.toRegex() }.isSuccess
 
     /**
      * @return true when [name] ends with an installer extension, the reference's

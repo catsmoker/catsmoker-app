@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -114,12 +115,12 @@ fun BackgroundDataContent(
                 Text(
                     when {
                         status.dataSaverOn == null -> stringResource(R.string.gt_net_unknown)
-                        status.dataSaverOn == true && stoppedCount > 0 -> stringResource(R.string.gt_net_ds_on_count, stoppedCount)
+                        status.dataSaverOn == true && stoppedCount > 0 -> pluralStringResource(R.plurals.gt_net_ds_on_count, stoppedCount, stoppedCount)
                         status.dataSaverOn == true -> stringResource(R.string.gt_net_on)
                         // Off with apps still restricted is a real state, not a contradiction: the
                         // per-app blacklist blocks whether or not Data Saver is on, and `disable`
                         // deliberately leaves behind entries this app did not add.
-                        stoppedCount > 0 -> stringResource(R.string.gt_net_ds_off_stopped, stoppedCount)
+                        stoppedCount > 0 -> pluralStringResource(R.plurals.gt_net_ds_off_stopped, stoppedCount, stoppedCount)
                         else -> stringResource(R.string.gt_net_off)
                     },
                     fontSize = 11.sp,

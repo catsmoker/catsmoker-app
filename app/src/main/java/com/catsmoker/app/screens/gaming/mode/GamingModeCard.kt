@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -244,7 +245,7 @@ fun GamingModeCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (recovery.isNeeded) {
-                            stringResource(R.string.gt_gm_recovery_body, recovery.pendingCount)
+                            pluralStringResource(R.plurals.gt_gm_recovery_body, recovery.pendingCount, recovery.pendingCount)
                         } else {
                             // The app record is clear but the settings snapshot is not: the power
                             // button is the only action that can close this session, so say so.
@@ -409,6 +410,7 @@ private fun resolveNotice(notice: GamingModeNotice): String = when (notice) {
         notice.resId,
         *notice.args.map { if (it is GamingModeNotice) resolveNotice(it) else it }.toTypedArray()
     )
+    is GamingModeNotice.Plural -> pluralStringResource(notice.resId, notice.count, notice.count)
 }
 
 /**
@@ -421,15 +423,17 @@ private fun resolveNotice(notice: GamingModeNotice): String = when (notice) {
 private fun restoreSummary(result: GamingModeRestoreResult): String {
     val outstanding = result.stillSuspended + result.failedAppOps
     return when {
-        !result.verified -> stringResource(R.string.gt_gm_restore_unverified, outstanding)
-        outstanding > 0 -> stringResource(
-            R.string.gt_gm_restore_partial,
+        !result.verified -> pluralStringResource(R.plurals.gt_gm_restore_unverified, outstanding, outstanding)
+        outstanding > 0 -> pluralStringResource(
+            R.plurals.gt_gm_restore_partial,
+            result.restoredPackages,
             result.restoredPackages,
             result.restoredAppOps,
             outstanding
         )
-        else -> stringResource(
-            R.string.gt_gm_restore_done,
+        else -> pluralStringResource(
+            R.plurals.gt_gm_restore_done,
+            result.restoredPackages,
             result.restoredPackages,
             result.restoredAppOps
         )

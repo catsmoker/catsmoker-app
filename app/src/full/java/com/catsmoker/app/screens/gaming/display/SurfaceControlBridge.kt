@@ -3,6 +3,7 @@ package com.catsmoker.app.screens.gaming.display
 import android.os.IBinder
 import android.view.Display
 import java.lang.reflect.Method
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The composer's own display-mode policy, reached through the hidden `SurfaceControl` statics.
@@ -148,12 +149,12 @@ object SurfaceControlBridge {
             val field = runCatching { specs.javaClass.getDeclaredField(name) }.getOrNull() ?: continue
             field.isAccessible = true
             when {
-                field.type == java.lang.Integer.TYPE -> runCatching { field.setInt(specs, modeId) }
+                field.type == java.lang.Integer.TYPE -> ignoreFailure { field.setInt(specs, modeId) }
                 // A wrapper (DisplayModeId in newer builds): reuse the instance and set its value.
-                field.type == java.lang.Long.TYPE -> runCatching { field.setLong(specs, modeId.toLong()) }
+                field.type == java.lang.Long.TYPE -> ignoreFailure { field.setLong(specs, modeId.toLong()) }
                 else -> {
                     val inner = runCatching { field.get(specs) }.getOrNull() ?: continue
-                    runCatching {
+                    ignoreFailure {
                         inner.javaClass.methods.firstOrNull {
                             it.parameterTypes.size == 1 && it.parameterTypes[0] == java.lang.Integer.TYPE
                         }?.invoke(inner, modeId)

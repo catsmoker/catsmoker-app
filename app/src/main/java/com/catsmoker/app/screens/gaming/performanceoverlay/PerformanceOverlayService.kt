@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The performance readout window, and its reposition (move) mode.
@@ -203,7 +204,7 @@ class PerformanceOverlayService : Service() {
     /** The quick-toggle's other half: window gone, service and metrics still running. */
     private fun hideOverlay() {
         overlayView?.let { view ->
-            runCatching { windowManager?.removeView(view) }
+            ignoreFailure { windowManager?.removeView(view) }
         }
         overlayView = null
         overlayParams = null
@@ -353,7 +354,7 @@ class PerformanceOverlayService : Service() {
         view.foreground = if (enabled) ContextCompat.getDrawable(this, R.drawable.bg_perf_move_halo) else null
 
         // The notification's action is the backstop exit from move mode, so it has to track the mode.
-        runCatching {
+        ignoreFailure {
             getSystemService(NotificationManager::class.java)
                 ?.notify(NOTIFICATION_ID, buildNotification())
         }
@@ -401,7 +402,7 @@ class PerformanceOverlayService : Service() {
                         val (x, y) = clampToDisplay(startX + dx.roundToInt(), startY + dy.roundToInt())
                         params.x = x
                         params.y = y
-                        runCatching { windowManager?.updateViewLayout(view, params) }
+                        ignoreFailure { windowManager?.updateViewLayout(view, params) }
                     }
                     true
                 }
@@ -477,7 +478,7 @@ class PerformanceOverlayService : Service() {
         if (x != params.x || y != params.y) {
             params.x = x
             params.y = y
-            runCatching { windowManager?.updateViewLayout(view, params) }
+            ignoreFailure { windowManager?.updateViewLayout(view, params) }
         }
     }
 
@@ -497,7 +498,7 @@ class PerformanceOverlayService : Service() {
         val (x, y) = clampToDisplay(positionStore.x, positionStore.y)
         params.x = x
         params.y = y
-        runCatching { windowManager?.updateViewLayout(view, params) }
+        ignoreFailure { windowManager?.updateViewLayout(view, params) }
     }
 
     /**

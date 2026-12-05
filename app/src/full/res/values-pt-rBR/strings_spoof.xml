@@ -39,7 +39,10 @@
     <string name="spoof_home_management">Gerenciamento</string>
     <string name="spoof_home_advanced">Ferramentas avançadas</string>
     <string name="spoof_menu_profiles">Perfis</string>
-    <string name="spoof_menu_identities">%1$d identidades</string>
+    <plurals name="spoof_menu_identities">
+        <item quantity="one">%1$d identidades</item>
+        <item quantity="other">%1$d identidades</item>
+    </plurals>
     <string name="spoof_menu_apps">Apps</string>
     <string name="spoof_menu_hooked">%1$d apps atribuídos</string>
     <string name="spoof_menu_safe">Modo seguro</string>
@@ -212,8 +215,14 @@
     <string name="spoof_error_rate">A taxa de quadros deve ser um número positivo em Hz</string>
     <string name="spoof_error_no_profile">Crie um perfil primeiro</string>
     <string name="spoof_error_no_model">\"%1$s\" não tem modelo para instalar por flash</string>
-    <string name="spoof_magisk_saved">\"%1$s\" salvo em Downloads (%2$d props%3$s%4$s)</string>
-    <string name="spoof_magisk_held">; %1$d mantidas por segurança de inicialização, ainda aplicadas em processo</string>
+    <plurals name="spoof_magisk_saved">
+        <item quantity="one">\"%1$s\" salvo em Downloads (%2$d props%3$s%4$s)</item>
+        <item quantity="other">\"%1$s\" salvo em Downloads (%2$d props%3$s%4$s)</item>
+    </plurals>
+    <plurals name="spoof_magisk_held">
+        <item quantity="one">; %1$d mantidas por segurança de inicialização, ainda aplicadas em processo</item>
+        <item quantity="other">; %1$d mantidas por segurança de inicialização, ainda aplicadas em processo</item>
+    </plurals>
     <string name="spoof_magisk_bundled">; APK do app incluído para recuperação</string>
     <string name="spoof_error_zip">Falha ao salvar o ZIP: %1$s</string>
     <string name="spoof_error_no_manager">Nenhum gerenciador de root encontrado</string>
@@ -250,4 +259,6 @@
     <string name="spoof_xposed_inactive_body">A falsificação só terá efeito neste app depois que você ativar o módulo CatSmoker no gerenciador do Xposed e reiniciar o app. Você pode atribuí-lo agora mesmo assim ou abrir o gerenciador primeiro.</string>
     <string name="spoof_action_open_manager">Abrir gerenciador</string>
     <string name="spoof_action_dismiss">Fechar</string>
+    <string name="core_desc_save">Salvar</string>
+    <string name="core_desc_random">Gerar valor aleatório</string>
 </resources>

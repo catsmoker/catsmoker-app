@@ -44,6 +44,7 @@ import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.collectLatest
+import com.catsmoker.app.ui.components.CatsmokerSlider
 
 /**
  * Honkai: Star Rail graphics editor. Root-only by mechanism — the game's settings live inside
@@ -220,7 +221,7 @@ fun HsrGraphicsScreen(
                             Text(stringResource(R.string.gf_hsr_render_scale), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
                             Text("%.2fx".format(settings.renderScale), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
-                        Slider(
+                        CatsmokerSlider(
                             value = settings.renderScale.toFloat(),
                             onValueChange = { raw ->
                                 onUpdate { it.copy(renderScale = (raw * 100).roundToInt() / 100.0) }
@@ -363,7 +364,7 @@ fun HsrGraphicsScreen(
                                 Text(stringResource(R.string.gf_hsr_dlss), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
                                 Text(dlssNameFor(settings.dlssQuality), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             }
-                            Slider(
+                            CatsmokerSlider(
                                 value = settings.dlssQuality.toFloat(),
                                 onValueChange = { raw -> onUpdate { it.copy(dlssQuality = raw.roundToInt()) } },
                                 valueRange = 0f..4f,
@@ -377,7 +378,7 @@ fun HsrGraphicsScreen(
                                 Text(stringResource(R.string.gf_hsr_self_shadow), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
                                 Text(selfShadowNameFor(settings.enableSelfShadow), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             }
-                            Slider(
+                            CatsmokerSlider(
                                 value = settings.enableSelfShadow.toFloat(),
                                 onValueChange = { raw -> onUpdate { it.copy(enableSelfShadow = raw.roundToInt()) } },
                                 valueRange = 0f..2f,
@@ -391,7 +392,7 @@ fun HsrGraphicsScreen(
                                 Text(stringResource(R.string.gf_hsr_particle), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
                                 Text(particleTrailNameFor(settings.particleTrailSmoothness), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             }
-                        Slider(
+                        CatsmokerSlider(
                             value = settings.particleTrailSmoothness.toFloat(),
                             onValueChange = { raw -> onUpdate { it.copy(particleTrailSmoothness = raw.roundToInt()) } },
                             valueRange = 0f..3f,
@@ -888,7 +889,7 @@ private fun QualitySlider(
             Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
             Text(valueText, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
-        Slider(
+        CatsmokerSlider(
             value = value.toFloat(),
             onValueChange = { raw -> onValueChange(raw.roundToInt()) },
             valueRange = 0f..5f,

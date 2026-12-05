@@ -108,6 +108,10 @@ mcp.json
 # ── Local development, tests, and audit material ───────────────────────────
 /artifacts/
 /audit/
+# Scratch APK extractions and device screenshots used while verifying a build.
+/tmp/
+/build_apk_tmp/
+/.buildlogs/
 /tasks/
 /tools/
 /app/src/test*/

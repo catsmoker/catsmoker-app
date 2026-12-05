@@ -1,6 +1,7 @@
 package com.catsmoker.app.system
 
 import com.catsmoker.app.R
+import com.catsmoker.app.format.ignoreFailure
 
 import android.app.ActivityManager
 import android.content.Context
@@ -255,12 +256,17 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
     }
 
     private fun updateTaskDescription() {
-        // Every TaskDescription constructor is deprecated on the compile SDK with no
-        // replacement offered; the single-arg form is the minimal correct usage (label
-        // only, app icon by default) and still functions on all API levels.
-        try {
-            setTaskDescription(ActivityManager.TaskDescription(getString(R.string.app_name)))
-        } catch (_: Exception) {}
+        // TaskDescription.Builder is API 33+; the constructor it replaced is deprecated, and on
+        // API 27–32 the framework falls back to the activity label — the same app name set here —
+        // so no description is needed below 33.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        ignoreFailure {
+            setTaskDescription(
+                ActivityManager.TaskDescription.Builder()
+                    .setLabel(getString(R.string.app_name))
+                    .build()
+            )
+        }
     }
 
     private fun isFirstRun(): Boolean {

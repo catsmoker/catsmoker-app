@@ -341,8 +341,9 @@ internal fun boosterHistoryLine(run: BoosterRun): String {
         "failed" -> stringResource(R.string.gt_booster_hist_failed)
         else -> ""
     }
-    return stringResource(
-        R.string.gt_booster_hist,
+    return pluralStringResource(
+        R.plurals.gt_booster_hist,
+        run.optimized,
         when_,
         run.optimized,
         run.skipped,
@@ -358,8 +359,12 @@ internal fun boosterStatusText(state: BoosterState): String = when (val outcome 
     BoosterOutcome.Running -> state.currentPackage?.let { pkg ->
         stringResource(R.string.booster_status_compiling, state.processedCount + 1, state.totalCount, pkg)
     } ?: stringResource(R.string.booster_status_preparing)
-    BoosterOutcome.Completed -> stringResource(
-        R.string.booster_status_done, state.optimizedCount, state.skippedCount, state.failedCount
+    BoosterOutcome.Completed -> pluralStringResource(
+        R.plurals.booster_status_done,
+        state.optimizedCount,
+        state.optimizedCount,
+        state.skippedCount,
+        state.failedCount
     )
     BoosterOutcome.Cancelled -> {
         val processed = state.processedCount

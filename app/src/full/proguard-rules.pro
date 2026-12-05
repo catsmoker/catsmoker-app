@@ -12,7 +12,7 @@
 -dontwarn com.startapp.**
 
 # Keep Xposed entry points and config names stable in release builds.
--keep class com.catsmoker.app.features.spoofdevice.root.LSPosedModule { *; }
+-keep class com.catsmoker.app.features.spoofdevice.root.XposedModule { *; }
 -keep class com.catsmoker.app.screens.spoofing.hooks.XposedConfig { *; }
 # NativeSpoofChannel's JNI entry points are resolved by their exact Kotlin names
 # (Java_com_catsmoker_app_features_spoofdevice_root_NativeSpoofChannel_*), so a

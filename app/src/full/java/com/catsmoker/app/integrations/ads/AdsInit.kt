@@ -3,7 +3,6 @@ package com.catsmoker.app.integrations.ads
 import com.catsmoker.app.BuildConfig
 
 import android.app.Application
-import android.content.Context
 import com.startapp.sdk.adsbase.StartAppSDK
 
 /**
@@ -14,17 +13,13 @@ import com.startapp.sdk.adsbase.StartAppSDK
  */
 object AdsInit {
     fun init(app: Application) {
-        val prefs = app.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        val adsEnabledSetting = prefs.getBoolean("ads_enabled", true)
         val appId = BuildConfig.STARTIO_APP_ID
         if (appId.isNotEmpty()) {
-            StartAppSDK.init(app, appId, true)
-            StartAppSDK.enableReturnAds(false) // Disable to prevent early WebView creation
+            // Return ads build a WebView before the user asked for any ad. They are disabled by
+            // the manifest flag (com.startapp.sdk.RETURN_ADS_ENABLED); the SDK's runtime switches
+            // are deprecated. The ads setting only controls banners the app places itself.
+            StartAppSDK.init(app, appId)
 
-            // If ads are disabled in settings, make sure SDK knows (though init still happens)
-            if (!adsEnabledSetting) {
-                StartAppSDK.enableReturnAds(false)
-            }
             // Demo ID: 205489527
             if (appId == "205489527") {
                 StartAppSDK.setTestAdsEnabled(true)

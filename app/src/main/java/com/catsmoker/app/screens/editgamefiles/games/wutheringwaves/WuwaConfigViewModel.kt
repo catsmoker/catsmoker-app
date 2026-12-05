@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 /** Which of the two write channels a deploy was asked to use. */
 enum class WuwaDeployChannel { SHELL, SAF }
@@ -405,7 +406,7 @@ class WuwaConfigViewModel @Inject constructor(
      */
     private fun loadCvarDb() {
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { cvarDb.load() }
+            ignoreFailure { cvarDb.load() }
             withContext(Dispatchers.Main) {
                 _uiState.update { it.copy(cvarDbLoaded = cvarDb.isLoaded) }
             }
@@ -628,8 +629,8 @@ class WuwaConfigViewModel @Inject constructor(
                 val clean = failed.isEmpty() && s.files.isNotEmpty() &&
                     s.files.all { it.verified } && s.hashSynced != false
                 val detail = buildString {
-                    append(context.getString(R.string.gf_dep_files, s.files.size, verifiedCount))
-                    if (failed.isNotEmpty()) append(context.getString(R.string.gf_dep_refused, failed.size, failed.joinToString { "${it.name} (${it.detail})" }))
+                    append(context.resources.getQuantityString(R.plurals.gf_dep_files, s.files.size, s.files.size, verifiedCount))
+                    if (failed.isNotEmpty()) append(context.resources.getQuantityString(R.plurals.gf_dep_refused, failed.size, failed.size, failed.joinToString { "${it.name} (${it.detail})" }))
                     append(context.getString(R.string.gf_dep_dot))
                     append(
                         when (s.gameStopped) {
@@ -723,11 +724,11 @@ class WuwaConfigViewModel @Inject constructor(
                         val pack = result.pack
                         _uiState.update { it.copy(communityPacks = manager.communityPacks()) }
                         val notes = mutableListOf<String>()
-                        notes.add(context.getString(R.string.gf_pack_variants, pack.variants.size, pack.variants.joinToString { it.name }))
+                        notes.add(context.resources.getQuantityString(R.plurals.gf_pack_variants, pack.variants.size, pack.variants.size, pack.variants.joinToString { it.name }))
                         if (pack.variants.any { it.forbiddenCount > 0 }) {
                             notes.add(context.getString(R.string.gf_pack_restricted))
                         }
-                        if (pack.unknownFiles.isNotEmpty()) notes.add(context.getString(R.string.gf_pack_unknown_n, pack.unknownFiles.size))
+                        if (pack.unknownFiles.isNotEmpty()) notes.add(context.resources.getQuantityString(R.plurals.gf_pack_unknown_n, pack.unknownFiles.size, pack.unknownFiles.size))
                         _events.emit(WuwaEvent.Toast(context.getString(R.string.gf_pack_imported_toast, pack.name, notes.joinToString("; ")), true))
                     }
                 }
@@ -771,7 +772,7 @@ class WuwaConfigViewModel @Inject constructor(
             viewModelScope.launch {
                 _events.emit(
                     WuwaEvent.Toast(
-                        context.getString(R.string.gf_pack_refused_toast, variant.name, variant.forbiddenCount),
+                        context.resources.getQuantityString(R.plurals.gf_pack_refused_toast, variant.forbiddenCount, variant.name, variant.forbiddenCount),
                         true
                     )
                 )
@@ -973,7 +974,7 @@ class WuwaConfigViewModel @Inject constructor(
                 val (text, _) = WuwaLogDecryptor.decodeLogBytes(read.bytes)
                 val measured = WuwaBenchmarkTuner.parseFpsSamples(text)
                         ?: return@withContext stopped(
-                            context.getString(R.string.gf_tuner_no_fps, WuwaBenchmarkTuner.LINE_WINDOW)
+                            context.resources.getQuantityString(R.plurals.gf_tuner_no_fps, WuwaBenchmarkTuner.LINE_WINDOW, WuwaBenchmarkTuner.LINE_WINDOW)
                         )
                 val results = state.results + WuwaBenchmarkTuner.RoundResult(
                     round = state.round,

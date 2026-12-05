@@ -246,7 +246,10 @@
     <string name="gt_scan_lim_mount">Não foi possível abrir seu armazenamento, mesmo com a permissão deste app. Talvez ele não esteja montado agora.</string>
     <string name="gt_scan_lim_priv">Sem root ou Shizuku, as pastas onde os apps guardam seus próprios arquivos ficam fechadas para este app no Android 11 e mais recentes, então elas não foram verificadas.</string>
     <string name="gt_scan_lim_pkgs">Não foi possível ler sua lista de apps instalados, então sobras de apps removidos não foram procuradas — adivinhar poderia apagar arquivos que um app ainda precisa.</string>
-    <string name="gt_scan_lim_truncated">%1$s: mais de %2$d foram encontrados e apenas os primeiros %2$d estão listados. Analise de novo depois de limpar para pegar o resto.</string>
+    <plurals name="gt_scan_lim_truncated">
+        <item quantity="one">%1$s: mais de %2$d foram encontrados e apenas os primeiros %2$d estão listados. Analise de novo depois de limpar para pegar o resto.</item>
+        <item quantity="other">%1$s: mais de %2$d foram encontrados e apenas os primeiros %2$d estão listados. Analise de novo depois de limpar para pegar o resto.</item>
+    </plurals>
     <string name="gt_scan_lim_no_datadir">%1$s não existe, então os caches de apps ali não foram analisados.</string>
 
     <!-- Network block -->
@@ -257,8 +260,14 @@
     <string name="gt_net_ds_need">A Economia de dados precisa de root ou Shizuku. O Android não permite que um app normal mude isso.</string>
     <string name="gt_net_checking">Verificando…</string>
     <string name="gt_net_unknown">Seu celular não quis dizer se isto está ativo ou desativado</string>
-    <string name="gt_net_ds_on_count">Ativo — parando %1$d apps</string>
-    <string name="gt_net_ds_off_stopped">Desativado — mas %1$d apps continuam parados</string>
+    <plurals name="gt_net_ds_on_count">
+        <item quantity="one">Ativo — parando %1$d app</item>
+        <item quantity="other">Ativo — parando %1$d apps</item>
+    </plurals>
+    <plurals name="gt_net_ds_off_stopped">
+        <item quantity="one">Desativado — mas %1$d app continua parado</item>
+        <item quantity="other">Desativado — mas %1$d apps continuam parados</item>
+    </plurals>
     <string name="gt_net_engaged">Ativado pelo Catsmoker — desativar devolve seu celular ao estado anterior.</string>
     <string name="gt_net_metered">Esta rede é limitada. Restrições em segundo plano podem ser aplicadas aqui; veja acima se estão ativadas ou desativadas.</string>
     <string name="gt_net_unknown_net">Não foi possível saber que tipo de rede você está usando.</string>
@@ -272,8 +281,14 @@
     <!-- Background data engine notes -->
     <string name="gt_bdr_no_verify">seu celular não quis dizer quais apps estão bloqueados, então nada foi alterado</string>
     <string name="gt_bdr_no_targets">não havia outros apps para bloquear</string>
-    <string name="gt_bdr_blocked">%1$d apps parados</string>
-    <string name="gt_bdr_blocked_some">%1$d de %2$d apps parados — seu celular recusou %3$d</string>
+    <plurals name="gt_bdr_blocked">
+        <item quantity="one">%1$d app parado</item>
+        <item quantity="other">%1$d apps parados</item>
+    </plurals>
+    <plurals name="gt_bdr_blocked_some">
+        <item quantity="one">%1$d de %2$d apps parados — seu celular recusou %3$d</item>
+        <item quantity="other">%1$d de %2$d apps parados — seu celular recusou %3$d</item>
+    </plurals>
     <string name="gt_bdr_saver_off">seu celular não quis ativar a Economia de dados</string>
     <string name="gt_bdr_saver_ok">A Economia de dados está ativa e seus jogos têm permissão</string>
     <string name="gt_bdr_saver_exempt">A Economia de dados está ativa, mas estes jogos não puderam ser liberados: %1$s</string>
@@ -283,8 +298,14 @@
     <string name="gt_bdr_saver_off_again">A Economia de dados está desativada de novo</string>
     <string name="gt_bdr_saver_stuck">A Economia de dados não quis desativar de novo</string>
     <string name="gt_bdr_unblock_none">nenhum app tinha sido parado</string>
-    <string name="gt_bdr_unblock_all">%1$d apps podem usar dados de novo</string>
-    <string name="gt_bdr_unblock_some">%1$d de %2$d apps podem usar dados de novo — %3$d continuam parados</string>
+    <plurals name="gt_bdr_unblock_all">
+        <item quantity="one">%1$d app pode usar dados de novo</item>
+        <item quantity="other">%1$d apps podem usar dados de novo</item>
+    </plurals>
+    <plurals name="gt_bdr_unblock_some">
+        <item quantity="one">%1$d de %2$d apps podem usar dados de novo — %3$d continuam parados</item>
+        <item quantity="other">%1$d de %2$d apps podem usar dados de novo — %3$d continuam parados</item>
+    </plurals>
 
     <!-- VPN engine -->
 
@@ -324,7 +345,10 @@
     <string name="gt_gdo_peak_upto">Sua tela pode chegar a %1$s</string>
     <string name="gt_gdo_peak_full">Sua tela pode chegar a %1$s · está fixada em %2$s ou mais</string>
     <string name="gt_gdo_old15">Seu celular é antigo demais para isto. Precisa de Android 15 e o seu é Android %1$s.</string>
-    <string name="gt_gdo_cap">Os jogos ficam limitados a %1$d quadros por segundo no seu celular</string>
+    <plurals name="gt_gdo_cap">
+        <item quantity="one">Os jogos ficam limitados a %1$d quadro por segundo no seu celular</item>
+        <item quantity="other">Os jogos ficam limitados a %1$d quadros por segundo no seu celular</item>
+    </plurals>
     <string name="gt_gdo_cap_unknown">Seu celular não diz qual é o limite dele para jogos</string>
 
     <!-- DNS card -->
@@ -424,7 +448,10 @@
     <string name="gt_booster_sched_2">De tempos em tempos, não no minuto exato: para economizar bateria, o Android atrasa o trabalho em segundo plano e o agrupa com outros, então uma execução pode chegar mais tarde do que o relógio diz.</string>
     <string name="gt_booster_sched_3">Cada execução ainda precisa de root ou Shizuku disponível naquele momento. Quando não há, a execução é pulada com uma notificação dizendo por quê — não contada como concluída nem marcada como quebrada.</string>
     <string name="gt_booster_sched_4">Uma execução agendada nunca refaz apps já concluídos, então uma que não encontra nada novo termina rápido.</string>
-    <string name="gt_booster_hist">%1$s — %2$d melhorados, %3$d já estavam bons, %4$d recusados, levou %5$s%6$s</string>
+    <plurals name="gt_booster_hist">
+        <item quantity="one">%1$s — %2$d melhorados, %3$d já estavam bons, %4$d recusados, levou %5$s%6$s</item>
+        <item quantity="other">%1$s — %2$d melhorados, %3$d já estavam bons, %4$d recusados, levou %5$s%6$s</item>
+    </plurals>
     <string name="gt_booster_hist_dur">%1$dmin %2$ds</string>
     <string name="gt_booster_hist_cancelled"> — parado antes</string>
     <string name="gt_booster_hist_failed"> — deu errado</string>
@@ -449,16 +476,17 @@
     <!-- Folded read-back report: collapsed by default; expanding is review only. -->
     <string name="gt_gm_details_show">Ver detalhes das otimizações</string>
     <string name="gt_gm_details_hide">Ocultar detalhes das otimizações</string>
-    <string name="gt_gm_details_summary">%1$d de %2$d alterações confirmadas</string>
+    <plurals name="gt_gm_details_summary">
+        <item quantity="one">%1$d de %2$d alterações confirmadas</item>
+        <item quantity="other">%1$d de %2$d alterações confirmadas</item>
+    </plurals>
     <string name="gt_gm_details_empty">Nenhuma alteração registrada nesta execução.</string>
     <string name="gt_gm_label_gpu">Modo GPU</string>
-    <string name="gt_gm_label_fps_hint">Sugestão de FPS do jogo</string>
     <string name="gt_gm_label_display">Tela</string>
     <string name="gt_gm_label_touch">Resposta ao toque</string>
     <string name="gt_gm_label_bg_apps">Apps em segundo plano</string>
     <string name="gt_gm_label_dnd">Não Perturbe</string>
     <string name="gt_gm_label_net">Dados em segundo plano do jogo</string>
-    <string name="gt_gm_label_cap">Teto de FPS do jogo</string>
     <string name="gt_gm_label_discard">Descartar atividades</string>
     <string name="gt_gm_label_limit">Limite de processos</string>
     <string name="gt_gm_label_other_data">Dados em segundo plano de outros apps</string>
@@ -484,15 +512,23 @@
     <string name="gt_gm_label_readahead">Leitura antecipada do armazenamento</string>
     <string name="gt_gm_kb">%1$d KB</string>
     <string name="gt_gm_label_mem">Reserva de memória</string>
-    <string name="gt_gm_na_intervention">Precisa de um jogo selecionado no Android 12 ou mais recente.</string>
     <string name="gt_gm_na_nogame">Nenhum jogo selecionado.</string>
     <string name="gt_gm_locked_hz">%1$d Hz travado</string>
     <string name="gt_gm_rate_unlocked">Taxa não travada</string>
     <string name="gt_gm_touch_boost">Reforçada</string>
     <string name="gt_gm_touch_na">Não compatível</string>
-    <string name="gt_gm_susp_both">%1$d suspensos, %2$d recusados</string>
-    <string name="gt_gm_susp_some">%1$d suspensos</string>
-    <string name="gt_gm_susp_refused">%1$d recusados</string>
+    <plurals name="gt_gm_susp_both">
+        <item quantity="one">Suspensos: %1$d; recusados: %2$d</item>
+        <item quantity="other">Suspensos: %1$d; recusados: %2$d</item>
+    </plurals>
+    <plurals name="gt_gm_susp_some">
+        <item quantity="one">%1$d suspenso</item>
+        <item quantity="other">%1$d suspensos</item>
+    </plurals>
+    <plurals name="gt_gm_susp_refused">
+        <item quantity="one">%1$d recusado</item>
+        <item quantity="other">%1$d recusados</item>
+    </plurals>
     <string name="gt_gm_susp_none">Nada para suspender</string>
     <string name="gt_gm_dnd_on">Ativado</string>
     <string name="gt_gm_dnd_off">Desativado</string>
@@ -547,8 +583,14 @@
     <string name="gt_vm_keep_will">Será deixado em paz a partir da próxima análise</string>
     <string name="gt_vm_pattern_bad">Isso não é um padrão válido — veja os exemplos</string>
     <string name="gt_vm_pattern_will">Será limpo a partir da próxima análise</string>
-    <string name="gt_vm_ram_unknown">Recuperação de RAM: %1$d app(s) parados — números de memória indisponíveis neste dispositivo</string>
-    <string name="gt_vm_ram_done">Recuperação de RAM: %1$d MB liberados (%2$d app(s) parados)</string>
+    <plurals name="gt_vm_ram_unknown">
+        <item quantity="one">Recuperação de RAM: %1$d app parado — dados de memória indisponíveis neste dispositivo</item>
+        <item quantity="other">Recuperação de RAM: %1$d apps parados — números de memória indisponíveis neste dispositivo</item>
+    </plurals>
+    <plurals name="gt_vm_ram_done">
+        <item quantity="one">Recuperação de RAM: %1$d MB liberados; apps parados: %2$d</item>
+        <item quantity="other">Recuperação de RAM: %1$d MB liberados; apps parados: %2$d</item>
+    </plurals>
     <string name="gt_vm_sched_on">Varredura agendada ativada — mais ou menos a cada %1$d h, quando a bateria não estiver baixa.</string>
     <string name="gt_vm_sched_on_unknown">Varredura agendada ativada, mas o WorkManager não quis dizer quando ela roda.</string>
     <string name="gt_vm_sched_off">Varredura agendada desativada.</string>
@@ -584,7 +626,6 @@
     <string name="gt_vm_res_fail_detail">: %1$s</string>
     <string name="gt_vm_res_reset_unconfirmed">Redefinido — mas seu celular não confirmou</string>
     <string name="gt_vm_res_reset_done">Redefinido — de volta a %1$s</string>
-    <string name="gt_vm_res_reset_native">o tamanho original da sua tela</string>
     <string name="gt_vm_res_still">Ainda alterado: %1$s</string>
     <string name="gt_vm_res_size_only_fail">Não foi possível alterar o tamanho%1$s</string>
     <string name="gt_vm_res_density_partial">O tamanho mudou, mas a nitidez não%1$s</string>
@@ -604,7 +645,10 @@
     <string name="gt_eng_hw">Aplicando travas de hardware…</string>
     <string name="gt_eng_dev">Aplicando opções do desenvolvedor…</string>
     <string name="gt_eng_data">Restringindo dados em segundo plano…</string>
-    <string name="gt_eng_un_suspend">%1$d apps não puderam ser pausados</string>
+    <plurals name="gt_eng_un_suspend">
+        <item quantity="one">%1$d app não pôde ser pausado</item>
+        <item quantity="other">%1$d apps não puderam ser pausados</item>
+    </plurals>
     <string name="gt_eng_un_dnd_off">Silenciando notificações — seu celular não ativou</string>
     <string name="gt_eng_un_dnd_perm">Silenciando notificações — este app ainda não tem permissão para isso</string>
     <string name="gt_eng_un_refresh">Mantendo a tela na velocidade máxima — seu celular ignora essa configuração</string>
@@ -612,7 +656,6 @@
     <string name="gt_eng_un_pointer">Velocidade do toque %1$s — seu celular recusou</string>
     <string name="gt_eng_un_fixed">Modo de velocidade constante — seu celular recusou</string>
     <string name="gt_eng_un_gpu">Modo de desempenho da GPU Qualcomm — seu celular recusou a chave</string>
-    <string name="gt_eng_un_qti">Sugestão de FPS de jogo da Qualcomm — seu celular recusou a chave</string>
     <string name="gt_eng_un_mtk">Modo jogo MediaTek — seu celular recusou a chave</string>
     <string name="gt_eng_un_snap">Modo de CPU Snapdragon — seu celular recusou a chave</string>
     <string name="gt_eng_un_input_boost">Reforço de entrada — seu celular recusou a chave</string>
@@ -621,19 +664,25 @@
     <string name="gt_eng_un_storage">Leitura antecipada do armazenamento — seu celular recusou a alteração</string>
     <string name="gt_eng_un_memory">Reserva de memória — seu celular recusou a alteração</string>
     <string name="gt_eng_un_vivo">Modo de exibição vivo — seu celular recusou a chave</string>
-    <string name="gt_eng_un_discard">Fechar apps assim que você sai — a configuração não se manteve</string>
-    <string name="gt_eng_un_limit">Limitar apps em segundo plano — a configuração não se manteve</string>
     <string name="gt_eng_un_data_on">Parar o uso de dados de outros apps já estava ativo, então foi deixado como você tinha</string>
     <string name="gt_eng_un_data_silent">Parar o uso de dados de outros apps — seu celular não quis responder</string>
     <string name="gt_eng_un_data_fail">Parar o uso de dados de outros apps: %1$s</string>
     <string name="gt_eng_un_data_revert">O bloqueio de dados em segundo plano não pôde ser removido — seu celular não quis responder</string>
-    <string name="gt_eng_un_framecap">Elevando o limite de quadros do próprio jogo — seu celular %1$s</string>
     <string name="gt_eng_un_framecap_no">disse não: %1$s</string>
     <string name="gt_eng_un_framecap_kept">não manteve a configuração</string>
     <string name="gt_eng_activation_fail">Falha na ativação</string>
-    <string name="gt_eng_still_suspended">%1$d app(s) não puderam ser acordados — continuam pausados e serão tentados de novo na próxima vez</string>
-    <string name="gt_eng_still_restricted">%1$d app(s) continuam restritos em segundo plano — serão tentados de novo na próxima vez</string>
-    <string name="gt_eng_un_appops">%1$d apps não puderam ser restringidos em segundo plano</string>
+    <plurals name="gt_eng_still_suspended">
+        <item quantity="one">%1$d app não pôde ser reativado — continua pausado; uma nova tentativa será feita depois</item>
+        <item quantity="other">%1$d apps não puderam ser acordados — continuam pausados e serão tentados de novo na próxima vez</item>
+    </plurals>
+    <plurals name="gt_eng_still_restricted">
+        <item quantity="one">%1$d app continua restrito em segundo plano — uma nova tentativa será feita depois</item>
+        <item quantity="other">%1$d apps continuam restritos em segundo plano — serão tentados de novo na próxima vez</item>
+    </plurals>
+    <plurals name="gt_eng_un_appops">
+        <item quantity="one">%1$d app não pôde ser restringido em segundo plano</item>
+        <item quantity="other">%1$d apps não puderam ser restringidos em segundo plano</item>
+    </plurals>
     <string name="gt_eng_thermal">Removendo o ajuste forçado de temperatura — seu celular disse não</string>
     <string name="gt_eng_revert_fail">Não foi possível terminar de reverter: %1$s</string>
     <string name="gt_eng_restore_refused">Não foi possível restaurar %1$s - o celular manteve o valor de jogo</string>
@@ -651,8 +700,14 @@
     <string name="gt_eng_booster_no_apps">Não havia apps para trabalhar — nada que você mesmo instalou e nenhum app nativo adicionado aos seus jogos.</string>
     <string name="gt_eng_booster_unavail">❌ %1$s</string>
     <string name="gt_eng_booster_failed">❌ Parou porque algo deu errado: %1$s</string>
-    <string name="gt_eng_booster_found">📦 %1$d apps encontrados para trabalhar.</string>
-    <string name="gt_eng_booster_analysis">🔍 Pré-análise: %1$d precisam de trabalho, %2$d já estão bons, %3$d nunca abertos, %4$d ilegíveis.</string>
+    <plurals name="gt_eng_booster_found">
+        <item quantity="one">📦 %1$d app encontrado para otimizar.</item>
+        <item quantity="other">📦 %1$d apps encontrados para trabalhar.</item>
+    </plurals>
+    <plurals name="gt_eng_booster_analysis">
+        <item quantity="one">🔍 Pré-análise: %1$d precisam de trabalho, %2$d já estão bons, %3$d nunca abertos, %4$d ilegíveis.</item>
+        <item quantity="other">🔍 Pré-análise: %1$d precisam de trabalho, %2$d já estão bons, %3$d nunca abertos, %4$d ilegíveis.</item>
+    </plurals>
     <string name="gt_eng_booster_root">🔑 Usando root.</string>
     <string name="gt_eng_booster_shizuku">🔑 Usando Shizuku.</string>
     <string name="gt_eng_booster_skip_done">⏭ Já concluído: %1$s</string>
@@ -661,8 +716,14 @@
     <string name="gt_eng_booster_ok">✓ %1$s%2$s</string>
     <string name="gt_eng_booster_ok_detail"> — %1$s</string>
     <string name="gt_eng_booster_fail">✗ %1$s — %2$s</string>
-    <string name="gt_eng_booster_done">✅ Concluído — %1$d melhorados, %2$d já estavam bons, %3$d não puderam ser feitos.</string>
-    <string name="gt_eng_booster_stopped">⏹ Parado após %1$d apps.</string>
+    <plurals name="gt_eng_booster_done">
+        <item quantity="one">✅ Concluído — %1$d melhorados, %2$d já estavam bons, %3$d não puderam ser feitos.</item>
+        <item quantity="other">✅ Concluído — %1$d melhorados, %2$d já estavam bons, %3$d não puderam ser feitos.</item>
+    </plurals>
+    <plurals name="gt_eng_booster_stopped">
+        <item quantity="one">⏹ Parado após %1$d app.</item>
+        <item quantity="other">⏹ Parado após %1$d apps.</item>
+    </plurals>
     <string name="gt_eng_booster_exit">código de saída %1$d</string>
     <string name="gt_eng_booster_idle">ℹ Nada está em execução agora.</string>
     <string name="gt_eng_booster_compile_may_finish">O Android ainda pode terminar de compilar o app atual.</string>
@@ -690,7 +751,10 @@
     <string name="gt_svc_afs_no_priv">Precisa de root ou Shizuku — o Android se recusa a fechar outros apps, nada é fechado</string>
     <string name="gt_svc_afs_close_all">Fechando todo app que você deixa</string>
     <string name="gt_svc_afs_none_yet">%1$s — nada fechado ainda</string>
-    <string name="gt_svc_afs_closed">%1$s — %2$d fechados</string>
+    <plurals name="gt_svc_afs_closed">
+        <item quantity="one">%1$s — apps fechados: %2$d</item>
+        <item quantity="other">%1$s — apps fechados: %2$d</item>
+    </plurals>
     <string name="gt_svc_afs_channel">Parada forçada automática</string>
     <string name="gt_svc_booster_channel">Otimizador de apps</string>
     <string name="gt_dns_unsupported_generic">Seu celular não tem essa configuração</string>
@@ -713,7 +777,10 @@
     <string name="gt_trim_title">Fazer TRIM no armazenamento</string>
     <string name="gt_trim_need">Precisa de root — o shell não consegue fazer TRIM no armazenamento</string>
     <string name="gt_trim_done">TRIM feito: %1$s</string>
-    <string name="gt_trim_some">TRIM feito: %1$s — %2$d ponto(s) de montagem recusaram</string>
+    <plurals name="gt_trim_some">
+        <item quantity="one">TRIM feito: %1$s — pontos de montagem que recusaram: %2$d</item>
+        <item quantity="other">TRIM feito: %1$s — pontos de montagem que recusaram: %2$d</item>
+    </plurals>
     <string name="gt_trim_no">O TRIM não relatou nada: %1$s</string>
     <string name="gt_trim_no_reason">o dispositivo não disse absolutamente nada</string>
     <string name="gt_trim_done_unmeasured">TRIM concluído — este telefone não informa quanto espaço foi liberado.</string>
@@ -723,7 +790,10 @@
     <string name="gt_suspend_what_1">Os apps que você escolher aqui são suspensos quando o Modo Jogo inicia, além da varredura automática — para apps em segundo plano que a varredura protege ou não consegue ver.</string>
     <string name="gt_suspend_what_2">Tudo o que foi congelado é acordado quando o Modo Jogo é desativado, pelo mesmo caminho verificado. O jogo ativo e o próprio Catsmoker nunca são congelados, não importa o que você escolha.</string>
     <string name="gt_suspend_none">Nenhum app extra — só a varredura automática</string>
-    <string name="gt_suspend_some">%1$d app(s) escolhido(s)</string>
+    <plurals name="gt_suspend_some">
+        <item quantity="one">%1$d app escolhido</item>
+        <item quantity="other">%1$d apps escolhidos</item>
+    </plurals>
     <string name="gt_suspend_add">Adicionar um app</string>
     <string name="gt_suspend_remove">Remover</string>
     <!-- Keep-running list: user exceptions the Gaming Mode suspend sweep must leave running. -->
@@ -732,8 +802,14 @@
     <string name="gt_keep_what_1">A varredura automática congela apps em segundo plano quando o Modo Jogo inicia. Os apps escolhidos aqui são mantidos em execução — eles continuam utilizáveis enquanto você joga. As alterações valem na próxima vez que o Modo Jogo iniciar.</string>
     <string name="gt_keep_what_2">Um app pode ser mantido ou congelado, nunca os dois: escolher um aqui o remove de Apps suspensos extras, e vice-versa. O jogo ativo e o próprio Catsmoker são sempre mantidos, não importa o que você escolha.</string>
     <string name="gt_keep_none">Sem exceções — a varredura automática decide</string>
-    <string name="gt_keep_some">%1$d app(s) mantenido(s) em execução</string>
-    <string name="gt_keep_summary_more">%1$s e mais %2$d</string>
+    <plurals name="gt_keep_some">
+        <item quantity="one">%1$d app mantido em execução</item>
+        <item quantity="other">%1$d apps mantenidos em execução</item>
+    </plurals>
+    <plurals name="gt_keep_summary_more">
+        <item quantity="one">%1$s e mais %2$d</item>
+        <item quantity="other">%1$s e mais %2$d</item>
+    </plurals>
     <string name="gt_keep_show_list">Mostrar lista</string>
     <string name="gt_keep_hide_list">Ocultar lista</string>
     <string name="gt_keep_add">Adicionar um app</string>
@@ -754,12 +830,24 @@
     <string name="gt_gm_checking">Verificando a última sessão…</string>
     <string name="gt_gm_interrupted">A última sessão foi interrompida</string>
     <string name="gt_gm_recovery_title">Apps da última sessão</string>
-    <string name="gt_gm_recovery_body">%1$d app(s) podem ainda estar congelados ou com acesso em segundo plano restrito.</string>
+    <plurals name="gt_gm_recovery_body">
+        <item quantity="one">%1$d app pode ainda estar congelado ou com acesso em segundo plano restrito.</item>
+        <item quantity="other">%1$d apps podem ainda estar congelados ou com acesso em segundo plano restrito.</item>
+    </plurals>
     <string name="gt_gm_recovery_unverified">O telefone não confirmou quais, então esta é a lista que o app registrou.</string>
     <string name="gt_gm_restore">Restaurar apps</string>
-    <string name="gt_gm_restore_done">Restaurados %1$d app(s) e %2$d restrição(ões) em segundo plano.</string>
-    <string name="gt_gm_restore_partial">Restaurados %1$d app(s) e %2$d restrição(ões). %3$d ainda precisam de atenção.</string>
-    <string name="gt_gm_restore_unverified">Não foi possível confirmar o resultado. %1$d app(s) continuam no registro — tente novamente.</string>
+    <plurals name="gt_gm_restore_done">
+        <item quantity="one">Apps restaurados: %1$d; restrições em segundo plano restauradas: %2$d.</item>
+        <item quantity="other">Apps restaurados: %1$d; restrições em segundo plano restauradas: %2$d.</item>
+    </plurals>
+    <plurals name="gt_gm_restore_partial">
+        <item quantity="one">Apps restaurados: %1$d; restrições restauradas: %2$d; operações pendentes: %3$d.</item>
+        <item quantity="other">Apps restaurados: %1$d; restrições restauradas: %2$d; operações pendentes: %3$d.</item>
+    </plurals>
+    <plurals name="gt_gm_restore_unverified">
+        <item quantity="one">Não foi possível confirmar o resultado. %1$d app continua no registro — tente novamente.</item>
+        <item quantity="other">Não foi possível confirmar o resultado. %1$d apps continuam no registro — tente novamente.</item>
+    </plurals>
     <string name="gt_gm_restore_active">O Modo Gaming está ativo. Desative-o antes de restaurar apps.</string>
     <string name="gt_gm_rescue_title">Recuperar apps suspensos</string>
     <string name="gt_gm_rescue_explain">Estes apps foram suspensos pelo Shell ou por root, mas não estão no registro do CatSmoker. Outra ferramenta pode ter feito isso. Escolha apenas os apps que você quer restaurar.</string>
@@ -773,7 +861,10 @@
     <string name="gt_gm_rescue_unreadable">Não foi possível ler os apps suspensos. Verifique o acesso root ou do Shizuku e tente novamente.</string>
     <string name="gt_gm_revert_needed">As configurações da última sessão podem ainda estar aplicadas. Desative o Modo Gaming para restaurá-las.</string>
     <string name="gt_gm_error_session_open">Parte desta sessão pode ainda estar aplicada. Use o botão de energia para desfazer.</string>
-    <string name="gt_suspend_count">%1$d selecionados · %2$d congelados agora</string>
+    <plurals name="gt_suspend_count">
+        <item quantity="one">%1$d selecionados · %2$d congelados agora</item>
+        <item quantity="other">%1$d selecionados · %2$d congelados agora</item>
+    </plurals>
     <string name="gt_suspend_show">Mostrar apps</string>
     <string name="gt_suspend_hide">Ocultar apps</string>
     <string name="gt_suspend_badge_frozen">congelado</string>

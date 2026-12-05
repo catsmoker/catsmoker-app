@@ -13,7 +13,7 @@
         entry — Vector always loads a module into its own app anyway ("Always in
         scope" on the manager scope screen), which keeps the heartbeat working —
         and the module installs no spoof hooks in its own process in any case
-        (NEVER_SPOOF_PACKAGES plus the own-package early return in LSPosedModule).
+        (NEVER_SPOOF_PACKAGES plus the own-package early return in XposedModule).
 
         This is the only array in the file. Per-game metadata lives in Kotlin —
         EditGameFilesViewModel.initializeGameConfigs and GameType — so there is

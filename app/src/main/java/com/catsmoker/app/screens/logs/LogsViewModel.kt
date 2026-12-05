@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * System Logs: a thin observer over the app-level collector.
@@ -46,7 +47,7 @@ class LogsViewModel @Inject constructor(
         // is normally a no-op (idempotent). Off the main thread — first start blocks
         // ~200 ms on the reader's start grace.
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { collector.ensureStarted() }
+            ignoreFailure { collector.ensureStarted() }
         }
         viewModelScope.launch {
             collector.logs.collect { lines ->
@@ -67,7 +68,7 @@ class LogsViewModel @Inject constructor(
     fun copyLogs() {
         val text = _uiState.value.logs.joinToString("\n")
         viewModelScope.launch(Dispatchers.Main) {
-            runCatching {
+            ignoreFailure {
                 if (text.isBlank()) {
                     android.widget.Toast.makeText(
                         context,
@@ -178,7 +179,7 @@ class LogsViewModel @Inject constructor(
                 dir.listFiles()
                     ?.sortedByDescending { it.lastModified() }
                     ?.drop(MAX_KEPT_FILES - 1)
-                    ?.forEach { runCatching { it.delete() } }
+                    ?.forEach { ignoreFailure { it.delete() } }
                 val file = java.io.File(
                     dir,
                     "catsmoker-logs-${java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())}.txt"

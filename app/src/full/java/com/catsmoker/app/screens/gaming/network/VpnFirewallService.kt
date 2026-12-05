@@ -12,6 +12,7 @@ import com.catsmoker.app.platform.notifications.CatsmokerNotifications
 import com.catsmoker.app.system.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The `tun` interface that holds blocked apps' traffic and never forwards it.
@@ -108,7 +109,7 @@ class VpnFirewallService : VpnService() {
 
         // Sending our own configuration Intent here is what makes Android's VPN notification lead
         // back into this app rather than to nothing.
-        runCatching { builder.setConfigureIntent(mainActivityIntent()) }
+        ignoreFailure { builder.setConfigureIntent(mainActivityIntent()) }
 
         val fd = builder.establish()
         if (fd == null) {
@@ -120,13 +121,13 @@ class VpnFirewallService : VpnService() {
         tunnel = fd
         firewall.onEstablished(accepted)
         val ipv6Failed = !ipv6
-        val note = getString(R.string.gt_svc_vpn_blocking, accepted) +
+        val note = resources.getQuantityString(R.plurals.gt_svc_vpn_blocking, accepted, accepted) +
             if (ipv6Failed) getString(R.string.gt_svc_vpn_ipv4) else ""
         updateNotification(note)
     }
 
     private fun teardown() {
-        runCatching { tunnel?.close() }
+        ignoreFailure { tunnel?.close() }
         tunnel = null
         firewall.onStopped()
     }

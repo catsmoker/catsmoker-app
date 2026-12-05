@@ -3,7 +3,9 @@
     <string name="gt_net_what_2">やり方は2つ。どちらかだけでも、両方同時にでも使えます。ゲームは常に除外されます。</string>
     <string name="gt_net_vpn_title">アプリ遮断 (VPN)</string>
     <string name="gt_net_vpn_sub">Wi-Fiとモバイルデータ両方で動作。Root不要。端末のVPNスロットを使用。</string>
-    <string name="gt_net_vpn_on_count">オン — %1$d アプリを遮断</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">オン — %1$d アプリを遮断</item>
+    </plurals>
     <string name="gt_net_vpn_error">オンにできませんでした: %1$s</string>
     <string name="gt_net_vpn_how_title">VPN方式の仕組み</string>
     <string name="gt_net_vpn_how_1">Androidはアプリにプライベート接続(VPN)を作らせ、どのアプリを通すか選ばせます。このアプリは他アプリをそこに通し、彼らが送るものをすべて捨てます。ゲームは通さないため、完全に無影響です。</string>
@@ -29,7 +31,9 @@
     <string name="gt_vm_vpn_no">拒否したため何も遮断しません</string>
     <string name="gt_svc_vpn_title">アプリの通信ブロック</string>
     <string name="gt_svc_vpn_session">CatSmoker アプリ通信ブロック</string>
-    <string name="gt_svc_vpn_blocking">%1$d件のアプリの通信をブロック中</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">%1$d件のアプリの通信をブロック中</item>
+    </plurals>
     <string name="gt_svc_vpn_ipv4"> · この端末ではIPv4のみ</string>
     <string name="gt_svc_vpn_channel">アプリの通信ブロック</string>
 </resources>

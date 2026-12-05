@@ -52,6 +52,7 @@ import com.catsmoker.app.ui.components.SectionLabel
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import kotlinx.coroutines.launch
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * About is the app's identity page: header (logo, name, version, one-line description), then
@@ -115,7 +116,7 @@ fun AboutScreen(
     var readMore by rememberSaveable { mutableStateOf(false) }
 
     fun openUrl(url: String) {
-        runCatching { uriHandler.openUri(url) }
+        ignoreFailure { uriHandler.openUri(url) }
     }
 
     fun copyVersion() {

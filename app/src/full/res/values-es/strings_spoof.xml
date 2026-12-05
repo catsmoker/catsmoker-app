@@ -37,7 +37,10 @@
     <string name="spoof_home_management">Gestión</string>
     <string name="spoof_home_advanced">Herramientas avanzadas</string>
     <string name="spoof_menu_profiles">Perfiles</string>
-    <string name="spoof_menu_identities">%1$d identidades</string>
+    <plurals name="spoof_menu_identities">
+        <item quantity="one">%1$d identidades</item>
+        <item quantity="other">%1$d identidades</item>
+    </plurals>
     <string name="spoof_menu_apps">Apps</string>
     <string name="spoof_menu_hooked">%1$d apps asignadas</string>
     <string name="spoof_menu_safe">Modo seguro</string>
@@ -204,8 +207,14 @@
     <string name="spoof_error_rate">La frecuencia debe ser un número positivo de Hz</string>
     <string name="spoof_error_no_profile">Crea un perfil primero</string>
     <string name="spoof_error_no_model">\"%1$s\" no tiene modelo para flashear</string>
-    <string name="spoof_magisk_saved">Se guardó \"%1$s\" en Descargas (%2$d props%3$s%4$s)</string>
-    <string name="spoof_magisk_held">; %1$d retenidas por seguridad de arranque, siguen aplicándose en proceso</string>
+    <plurals name="spoof_magisk_saved">
+        <item quantity="one">Se guardó \"%1$s\" en Descargas (%2$d props%3$s%4$s)</item>
+        <item quantity="other">Se guardó \"%1$s\" en Descargas (%2$d props%3$s%4$s)</item>
+    </plurals>
+    <plurals name="spoof_magisk_held">
+        <item quantity="one">; %1$d retenidas por seguridad de arranque, siguen aplicándose en proceso</item>
+        <item quantity="other">; %1$d retenidas por seguridad de arranque, siguen aplicándose en proceso</item>
+    </plurals>
     <string name="spoof_magisk_bundled">; APK de la app incluida para recuperación</string>
     <string name="spoof_error_zip">No se pudo guardar el ZIP: %1$s</string>
     <string name="spoof_error_no_manager">No se encontró gestor de root</string>
@@ -241,4 +250,6 @@
     <string name="spoof_xposed_inactive_body">La suplantación no surtirá efecto en esta aplicación hasta que actives el módulo CatSmoker en el gestor de Xposed y reinicies la aplicación. Puedes asignarlo ahora de todos modos o abrir primero el gestor.</string>
     <string name="spoof_action_open_manager">Abrir gestor</string>
     <string name="spoof_action_dismiss">Cerrar</string>
+    <string name="core_desc_save">Guardar</string>
+    <string name="core_desc_random">Generar valor aleatorio</string>
 </resources>

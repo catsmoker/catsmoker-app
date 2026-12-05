@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -128,7 +129,7 @@ internal fun BackgroundNetworkControls(
     )
     Text(
         text = when {
-            state.running && state.blockedCount > 0 -> stringResource(R.string.gt_net_vpn_on_count, state.blockedCount)
+            state.running && state.blockedCount > 0 -> pluralStringResource(R.plurals.gt_net_vpn_on_count, state.blockedCount, state.blockedCount)
             state.running -> stringResource(R.string.gt_net_on)
             else -> stringResource(R.string.gt_net_off)
         },

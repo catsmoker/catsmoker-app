@@ -73,7 +73,7 @@ internal fun AdBannerForUnit(
         if (widthDp <= 0) return@BoxWithConstraints
         val adSize = try {
             if (inline) AdSize.getInlineAdaptiveBannerAdSize(widthDp, INLINE_BANNER_MAX_HEIGHT_DP)
-            else AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
+            else AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, widthDp)
         } catch (_: Exception) {
             null
         }

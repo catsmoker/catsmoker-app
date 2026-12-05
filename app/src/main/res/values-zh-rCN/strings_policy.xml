@@ -5,8 +5,5 @@
     <string name="policy_inventory">发现 CatSmoker 可见的已安装应用，用于游戏库、应用选择、优化、后台限制和清理检查。</string>
     <string name="policy_usage">启用会话检测或 Silent Hunter 时，观察哪个应用处于前台。会话检测会为游戏启用游戏模式。Silent Hunter 会强行停止上一个应用，包括非游戏应用，可能中断任务或消息。可从各自的通知中停止。</string>
     <string name="policy_notifications">游戏模式使用 Android 的勿扰模式。此功能需要单独的 Android 授权，可能会将来电和闹钟静音。CatSmoker 不读取或移除其他应用的通知。游戏模式结束时会撤销它对勿扰模式的更改。</string>
-    <string name="policy_save_choices">保存选择</string>
-    <string name="policy_decline">全部拒绝</string>
-    <string name="policy_review_access">查看或撤回应用发现、前台监测和通知移除选项。</string>
     <string name="policy_access_needed">使用此工具前，请在设置中允许相应的可选访问。</string>
 </resources>

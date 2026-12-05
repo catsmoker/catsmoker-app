@@ -21,6 +21,7 @@ import moe.shizuku.server.IShizukuService
 import moe.shizuku.server.IShizukuServiceConnection
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants.*
+import com.catsmoker.app.format.ignoreFailure
 
 data class ShizukuAccessState(
     val status: AccessStatus = AccessStatus.VERIFYING,
@@ -250,10 +251,10 @@ internal class ShizukuAccess(private val context: Context, private val scope: Co
         val old = binding ?: return
         binding = null
         old.result.complete(null)
-        old.proxy?.asBinder()?.let { runCatching { it.unlinkToDeath(old.death, 0) } }
+        old.proxy?.asBinder()?.let { ignoreFailure { it.unlinkToDeath(old.death, 0) } }
         // Only newer servers support removing one callback without shutting down the daemon.
         scope.launch {
-            runCatching {
+            ignoreFailure {
                 if (Shizuku.getBinder() === old.session.binder) {
                     val serverSupportsRemove = runCatching {
                         val version = Shizuku.getVersion()

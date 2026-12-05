@@ -31,8 +31,7 @@ internal fun GameEditorLayout(
     val scope = rememberCoroutineScope()
     CompositionLocalProvider(
         LocalEditorScrollToTop provides {
-            scroll?.let { state -> scope.launch { state.animateScrollTo(0) } }
-            Unit
+            if (scroll != null) scope.launch { scroll.animateScrollTo(0) }
         }
     ) {
         Column(

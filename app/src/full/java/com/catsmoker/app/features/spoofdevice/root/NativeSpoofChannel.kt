@@ -6,6 +6,7 @@ import com.catsmoker.app.screens.spoofing.hooks.PropAliases
 import com.catsmoker.app.system.shell.NativeBridge
 import de.robv.android.xposed.XposedBridge
 import java.util.concurrent.TimeUnit
+import com.catsmoker.app.format.ignoreFailure
 
 /**
  * The native half of the spoof channel: properties read through NDK/bionic
@@ -185,7 +186,7 @@ internal object NativeSpoofChannel {
     /** Logcat for the app-side log; Xposed log too, where a field report can reach it. */
     private fun log(message: String) {
         Log.i(TAG, message)
-        runCatching { XposedBridge.log("$TAG: $message") }
+        ignoreFailure { XposedBridge.log("$TAG: $message") }
     }
 
     /**
@@ -231,8 +232,8 @@ internal object NativeSpoofChannel {
             val finished = process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             if (!finished) {
                 process.destroyForcibly()
-                runCatching { process.outputStream.close() }
-                runCatching { process.inputStream.close() }
+                ignoreFailure { process.outputStream.close() }
+                ignoreFailure { process.inputStream.close() }
                 ""
             } else {
                 runCatching { process.inputStream.bufferedReader().readText() }
@@ -244,8 +245,8 @@ internal object NativeSpoofChannel {
             if (process.isAlive) {
                 process.destroyForcibly()
             }
-            runCatching { process.outputStream.close() }
-            runCatching { process.inputStream.close() }
+            ignoreFailure { process.outputStream.close() }
+            ignoreFailure { process.inputStream.close() }
         }
     }
 }

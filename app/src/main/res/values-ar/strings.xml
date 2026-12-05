@@ -60,7 +60,14 @@
     <string name="booster_status_idle">لم يبدأ بعد.</string>
     <string name="booster_status_preparing">جارٍ جلب قائمة تطبيقاتك…</string>
     <string name="booster_status_compiling">جارٍ العمل على %1$d من %2$d: %3$s</string>
-    <string name="booster_status_done">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</string>
+    <plurals name="booster_status_done">
+        <item quantity="zero">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</item>
+        <item quantity="one">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</item>
+        <item quantity="two">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</item>
+        <item quantity="few">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</item>
+        <item quantity="many">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</item>
+        <item quantity="other">تم: %1$d محسّنة، %2$d كانت جاهزة، تعذّر إنجاز %3$d.</item>
+    </plurals>
     <plurals name="booster_status_cancelled">
         <item quantity="zero">توقفت المعالجة. عدد التطبيقات التي تمت معالجتها: %1$d.</item>
         <item quantity="one">توقفت المعالجة. عدد التطبيقات التي تمت معالجتها: %1$d.</item>
