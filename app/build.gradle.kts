@@ -163,6 +163,19 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release")
             else signingConfigs.getByName("debug")
+            // Play Console warns "This App Bundle contains native code, and you've not uploaded
+            // debug symbols" when a bundle ships .so files with no symbol table. SYMBOL_TABLE
+            // embeds the .sym files of every library we build (the full-only JNI bridge) under
+            // BUNDLE-METADATA, for a few KB of AAB size and no install size: the metadata is
+            // stripped before delivery. FULL would add file/line info, which buys nothing here
+            // because the bridge is thin and its Kotlin callers are in the mapping file.
+            // The prebuilt AndroidX libraries (graphics-path, datastore-core) arrive already
+            // stripped from their AARs, so no symbol file exists for them anywhere in this
+            // project; Play names them on upload until AndroidX ships symbols, and that warning
+            // is advisory only. See docs/BUILD.md.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
         getByName("debug") {
             isMinifyEnabled = false

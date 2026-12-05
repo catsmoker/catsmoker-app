@@ -60,6 +60,24 @@ because a bundle already carries every ABI in its base module. Gradle names
 the universal split APK `app-full-universal-release.apk`; GitHub releases
 publish it as `app-full-release.apk`, the name the self-updater expects.
 
+### Native debug symbols
+
+`buildTypes.release` sets `ndk.debugSymbolLevel = "SYMBOL_TABLE"`, so a bundle
+carries the `.sym` files of every library this project builds (the full-only JNI
+bridge) under `BUNDLE-METADATA/` inside the `.aab`, and an APK build also writes
+`app/build/outputs/native-debug-symbols/<variant>/native-debug-symbols.zip` for
+a manual Play upload. The metadata never reaches devices, so install size is
+unchanged.
+
+Play Console may still warn “This App Bundle contains native code, and you've
+not uploaded debug symbols” for the Play release. Its only native code is
+`libandroidx.graphics.path.so` (Compose) and `libdatastore_shared_counter.so`
+(DataStore), and both AARs ship those already stripped: no `.symtab` and no
+`.debug_*` sections, verified with `llvm-readelf -S` from NDK 28.2.13676358. There
+is nothing in this repository to extract or upload for them, and dropping the
+libraries would break path rendering on API < 34 and DataStore respectively. The
+warning is advisory — it does not block publishing.
+
 ## Running unit tests
 
 ```bash
