@@ -48,7 +48,7 @@ class CleanerSweepStopReceiver : BroadcastReceiver() {
                 try {
                     cancellation.result.get()
                     if (scheduleStore.isEnabled()) {
-                        scheduler.apply(scheduleStore)
+                        scheduler.apply()
                     }
                 } catch (error: InterruptedException) {
                     Thread.currentThread().interrupt()

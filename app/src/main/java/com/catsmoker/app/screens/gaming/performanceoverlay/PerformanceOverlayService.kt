@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
+import com.catsmoker.app.system.MainActivity
 import com.catsmoker.app.telemetry.MetricsEngine
 import com.catsmoker.app.telemetry.model.FpsSource
 import com.catsmoker.app.telemetry.model.MetricReadStatus
@@ -65,6 +66,32 @@ class PerformanceOverlayService : Service() {
     lateinit var displayMetricsProvider: DisplayMetricsProvider
 
     private var windowManager: WindowManager? = null
+    /** The live row per metric, rebuilt whenever the window or the selection changes. */
+    /**
+     * The window's one view: the whole readout, drawn in a single pass.
+     *
+     * It replaced a `TextView` per metric, which could not align a column and cost a layout pass per
+     * line on every state emission. Kept nullable because the quick-toggle removes the window and
+     * leaves the service (and the engine) running.
+     */
+    private var canvas: OverlayCanvasView? = null
+
+    private val metricPrefs by lazy { OverlayMetricPrefs(this) }
+    private val appearancePrefs by lazy { OverlayAppearancePrefs(this) }
+    private var appearance = OverlayAppearance()
+
+    /**
+     * The user's own selection, read on every rebuild.
+     *
+     * A getter rather than a cached field: the selector writes the preference and pokes the service,
+     * and a stale copy here would keep the old set until the next restart.
+     */
+    private val enabledMetrics: Set<OverlayMetric> get() = metricPrefs.enabled()
+
+    /** FPS and frame-time history for the Advanced style, bounded by the configured duration. */
+    private val fpsHistory = ArrayDeque<Float>()
+    private val frameTimeHistory = ArrayDeque<Float>()
+
     private var overlayView: View? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
@@ -128,6 +155,13 @@ class PerformanceOverlayService : Service() {
                 return START_NOT_STICKY
             }
 
+            ACTION_REFRESH_METRICS -> {
+                // Only the row list changes: the service, the engine and the window stay as they
+                // are, so switching a metric on does not restart the readout or lose its position.
+                refreshRows()
+                return START_NOT_STICKY
+            }
+
             ACTION_TOGGLE -> {
                 // The notification's quick-toggle: hide the window but keep the service (and the
                 // metrics engine) alive, or bring it back. Deliberately not a stop — a gamer hiding
@@ -175,12 +209,21 @@ class PerformanceOverlayService : Service() {
             return false
         }
         // No parent exists: the view is attached to the WindowManager, not a ViewGroup.
-        val view = LayoutInflater.from(this).inflate(R.layout.overlay_performance, null)
+        appearance = appearancePrefs.read()
+        val view = overlayCanvas(this, appearance)
+        // Keep the readout inside the display: a WRAP_CONTENT window has no other limit, and one
+        // long reason used to push the value columns off the right edge of the screen.
+        view.maxWidthPx = usableWidthPx(maxOf(positionStore.x, 0))
+        // The content decides the window: when a value appears, a metric is switched on or the text
+        // size changes, the view reports the size it now needs and the window is laid out again. This
+        // is the difference between a background that fits its rows and one that keeps the width of
+        // whatever was measured first.
+        view.onLayoutInvalidated = { relayout() }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            flagsFor(moveMode = isMoveMode),
+            flagsFor(moveMode = isMoveMode, touchable = metricPrefs.enabled().isEmpty()),
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -193,6 +236,7 @@ class PerformanceOverlayService : Service() {
             stopSelf()
             return false
         }
+        canvas = view
         overlayView = view
         overlayParams = params
         attachDragHandler(view)
@@ -208,122 +252,184 @@ class PerformanceOverlayService : Service() {
         }
         overlayView = null
         overlayParams = null
+        canvas = null
     }
 
+    /**
+     * Applies the appearance and the row list to the window.
+     *
+     * Called when the window is built and whenever the user changes a metric or an appearance
+     * setting: it never touches the metrics engine, so restyling the overlay cannot reset the frame
+     * counters or the 1 %-low window.
+     */
+    private fun applyAppearance() {
+        val view = canvas ?: return
+        appearance = appearancePrefs.read()
+        view.appearance = appearance
+        trimHistories()
+        // requestLayout() alone is not enough for a WRAP_CONTENT window: the system keeps the size it
+        // last measured, so switching from Compact to an OSD style drew the wider columns inside the
+        // old window and clipped every value's unit. relayout() asks the window manager to measure
+        // again with the new content.
+        relayout()
+        view.invalidate()
+    }
+
+    /** The row list for the current state; rebuilt when the selection or the style changes. */
+    private fun refreshRows() {
+        val view = canvas ?: return
+        applyAppearance()
+        view.rows = buildRows()
+        applySelection(view)
+    }
+
+    /**
+     * Points the canvas at the current selection.
+     *
+     * With nothing selected the only row is the "No metrics selected" placeholder, which is useless
+     * unless it can be tapped: the window becomes touchable and the pill opens the settings that let
+     * the user pick metrics again. With any selection the readout goes back to letting taps through
+     * to the game, which is why the flags are recomputed here and not only at window creation.
+     */
+    private fun applySelection(view: OverlayCanvasView) {
+        val enabled = enabledMetrics
+        val empty = enabled.isEmpty()
+        if (view.enabledMetrics == enabled && view.isClickable == empty) return
+        view.enabledMetrics = enabled
+        view.isClickable = empty
+        view.setOnClickListener(
+            if (empty) View.OnClickListener { openOverlaySettings() } else null
+        )
+        val params = overlayParams ?: return
+        val flags = flagsFor(moveMode = isMoveMode, touchable = empty)
+        if (params.flags == flags) return
+        val updated = WindowManager.LayoutParams().apply {
+            copyFrom(params)
+            this.flags = flags
+        }
+        // A rejected layout update leaves the mode as it was; the next rebuild retries and the rows
+        // themselves already reflect the selection.
+        if (runCatching { checkNotNull(windowManager).updateViewLayout(view, updated) }.isSuccess) {
+            overlayParams = updated
+        }
+    }
+
+    private fun openOverlaySettings() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .setAction(MainActivity.ACTION_OPEN_OVERLAY_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
+    }
+
+    /**
+     * Resolves the selected metrics into rows for the current state.
+     *
+     * The metrics come from the engine's latest state, so a rebuild triggered by a style change shows
+     * the same numbers rather than a block of "reading…" waiting for the next poll. The selection is
+     * applied inside [OverlayRows.build]: a metric with no reading still yields a row carrying its
+     * reason, so "deselected" cannot be filtered out afterwards by looking at the row contents.
+     */
+    private fun buildRows(): List<OverlayRow> {
+        val state = metricsEngine.state.value
+        val collecting = { have: Long, need: Long ->
+            getString(R.string.overlay_row_collecting_count, have, need)
+        }
+        return OverlayRows.build(
+            style = appearance.style,
+            metrics = OverlayMetric.entries.sortedBy { it.ordinal },
+            state = state,
+            appearance = appearance,
+            label = { getString(it.labelRes) },
+            reason = { getString(it.labelRes) },
+            noRowsLabel = getString(R.string.overlay_row_none),
+            noTailLabel = getString(R.string.core_read_no_histogram),
+            collectingPattern = collecting,
+            enabled = enabledMetrics
+        )
+    }
+
+    /** Keeps the history buffers at the configured duration; called only when the appearance changes. */
+    private fun trimHistories() {
+        val cap = appearance.graphSeconds.coerceIn(
+            OverlayAppearance.MIN_GRAPH_SECONDS,
+            OverlayAppearance.MAX_GRAPH_SECONDS
+        )
+        while (fpsHistory.size > cap) fpsHistory.removeFirst()
+        while (frameTimeHistory.size > cap) frameTimeHistory.removeFirst()
+    }
+
+    /**
+     * Feeds the window from the engine's state.
+     *
+     * The drawing rate follows the telemetry rate (about once a second for the frame rows), and the
+     * graph series are appended here rather than sampled separately: no extra provider, no second
+     * polling loop, and a hidden overlay simply has no view to invalidate.
+     */
     private fun startUpdating() {
         serviceScope.launch {
-            // Resolved on every emission, not captured once: the quick-toggle replaces the
-            // window, and a collector holding the old view's TextViews would keep updating a
-            // detached view while the fresh one sat blank.
             metricsEngine.state.collect { state ->
-                val fpsView = overlayView?.findViewById<TextView>(R.id.fpsNumber)
-                val frameTimeView = overlayView?.findViewById<TextView>(R.id.frameTimeNumber)
-                val cpuView = overlayView?.findViewById<TextView>(R.id.cpuNumber)
-                val clusterView = overlayView?.findViewById<TextView>(R.id.clusterNumber)
-                val gpuView = overlayView?.findViewById<TextView>(R.id.gpuNumber)
-                val powerView = overlayView?.findViewById<TextView>(R.id.powerNumber)
-                val ramView = overlayView?.findViewById<TextView>(R.id.ramNumber)
-                val tempView = overlayView?.findViewById<TextView>(R.id.tempNumber)
-                val headroomView = overlayView?.findViewById<TextView>(R.id.headroomNumber)
-                // Frames per second, labelled by where the number came from: the vsync fallback
-                // measures this app's frames, not the game's, and must not be passed off as FPS.
-                val fpsLabel = if (state.fpsSource == FpsSource.Choreographer) "UI FPS" else "FPS"
-                fpsView?.text = row(fpsLabel, state.fps?.toString(), state.fpsReadStatus)
-                // Frame-time percentiles ride the same dump as FPS, so they share its status while
-                // a pair exists. When the pair is absent the shared status is not always the whole
-                // truth, see [frameTimeRowStatus].
-                frameTimeView?.text = row(
-                    "P95/P99",
-                    frameTimeText(state),
-                    frameTimeRowStatus(
-                        havePercentiles = state.frameTimeP95Ms != null && state.frameTimeP99Ms != null,
-                        fpsStatus = state.fpsReadStatus
-                    )
-                )
-                cpuView?.text = row("CPU", state.cpuPercentage?.let { "$it%" }, state.cpuReadStatus)
-                clusterView?.text = row("Clus", clusterText(state), state.cpuClusterReadStatus)
-                // The GPU's own row: utilization and clock together, because a clock alone
-                // cannot say whether the core is busy, and utilization alone cannot show a
-                // down-clocked core. A missing half is omitted; both missing means the row
-                // reports the reason (root/Shizuku, or a kernel without these nodes).
-                gpuView?.text = row("GPU", gpuText(state), state.gpuReadStatus)
-                powerView?.text = row(
-                    "Power",
-                    state.powerW?.let { String.format(Locale.US, "%.2f W", it) },
-                    state.powerReadStatus
-                )
-                ramView?.text = row(
-                    "RAM",
-                    state.ramUsedGb?.let { used ->
-                        val total = state.ramTotalGb
-                        if (total != null) {
-                            String.format(Locale.US, "%.1f / %.1f GB", used, total)
-                        } else {
-                            String.format(Locale.US, "%.1f GB", used)
-                        }
-                    },
-                    state.ramReadStatus
-                )
-                tempView?.text = row(
-                    if (state.displayTempIsSoc) "SoC" else "Batt",
-                    state.displayTempC?.let { String.format(Locale.US, "%.1f°C", it) },
-                    state.displayTempReadStatus
-                )
-                headroomView?.text = row(
-                    "Head",
-                    state.thermalHeadroom?.let { "${(it * 100).toInt()}%" },
-                    state.thermalHeadroomStatus
-                )
+                val view = canvas ?: return@collect
+                pushHistory(state)
+                view.rows = buildRows()
+                view.fpsSeries = fpsHistory.toFloatArray()
+                view.frameTimeSeries = frameTimeHistory.toFloatArray()
+                applySelection(view)
+                // A WRAP_CONTENT window is only re-measured when the WindowManager is told to lay it
+                // out again. Without this the window kept the width it had before the rows arrived,
+                // and the value columns were drawn outside it — labels visible, numbers invisible.
+                relayout()
             }
         }
     }
 
     /**
-     * One overlay line.
+     * The window's full width.
      *
-     * With no [value] the metric's own reason is printed — "needs root/Shizuku", "unsupported" —
-     * because a 0 or a dash would claim a reading the device never gave.
+     * Taken from the service's own resources rather than [DisplayMetricsProvider]: the readout has to
+     * be clamped on the very first layout, and the provider's snapshot can legitimately be
+     * unavailable at that instant — which left the window unbounded and the right-hand units drawn
+     * off the edge of the screen. The provider stays the authority for *reported* display facts.
      */
-    private fun row(label: String, value: String?, status: MetricReadStatus): String =
-        "$label: ${value ?: getString(status.labelRes)}"
+    private fun displayWidthPx(): Int = resources.displayMetrics.widthPixels
+
+    private fun overlayMarginPx(): Int = (resources.displayMetrics.density * 8f).toInt()
 
     /**
-     * The frame-time pair in the dump's own buckets — `10/33 ms`. Null unless both halves are
-     * present: the two always come from one histogram, so half a pair would claim a reading the
-     * device did not make.
+     * Re-measures the window after its content, its appearance or its position changed.
+     *
+     * The width ceiling is recomputed here rather than once at start: the window's usable width
+     * depends on where it sits, and an overlay dragged halfway across the screen has only half a
+     * screen to draw in. Without this the right-hand columns ran off the edge on the *position* the
+     * user chose, which looks like a rendering fault rather than a limit.
      */
-    private fun frameTimeText(state: MetricsState): String? {
-        val p95 = state.frameTimeP95Ms ?: return null
-        val p99 = state.frameTimeP99Ms ?: return null
-        return "$p95/$p99 ms"
+    private fun relayout() {
+        val view = overlayView ?: return
+        val params = overlayParams ?: return
+        (view as? OverlayCanvasView)?.maxWidthPx = usableWidthPx(params.x)
+        runCatching { windowManager?.updateViewLayout(view, params) }
+            .onFailure { stopSelf() }
     }
 
-    /**
-     * Per-cluster MHz in the reference's compact shape (`U:2.8 P:2.2 E:1.6`, GHz with one
-     * decimal), ultra first. Tiers the kernel did not place are omitted, not zeroed; all
-     * missing means the row reports its own reason instead.
-     */
-    private fun clusterText(state: MetricsState): String? {
-        fun ghz(mhz: Int?): String? = mhz?.let { String.format(Locale.US, "%.1f", it / 1000f) }
-        val parts = listOf(
-            state.cpuClusterUltraMhz?.let { "U${ghz(it)}" },
-            state.cpuClusterPerfMhz?.let { "P${ghz(it)}" },
-            state.cpuClusterEffMhz?.let { "E${ghz(it)}" }
-        ).filterNotNull()
-        return parts.takeIf { it.isNotEmpty() }?.joinToString(" ")
+    /** How much screen is left to the right of [x], less a margin. */
+    private fun usableWidthPx(x: Int): Int {
+        val total = displayWidthPx()
+        if (total == Int.MAX_VALUE) return Int.MAX_VALUE
+        return (total - x - overlayMarginPx()).coerceAtLeast(MIN_WINDOW_WIDTH_PX)
     }
 
-    /**
-     * GPU utilization and core clock in one compact field (`34% 490MHz`). Either half may
-     * be missing on a kernel that publishes only one of the two, in which case only what
-     * was read is printed; null when neither was, so the row prints its own reason instead.
-     */
-    private fun gpuText(state: MetricsState): String? {
-        val parts = listOfNotNull(
-            state.gpuUtilizationPercent?.let { "$it%" },
-            state.gpuClockMhz?.let { "${it}MHz" }
-        )
-        return parts.takeIf { it.isNotEmpty() }?.joinToString(" ")
+    /** Appends one sample per state emission, bounded by the configured graph duration. */
+    private fun pushHistory(state: MetricsState) {
+        state.fps?.let { fps ->
+            fpsHistory.addLast(fps.toFloat())
+            while (fpsHistory.size > appearance.graphSeconds) fpsHistory.removeFirst()
+        }
+        // The average of the interval: a histogram mean is the only frame-time figure every provider
+        // can produce, and a graph drawn from it cannot invent spikes that were not measured.
+        state.frameTimeAvgMs?.let { ms ->
+            frameTimeHistory.addLast(ms.toFloat())
+            while (frameTimeHistory.size > appearance.graphSeconds) frameTimeHistory.removeFirst()
+        }
     }
 
     /**
@@ -332,9 +438,11 @@ class PerformanceOverlayService : Service() {
      * `NOT_FOCUSABLE` is kept in both: the readout must never take the IME or the back key from the
      * game. Only touchability changes — which is the whole of the difference between the two modes.
      */
-    private fun flagsFor(moveMode: Boolean): Int {
+    private fun flagsFor(moveMode: Boolean, touchable: Boolean = false): Int {
         val base = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-        return if (moveMode) base else base or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        // Touchability has three reasons: dragging, and the placeholder pill that opens the settings
+        // which fix an empty selection. Everything else must let taps through to the game.
+        return base or if (moveMode || touchable) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
     }
 
     private fun setMoveMode(enabled: Boolean): Boolean {
@@ -343,7 +451,7 @@ class PerformanceOverlayService : Service() {
         val params = overlayParams ?: return false
         val updated = WindowManager.LayoutParams().apply {
             copyFrom(params)
-            flags = flagsFor(moveMode = enabled)
+            flags = flagsFor(moveMode = enabled, touchable = enabledMetrics.isEmpty())
         }
         if (runCatching { checkNotNull(windowManager).updateViewLayout(view, updated) }.isFailure) {
             stopSelf()
@@ -597,6 +705,9 @@ class PerformanceOverlayService : Service() {
         const val ACTION_EXIT_MOVE_MODE = "com.catsmoker.app.PERF_OVERLAY_EXIT_MOVE_MODE"
         const val ACTION_RESET_POSITION = "com.catsmoker.app.PERF_OVERLAY_RESET_POSITION"
 
+        /** Re-reads the enabled metric set after the user changes it in the app. */
+        const val ACTION_REFRESH_METRICS = "com.catsmoker.app.PERF_OVERLAY_REFRESH_METRICS"
+
         /** The service's own reports, so the UI follows what it did rather than what was asked. */
         const val ACTION_SERVICE_STARTED = "com.catsmoker.app.PERF_OVERLAY_STARTED"
         const val ACTION_SERVICE_STOPPED = "com.catsmoker.app.PERF_OVERLAY_STOPPED"
@@ -609,33 +720,13 @@ class PerformanceOverlayService : Service() {
         /** Keeps a dragged readout off the physical edges, where a cutout or rounded corner could clip it. */
         private const val MOVE_EDGE_MARGIN_DP = 16f
 
+        /** Even an overlay dragged to the right edge keeps enough width for one short row. */
+        private const val MIN_WINDOW_WIDTH_PX = 220
+
         private const val CHANNEL_ID = "perf_overlay_channel"
         private const val NOTIFICATION_ID = 104
         private const val REQUEST_STOP = 0
         private const val REQUEST_TOGGLE = 1
         private const val REQUEST_EXIT_MOVE_MODE = 2
     }
-}
-
-/**
- * The status the P95/P99 row may show, given whether a percentile pair exists.
- *
- * The pair and the FPS number do not always come from the same place. The Choreographer fallback
- * deliberately publishes `fps` with `frameTimeP95Ms`/`frameTimeP99Ms` set to null, because it counts
- * this app's frames and cannot see the display's histogram — and it publishes `fpsReadStatus = Ok`
- * in the same update. Sharing that status with the percentile row made the overlay print
- * `P95/P99: OK` with no numbers beside it: a claim that a reading exists when none does, on every
- * device that falls back (no SurfaceFlinger access is the ordinary case, not the exception).
- *
- * So a present pair keeps the FPS status (a failure there is the pair's failure too); an absent pair
- * keeps that failure when there is one, and otherwise reports the percentiles as unsupported here,
- * which is what they are.
- */
-internal fun frameTimeRowStatus(
-    havePercentiles: Boolean,
-    fpsStatus: MetricReadStatus
-): MetricReadStatus = when {
-    havePercentiles -> fpsStatus
-    fpsStatus != MetricReadStatus.Ok -> fpsStatus
-    else -> MetricReadStatus.Unsupported
 }

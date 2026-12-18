@@ -145,7 +145,7 @@ fun AgreementStepScreen(
     }
     val keySections = legalTermsHighlights()
     OnboardingScaffold(
-        step = 1,
+        step = 2,
         onBack = onBack,
         title = stringResource(R.string.core_terms_title),
         subtitle = stringResource(R.string.onb_terms_subtitle),

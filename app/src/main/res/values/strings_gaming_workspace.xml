@@ -43,4 +43,5 @@
     <string name="gt_search_placeholder">Name or what it does</string>
     <string name="gt_search_no_match">No tool matches that.</string>
     <string name="gt_search_desc">Find a tool by name</string>
+    <string name="gt_tab_audio">Audio</string>
 </resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Four-way arrows: enter reposition mode. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10,9h4V6h3l-5,-5 -5,5h3V9zM9,10H6V7l-5,5 5,5v-3h3V10zM23,12l-5,-5v3h-3v4h3v3L23,12zM14,15h-4v3H7l5,5 5,-5h-3V15z" />
+</vector>

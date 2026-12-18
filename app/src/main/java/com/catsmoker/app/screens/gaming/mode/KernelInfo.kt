@@ -110,6 +110,28 @@ object KernelInfo {
         }
     }
 
+    /**
+     * Every cluster the kernel exposes, ordered little → big, with its current frequency.
+     *
+     * [mapClusterState] answers "efficiency / performance / ultra", which is what Gaming Mode needs
+     * because it targets tiers. A readout needs the actual topology instead: a four-cluster SoC has
+     * a cluster the three-tier mapping drops, and a single-cluster device has one where the triple
+     * would imply two absent ones. Policies with no maximum cannot be ranked and are skipped, which
+     * is the same rule the tier mapping uses.
+     */
+    fun clusterReadings(policies: List<CpuPolicy>): List<CpuClusterReading> {
+        fun mhz(khz: Long?): Int? = khz?.takeIf { it > 0L }?.let { (it / 1000L).toInt() }
+        return policies
+            .filter { (it.maxKhz ?: 0L) > 0L }
+            .distinctBy { it.maxKhz }
+            .sortedBy { it.maxKhz }
+            .map { CpuClusterReading(currentMhz = mhz(it.curKhz), maxMhz = mhz(it.maxKhz) ?: 0) }
+            .filter { it.maxMhz > 0 }
+    }
+
+    /** One cluster for the readout: current frequency when readable, and the maximum that ranks it. */
+    data class CpuClusterReading(val currentMhz: Int?, val maxMhz: Int)
+
     fun readSnapshot(): Snapshot = Snapshot(
         policies = readPolicies(),
         thermalZones = readThermalZones(),

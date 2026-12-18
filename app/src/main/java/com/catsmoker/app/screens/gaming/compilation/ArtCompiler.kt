@@ -117,7 +117,11 @@ internal class ArtCompiler(
      * overwrite a cancellation. Each package is counted from what the shell actually answered, so
      * the closing summary is a tally of real results and not of attempts made.
      */
-    suspend fun runArtOptimization(mode: String = "speed-profile", force: Boolean = false) {
+    suspend fun runArtOptimization(
+        mode: String = "speed-profile",
+        force: Boolean = false,
+        targets: List<String>? = null
+    ) {
         if (!boosterActive.compareAndSet(false, true)) {
             addBoosterLog(context.getString(R.string.gt_eng_booster_running))
             return
@@ -152,7 +156,20 @@ internal class ArtCompiler(
                 return
             }
 
-            val apps = eligibleBoosterPackages(force)
+            val apps = if (targets == null) {
+                eligibleBoosterPackages(force)
+            } else {
+                // The caller named the set (one game, or the recognised games). Intersected with what
+                // is actually installed so a profile that outlived its package cannot be compiled,
+                // and de-duplicated so a count in the UI is a count of packages.
+                val installed = context.packageManager
+                    .getInstalledApplications(PackageManager.GET_META_DATA)
+                    .mapTo(HashSet()) { it.packageName }
+                targets.asSequence()
+                    .filter { it in installed && it != context.packageName }
+                    .distinct()
+                    .toList()
+            }
             if (apps.isEmpty()) {
                 val reason = context.getString(R.string.gt_eng_booster_no_apps)
                 fail(BoosterOutcome.Unavailable(reason), context.getString(R.string.gt_eng_booster_unavail, reason))

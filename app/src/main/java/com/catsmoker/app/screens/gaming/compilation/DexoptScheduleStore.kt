@@ -22,6 +22,25 @@ class DexoptScheduleStore @Inject constructor(
 
     fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
 
+    /**
+     * The earliest instant a scheduled occurrence may start, as written by
+     * [DexoptSweepScheduler]. `0` means "no anchor recorded" — a legacy install whose switch was on
+     * before this value existed, which the worker treats as "write one before the next run".
+     *
+     * This is what makes a stale WorkManager anchor harmless: the worker re-checks it, so an
+     * occurrence that becomes due because a preserved enqueue time is old stands aside instead of
+     * compiling.
+     */
+    fun getNotBeforeMillis(): Long = prefs.getLong(KEY_NOT_BEFORE, 0L)
+
+    fun setNotBeforeMillis(at: Long) {
+        prefs.edit { putLong(KEY_NOT_BEFORE, at) }
+    }
+
+    fun clearNotBeforeMillis() {
+        prefs.edit { remove(KEY_NOT_BEFORE) }
+    }
+
     /** Hours between scheduled runs. Clamped to [INTERVAL_CHOICES] on write, so a read is always one of them. */
     fun getIntervalHours(): Int = prefs.getInt(KEY_INTERVAL_HOURS, DEFAULT_INTERVAL_HOURS)
 
@@ -53,5 +72,6 @@ class DexoptScheduleStore @Inject constructor(
 
         private const val KEY_ENABLED = "enabled"
         private const val KEY_INTERVAL_HOURS = "interval_hours"
+        private const val KEY_NOT_BEFORE = "not_before_millis"
     }
 }

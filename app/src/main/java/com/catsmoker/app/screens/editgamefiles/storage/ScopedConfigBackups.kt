@@ -1,11 +1,12 @@
 package com.catsmoker.app.screens.editgamefiles.storage
 
+import android.content.Context
 import java.io.File
 import java.security.MessageDigest
 
 /** Legacy backups have no source identity and cannot safely be imported into this store. */
-internal class ScopedConfigBackups(filesDir: File) {
-    private val store = ConfigBackupStore(File(filesDir, "config_backups_scoped_v1"))
+internal class ScopedConfigBackups(context: Context) {
+    private val store = ConfigBackupStore(context)
 
     data class Target(
         val packageName: String,

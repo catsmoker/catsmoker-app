@@ -350,6 +350,11 @@ dependencies {
     // --- Coroutines ---
     implementation(libs.kotlinx.coroutines.android)
 
+    // --- Google Play In-App Review (used by PlayReviewManager) ---
+    implementation(libs.play.review)
+    implementation(libs.play.review.ktx)
+    implementation(libs.kotlinx.coroutines.tasks)
+
     // --- AppFunctions (Android 16+ on-device AI agent tools) ---
     implementation(libs.appfunc)
     ksp(libs.appfunccompiler)

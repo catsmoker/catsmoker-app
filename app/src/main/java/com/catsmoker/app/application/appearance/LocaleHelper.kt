@@ -22,25 +22,17 @@ import com.catsmoker.app.format.ignoreFailure
 object LocaleHelper {
 
     /**
-     * Normalizes a stored tag to one of the shipped locales (`en`, `ar`, `es`, `zh-CN`,
-     * `pt-BR`) or `""` (system). Region variants (`ar-SA`, `zh-TW`, `pt-PT`) fold to their
-     * shipped base;
-     * unknown tags pass through and fall back to English resources at runtime.
+     * Normalizes a stored tag to the standard form this build ships (`ar`, `en`, `es`, `pt`,
+     * `zh`, `pa`, `ckb`, …) or `""` (system).
+     *
+     * Every legacy region tag folds onto its consolidated standard (`ar-EG` → `ar`,
+     * `pt-BR` → `pt`, `zh-TW` → `zh`, `en-GB` → `en`); a bare language subtag of a language
+     * shipped in two standards lands on its primary one (`pa` → Gurmukhi, `ku` → Kurmanji).
+     * A language that is not shipped passes through and falls back to English resources at
+     * runtime — never dropped, so the preference survives a downgrade.
      * Pure — covered by `LocaleHelperTest`.
      */
-    fun normalizeTag(tag: String): String {
-        if (tag.isEmpty()) return tag
-        val base = tag.substringBefore('-').lowercase()
-        return when (base) {
-            "ar" -> AppearanceStore.LANGUAGE_ARABIC
-            "es" -> AppearanceStore.LANGUAGE_SPANISH
-            "en" -> AppearanceStore.LANGUAGE_ENGLISH
-            "zh" -> AppearanceStore.LANGUAGE_CHINESE
-            "pt" -> AppearanceStore.LANGUAGE_PORTUGUESE
-            "ja" -> AppearanceStore.LANGUAGE_JAPANESE
-            else -> tag
-        }
-    }
+    fun normalizeTag(tag: String): String = Languages.canonicalTag(tag)
 
     /** System locales must ignore the process default changed by [wrap]. */
     fun effectiveLanguageTag(
@@ -51,13 +43,30 @@ object LocaleHelper {
         systemTag = LocaleManagerCompat.getSystemLocales(context)[0]?.toLanguageTag().orEmpty(),
     )
 
-    internal fun effectiveLanguageTag(storedTag: String, systemTag: String): String =
-        normalizeTag(storedTag.ifEmpty { systemTag })
+    /**
+     * The tag whose resources the UI shows: the explicit choice when there is one, otherwise
+     * the system language folded onto a shipped standard. An unsupported system language
+     * resolves to the empty string, which means English (the default table).
+     */
+    internal fun effectiveLanguageTag(storedTag: String, systemTag: String): String {
+        val stored = normalizeTag(storedTag)
+        if (stored.isNotEmpty()) return stored
+        val system = normalizeTag(systemTag)
+        return if (Languages.isShipped(system)) system else ""
+    }
 
-    // In-app switcher covers all API levels with a process restart; no Play Core language delivery.
+    /**
+     * Wraps [base] in the saved language.
+     *
+     * The locale is built from the canonical tag, so a `zh`/`pt`/`pa` choice resolves the
+     * language-only resource table; only the script matters for direction (`ar`, `ur`,
+     * `ckb`, `pa-Arab`). Setting [Locale.setDefault] also switches the *language*, never the
+     * user's regional format choice beyond what a language implies — the app never overrides
+     * their number, date or measurement settings.
+     */
     fun wrap(base: Context): Context {
         val tag = normalizeTag(AppearanceStore.languageTag(base))
-        if (tag.isEmpty()) return base
+        if (tag.isEmpty() || !Languages.isShipped(tag)) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration).apply {

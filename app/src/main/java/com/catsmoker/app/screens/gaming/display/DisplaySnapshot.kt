@@ -43,8 +43,8 @@ data class DisplaySnapshot(
             !needsPacesetterRestore && dexHighResolution == null
 }
 
-/** A display mode remembered well enough to return to it: its id and the rate it runs at. */
-data class StoredMode(val modeId: Int, val refreshRateHz: Float)
+/** A display mode remembered well enough to return to it: its id, rate, and resolution. */
+data class StoredMode(val modeId: Int, val refreshRateHz: Float, val width: Int, val height: Int)
 
 /**
  * Persists [DisplaySnapshot] outside the display engine.

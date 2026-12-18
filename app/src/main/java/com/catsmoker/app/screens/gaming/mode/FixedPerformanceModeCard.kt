@@ -23,6 +23,8 @@ import com.catsmoker.app.platform.device.DeviceCapabilities
 import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.SectionCard
+import com.catsmoker.app.ui.components.FeatureAvailability
+import com.catsmoker.app.ui.components.FeatureAvailabilityNote
 
 /**
  * The standalone Fixed Performance Mode switch, with an account of what it actually does.
@@ -46,13 +48,19 @@ fun FixedPerformanceModeCard(
      * usable — this is the standalone control — but the row says who else drives it
      * so two "performance mode" switches stop looking like rivals.
      */
-    isGamingModeActive: Boolean = false
+    isGamingModeActive: Boolean = false,
+    hasPrivilege: Boolean = true
 ) {
     val supported = DeviceCapabilities.detect(
         DeviceCapabilities.DeviceInfo(sdkInt = Build.VERSION.SDK_INT)
     ).supportsFixedPerformanceMode
 
-    SectionCard {
+    val availability = when {
+        !supported -> FeatureAvailability.Unsupported
+        !hasPrivilege -> FeatureAvailability.PermissionRequired
+        else -> FeatureAvailability.Available
+    }
+    SectionCard(availability = availability) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -87,15 +95,16 @@ fun FixedPerformanceModeCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
+                    FeatureAvailabilityNote(availability)
                 }
 
-                InfoButton(InfoTopics.fixedPerformance)
+                InfoButton(InfoTopics.fixedPerformance, enabled = supported)
 
                 LabelledSwitch(
                     label = stringResource(R.string.gt_fp_title),
                     checked = enabled && supported,
                     onCheckedChange = onToggle,
-                    enabled = supported,
+                    enabled = supported && hasPrivilege,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.Red,
                         checkedTrackColor = Color.Red.copy(alpha = 0.3f)
@@ -121,18 +130,17 @@ fun FixedPerformanceModeCard(
                 }
             }
 
-            if (!supported) {
+            if (availability == FeatureAvailability.PermissionRequired) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFFE57373).copy(alpha = 0.12f))
                         .padding(12.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.gt_fp_old, Build.VERSION.RELEASE),
-                        color = Color(0xFFE57373),
+                        text = stringResource(R.string.gt_needs_root_shizuku_change),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                         lineHeight = 15.sp
                     )

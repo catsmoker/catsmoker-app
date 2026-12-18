@@ -61,22 +61,34 @@ class AppBoosterService : Service() {
             return START_NOT_STICKY
         }
 
+        // An explicit start action is required. A start without one — a redelivered intent, a
+        // future caller that forgot the extra, a pending intent that lost its action — used to
+        // fall through to `DEFAULT_MODE` and begin compiling the whole device. Compiling is not a
+        // safe default for an ambiguous start, so it simply stops instead.
+        if (intent?.action != ACTION_START) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         if (workJob?.isActive == true) {
             // A second Start would leave two compile loops walking the same package list. The one
             // already running keeps going.
             return START_NOT_STICKY
         }
 
-        val mode = intent?.getStringExtra(EXTRA_MODE) ?: DEFAULT_MODE
-        val force = intent?.getBooleanExtra(EXTRA_FORCE, false) ?: false
-        startWork(mode, force)
+        val mode = intent.getStringExtra(EXTRA_MODE) ?: DEFAULT_MODE
+        val force = intent.getBooleanExtra(EXTRA_FORCE, false)
+        // Null means "every eligible app"; a list is the scope the card resolved (one game, or the
+        // recognised games), so an All Games run cannot quietly include a non-game package.
+        val targets = intent.getStringArrayListExtra(EXTRA_TARGETS)
+        startWork(mode, force, targets)
         startNotificationUpdates()
         return START_NOT_STICKY
     }
 
-    private fun startWork(mode: String, force: Boolean) {
+    private fun startWork(mode: String, force: Boolean, targets: List<String>?) {
         workJob = serviceScope.launch {
-            gamingEngine.runArtOptimization(mode, force)
+            gamingEngine.runArtOptimization(mode, force, targets)
             // The sweep is over either way, so the foreground slot and its notification go with it.
             stopSelf()
         }
@@ -195,8 +207,18 @@ class AppBoosterService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.catsmoker.app.ACTION_STOP_BOOSTER"
+
+        /**
+         * The only action that begins a sweep.
+         *
+         * It exists so "start compiling every app" is never the answer to an intent this service
+         * did not recognise. Stop has always been explicit; starting is now explicit too.
+         */
+        const val ACTION_START = "com.catsmoker.app.ACTION_START_BOOSTER"
         const val EXTRA_MODE = "mode"
         const val EXTRA_FORCE = "force"
+        /** Explicit package list, or absent for every eligible app. */
+        const val EXTRA_TARGETS = "targets"
         const val DEFAULT_MODE = "speed-profile"
 
         /**
@@ -208,10 +230,12 @@ class AppBoosterService : Service() {
         private const val REQUEST_STOP = 1
         private const val STOP_GRACE_MS = 3000L
 
-        fun startIntent(context: Context, mode: String, force: Boolean): Intent {
+        fun startIntent(context: Context, mode: String, force: Boolean, targets: List<String>? = null): Intent {
             return Intent(context, AppBoosterService::class.java).apply {
+                action = ACTION_START
                 putExtra(EXTRA_MODE, mode)
                 putExtra(EXTRA_FORCE, force)
+                if (targets != null) putStringArrayListExtra(EXTRA_TARGETS, ArrayList(targets))
             }
         }
 

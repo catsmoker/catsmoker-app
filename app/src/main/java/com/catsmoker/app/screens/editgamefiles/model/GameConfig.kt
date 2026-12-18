@@ -6,19 +6,25 @@ import androidx.annotation.StringRes
  * One editable thing about a game, as the Edit Game Files screen offers it.
  *
  * A profile pairs the label the user picks with the bundled asset that carries it. PUBG has
- * three (max-FPS and iPad-view saves, plus the `UserCustom.ini` device profile); Genshin Impact
- * has one (the tuned `hardware_model_config.json`); PUBG: New State has one whose asset is empty
- * because its file is transformed in place under root (see [GameConfig.rootOnlyIniPath]).
+ * four (max-FPS and iPad-view saves, plus the generated `UserCustom.ini` device profile and the
+ * generated `UserSettings.ini` audio/water profile); Genshin Impact has one (the tuned
+ * `hardware_model_config.json`); PUBG: New State has one whose asset is empty because its file is
+ * transformed in place under root (see [GameConfig.rootOnlyIniPath]).
  *
  * The label travels as a string-resource ID, never a resolved string: these configs are built in
  * a ViewModel with the application context, whose locale is frozen at process start, and the
  * ViewModel survives the activity `recreate()` a language switch performs — a resolved label
  * would stay in the previous language no matter what the user picks. The screen resolves the
  * ID with `stringResource`, which always follows the current language.
+ *
+ * [assetPath] is nullable: when null, the profile is a *generated* profile (PUBG UserCustom.ini,
+ * UserSettings.ini) whose bytes are produced by the app at push time from the user's selected
+ * options. A generated profile cannot seed a missing device file (no bundled asset to write),
+ * but it can patch/merge into an existing device file.
  */
 data class GameProfile(
     @StringRes val labelRes: Int,
-    val assetPath: String,
+    val assetPath: String? = null,
     /**
      * Where this profile's file lands, as a path relative to external storage (same convention
      * as [GameConfig.saveDir]). Null keeps the config's own directory. The `UserCustom.ini`

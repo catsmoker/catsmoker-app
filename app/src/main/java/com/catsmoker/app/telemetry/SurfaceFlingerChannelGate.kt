@@ -4,17 +4,20 @@ package com.catsmoker.app.telemetry
  * Decides whether the SurfaceFlinger frame-rate channel is still worth polling.
  *
  * The channel is chosen by privilege, not by whether it answers: with root or Shizuku the engine
- * commits to `dumpsys SurfaceFlinger --timestats`, and without them it counts its own vsyncs. On the
- * POCO X3 NFC (Android 15, 2026-11-27) the command does answer but its dump **sometimes carries no
- * `averageFPS` at all** — `--timestats -dump` reported `layerName = none` with only `missedFrames`,
- * while the same command answered normally minutes later (1–3 FPS on a static screen), and `--list`
- * and `--latency` answer throughout. Because the channel was chosen by privilege alone, the app had
- * no answer for those windows: it published "lost" and kept polling, so a run of them read as a
- * permanently unreadable FPS even though the vsync fallback was available and idle.
+ * commits to `dumpsys SurfaceFlinger --timestats`, and without them it reports why it has no
+ * reading. On the POCO X3 NFC (Android 15, 2026-11-27) the command answers but its dump
+ * **sometimes carries no layer counters at all** — `--timestats -dump` reported `layerName = none`
+ * with only `missedFrames`, while the same command answered normally minutes later, and `--list`
+ * and `--latency` answer throughout. Polling it every second through such a window forks two
+ * privileged shells a second for an answer that is not coming, which costs battery on the device
+ * whose frame rate is being measured.
  *
- * So a run of lost polls hands the reading to the fallback, and one poll in [reprobeAfterPolls]
- * tries again — the fallback must not become the permanent answer either, because SurfaceFlinger is
- * the only channel that reports the *displayed* rate rather than this app's own.
+ * So a run of lost polls parks the channel, and one poll in [reprobeAfterPolls] tries again. Parking
+ * is a cost decision, not a claim that the measurement is impossible: the caller reports the reason
+ * it has no reading from the poll itself, and a later re-probe can succeed without any user action.
+ * A device that answers nothing at all is a device whose platform has no per-layer TimeStats; the
+ * engine reports that as [com.catsmoker.app.telemetry.model.MetricReadStatus.Unsupported] rather
+ * than asking for a privilege that cannot change it.
  *
  * Kept free of Android types so the give-up and re-probe boundaries are unit-tested rather than
  * implied by the poll loop.
@@ -28,7 +31,7 @@ internal class SurfaceFlingerChannelGate(
         require(reprobeAfterPolls > 0) { "a gate that never re-probes cannot recover" }
     }
 
-    /** True while the fallback owns the reading; the poll loop then skips SurfaceFlinger. */
+    /** True while the channel is parked and the poll loop skips SurfaceFlinger. */
     var disabled = false
         private set
 

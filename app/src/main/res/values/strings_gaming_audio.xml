@@ -81,4 +81,23 @@
     <string name="gt_audio_bt_switch_unconfirmed">Still %1$s — the headset did not accept the switch.</string>
     <string name="gt_audio_bt_switch_failed">The switch was refused.</string>
     <string name="gt_audio_bt_needs_privilege">Needs Shizuku or root to read the codec and battery; adapter state and permission still work without it.</string>
+    <string name="gt_audio_mute">Mute app</string>
+    <string name="gt_audio_unmute">Unmute app</string>
+    <string name="gt_audio_session_apply_failed">The saved app volume could not be applied and verified.</string>
+    <string name="gt_audio_session_restore_pending">App volume restoration is pending. Restore with the audio backend available.</string>
+    <string name="gt_audio_details">Technical details</string>
+    <string name="gt_audio_identity">Audio service · app UID %1$d · execution UID %2$s</string>
+    <string name="gt_hwui_title">HWUI renderer</string>
+    <string name="gt_hwui_scope">Device-wide Android UI setting. Does not select a game’s 3D driver. Reopen affected apps after changing it.</string>
+    <string name="gt_hwui_current">Configured renderer: %1$s</string>
+    <string name="gt_hwui_default">System default</string>
+    <string name="gt_hwui_gl">Skia OpenGL</string>
+    <string name="gt_hwui_vk">Skia Vulkan</string>
+    <string name="gt_hwui_apply">Apply renderer</string>
+    <string name="gt_hwui_restore">Restore previous renderer</string>
+    <string name="gt_hwui_changed">The renderer property changed outside CatSmoker. The current value was left alone.</string>
+    <string name="gt_hwui_failed">The renderer property or its recovery record could not be verified.</string>
+    <string name="gt_hwui_unchanged">The property already has the requested value.</string>
+    <string name="gt_hwui_restart">Property verified. Reopen affected apps to let their UI renderer initialize again.</string>
+    <string name="gt_hwui_edition">Renderer overrides are unavailable in this edition.</string>
 </resources>

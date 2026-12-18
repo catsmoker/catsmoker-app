@@ -3,12 +3,13 @@ package com.catsmoker.app.screens.editgamefiles
 import com.catsmoker.app.screens.editgamefiles.games.genshin.GENSHIN_PACKAGE
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridPreferences
 import com.catsmoker.app.screens.editgamefiles.games.newstate.NewStateIniTransform
+import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateConfigManager
 import com.catsmoker.app.screens.editgamefiles.games.roblox.RobloxConfig
 import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigManager
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 
-enum class FileEngineeringImplementation { PROFILE, STAR_RAIL, WUTHERING_WAVES, GRID_AUTOSPORT, ROBLOX_TEST, SCOPED_CONFIG }
+enum class FileEngineeringImplementation { PROFILE, STAR_RAIL, WUTHERING_WAVES, GRID_AUTOSPORT, ROBLOX_TEST, SCOPED_CONFIG, ONESTATE }
 enum class FileEngineeringAccess { ROOT, SHIZUKU, DOCUMENT, MANUAL_EXPORT }
 enum class FileEngineeringReadiness { IMPLEMENTED_UNVERIFIED, PRELIMINARY, BLOCKED }
 enum class FileEngineeringCapability { PROFILES, EDIT_EXISTING, BACKUP_RESTORE, IMPORT, GENERATE, TEST_FLAG }
@@ -64,6 +65,11 @@ internal val fileEngineeringGames: Map<GameType, FileEngineeringGame> = buildLis
         setOf(FileEngineeringCapability.TEST_FLAG, FileEngineeringCapability.BACKUP_RESTORE),
         setOf(FileEngineeringAccess.ROOT, FileEngineeringAccess.SHIZUKU), FileEngineeringReadiness.BLOCKED,
         "File-write experiment only. Roblox consumption of the target flag is not established and the published allowlist omits it."))
+    add(FileEngineeringGame(GameType.ONESTATE, listOf(OneStateConfigManager.PACKAGE), FileEngineeringImplementation.ONESTATE,
+        setOf(FileEngineeringCapability.EDIT_EXISTING, FileEngineeringCapability.BACKUP_RESTORE),
+        setOf(FileEngineeringAccess.ROOT, FileEngineeringAccess.SHIZUKU),
+        FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
+        "External JSON config in Android/data; in-place mutation preserves all fields. OneState's in-game UI remains 30/60; chosen FPS applies via targetFrameRate array. GameManager 60 Hz clamp lifted automatically via cmd game (Shizuku/Root, API 31+)."))
     additionalGameEditors.values.forEach { editor ->
         val access = buildSet {
             add(FileEngineeringAccess.DOCUMENT)

@@ -21,12 +21,7 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     val metricsState by lazy { metricsEngine.get().state }
-    val fpsHistory by lazy { metricsEngine.get().fpsHistory }
-    val cpuHistory by lazy { metricsEngine.get().cpuHistory }
-    val ramHistory by lazy { metricsEngine.get().ramHistory }
-    val tempHistory by lazy { metricsEngine.get().tempHistory }
-    val pingHistory by lazy { metricsEngine.get().pingHistory }
-    
+
     private val _adsEnabled = MutableStateFlow(adManager.isEnabled())
     val adsEnabled: StateFlow<Boolean> = _adsEnabled.asStateFlow()
 

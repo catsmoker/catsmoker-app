@@ -21,6 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.GameSettingsStore
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
+import com.catsmoker.app.ui.components.NoticeTone
+import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.gaming.components.gamingOperationLabel
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -57,7 +60,6 @@ fun GameCacheControls(pkg: String?, gameName: String?) {
     val status by entry.preloader().status.collectAsStateWithLifecycle()
     val report = remember(status, pkg) { CacheUiReport.forGame(status, pkg) }
     val running = remember(status) { runCatching { JSONObject(status).optString("result") == "running" }.getOrDefault(false) }
-    var advanced by rememberSaveable(pkg) { mutableStateOf(false) }
     var pickerPackage by rememberSaveable { mutableStateOf<String?>(null) }
     val documents = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         val target = pickerPackage
@@ -74,13 +76,22 @@ fun GameCacheControls(pkg: String?, gameName: String?) {
     ExpandableToolCard(
         title = stringResource(R.string.gt_cache_experiment),
         subtitle = gameName ?: pkg,
-        icon = Icons.Default.Memory
+        icon = Icons.Default.Memory,
+        // The permissions and limit paragraphs moved into this sheet: an opt-in experiment does not
+        // need its safety account on screen before the switch that turns it on.
+        info = InfoTopics.cachePreload,
+        // ...but the one claim the feature cannot make has to stay on the card: it fills a cache
+        // and promises nothing about frames.
+        notice = {
+            FeaturePurposeNotice(R.string.notice_cache_preload, NoticeTone.Limitation)
+        }
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Badge only. The game name is already the card's subtitle, and the explanation — what the
+        // feature reads, what it needs, what it does not promise — is behind the amber warning
+        // control in the header, which is what that icon is for.
         Text(stringResource(R.string.gt_cache_experimental_badge), color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.labelLarge)
-        Text(gameName ?: pkg, style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.gt_cache_intro))
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(
             value = settings.cachePreload, role = Role.Switch,
             onValueChange = { enabled -> store.update(pkg) { it.copy(cachePreload = enabled) } }),
@@ -89,7 +100,6 @@ fun GameCacheControls(pkg: String?, gameName: String?) {
                 style = MaterialTheme.typography.titleSmall)
             Switch(checked = settings.cachePreload, onCheckedChange = null)
         }
-        Text(stringResource(R.string.gt_cache_permissions), style = MaterialTheme.typography.bodySmall)
         HorizontalDivider()
         Text(stringResource(R.string.gt_cache_budget), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,7 +109,6 @@ fun GameCacheControls(pkg: String?, gameName: String?) {
                 }, label = { Text(stringResource(R.string.gt_cache_budget_value, size)) })
             }
         }
-        Text(stringResource(R.string.gt_cache_limits), style = MaterialTheme.typography.bodySmall)
         TextButton(onClick = { pickerPackage = pkg; documents.launch(arrayOf("*/*")) }) {
             Text(stringResource(R.string.gt_cache_pick_assets))
         }
@@ -128,13 +137,9 @@ fun GameCacheControls(pkg: String?, gameName: String?) {
                 Text(stringResource(R.string.gt_cache_test_only))
             }
         }
-        TextButton(onClick = { advanced = !advanced }) {
-            Text(stringResource(if (advanced) R.string.gt_advanced_hide else R.string.gt_cache_advanced))
-        }
-        if (advanced) {
-            Text(stringResource(R.string.gt_cache_warning), style = MaterialTheme.typography.bodySmall)
-            if (report != null) Text(status, style = MaterialTheme.typography.bodySmall)
-        }
+        // The safety account lives in the info sheet; only the measured diagnostic line remains,
+        // and only when there is a run to describe.
+        if (report != null) Text(status, style = MaterialTheme.typography.bodySmall)
       }
     }
 }

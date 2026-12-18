@@ -3,8 +3,11 @@ package com.catsmoker.app.telemetry.model
 import com.catsmoker.app.telemetry.parsers.ProcessCpuInfo
 
 /**
- * Where a frame-rate reading came from. The two channels measure different things, so the UI has
- * to be able to say which one produced the number.
+ * Where a frame-rate reading came from.
+ *
+ * There is one channel now. A vsync counter used to be published here as a fallback, which measured
+ * this app's own frames rather than anything the user was playing; it is gone, and a device without
+ * privileged access reports why it has no frame rate instead of reporting a different quantity.
  */
 enum class FpsSource {
     /**
@@ -12,13 +15,6 @@ enum class FpsSource {
      * This needs root or Shizuku.
      */
     SurfaceFlinger,
-
-    /**
-     * This process's own `Choreographer` vsync callbacks. Needs no privileges, but it counts
-     * vsyncs delivered to Catsmoker — which tracks the display's refresh rate and this app's own
-     * main-thread health, not the frame rate of the game in front of it.
-     */
-    Choreographer,
 
     /** Nothing has produced a reading yet. */
     None
@@ -42,6 +38,45 @@ data class MetricsState(
      */
     val fpsTargetHz: Float? = null,
     val fpsCeilingHz: Float? = null,
+
+    /**
+     * 1 % low FPS from the same histogram as [fps]: `1000 / mean duration of the slowest 1 % of
+     * frames` in the measurement window. Null until the window carries
+     * [com.catsmoker.app.telemetry.parsers.SurfaceFlingerFrameTimeParser.MIN_TAIL_FRAMES] frames,
+     * because a 1 % tail smaller than one frame is a single hitch, not a sustained low.
+     */
+    val fps1PercentLow: Int? = null,
+
+    /** Mean frame duration over the same window, in milliseconds. */
+    val frameTimeAvgMs: Int? = null,
+
+    /** Frames the frame-time statistics were computed from, so the UI can say "collecting". */
+    val frameSampleCount: Long? = null,
+
+    /**
+     * How many frame durations the 1 % low has accumulated so far.
+     *
+     * The tail needs a hundred frames, and at 30-60 fps that is two to four seconds of history. The
+     * count is exposed so the row can say "collecting 45/100" instead of an open-ended "collecting…"
+     * that is indistinguishable from a broken provider.
+     */
+    val fpsTailSamples: Long = 0L,
+
+    /** False when no provider on this device yields per-frame durations, so a tail cannot exist. */
+    val fpsTailAvailable: Boolean = true,
+
+    /**
+     * Package whose frames [fps] describes: the application that was in the foreground when the
+     * window was sampled. Null while nothing could be identified.
+     */
+    val focusedPackage: String? = null,
+
+    /**
+     * The display's currently reported refresh rate in Hz — the live mode rate, not the panel's
+     * maximum. Null when the platform reports nothing usable.
+     */
+    val displayRefreshHz: Float? = null,
+    val displayRefreshHzStatus: MetricReadStatus = MetricReadStatus.Loading,
 
     /**
      * Janky FrameTimeline frames for the measured game layer in the current window.
@@ -79,6 +114,16 @@ data class MetricsState(
     val cpuClusterPerfMhz: Int? = null,
     val cpuClusterUltraMhz: Int? = null,
     val cpuClusterReadStatus: MetricReadStatus = MetricReadStatus.Loading,
+
+    /**
+     * Every CPU cluster the kernel exposes, ordered by maximum frequency (little → big).
+     *
+     * The three fields above collapse the topology to "efficiency/performance/ultra", which loses
+     * an intermediate cluster on a four-cluster SoC and mislabels one on a single-cluster device.
+     * This list is the real topology: one entry per policy that reported a maximum, with its
+     * current frequency when the kernel answered.
+     */
+    val cpuClusters: List<CpuClusterReading> = emptyList(),
 
     /**
      * The 3D core: utilization in whole percent and the current core clock in MHz, from the
@@ -156,3 +201,14 @@ data class MetricsState(
             else -> batteryReadStatus
         }
 }
+
+/**
+ * One CPU cluster as the kernel reports it.
+ *
+ * [maxMhz] is what ranks the cluster; [currentMhz] is null when that node could not be read, which
+ * is a different fact from 0 MHz (an offline core) and is never substituted with a zero.
+ */
+data class CpuClusterReading(
+    val currentMhz: Int?,
+    val maxMhz: Int
+)

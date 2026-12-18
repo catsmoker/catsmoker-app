@@ -52,16 +52,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.components.CommandInspector
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
-import com.catsmoker.app.screens.gaming.GamingToolsViewModel
 import com.catsmoker.app.screens.gaming.components.RequirementNotice
+import com.catsmoker.app.screens.gaming.graphics.ResolutionMode
 import com.catsmoker.app.screens.gaming.mode.DownscaleRow
 import com.catsmoker.app.screens.gaming.mode.PointerSpeedRow
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
-import com.catsmoker.app.ui.components.ChipFlowRow
+import com.catsmoker.app.ui.components.CatsmokerSlider
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import com.catsmoker.app.ui.theme.LogTerminalBackground
 import com.catsmoker.app.ui.theme.logLineColor
 import java.io.File
+import kotlin.math.roundToInt
 
 /**
  * Resolution picker, plus the two next-activation tuning rows that belong with it.
@@ -83,23 +85,29 @@ fun ResolutionChangerContent(
     native: DisplayMetricsProvider.Snapshot?,
     activeOverride: DisplayMetricsProvider.Snapshot?,
     resolutionStateVerified: Boolean,
-    options: List<GamingToolsViewModel.ResolutionOption>,
-    selectedOptionId: String?,
+    /** Native or Custom: the only two size modes the card offers. */
+    mode: ResolutionMode,
+    /** Current scale on the slider, in whole percent. */
+    percent: Int,
+    /** Lowest percentage this panel accepts; derived from `scaledBy`'s own limits. */
+    minPercent: Int,
     width: String, height: String, dpi: String,
     validationError: String?,
     isApplying: Boolean,
     isRoot: Boolean,
     isShizuku: Boolean,
     /**
-     * Whether the three number fields accept typing.
+     * Whether the exact width/height/DPI fields accept typing.
      *
-     * False for every preset: the fields then show what that preset would apply and cannot be edited
-     * into something the chip no longer describes. Only the "Custom" chip sets this true. The
-     * ViewModel enforces the same rule on its side, so a stray edit cannot slip through the UI.
+     * False in Native: the fields then show the panel's own numbers and cannot be edited into
+     * something the mode no longer describes. Only Custom unlocks them.
      */
     editable: Boolean,
     log: List<String>,
-    onOptionSelected: (String) -> Unit,
+    onModeSelected: (ResolutionMode) -> Unit,
+    onPercentChange: (Int) -> Unit,
+    /** Called once when the slider gesture ends, so the profile is written once per drag. */
+    onPercentCommitted: () -> Unit,
     onWidthChange: (String) -> Unit, onHeightChange: (String) -> Unit, onDpiChange: (String) -> Unit,
     onApply: () -> Unit, onReset: () -> Unit,
     /** Render scale for the next Gaming Mode activation, or null for full resolution. */
@@ -124,100 +132,141 @@ fun ResolutionChangerContent(
         isShizuku -> "Shizuku"
         else -> null
     }
+    // One reading of the fields feeds both the calculated-size line and the command preview, so the
+    // number on screen is the number the inspector would run.
+    val previewTarget = if (validationError == null) {
+        val w = width.trim().toIntOrNull()
+        val h = height.trim().toIntOrNull()
+        val density = dpi.trim().toIntOrNull()
+        if (w != null && h != null && density != null) {
+            DisplayMetricsProvider.Snapshot(w, h, density, DisplayMetricsProvider.Source.SHELL_WM)
+                .takeIf { it.isValid }
+        } else null
+    } else null
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (native != null && native.isValid) {
-            Text(stringResource(R.string.gt_res_your_screen, native.label), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
-        } else {
-            Text(
-                stringResource(R.string.gt_res_unknown_screen),
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = when {
+                native == null || !native.isValid -> stringResource(R.string.gt_res_unknown_screen)
                 activeOverride != null -> stringResource(R.string.gt_res_changed_to, activeOverride.label)
-                resolutionStateVerified -> stringResource(R.string.gt_res_not_changed)
+                resolutionStateVerified -> stringResource(R.string.gt_res_your_screen, native.label)
                 else -> stringResource(R.string.gt_res_state_unverified)
             },
-            fontSize = 11.sp,
-            color = if (activeOverride != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            fontSize = 12.sp,
+            color = when {
+                native == null || !native.isValid -> MaterialTheme.colorScheme.error
+                activeOverride != null -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
-        if (options.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(stringResource(R.string.gt_res_choose_size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.height(8.dp))
-            // Resolution presets wrap instead of scrolling sideways: every size stays
-            // visible on a narrow phone, one line on a tablet.
-            ChipFlowRow {
-                options.forEach { option ->
-                    FilterChip(
-                        selected = option.id == selectedOptionId,
-                        onClick = { onOptionSelected(option.id) },
-                        label = { Text(option.label, fontSize = 11.sp) }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        // Two modes, not six preset buttons. Native restores; Custom scales. Both are one tap, and
+        // neither writes anything until Apply.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = mode == ResolutionMode.Native,
+                onClick = { onModeSelected(ResolutionMode.Native) },
+                enabled = native != null && native.isValid,
+                label = { Text(stringResource(R.string.gt_res_mode_native), fontSize = 12.sp) },
+                modifier = Modifier.weight(1f)
+            )
+            FilterChip(
+                selected = mode == ResolutionMode.Custom,
+                onClick = { onModeSelected(ResolutionMode.Custom) },
+                enabled = native != null && native.isValid,
+                label = { Text(stringResource(R.string.gt_res_mode_custom), fontSize = 12.sp) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        if (mode == ResolutionMode.Custom) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.gt_res_scale_label),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "$percent%",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            CatsmokerSlider(
+                value = percent.toFloat(),
+                // Every move updates the preview (the percentage and the calculated size); only
+                // the end of the gesture writes the choice to the profile.
+                onValueChange = { onPercentChange(it.roundToInt()) },
+                onValueChangeFinished = onPercentCommitted,
+                valueRange = minPercent.coerceAtMost(100).toFloat()..100f,
+                modifier = Modifier.fillMaxWidth()
+            )
+            // The pixels behind the percentage, so nothing is applied unseen: the same numbers the
+            // confirm dialog and the command preview use.
+            Text(
+                stringResource(R.string.gt_res_calculated, previewTarget?.label ?: "—"),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        // Exact numbers stay available but folded: the slider covers the common case, and these
+        // fields are the way to land on a size the scale steps over.
+        if (mode == ResolutionMode.Custom) {
+            var exact by rememberSaveable { mutableStateOf(false) }
+            TextButton(onClick = { exact = !exact }, contentPadding = PaddingValues(0.dp)) {
+                Text(
+                    stringResource(
+                        if (exact) R.string.gt_res_exact_hide else R.string.gt_res_exact
+                    ),
+                    fontSize = 12.sp
+                )
+            }
+            if (exact) {
+                // readOnly rather than enabled = false: the numbers stay legible so a value can be
+                // inspected, but the keyboard never opens where the mode does not allow editing.
+                // Numeric fields are capped: at desktop width an uncapped row turned a four-digit
+                // number into a 1,100dp empty box.
+                Row(modifier = Modifier.widthIn(max = 520.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = width, onValueChange = onWidthChange, label = { Text(stringResource(R.string.gt_res_width)) },
+                        singleLine = true,
+                        readOnly = !editable,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = validationError != null,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = height, onValueChange = onHeightChange, label = { Text(stringResource(R.string.gt_res_height)) },
+                        singleLine = true,
+                        readOnly = !editable,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = validationError != null,
+                        modifier = Modifier.weight(1f)
                     )
                 }
-            }
-            // The numbers behind the chosen preset, so nothing is applied unseen.
-            options.firstOrNull { it.id == selectedOptionId }?.target?.let { target ->
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(stringResource(R.string.gt_res_preset_sets, target.label), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = dpi, onValueChange = onDpiChange, label = { Text(stringResource(R.string.gt_res_dpi)) },
+                    singleLine = true,
+                    readOnly = !editable,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = validationError != null,
+                    supportingText = validationError?.let { { Text(it, fontSize = 11.sp) } },
+                    modifier = Modifier.widthIn(max = 260.dp).fillMaxWidth()
+                )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
-        // readOnly rather than enabled = false: the numbers stay legible so a preset can be inspected
-        // before it is applied, but the keyboard never opens for them.
-        // Numeric fields are capped: at desktop width an uncapped row turned a four-digit
-        // number into a 1,100dp empty box. 520dp holds both fields at a normal measure and
-        // still fills a phone's content width.
-        Row(modifier = Modifier.widthIn(max = 520.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(
-                value = width, onValueChange = onWidthChange, label = { Text(stringResource(R.string.gt_res_width)) },
-                singleLine = true,
-                readOnly = !editable,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = validationError != null,
-                modifier = Modifier.weight(1f)
-            )
-            OutlinedTextField(
-                value = height, onValueChange = onHeightChange, label = { Text(stringResource(R.string.gt_res_height)) },
-                singleLine = true,
-                readOnly = !editable,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = validationError != null,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            value = dpi, onValueChange = onDpiChange, label = { Text(stringResource(R.string.gt_res_dpi)) },
-            singleLine = true,
-            readOnly = !editable,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            isError = validationError != null,
-            supportingText = validationError?.let { { Text(it, fontSize = 11.sp) } },
-            modifier = Modifier.widthIn(max = 260.dp).fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = if (editable) stringResource(R.string.gt_res_editable_hint)
-            else stringResource(R.string.gt_res_locked_hint),
-            fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+
+        Spacer(modifier = Modifier.height(10.dp))
         if (channel == null) {
             RequirementNotice(
                 stringResource(R.string.gt_res_need)
-            )
-        } else {
-            Text(
-                stringResource(
-                    if (channel == "Root") R.string.gt_res_ready_root else R.string.gt_res_ready_shizuku
-                ),
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -236,20 +285,13 @@ fun ResolutionChangerContent(
                 }
             }
             CatsmokerOutlinedButton(
+                // Reset is the guaranteed way back to the panel's own size, whatever the mode
+                // above says: it is the one action a user reaching for help presses.
                 onClick = onReset,
                 enabled = channel != null && !isApplying,
                 modifier = Modifier.weight(0.6f)
             ) { Text(stringResource(R.string.gt_res_reset)) }
         }
-        val previewTarget = if (validationError == null) {
-            val w = width.trim().toIntOrNull()
-            val h = height.trim().toIntOrNull()
-            val density = dpi.trim().toIntOrNull()
-            if (w != null && h != null && density != null) {
-                DisplayMetricsProvider.Snapshot(w, h, density, DisplayMetricsProvider.Source.SHELL_WM)
-                    .takeIf { it.isValid }
-            } else null
-        } else null
         CommandInspector(
             detail = stringResource(R.string.gt_resolution_command_detail, channel ?: stringResource(R.string.gt_command_backend_unavailable)),
             groups = buildList {
@@ -277,12 +319,19 @@ fun ResolutionChangerContent(
                 enabled = tuningEnabled,
                 onSelect = onDownscaleChange
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            // Each tuning row states its own scope. They are staged for the next activation rather
+            // than applied live, which is the fact the two rows are most often read wrongly about,
+            // and it is why the notice sits with the row instead of the card header.
+            FeaturePurposeNotice(R.string.notice_render_scale)
             Spacer(modifier = Modifier.height(16.dp))
             PointerSpeedRow(
                 current = pointerSpeed,
                 enabled = tuningEnabled,
                 onSelect = onPointerSpeedChange
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            FeaturePurposeNotice(R.string.notice_touch_speed)
         } else {
             Text(stringResource(R.string.gt_context_select_tuning), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

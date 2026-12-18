@@ -23,6 +23,20 @@ class CleanerScheduleStore @Inject constructor(
 
     fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
 
+    /**
+     * The earliest instant a scheduled occurrence may start, as written by
+     * [CleanerSweepScheduler] and re-checked by the worker. `0` means "not recorded yet".
+     */
+    fun getNotBeforeMillis(): Long = prefs.getLong(KEY_NOT_BEFORE, 0L)
+
+    fun setNotBeforeMillis(at: Long) {
+        prefs.edit { putLong(KEY_NOT_BEFORE, at) }
+    }
+
+    fun clearNotBeforeMillis() {
+        prefs.edit { remove(KEY_NOT_BEFORE) }
+    }
+
     /** Hours between scheduled runs. Clamped to [INTERVAL_CHOICES] on write. */
     fun getIntervalHours(): Int = prefs.getInt(KEY_INTERVAL_HOURS, DEFAULT_INTERVAL_HOURS)
 
@@ -46,5 +60,6 @@ class CleanerScheduleStore @Inject constructor(
 
         private const val KEY_ENABLED = "enabled"
         private const val KEY_INTERVAL_HOURS = "interval_hours"
+        private const val KEY_NOT_BEFORE = "not_before_millis"
     }
 }

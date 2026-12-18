@@ -345,10 +345,15 @@ object CleaningFeature {
                 walkSharedStorage(rootPath, installedPackages, userKeepEntries, userClean, buckets)
             }
 
-            val scannedAppData = if (privileged) {
+            val scannedAppData = if (privileged && CleanerEdition.supportsProtectedStorage) {
                 scanAppDataViaShell(context, shellRunner, rootPath, installedPackages, buckets, limitations)
             } else {
                 false
+            }
+            // Root or Shizuku was available but this edition does not use it for app storage: say so
+            // rather than let the missing categories read as "nothing to clean there".
+            if (privileged && !CleanerEdition.supportsProtectedStorage) {
+                limitations += context.getString(R.string.gt_scan_lim_edition)
             }
 
             // A capped bucket is still a partial answer, so say so rather than presenting the first
@@ -436,6 +441,14 @@ object CleaningFeature {
                 // Links can point back up the tree or off it, so they are never followed, never
                 // deleted, and never treated as absence of content.
                 if (isSymlink(child)) {
+                    node.hasContent = true
+                    continue
+                }
+
+                // The edition decides whether another app's private storage is part of this walk
+                // at all. Treated like a symlink — not claimed, not deleted, but still content, so
+                // an edition that cannot look inside does not report the folder as empty.
+                if (!CleanerEdition.canScan(rootPath, child)) {
                     node.hasContent = true
                     continue
                 }
@@ -839,6 +852,13 @@ object CleaningFeature {
                 for (path in result.affectedPaths) {
                     currentCoroutineContext().ensureActive()
                     val file = File(path)
+                    // Backstop for the edition boundary: the scan already refuses to produce these,
+                    // so reaching one here means a path arrived from somewhere else. Removing other
+                    // apps' private storage is not a capability this edition has.
+                    if (CleanerEdition.isProtectedPath(path)) {
+                        protectedSkips++
+                        continue
+                    }
                     if (isProtected(file)) {
                         // The scan already refuses to claim these, so this is a backstop. It is
                         // counted rather than skipped silently: an item that was listed and then

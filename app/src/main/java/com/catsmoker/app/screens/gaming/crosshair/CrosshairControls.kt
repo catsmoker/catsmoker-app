@@ -1,197 +1,191 @@
 package com.catsmoker.app.screens.gaming.crosshair
 
-import android.content.Intent
-import android.graphics.BitmapFactory
-import android.os.Build
-import android.provider.Settings
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
-import com.catsmoker.app.screens.gaming.crosshair.CrosshairAssets
+import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
-import java.io.File
 
 /**
- * Style picker plus the reposition controls.
+ * The crosshair card: what is equipped, the two presets, and the three ways to change it.
  *
- * "Move" is a mode with a visible on state rather than a fire-and-forget button, because while it is
- * on the overlay is taking the taps that would otherwise reach the game. The copy says so, and the
- * same control turns it off — the overlay's own banner and its notification are the other two exits.
+ * Everything that customises the mark — shape, size, thickness, gap, rotation, colours, outline,
+ * motion and position — lives in [CrosshairDesignerSheet]. It used to be duplicated here as well,
+ * which meant the card was a second, longer copy of the editor and the two could disagree about what
+ * "size" meant. The card now answers one question ("what am I aiming with?") and hands the rest to
+ * the one surface that owns it.
+ *
+ * The only extra control kept here is the exit from move mode: while move mode is on the overlay is
+ * taking taps, so the card must never be the reason a user cannot get out of it.
  */
 @Composable
-fun CrosshairPicker(
-    onOpenLibrary: () -> Unit,
+internal fun CrosshairCardContent(
     isRunning: Boolean,
     isMoveMode: Boolean,
     isOffCentre: Boolean,
     onSetMoveMode: (Boolean) -> Unit,
-    onRecentre: () -> Unit
+    onOpenLibrary: () -> Unit,
+    onOpenDesigner: () -> Unit,
+    onImportClick: () -> Unit,
+    viewModel: CrosshairStyleViewModel = hiltViewModel()
 ) {
-    val viewModel: CrosshairStyleViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var showDesigner by rememberSaveable { mutableStateOf(false) }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.importImage(uri)
-    }
 
     Column {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.gt_crosshair_style), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.gt_crosshair_preset_title),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            // Which slot is live, in one character: the chips below show it too, but the label row
+            // is what remains readable when the chips are compressed on a narrow screen.
+            Text(
+                if (state.secondaryActive) "B" else "A",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        Surface(
-            modifier = Modifier.size(80.dp).clip(RoundedCornerShape(12.dp)),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(6.dp))
+        // A / B are the two ways to choose a preset by name. The one-tap Swap that used to sit beside
+        // them is gone: it did exactly what tapping the other chip does, and it sat between the
+        // presets and the actions as a third, unexplained control.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PresetChip(
+                label = stringResource(R.string.gt_crosshair_preset_a),
+                selected = !state.secondaryActive,
+                onClick = { viewModel.switchPreset(secondary = false) }
+            )
+            PresetChip(
+                label = stringResource(R.string.gt_crosshair_preset_b),
+                selected = state.secondaryActive,
+                onClick = { viewModel.switchPreset(secondary = true) }
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+        // Equal weights, one shared outlined style, and a fixed height. The three labels used to
+        // compete for width and wrap ("Crosshair Library" broke into two lines inside a third of a
+        // phone), and Design was the only filled button — which read as "this is the button" rather
+        // than as one of three equal entries. "Library" and "Import" say the same thing in the space
+        // they are given, and the design entry keeps its full name because that is the one the user
+        // has to find.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) {
-                CrosshairPreview(
-                    style = state.style,
-                    modifier = Modifier.fillMaxSize(),
-                    animated = false
+            CatsmokerOutlinedButton(
+                onClick = onOpenLibrary,
+                contentPadding = PaddingValues(horizontal = 8.dp),
+                modifier = Modifier.weight(1f).height(BUTTON_HEIGHT)
+            ) {
+                // Autosizing is not available for AppCompat text in a Compose button, so the label is
+                // kept to one short word and allowed to scale down one step instead of wrapping.
+                Text(
+                    stringResource(R.string.gt_crosshair_library_short),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+            }
+            CatsmokerOutlinedButton(
+                onClick = onImportClick,
+                contentPadding = PaddingValues(horizontal = 8.dp),
+                modifier = Modifier.weight(1f).height(BUTTON_HEIGHT)
+            ) {
+                Text(
+                    stringResource(R.string.gt_crosshair_import),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+            }
+            CatsmokerOutlinedButton(
+                onClick = onOpenDesigner,
+                contentPadding = PaddingValues(horizontal = 8.dp),
+                modifier = Modifier.weight(1f).height(BUTTON_HEIGHT)
+            ) {
+                Text(
+                    stringResource(R.string.gt_crosshair_designer),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CatsmokerOutlinedButton(
-                onClick = onOpenLibrary,
-                modifier = Modifier.weight(1f)
+        // Only while it matters: move mode takes the game's taps, so the way out is on the card the
+        // user just came from. With move mode off this row is not drawn at all.
+        if (isMoveMode) {
+            Spacer(Modifier.height(10.dp))
+            CatsmokerButton(
+                onClick = { onSetMoveMode(false) },
+                modifier = Modifier.fillMaxWidth().height(BUTTON_HEIGHT)
             ) {
-                Text(stringResource(R.string.gt_crosshair_library_short), maxLines = 1)
+                Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.gt_crosshair_done), maxLines = 1)
             }
-            CatsmokerOutlinedButton(
-                onClick = { importer.launch(arrayOf("image/png", "image/jpeg", "image/webp")) },
-                enabled = !state.importInProgress,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(stringResource(R.string.gt_crosshair_import), maxLines = 1)
-            }
-            CatsmokerOutlinedButton(
-                onClick = { showDesigner = true },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(stringResource(R.string.gt_crosshair_designer), maxLines = 1)
-            }
+        } else if (isRunning && isOffCentre) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.gt_crosshair_recenter_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
-        if (state.importInProgress) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                Spacer(modifier = Modifier.width(8.dp))
+        Spacer(Modifier.height(12.dp))
+        val toolbox = stringResource(R.string.gt_crosshair_toolbox)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(toolbox, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    stringResource(R.string.gt_crosshair_import_working),
+                    stringResource(R.string.gt_crosshair_toolbox_sub),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
-        state.importError?.let { error ->
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                stringResource(error),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.clickable { viewModel.dismissImportError() }
+            LabelledSwitch(
+                label = toolbox,
+                checked = state.toolboxEnabled,
+                onCheckedChange = viewModel::setToolboxEnabled
             )
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(stringResource(R.string.gt_crosshair_position), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            when {
-                !isRunning -> stringResource(R.string.gt_crosshair_off)
-                isMoveMode -> stringResource(R.string.gt_crosshair_move)
-                isOffCentre -> stringResource(R.string.gt_crosshair_recenter_hint)
-                else -> stringResource(R.string.gt_crosshair_centred)
-            },
-            color = if (isMoveMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 12.sp
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            // The label names the state it will move to, not the state it is in, so the button never
-            // reads as a description of the current mode.
-            if (isMoveMode) {
-                CatsmokerButton(onClick = { onSetMoveMode(false) }, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.gt_crosshair_done))
-                }
-            } else {
-                CatsmokerOutlinedButton(onClick = { onSetMoveMode(true) }, enabled = isRunning, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.OpenWith, null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.gt_crosshair_move_btn))
-                }
-            }
-            // Offered whenever the crosshair is off centre, including while the overlay is off — the
-            // stored offset outlives the overlay and would be reused at the next start.
-            CatsmokerOutlinedButton(onClick = onRecentre, enabled = isOffCentre, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.FilterCenterFocus, null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.gt_crosshair_centre))
-            }
-        }
-    }
-
-    if (showDesigner) {
-        CrosshairDesignerSheet(
-            onDismiss = { showDesigner = false },
-            isRunning = isRunning,
-            isMoveMode = isMoveMode,
-            isOffCentre = isOffCentre,
-            onSetMoveMode = onSetMoveMode,
-            onRecentre = onRecentre,
-            viewModel = viewModel
-        )
     }
 }
 
@@ -217,5 +211,8 @@ internal fun PresetChip(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-internal val GalleryBackdrop = Color(0xFF2B2D31)
+/** Neutral mid-dark preview surface: white and black marks both stay visible on it. */
+internal val GalleryBackdrop = androidx.compose.ui.graphics.Color(0xFF2B2D31)
 
+/** Tall enough for a 44 dp touch target at any font scale the system allows. */
+private val BUTTON_HEIGHT = 44.dp

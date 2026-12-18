@@ -29,22 +29,21 @@ enum class CrosshairEffect { None, Pulse, Breathing, Rainbow, Glow }
  *
  * ## Why one model instead of "an image" and "a design"
  *
- * The three things a user can aim with — a generated design, a downloaded catalog image, and an
- * imported PNG — differ only in [assetId]. Everything else (colour, size, opacity, rotation, outline,
- * effect) applies to all three, so one model gives every control the same meaning everywhere, one
- * persistence format, and one renderer.
+ * The three things a user can aim with — a bundled design, a design built in the editor, an imported
+ * PNG — differ only in [assetId]. Everything else (colour, size, opacity, rotation, outline, effect)
+ * applies to all three, so one model gives every control the same meaning everywhere, one persistence
+ * format, and one renderer. Splitting them would have produced three near-identical setting screens.
  *
  * ## Why every field is a bounded number
  *
- * This object is round-tripped through SharedPreferences and shareable codes, both of which can be
- * edited by whoever holds the device. [decode] therefore never trusts its input: it reads named
- * fields, clamps each into the range its control can produce, and falls back to the default for
- * anything unreadable. A corrupt style is a wrong-looking crosshair, never an exception in the
- * overlay service.
+ * This object is round-tripped through SharedPreferences, per-game profiles and shareable codes, all
+ * of which can be edited by whoever holds the device. [decode] therefore never trusts its input: it
+ * reads named fields, clamps each into the range its control can produce, and falls back to the
+ * default for anything unreadable. A corrupt style is a wrong-looking crosshair, never an exception
+ * in the overlay service.
  *
- * @param assetId bundled default (`scope7.png`), downloaded catalog image (`downloaded_scope12.png`),
- *   or app-private imported image id; null for a vector design drawn from [design] and its
- *   measurements.
+ * @param assetId bundled design id (`scope12.png`) or imported image file name; null for a vector
+ *   design drawn from [design] and its measurements.
  */
 data class CrosshairStyle(
     val design: CrosshairDesign = CrosshairDesign.CrossDot,

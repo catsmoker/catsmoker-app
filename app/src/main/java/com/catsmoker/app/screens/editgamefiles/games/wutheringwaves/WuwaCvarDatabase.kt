@@ -7,6 +7,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
+ * A table line is a CVar name/default only when it is neither blank nor an INI comment.
+ * `libUE4_cvars.txt` uses `;` for its provenance header and for every name retired from the
+ * current game binary; the monitor tables get the same header treatment when refreshed.
+ */
+internal fun String.isCvarTableEntry(): Boolean =
+    isNotEmpty() && !startsWith(";") && !startsWith("#") && !startsWith("//")
+
+/**
  * The known-CVar database behind the INI hygiene pass: which keys the engine knows, which it
  * monitors, and each monitored key's game default.
  *
@@ -38,14 +46,18 @@ class WuWaCvarDatabase(private val context: Context) {
     suspend fun load() = loadMutex.withLock {
         withContext(Dispatchers.IO) {
             if (allCvars != null) return@withContext
+            // The upstream corpus carries a `;` provenance header and may comment out retired
+            // names with `;`; the monitor tables get a `;` header when copied here. Treat every
+            // INI comment form as inactive, exactly like the hygiene pass does, so a header can
+            // never become a CVar name or a malformed `key=value` default.
             val all = context.assets.open("$ASSET_DIR/libUE4_cvars.txt").bufferedReader().readLines()
-                .map { it.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
+                .map { it.trim() }.filter { it.isCvarTableEntry() }.map { it.lowercase() }.toSet()
             val monitored = context.assets.open("$ASSET_DIR/config_monitor_cvars.txt").bufferedReader().readLines()
-                .map { it.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
+                .map { it.trim() }.filter { it.isCvarTableEntry() }.map { it.lowercase() }.toSet()
             val defaults = context.assets.open("$ASSET_DIR/config_monitor_values.txt").bufferedReader().readLines()
                 .mapNotNull { line ->
                     val trimmed = line.trim()
-                    if (trimmed.isBlank()) return@mapNotNull null
+                    if (!trimmed.isCvarTableEntry()) return@mapNotNull null
                     val eq = trimmed.indexOf('=')
                     if (eq <= 0) return@mapNotNull null
                     trimmed.substring(0, eq).trim().lowercase() to trimmed.substring(eq + 1).trim()

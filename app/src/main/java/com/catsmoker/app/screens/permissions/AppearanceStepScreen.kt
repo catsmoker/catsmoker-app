@@ -77,11 +77,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.application.appearance.AppearanceStore
-import com.catsmoker.app.screens.permissions.LanguagePills
 import com.catsmoker.app.screens.permissions.OnboardingFooterButton
 import com.catsmoker.app.screens.permissions.OnboardingScaffold
 import com.catsmoker.app.screens.permissions.OnboardingSectionHeader
 import com.catsmoker.app.screens.permissions.ThemeModeCards
+import com.catsmoker.app.ui.components.LanguageSelectList
 
 /**
  * Step one: theme + language.
@@ -143,7 +143,7 @@ fun AppearanceStepScreen(
             Column {
                 OnboardingSectionHeader(index = "02", label = stringResource(R.string.sys_language_title))
                 Spacer(Modifier.height(if (compact) 8.dp else 10.dp))
-                LanguagePills(
+                LanguageSelectList(
                     selectedTag = languageTag,
                     onSelect = onLanguageChange,
                     compact = compact

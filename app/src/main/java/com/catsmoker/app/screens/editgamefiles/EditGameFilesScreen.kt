@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +39,10 @@ import com.catsmoker.app.screens.editgamefiles.editor.DeployBar
 import com.catsmoker.app.screens.editgamefiles.editor.DeployHost
 import com.catsmoker.app.screens.editgamefiles.editor.LocalDeployHost
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridRoute
+import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateRoute
+import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgExportPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgSavePatcher
+import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserCustom
 import com.catsmoker.app.screens.editgamefiles.games.roblox.RobloxRoute
 import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGraphicsRoute
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigRoute
@@ -45,6 +50,8 @@ import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
 import com.catsmoker.app.ui.components.CardHeading
 import com.catsmoker.app.ui.components.ScreenScaffold
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
+import com.catsmoker.app.ui.components.NoticeTone
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import kotlinx.coroutines.flow.collectLatest
@@ -67,6 +74,13 @@ fun EditGameFilesRoute(onBack: () -> Unit) {
     // Stay registered even when an install probe temporarily hides the selected editor.
     val scopedPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         viewModel.completeScopedDocumentPick(it)
+    }
+    // Detached export: the system picker owns the destination and asks before overwriting, so
+    // the app never has to guess whether a name is free.
+    val exportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(PubgExportPlan.MIME_TYPE)
+    ) { uri ->
+        viewModel.onExportDocumentPicked(uri)
     }
     // Install state is probed when the view model is built, but the user installs and
     // uninstalls games while this screen sits open. Re-probing on every resume keeps the
@@ -91,6 +105,7 @@ fun EditGameFilesRoute(onBack: () -> Unit) {
                 EditGameFilesViewModel.EditEvent.LaunchFilePicker -> filePicker.launch("*/*")
                 EditGameFilesViewModel.EditEvent.LaunchSafPicker -> safPicker.launch(null)
                 is EditGameFilesViewModel.EditEvent.LaunchFolderPicker -> folderPicker.launch(event.initialUri)
+                is EditGameFilesViewModel.EditEvent.LaunchExportDocument -> exportPicker.launch(event.suggestedName)
                 EditGameFilesViewModel.EditEvent.ShowZArchiverDialog -> {
                     Toast.makeText(context, zarchiverCopied, Toast.LENGTH_LONG).show()
                     viewModel.launchZArchiver()
@@ -102,7 +117,13 @@ fun EditGameFilesRoute(onBack: () -> Unit) {
         uiState = uiState,
         onGameSelected = viewModel::onGameSelected,
         onProfileSelected = viewModel::onProfileSelected,
+        onGeneratorOptionsChanged = viewModel::onGeneratorOptionsChanged,
+        onUserSettingsOptionsChanged = viewModel::onUserSettingsOptionsChanged,
         onApplyProfile = viewModel::onApplyProfile,
+        onPreviewProfile = viewModel::onPreviewProfile,
+        onExportProfile = viewModel::onExportProfile,
+        onConfirmReplace = viewModel::onConfirmReplace,
+        onDismissReplaceConfirm = viewModel::dismissReplaceConfirm,
         onMethodSelected = viewModel::onMethodSelected,
         onDismissChooser = viewModel::dismissMethodChooser,
         onResetSave = viewModel::onResetSave,
@@ -121,6 +142,7 @@ fun EditGameFilesRoute(onBack: () -> Unit) {
         onReadSave = viewModel::onReadSave,
         onSaveEditSelected = viewModel::onSaveEditSelected,
         onApplySaveEdits = viewModel::onApplySaveEdits,
+        onExportSaveEdits = viewModel::onExportEditedSave,
         onRecheckInstalls = viewModel::probeInstallStates,
         onOpenStore = viewModel::openPlayStore,
         onLaunchGame = viewModel::onLaunchGame,
@@ -140,7 +162,13 @@ fun EditGameFilesScreen(
     uiState: EditGameFilesViewModel.UiState,
     onGameSelected: (GameType) -> Unit,
     onProfileSelected: (Int) -> Unit,
+    onGeneratorOptionsChanged: (PubgUserCustom.GeneratorOptions) -> Unit = {},
+    onUserSettingsOptionsChanged: (Int, Int) -> Unit = { _, _ -> },
     onApplyProfile: () -> Unit,
+    onPreviewProfile: () -> Unit,
+    onExportProfile: () -> Unit,
+    onConfirmReplace: () -> Unit,
+    onDismissReplaceConfirm: () -> Unit,
     onMethodSelected: (Int) -> Unit,
     onDismissChooser: () -> Unit,
     onResetSave: () -> Unit,
@@ -159,6 +187,7 @@ fun EditGameFilesScreen(
     onReadSave: () -> Unit = {},
     onSaveEditSelected: (String, Int?) -> Unit = { _, _ -> },
     onApplySaveEdits: () -> Unit = {},
+    onExportSaveEdits: () -> Unit = {},
     onRecheckInstalls: () -> Unit = {},
     onOpenStore: (String) -> Unit = {},
     onLaunchGame: () -> Unit,
@@ -199,23 +228,14 @@ fun EditGameFilesScreen(
                 modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(editorScroll).padding(bottom = 24.dp)
             ) {
             // The warning as one line, not a card: it must be seen, but it does not need a
-            // whole surface plus 24dp of spacing above the picker to say two sentences.
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    stringResource(R.string.gf_edit_files_warning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
-                )
+            // whole surface plus 24dp of spacing above the picker to say two sentences. It is drawn
+            // through the shared notice so the severity colour is decided in one place.
+            Column(modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)) {
+                FeaturePurposeNotice(R.string.gf_edit_files_warning, NoticeTone.Critical)
+                Spacer(modifier = Modifier.height(6.dp))
+                // The line above states the risk. This one states the boundary the risk does not
+                // cover: whose file it is and whose rules apply to changing it.
+                FeaturePurposeNotice(R.string.notice_game_config, NoticeTone.Limitation)
             }
             SectionCard {
                 Column {
@@ -266,6 +286,7 @@ fun EditGameFilesScreen(
                     FileEngineeringImplementation.STAR_RAIL -> HsrGraphicsEmbedded()
                     FileEngineeringImplementation.WUTHERING_WAVES -> WuwaConfigEmbedded()
                     FileEngineeringImplementation.GRID_AUTOSPORT -> GridEmbedded()
+                    FileEngineeringImplementation.ONESTATE -> OneStateEmbedded()
                     FileEngineeringImplementation.ROBLOX_TEST -> RobloxRoute()
                     FileEngineeringImplementation.SCOPED_CONFIG ->
                         com.catsmoker.app.screens.editgamefiles.editor.AdditionalConfigRoute(
@@ -277,7 +298,11 @@ fun EditGameFilesScreen(
                     FileEngineeringImplementation.PROFILE -> ProfileGameEditor(
                         uiState = uiState,
                         onProfileSelected = onProfileSelected,
+                        onGeneratorOptionsChanged = onGeneratorOptionsChanged,
+                        onUserSettingsOptionsChanged = onUserSettingsOptionsChanged,
                         onApplyProfile = onApplyProfile,
+                        onPreviewProfile = onPreviewProfile,
+                        onExportProfile = onExportProfile,
                         onResetSave = onResetSave,
                         onRestoreBackup = onRestoreBackup,
                         onSelectFile = onSelectFile,
@@ -286,7 +311,8 @@ fun EditGameFilesScreen(
                         onClearSelection = onClearSelection,
                         onReadSave = onReadSave,
                         onSaveEditSelected = onSaveEditSelected,
-                        onApplySaveEdits = onApplySaveEdits
+                        onApplySaveEdits = onApplySaveEdits,
+                        onExportSaveEdits = onExportSaveEdits
                     )
                     }
                 }
@@ -334,21 +360,74 @@ fun EditGameFilesScreen(
         AlertDialog(
             onDismissRequest = onDismissChooser,
             title = { Text(stringResource(R.string.gf_choose_method_title)) },
-            text = { Text(stringResource(R.string.gf_choose_method_body)) },
-            confirmButton = {
-                Column {
-                    TextButton(onClick = { onMethodSelected(0) }) { Text(stringResource(R.string.gf_method_root)) }
-                    TextButton(onClick = { onMethodSelected(1) }) { Text(stringResource(R.string.gf_method_shizuku)) }
-                    TextButton(onClick = { onMethodSelected(2) }) { Text(stringResource(R.string.gf_method_saf)) }
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.gf_choose_method_body),
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                    MethodOption(stringResource(R.string.gf_method_root), Icons.Default.Terminal) {
+                        onMethodSelected(0)
+                    }
+                    MethodOption(stringResource(R.string.gf_method_shizuku), Icons.Default.Security) {
+                        onMethodSelected(1)
+                    }
+                    MethodOption(stringResource(R.string.gf_method_saf), Icons.Default.FolderOpen) {
+                        onMethodSelected(2)
+                    }
                     // Hidden when the push must read the file first: a manual copy cannot patch
                     // the save's values or keep the game's own [BackUp DeviceProfile] section.
                     if (!uiState.selectedProfileNeedsExistingFile) {
-                        TextButton(onClick = { onMethodSelected(3) }) { Text(stringResource(R.string.gf_method_zarchiver)) }
+                        MethodOption(
+                            stringResource(R.string.gf_method_zarchiver),
+                            Icons.AutoMirrored.Filled.OpenInNew
+                        ) { onMethodSelected(3) }
                     }
                 }
             },
-            dismissButton = {
+            confirmButton = {
                 TextButton(onClick = onDismissChooser) { Text(stringResource(R.string.gf_cancel)) }
+            }
+        )
+    }
+    if (uiState.showReplaceConfirm) {
+        val preview = uiState.profilePreview
+        AlertDialog(
+            onDismissRequest = onDismissReplaceConfirm,
+            icon = {
+                Icon(
+                    Icons.Default.Warning,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text(stringResource(R.string.gf_replace_title)) },
+            text = {
+                // The counts come from the preview the user can see behind the dialog; a write
+                // that removes settings is the one case where APPLY asks before it proceeds.
+                Text(
+                    stringResource(
+                        R.string.gf_replace_body,
+                        preview?.removedEntries ?: 0,
+                        preview?.currentEntries ?: 0
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onConfirmReplace) {
+                    Text(
+                        stringResource(R.string.gf_replace_confirm),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissReplaceConfirm) {
+                    Text(stringResource(R.string.gf_cancel))
+                }
             }
         )
     }
@@ -434,6 +513,24 @@ fun EditGameFilesScreen(
         )
     }
 }
+
+@Composable
+private fun MethodOption(label: String, icon: ImageVector, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
 @Composable
 fun EditGameFilesPreview() {
     CatsmokerTheme {
@@ -463,6 +560,10 @@ fun EditGameFilesPreview() {
             onGameSelected = {},
             onProfileSelected = {},
             onApplyProfile = {},
+            onPreviewProfile = {},
+            onExportProfile = {},
+            onConfirmReplace = {},
+            onDismissReplaceConfirm = {},
             onMethodSelected = {},
             onDismissChooser = {},
             onResetSave = {},
@@ -480,6 +581,7 @@ fun EditGameFilesPreview() {
             onReadSave = {},
             onSaveEditSelected = { _, _ -> },
             onApplySaveEdits = {},
+            onExportSaveEdits = {},
             onRecheckInstalls = {},
             onOpenStore = {},
             onLaunchGame = {},
@@ -513,4 +615,9 @@ internal fun WuwaConfigEmbedded() {
 @Composable
 internal fun GridEmbedded() {
     GridRoute(onBack = null)
+}
+/** OneState RP graphics configuration editor, embedded in File Engineering. */
+@Composable
+internal fun OneStateEmbedded() {
+    OneStateRoute(onBack = null)
 }

@@ -12,12 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Decodes the bundled default, previously downloaded catalog images, and app-private imports.
+ * Decodes crosshair images, from the bundled collection or from app-private imports.
  *
- * Bundled designs are read through [AssetManager], downloaded and imported images from files this app
- * wrote itself — never from a path supplied by the picker and never from a URL. Decoding is bounded
- * and results are cached per id, so the gallery decodes each thumbnail once and the overlay reuses
- * one bitmap for as long as the style is unchanged.
+ * Bundled designs are read through [AssetManager], imported ones from a file this app wrote itself —
+ * never from a path supplied by the picker and never from a URL. Decoding is bounded (a stored image
+ * is never larger than [CrosshairImportOffer.MAX_DIMENSION]) and results are cached per id, so a
+ * gallery of 153 designs decodes each thumbnail once and the overlay reuses one bitmap for as long as
+ * the style is unchanged.
  */
 @Singleton
 class CrosshairImageLoader @Inject constructor(
@@ -53,19 +54,12 @@ class CrosshairImageLoader @Inject constructor(
     }
 
     fun invalidate(id: String) {
-        val name = CrosshairAssets.normalize(id)
-        cache.remove(name)
-        cache.snapshot().keys
-            .filter { it.startsWith("$name@") }
-            .forEach(cache::remove)
+        cache.remove(CrosshairAssets.normalize(id))
     }
 
     private fun decode(id: String): Bitmap? = runCatching {
         if (CrosshairAssets.isBundled(id)) {
             context.assets.open("crosshair/$id").use { BitmapFactory.decodeStream(it) }
-        } else if (CrosshairAssets.isDownloadedAsset(id)) {
-            val file = File(File(context.filesDir, CrosshairAssets.LEGACY_DOWNLOAD_DIRECTORY), id)
-            if (file.isFile) BitmapFactory.decodeFile(file.absolutePath) else null
         } else if (CrosshairAssets.isImported(id)) {
             val file = File(File(context.filesDir, CrosshairAssets.IMPORT_DIRECTORY), id)
             if (file.isFile) BitmapFactory.decodeFile(file.absolutePath) else null

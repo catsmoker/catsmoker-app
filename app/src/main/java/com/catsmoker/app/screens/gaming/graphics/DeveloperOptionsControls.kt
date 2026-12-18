@@ -61,6 +61,9 @@ import com.catsmoker.app.screens.gaming.graphics.GameDeveloperOptions
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.InfoButton
+import com.catsmoker.app.ui.components.FeatureAvailability
+import com.catsmoker.app.ui.components.FeatureAvailabilityNote
+import com.catsmoker.app.ui.components.featureAppearance
 import com.catsmoker.app.ui.components.InfoTopic
 import java.io.File
 
@@ -348,8 +351,16 @@ internal fun DevOptionSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     onOpenDeveloperOptions: () -> Unit
 ) {
-    val switchEnabled = state.available && state.enabled != null
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val availability = when {
+        !state.supported -> FeatureAvailability.Unsupported
+        !state.available -> FeatureAvailability.PermissionRequired
+        else -> FeatureAvailability.Available
+    }
+    val switchEnabled = state.supported && state.available && state.enabled != null
+    Column(
+        modifier = Modifier.featureAppearance(availability),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -373,7 +384,7 @@ internal fun DevOptionSwitchRow(
                     }
                 )
             }
-            InfoButton(info)
+            InfoButton(info, enabled = state.supported)
             LabelledSwitch(
                 label = label,
                 checked = state.enabled == true,
@@ -382,13 +393,14 @@ internal fun DevOptionSwitchRow(
                 enabled = switchEnabled
             )
         }
+        FeatureAvailabilityNote(availability)
         state.detail?.takeIf { it.isNotBlank() }?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         state.unavailableReason?.let {
             Text(it, fontSize = 11.sp, color = Color(0xFFFFB74D), lineHeight = 15.sp)
         }
-        if (state.openDeveloperOptions) {
+        if (state.supported && state.openDeveloperOptions) {
             CatsmokerOutlinedButton(onClick = onOpenDeveloperOptions, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.gt_dev_open_android))
             }

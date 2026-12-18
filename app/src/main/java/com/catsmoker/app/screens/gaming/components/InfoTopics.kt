@@ -3,6 +3,7 @@ package com.catsmoker.app.screens.gaming.components
 import com.catsmoker.app.R
 
 import androidx.annotation.StringRes
+import com.catsmoker.app.screens.gaming.automation.automationExample
 import com.catsmoker.app.screens.gaming.network.DnsFeature
 import com.catsmoker.app.ui.components.InfoSection
 import com.catsmoker.app.ui.components.InfoText
@@ -246,10 +247,95 @@ object InfoTopics {
         )
     )
 
+    /**
+     * The active-profile selector pinned above every section.
+     *
+     * It answers the one question the selector itself cannot show: switching a profile changes what
+     * the sections below are *editing*, not what the device is doing. Without that, a tap on a game
+     * reads as "apply this now".
+     */
+    val profile = InfoTopic(
+        name = InfoText.Res(R.string.gt_profile_info_title),
+        sections = listOf(
+            section(
+                R.string.gt_explainer_what,
+                R.string.gt_profile_info_what
+            )
+        )
+    )
+
+    // ---------------------------------------------------------------------------------------------
+    // Automation
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Automation (secret key, broadcast receiver, launcher shortcuts).
+     *
+     * The key *is* the trust model — anything that holds it can prepare or restore a profile — so
+     * the sheet leads with that rather than with the extra names, and carries it as a caution so
+     * the header shows the warning glyph instead of a plain question mark.
+     */
+    val automation = InfoTopic(
+        name = InfoText.Res(R.string.gt_automation_advanced_sub),
+        sections = listOf(
+            section(
+                R.string.gt_explainer_what,
+                R.string.gt_automation_info_what
+            ),
+            section(
+                R.string.gt_automation_limits_title,
+                R.string.gt_automation_key_help,
+                R.string.gt_automation_info_limits,
+                tone = InfoTone.Caution
+            )
+        )
+    )
+
+    /**
+     * How one integration target sends a request.
+     *
+     * [integration] is the picker's index (0 Tasker, 1 MacroDroid, 2 ADB, 3 shortcuts) and is
+     * resolved through [automationHelpRes], so the sheet and the template printed under it cannot
+     * describe two different wire formats. The example is a literal because it names a package the
+     * catalog cannot know in advance — and it always carries the `TOKEN` placeholder, never a key.
+     */
+    fun automationConnect(integration: Int, pkg: String?): InfoTopic = InfoTopic(
+        name = InfoText.Res(R.string.gt_automation_integrations),
+        sections = listOf(
+            InfoSection(
+                title = InfoText.Res(R.string.gt_explainer_what),
+                paragraphs = listOf(
+                    InfoText.Res(automationHelpRes(integration))
+                )
+            ),
+            InfoSection(
+                title = InfoText.Res(R.string.gt_automation_details),
+                paragraphs = listOf(
+                    InfoText.Literal(automationExample(integration, pkg))
+                )
+            ),
+            InfoSection(
+                title = InfoText.Res(R.string.gt_automation_limits_title),
+                paragraphs = listOf(
+                    InfoText.Res(R.string.gt_automation_background_simple),
+                    InfoText.Res(R.string.gt_automation_info_delivery)
+                ),
+                tone = InfoTone.Caution
+            )
+        )
+    )
+
+    /** The one explanation that belongs to [integration], kept as an id so a language switch repaints it. */
+    private fun automationHelpRes(integration: Int): Int = when (integration) {
+        0 -> R.string.gt_automation_tasker_help
+        1 -> R.string.gt_automation_macro_help
+        2 -> R.string.gt_automation_adb_help
+        else -> R.string.gt_automation_shortcut_help
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Focus & network
     // ---------------------------------------------------------------------------------------------
-
     /**
      * Private DNS: the two standing questions, plus the selected provider's own note.
      *
@@ -268,7 +354,10 @@ object InfoTopics {
                 R.string.gt_dns_ping_title,
                 R.string.gt_dns_ping_1,
                 R.string.gt_dns_ping_2,
-                R.string.gt_dns_ping_3
+                R.string.gt_dns_ping_3,
+                // What the number under a provider actually is: a ping to its published address,
+                // measured from this phone — not a lookup and not the game's own latency.
+                R.string.gt_dns_latency_1
             )
         )
         if (provider != null) {
@@ -334,6 +423,33 @@ object InfoTopics {
                 R.string.gt_cleaner_safe_1,
                 R.string.gt_cleaner_safe_2,
                 R.string.gt_cleaner_safe_3,
+                tone = InfoTone.Caution
+            )
+        )
+    )
+
+    /**
+     * Game cache preload: the opt-in experiment that reads game files into the page cache.
+     *
+     * Its access and limit paragraphs live here rather than on the card, so an experiment starts
+     * behind one icon instead of a wall of caveats above its switch. Both are caution-toned: the
+     * feature grants file read access and promises no speed-up.
+     */
+    val cachePreload = InfoTopic(
+        name = InfoText.Res(R.string.gt_cache_experiment),
+        sections = listOf(
+            section(
+                R.string.gt_explainer_what,
+                R.string.gt_cache_intro
+            ),
+            section(
+                R.string.gt_cache_permissions_title,
+                R.string.gt_cache_permissions,
+                tone = InfoTone.Caution
+            ),
+            section(
+                R.string.gt_cache_limits_title,
+                R.string.gt_cache_limits,
                 tone = InfoTone.Caution
             )
         )

@@ -13,16 +13,20 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The two switchable presets, designs saved from the editor, and app-private imported images.
+ * Everything the crosshair remembers: the two switchable presets, the designs saved from the editor,
+ * the imported images, and whether the floating toolbox is wanted.
  *
- * ## Migration from the legacy selection
+ * ## Migration from the download era
  *
- * Older builds stored the selected filename under `selected_scope` and kept downloaded PNGs in
- * `filesDir/crosshairs`. The preference is copied into the primary style once, on first access after
- * the upgrade:
+ * Older builds stored a single downloaded filename under `selected_scope` (`downloaded_scope12.png`)
+ * and kept the PNG in `filesDir/crosshairs`. Both are read exactly once, on first access after the
+ * upgrade:
  *
- * - the saved selection is normalized to the catalog filename format;
- * - downloaded files remain in place and are still loadable.
+ * - a legacy name resolves to the bundled design with the same number, so the crosshair the user
+ *   picked is the crosshair they still have — all 153 designs moved into the APK;
+ * - a legacy file with no bundled counterpart (a design added upstream after this build) is adopted
+ *   into the import directory instead of being deleted, because it is a file the user already had;
+ * - the old directory is then removed, which is what makes the migration idempotent.
  *
  * Nothing is cleared when the stored value cannot be understood: [CrosshairStyle.decode] falls back to
  * its own default and the user keeps the rest of their settings.
@@ -91,6 +95,10 @@ class CrosshairStyleStore @Inject constructor(
         get() = prefs.getBoolean(KEY_VISIBLE, true)
         set(value) = prefs.edit { putBoolean(KEY_VISIBLE, value) }
 
+    var toolboxEnabled: Boolean
+        get() = prefs.getBoolean(KEY_TOOLBOX, false)
+        set(value) = prefs.edit { putBoolean(KEY_TOOLBOX, value) }
+
     // ---- saved vector designs -------------------------------------------------------------
 
     fun designs(): List<CrosshairDesignPreset> {
@@ -156,24 +164,67 @@ class CrosshairStyleStore @Inject constructor(
         val version = prefs.getInt(KEY_MIGRATION, 0)
         if (version >= MIGRATION_VERSION) return
 
+        val adopted = adoptLegacyDownloads()
         val legacy = prefs.getString(KEY_LEGACY_SELECTED, null)
-        val savedPresets = prefs.getString(KEY_PRESETS, null)
-        val current = CrosshairPresets.decode(savedPresets)
-        val migrated = if (savedPresets == null) {
-            val selected = CrosshairAssets.normalize(legacy ?: CrosshairAssets.DEFAULT_ASSET)
-            current.copy(primary = CrosshairStyle(assetId = selected))
-        } else current
+        val selected = when {
+            legacy == null -> null
+            CrosshairAssets.isResolvable(CrosshairAssets.normalize(legacy)) -> CrosshairAssets.normalize(legacy)
+            adopted[CrosshairAssets.legacyFilename(legacy.orEmpty())] != null ->
+                adopted[CrosshairAssets.legacyFilename(legacy.orEmpty())]
+            else -> null
+        }
+
+        val current = CrosshairPresets.decode(prefs.getString(KEY_PRESETS, null))
+        // Only the very first migration writes the style: a later reopen must not overwrite a style
+        // the user has since chosen with the value of an old preference key that was never removed.
+        val migrated = if (version == 0) {
+            selected?.let { current.copy(primary = CrosshairStyle(assetId = it)) } ?: current
+        } else {
+            current
+        }
 
         prefs.edit {
             putString(KEY_PRESETS, migrated.encode())
             putInt(KEY_MIGRATION, MIGRATION_VERSION)
         }
+        File(context.filesDir, CrosshairAssets.LEGACY_DOWNLOAD_DIRECTORY).deleteRecursively()
+    }
+
+    /**
+     * Carries pre-migration downloads forward.
+     *
+     * A file whose number is now bundled is dropped — the APK has the same design at a higher quality
+     * and the copy on disk would only occupy space. Anything else is renamed into the import id space
+     * so it stays selectable, because it is an image the user already had.
+     *
+     * @return legacy download name -> imported id, for the selection rewrite.
+     */
+    private fun adoptLegacyDownloads(): Map<String, String> {
+        val legacyDirectory = File(context.filesDir, CrosshairAssets.LEGACY_DOWNLOAD_DIRECTORY)
+        if (!legacyDirectory.isDirectory) return emptyMap()
+        val adopted = mutableMapOf<String, String>()
+        legacyDirectory.listFiles().orEmpty().forEach { file ->
+            if (!file.isFile) return@forEach
+            val filename = CrosshairAssets.legacyFilename(file.name) ?: run {
+                file.delete()
+                return@forEach
+            }
+            if (CrosshairAssets.isBundled(filename)) {
+                file.delete()
+                return@forEach
+            }
+            val id = CrosshairImportOffer.importIdFor(file.name)
+            val target = CrosshairAssets.file(importsDirectory, id)
+            if (!target.isFile && file.renameTo(target)) adopted[file.name.lowercase()] = id
+        }
+        return adopted
     }
 
     private companion object {
         const val KEY_PRESETS = "crosshair_presets"
         const val KEY_DESIGNS = "crosshair_designs"
         const val KEY_VISIBLE = "crosshair_visible"
+        const val KEY_TOOLBOX = "crosshair_toolbox"
         const val KEY_MIGRATION = "crosshair_migration"
         const val KEY_LEGACY_SELECTED = "selected_scope"
         const val MIGRATION_VERSION = 1

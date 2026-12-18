@@ -1,0 +1,38 @@
+{
+  "2.1.1": {
+    "title": "CatSmoker 2.1.1",
+    "features": [],
+    "improvements": [
+      "Updated target SDK to API 37 (Android 17)",
+      "Improved thermal monitoring on newer devices",
+      "Updated dependencies and build tooling"
+    ],
+    "bugFixes": [
+      "Fixed crash when parsing certain GPU metrics",
+      "Fixed overlay positioning on foldable devices"
+    ]
+  },
+  "2.1.0": {
+    "title": "CatSmoker 2.1.0",
+    "features": [
+      "New Gaming Mode with per-game profiles",
+      "Performance overlay with live FPS, CPU, RAM, temperature, and ping",
+      "Crosshair Library with customizable styles and positioning",
+      "File Engineering for PUBG, Genshin Impact, Star Rail, Wuthering Waves, and more",
+      "Device Spoofing with Xposed/Magisk integration (Full edition)",
+      "Local VPN firewall for network isolation (Full edition)",
+      "In-app language selector with 31 languages"
+    ],
+    "improvements": [
+      "Redesigned Settings with sectioned layout",
+      "Responsive dashboard for tablets, foldables, and desktop",
+      "Improved Shizuku and root detection",
+      "Updated Material 3 theming with dynamic colors"
+    ],
+    "bugFixes": [
+      "Fixed PUBG config backup/restore on Android 14+",
+      "Fixed WuWa SAF write failures on certain devices",
+      "Fixed Gaming Mode recovery after reboot"
+    ]
+  }
+}

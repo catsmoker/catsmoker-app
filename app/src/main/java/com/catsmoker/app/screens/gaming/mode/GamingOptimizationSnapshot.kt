@@ -8,6 +8,12 @@ import com.google.gson.Gson
  * Every field is either the value the device actually held or null for "we could not read it, so do
  * not touch it on the way back". Nothing here is a default this app assumed — restoring an assumed
  * value would silently overwrite a preference the user had set deliberately.
+ *
+ * DNS is not part of this contract. Android owns resolver configuration through the network's
+ * `LinkProperties` and the Private DNS setting, and Gaming Mode never writes a resolver value, so
+ * there is nothing of its own to put back. A snapshot written by an older build may still carry a
+ * `dnsServers` entry; Gson drops the unknown field on read, which is exactly the intent: the
+ * retired restore step must not run against a device-global file.
  */
 data class GamingOptimizationSnapshot(
     /** Null is a legacy session whose wider writes still require recovery. */
@@ -191,8 +197,12 @@ data class GamingOptimizationSnapshot(
     val memoryTuningNodes: Map<String, String>? = null
 ) {
     internal val hasPerGameSettingsToRestore: Boolean
-        get() = activeGamePackage != null && (originalRingtoneVolume != null ||
-            (displayOverridesOwned != false && (originalBrightnessMode != null || originalRotation != null)))
+        get() {
+            if (activeGamePackage == null) return false
+            if (originalRingtoneVolume != null) return true
+            return displayOverridesOwned != false &&
+                (originalBrightnessMode != null || originalRotation != null)
+        }
 
     internal fun restorePerGameSettings(
         restoreVolume: (Int) -> Boolean,

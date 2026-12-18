@@ -61,23 +61,26 @@ import com.catsmoker.app.screens.gaming.cleaning.CleaningFeature
 import com.catsmoker.app.screens.gaming.compilation.AppBoosterContent
 import com.catsmoker.app.screens.gaming.compilation.BoosterRun
 import com.catsmoker.app.screens.gaming.compilation.BoosterState
+import com.catsmoker.app.screens.gaming.compilation.CompileScope
 import com.catsmoker.app.screens.gaming.components.AppPickerDialog
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
 import com.catsmoker.app.screens.gaming.components.FeatureToggleCard
 import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.gaming.components.backgroundDataInfo
 import com.catsmoker.app.screens.gaming.components.backgroundNetworkIcon
-import com.catsmoker.app.screens.gaming.crosshair.CrosshairPicker
+import com.catsmoker.app.screens.gaming.crosshair.CrosshairCardContent
+import com.catsmoker.app.screens.gaming.crosshair.CrosshairDesignerSheet
+import com.catsmoker.app.screens.gaming.crosshair.CrosshairStyleViewModel
 import com.catsmoker.app.screens.gaming.display.DisplayCard
 import com.catsmoker.app.screens.gaming.graphics.AngleDriverOptions
 import com.catsmoker.app.screens.gaming.graphics.AnimationScaleKind
 import com.catsmoker.app.screens.gaming.graphics.DeveloperOptionsContent
 import com.catsmoker.app.screens.gaming.graphics.GameDeveloperOptions
 import com.catsmoker.app.screens.gaming.graphics.ResolutionChangerContent
-import com.catsmoker.app.screens.gaming.audio.AudioBoostController
+import com.catsmoker.app.screens.gaming.graphics.ResolutionMode
 import com.catsmoker.app.screens.gaming.audio.GamingAudioControls
-import com.catsmoker.app.screens.gaming.mode.BoostContent
-import com.catsmoker.app.screens.gaming.mode.CpuPolicyControls
+import com.catsmoker.app.screens.gaming.audio.AudioBoostController
+
 import com.catsmoker.app.screens.gaming.mode.FixedPerformanceModeCard
 import com.catsmoker.app.screens.gaming.mode.GamingModeCard
 import com.catsmoker.app.screens.gaming.mode.GamingModeRecovery
@@ -87,7 +90,10 @@ import com.catsmoker.app.screens.gaming.mode.SuspensionRescueDialog
 import com.catsmoker.app.screens.gaming.network.BackgroundDataContent
 import com.catsmoker.app.screens.gaming.network.DnsContent
 import com.catsmoker.app.screens.gaming.network.DnsFeature
-import com.catsmoker.app.screens.gaming.performanceoverlay.OverlayPositionContent
+import com.catsmoker.app.screens.gaming.performanceoverlay.OverlayCardContent
+import com.catsmoker.app.screens.gaming.performanceoverlay.OverlayCustomizeSheet
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
+import com.catsmoker.app.ui.components.NoticeTone
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionLabel
 import com.catsmoker.app.ui.components.SectionRail
@@ -100,16 +106,10 @@ import java.io.File
 /**
  * Columns in "Your Games".
  *
- * Four is the launcher-grid density: on a 320 dp screen each cell still has a 56 dp icon and its
- * label, and a normal phone shows seven games in two rows instead of seven stacked rows.
+ * The library itself is no longer drawn here: it moved into [GamingProfileSelector] and its
+ * modal sheet, so a large collection cannot push the optimization cards below the fold and the
+ * profile being edited stays visible from every section.
  */
-private const val GAME_GRID_COLUMNS = 4
-/** How many games a collapsed "Your Games" grid shows — two full rows. */
-private const val GAME_LIBRARY_PREVIEW = GAME_GRID_COLUMNS * 2
-/** Columns in the wide library rail: two, because the rail is only 278 dp wide. */
-private const val GAME_RAIL_COLUMNS = 2
-/** Below this many games, search would be clutter rather than help. */
-private const val GAME_SEARCH_THRESHOLD = 8
 
 /**
  * The workspace's six peer views.
@@ -123,14 +123,19 @@ private enum class GamingSection(@StringRes val tabLabel: Int, val icon: ImageVe
     PROFILE(R.string.gt_tab_profile, Icons.Default.Tune),
     GRAPHICS(R.string.gt_tab_display, Icons.Default.Monitor),
     PERFORMANCE(R.string.gt_tab_speed, Icons.Default.Speed),
+    AUDIO(R.string.gt_tab_audio, Icons.Default.VolumeUp),
     OVERLAYS(R.string.gt_tab_overlays, Icons.Default.Layers),
     NETWORK(R.string.gt_tab_network, Icons.Default.Wifi),
     MAINTENANCE(R.string.gt_tab_cleanup, Icons.Default.CleaningServices)
 }
+/** The image types the crosshair importer validates; anything else is refused before it is read. */
+private val IMPORT_MIME_TYPES = arrayOf("image/png", "image/jpeg", "image/webp")
+
 @Composable
 fun GamingToolsRoute(
     onBack: () -> Unit,
-    onOpenCrosshairLibrary: () -> Unit
+    onOpenCrosshairLibrary: () -> Unit,
+    initialSectionId: String? = null
 ) {
     val viewModel: GamingToolsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -189,6 +194,7 @@ fun GamingToolsRoute(
     GamingToolsScreen(
         uiState = uiState,
         audioBoostController = viewModel.audioEffects,
+        initialSectionId = initialSectionId,
         gamingState = gamingState,
         gamingReport = gamingReport,
         gamingRecovery = gamingRecovery,
@@ -299,7 +305,7 @@ fun GamingToolsRoute(
         onSelectGame = viewModel::toggleGameSelection,
         onGlobalSelection = { viewModel.selectGame(null) },
         onOptimizeGame = viewModel::optimizeGame,
-        onSelectOptimizeScope = viewModel::selectOptimizeScope,
+        onCompileScopeChange = viewModel::onCompileScopeChange,
         onRemoveGame = viewModel::removeGameFromLibrary,
         onAddGameClicked = viewModel::onAddGameClicked,
         onToggleAutoForceStop = viewModel::toggleAutoForceStop,
@@ -313,7 +319,9 @@ fun GamingToolsRoute(
         onResWidthChange = viewModel::onResWidthChange,
         onResHeightChange = viewModel::onResHeightChange,
         onResDpiChange = viewModel::onResDpiChange,
-        onResOptionSelected = viewModel::onResOptionSelected,
+        onResolutionModeSelected = viewModel::onResolutionModeSelected,
+        onResolutionPercentChange = viewModel::onResolutionPercentChange,
+        onResolutionPercentCommitted = viewModel::onResolutionPercentCommitted,
         onApplyResolution = viewModel::applyResolutionChanges,
         onResetResolution = viewModel::resetResolutionChanges,
         onBack = onBack,
@@ -383,7 +391,16 @@ fun GamingToolsRoute(
 @Composable
 fun GamingToolsScreen(
     uiState: GamingToolsViewModel.UiState,
+    /**
+     * The process-scoped 10-band EQ/boost owner. Defaulted so previews and callers that do not
+     * show the audio card stay source-compatible; the route always passes the real instance.
+     */
     audioBoostController: AudioBoostController? = null,
+    /**
+     * Section to reveal on first composition, from a deep link or the overlay's placeholder pill;
+     * null keeps the screen's own default.
+     */
+    initialSectionId: String? = null,
     gamingState: GamingModeState,
     gamingReport: GamingModeReport,
     gamingRecovery: GamingModeRecovery,
@@ -426,7 +443,8 @@ fun GamingToolsScreen(
     onOpenSuspensionRescue: () -> Unit,
     onBoostRam: () -> Unit,
     onTrimStorage: () -> Unit,
-    onRunBooster: (String, Boolean) -> Unit,
+    /** Starts an App Compile sweep over the selected scope; the flag is the card's "force" box. */
+    onRunBooster: (Boolean) -> Unit,
     onStopBooster: () -> Unit,
     /** Enrolls or removes the recurring dexopt sweep in WorkManager. */
     onSetDexoptSchedule: (Boolean) -> Unit,
@@ -457,8 +475,8 @@ fun GamingToolsScreen(
     onGlobalSelection: () -> Unit = {},
     onRemoveGame: (String) -> Unit,
     onOptimizeGame: (String) -> Unit,
-    /** Selects the single-game scope in the unified optimisation card; null = all games. */
-    onSelectOptimizeScope: (String?) -> Unit,
+    /** Switches which set the App Compile card would cover. Selects only; it starts nothing. */
+    onCompileScopeChange: (CompileScope) -> Unit,
     onAddGameClicked: () -> Unit,
     onToggleAutoForceStop: (Boolean) -> Unit,
     onShowSuspendPicker: () -> Unit,
@@ -472,7 +490,9 @@ fun GamingToolsScreen(
     onResWidthChange: (String) -> Unit,
     onResHeightChange: (String) -> Unit,
     onResDpiChange: (String) -> Unit,
-    onResOptionSelected: (String) -> Unit,
+    onResolutionModeSelected: (ResolutionMode) -> Unit,
+    onResolutionPercentChange: (Int) -> Unit,
+    onResolutionPercentCommitted: () -> Unit,
     onApplyResolution: () -> Unit,
     onResetResolution: () -> Unit,
     onBack: () -> Unit,
@@ -484,14 +504,29 @@ fun GamingToolsScreen(
         gamingState is GamingModeState.Checking
     LaunchedEffect(Unit) { onSync() }
     val hasPrivilege = uiState.isRooted || uiState.isShizukuActive
-    var gameQuery by rememberSaveable { mutableStateOf("") }
-    var showAllGames by rememberSaveable { mutableStateOf(false) }
-    var section by rememberSaveable { mutableStateOf(GamingSection.PROFILE) }
+    var section by rememberSaveable(initialSectionId) {
+        mutableStateOf(
+            GamingSection.entries.firstOrNull { it.name == initialSectionId } ?: GamingSection.PROFILE
+        )
+    }
     val sectionStates = rememberSaveableStateHolder()
-    // One popup, owned by the selected game's name button; selecting another game dismisses it.
-    var openGameMenuPkg by rememberSaveable { mutableStateOf<String?>(null) }
+    // The collection is a sheet, opened by an explicit tap on the profile selector. Its own
+    // search and popup state live with it, so dismissing the sheet resets them.
+    var showGamePicker by rememberSaveable { mutableStateOf(false) }
     var showAutomation by rememberSaveable { mutableStateOf(false) }
     var showToolSearch by rememberSaveable { mutableStateOf(false) }
+    // One style view model for this screen: the card, the designer sheet and the import launcher all
+    // edit the same persisted style, and two instances would show two different previews of it.
+    val crosshairStyleViewModel: CrosshairStyleViewModel = hiltViewModel()
+    var showCrosshairDesigner by rememberSaveable { mutableStateOf(false) }
+    // The overlay's layout, appearance, graphs and position all live in one sheet, the way the
+    // crosshair's customisation lives in its designer.
+    var showOverlayCustomize by rememberSaveable { mutableStateOf(false) }
+    // OpenDocument rather than GetContent: it hands back a URI this app can read once, with no broad
+    // storage permission, and the picker is filtered to the three image types the importer accepts.
+    val crosshairImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) crosshairStyleViewModel.importImage(uri)
+    }
     if (showAutomation) {
         com.catsmoker.app.screens.gaming.automation.AutomationDialog(
             selectedGame = uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg },
@@ -508,7 +543,27 @@ fun GamingToolsScreen(
             onDismiss = { showAutomation = false }
         )
     }
-    LaunchedEffect(uiState.selectedGamePkg) { openGameMenuPkg = null }
+    if (showOverlayCustomize) {
+        OverlayCustomizeSheet(
+            onDismiss = { showOverlayCustomize = false },
+            isRunning = uiState.isOverlayRunning,
+            isMoveMode = uiState.isOverlayMoveMode,
+            isMoved = uiState.isOverlayMoved,
+            onSetMoveMode = onSetOverlayMoveMode,
+            onReset = onResetOverlayPosition
+        )
+    }
+    if (showCrosshairDesigner) {
+        CrosshairDesignerSheet(
+            onDismiss = { showCrosshairDesigner = false },
+            isRunning = uiState.isCrosshairRunning,
+            isMoveMode = uiState.isCrosshairMoveMode,
+            isOffCentre = uiState.isCrosshairOffCentre,
+            onSetMoveMode = onSetCrosshairMoveMode,
+            onRecentre = onRecentreCrosshair,
+            viewModel = crosshairStyleViewModel
+        )
+    }
     ScreenScaffold(
         title = stringResource(R.string.Gaming_tools_title),
         onBack = onBack,
@@ -538,122 +593,7 @@ fun GamingToolsScreen(
             )
         }
         val selectedGame = uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg }
-        // The grid's column count follows its pane, not the device: four columns is the
-        // launcher density for a phone-width body, but in the 278 dp library rail that gives
-        // each tile ~66 dp and cuts every game name to "CATSMOKE R LAB GA…". The rail draws two,
-        // which is still a grid and still recognisable by icon, but leaves a name readable.
-        val gameLibrary: @Composable ColumnScope.(Int) -> Unit = { columns ->
-            // Tap changes context only; long press opens package-addressed actions on any tile.
-            // Explicit removals hide both user-added and category-discovered entries.
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.gt_section_your_library), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                IconButton(onClick = onAddGameClicked) {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = stringResource(R.string.core_desc_add),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-            if (uiState.games.isEmpty()) {
-                Box(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.gt_no_games_detected), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                }
-            } else {
-                if (uiState.games.size >= GAME_SEARCH_THRESHOLD) {
-                    OutlinedTextField(
-                        value = gameQuery,
-                        onValueChange = {
-                            gameQuery = it
-                            showAllGames = false
-                        },
-                        label = { Text(stringResource(R.string.gt_library_search)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-                val matchingGames = remember(uiState.games, gameQuery) {
-                    val sorted = uiState.games
-                    if (gameQuery.isBlank()) sorted
-                    else sorted.filter {
-                        it.appName.contains(gameQuery, ignoreCase = true) ||
-                            it.packageName.contains(gameQuery, ignoreCase = true)
-                    }
-                }
-                val visibleGames =
-                    if (showAllGames) matchingGames else GameLibraryOrdering.preview(
-                        matchingGames, uiState.selectedGamePkg, GAME_LIBRARY_PREVIEW, selectedGame
-                    ) { it.packageName }
-                if (visibleGames.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.gt_library_no_match), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                    }
-                } else {
-                    // A plain Column of chunked Rows, not LazyVerticalGrid: this section already
-                    // lives inside the screen's verticalScroll, and a lazy grid there would be
-                    // measured with infinite height. The list is bounded by the library size.
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        visibleGames.chunked(columns).forEach { rowGames ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                rowGames.forEach { game ->
-                                    GameLibraryTile(
-                                        game = game,
-                                        isSelected = uiState.selectedGamePkg == game.packageName,
-                                        onSelect = {
-                                            openGameMenuPkg = null
-                                            onSelectGame(game.packageName)
-                                        },
-                                        isMenuOpen = openGameMenuPkg == game.packageName,
-                                        onOpenMenu = { openGameMenuPkg = game.packageName },
-                                        onDismissMenu = { openGameMenuPkg = null },
-                                        onLaunch = onLaunchGame,
-                                        onRemove = onRemoveGame,
-                                        onOptimize = onOptimizeGame,
-                                        isOptimizing = uiState.optimizingGamePkg == game.packageName,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                                // Keep the last, incomplete row aligned to the same column
-                                // widths instead of stretching its tiles across the screen.
-                                repeat(columns - rowGames.size) {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
-                            }
-                        }
-                    }
-                    if (matchingGames.size > GAME_LIBRARY_PREVIEW) {
-                        TextButton(
-                            onClick = { showAllGames = !showAllGames },
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) {
-                            Text(
-                                stringResource(
-                                    if (showAllGames) R.string.gt_library_show_less
-                                    else R.string.gt_library_show_all,
-                                    matchingGames.size
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        }
         val profile: @Composable ColumnScope.(Boolean, Boolean) -> Unit = { wide, twoColumn ->
-            if (!wide) {
-                // Four columns is a launcher row at normal text; at a large font scale the names
-                // ("HONKAI: STAR RAIL") need the extra width more than the grid needs the column.
-                gameLibrary(if (LocalDensity.current.fontScale > 1.15f) 3 else GAME_GRID_COLUMNS)
-                Spacer(Modifier.height(CatsmokerSpacing.CardGap))
-            }
             // The caption wraps to two lines on a 411 dp phone, where it used to land flush
             // against the GAMING MODE label below it — the two lines of dot-matrix text read as
             // one crowded block. LabelGap separates a heading from the block it introduces, so
@@ -757,23 +697,6 @@ fun GamingToolsScreen(
             }
         }
         val performance: @Composable (Boolean) -> Unit = { wide ->
-            val cpuCard: @Composable () -> Unit = {
-                ExpandableToolCard(
-                    title = stringResource(R.string.gt_cpu_policies),
-                    subtitle = stringResource(R.string.gt_cpu_policies_subtitle),
-                    icon = Icons.Default.Memory
-                ) { CpuPolicyControls() }
-            }
-            val soundCard: @Composable () -> Unit = {
-                GamingAudioControls(
-                    pkg = uiState.selectedGamePkg,
-                    boostLevel = uiState.boostLevel,
-                    audioOutput = uiState.audioOutput,
-                    boostSupported = uiState.boostSupported,
-                    onBoostChange = onBoostChange,
-                    boostController = audioBoostController
-                )
-            }
             val boosterCard: @Composable () -> Unit = {
                 ExpandableToolCard(
                     title = stringResource(R.string.gt_tool_booster_title),
@@ -781,17 +704,20 @@ fun GamingToolsScreen(
                     icon = Icons.Default.RocketLaunch,
                     enabled = hasPrivilege,
                     requirementNote = stringResource(R.string.gt_tool_booster_need),
-                    info = InfoTopics.appBooster
+                    info = InfoTopics.appBooster,
+                    notice = { FeaturePurposeNotice(R.string.notice_app_compile) }
                 ) {
                     AppBoosterContent(
                         state = boosterState,
                         log = boosterLog,
                         history = boosterHistory,
-                        games = uiState.games,
-                        scopePkg = uiState.optimizeScopePkg,
-                        optimizingSinglePkg = uiState.optimizingGamePkg,
-                        onScopeChange = onSelectOptimizeScope,
-                        onOptimizeSingle = onOptimizeGame,
+                        targets = uiState.compileTargets,
+                        scope = uiState.compileScope,
+                        // The card names the profile's own game for the This Game scope, so
+                        // "this game" is never a label pointing at nothing.
+                        selectedGameName = uiState.games
+                            .firstOrNull { it.packageName == uiState.selectedGamePkg }?.appName,
+                        onScopeChange = onCompileScopeChange,
                         scheduleEnabled = uiState.dexoptScheduleEnabled,
                         scheduleIntervalHours = uiState.dexoptIntervalHours,
                         scheduleNextRunAt = uiState.dexoptNextRunAt,
@@ -844,26 +770,43 @@ fun GamingToolsScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
-                        cpuCard()
-                        soundCard()
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
                         boosterCard()
                         developerOptionsCard()
                     }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
-                    cpuCard()
-                    soundCard()
                     boosterCard()
                     developerOptionsCard()
                 }
             }
         }
+        // Audio is its own section because both of its cards address the same thing — what the
+        // device puts out — and neither is a performance knob: the app volume row is per-game
+        // bookkeeping and the boost row is a next-activation preference.
+        val audio: @Composable () -> Unit = {
+            GamingAudioControls(
+                pkg = uiState.selectedGamePkg,
+                boostLevel = uiState.boostLevel,
+                audioOutput = uiState.audioOutput,
+                // Null = not attempted yet; true = DynamicsProcessing attached with hasControl;
+                // false = effect constructor or enable refused — slider would be a lie.
+                boostSupported = uiState.boostSupported,
+                onBoostChange = onBoostChange,
+                boostController = audioBoostController
+            )
+        }
         val graphics: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
-                ExpandableToolCard(title = stringResource(R.string.gt_tool_screen_title), subtitle = stringResource(R.string.gt_tool_screen_sub), icon = Icons.Default.AspectRatio, info = InfoTopics.resolution(source = uiState.nativeResolution?.let { uiState.resolutionSource } ?: stringResource(R.string.gt_res_safe_source_phone))) {
+                ExpandableToolCard(
+                    title = stringResource(R.string.gt_tool_screen_title),
+                    subtitle = stringResource(R.string.gt_tool_screen_sub),
+                    icon = Icons.Default.AspectRatio,
+                    info = InfoTopics.resolution(source = uiState.nativeResolution?.let { uiState.resolutionSource } ?: stringResource(R.string.gt_res_safe_source_phone)),
+                    // The card holds both the display override and the next-activation tuning, and
+                    // each has its own scope notice, so the header carries the display one.
+                    notice = { FeaturePurposeNotice(R.string.notice_resolution) }
+                ) {
                     Text(stringResource(if (uiState.selectedGamePkg == null) R.string.gt_context_resolution_global
                         else R.string.gt_context_resolution_game),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -871,16 +814,19 @@ fun GamingToolsScreen(
                         native = uiState.nativeResolution,
                         activeOverride = uiState.activeOverride,
                         resolutionStateVerified = uiState.resolutionStateVerified,
-                        options = uiState.resolutionOptions,
-                        selectedOptionId = uiState.selectedResolutionId,
+                        mode = uiState.resolutionMode,
+                        percent = uiState.resolutionPercent,
+                        minPercent = uiState.resolutionMinPercent,
                         width = uiState.widthInput, height = uiState.heightInput, dpi = uiState.dpiInput,
-                        // Only the Custom entry unlocks the fields; a preset shows what it would apply.
+                        // Only Custom unlocks the fields; Native shows the panel's own numbers.
                         editable = uiState.resolutionEditable,
                         validationError = uiState.resValidationError,
                         isApplying = uiState.isApplyingResolution,
                         isRoot = uiState.isRooted, isShizuku = uiState.isShizukuActive,
                         log = uiState.resLog,
-                        onOptionSelected = onResOptionSelected,
+                        onModeSelected = onResolutionModeSelected,
+                        onPercentChange = onResolutionPercentChange,
+                        onPercentCommitted = onResolutionPercentCommitted,
                         onWidthChange = onResWidthChange, onHeightChange = onResHeightChange, onDpiChange = onResDpiChange,
                         onApply = onApplyResolution, onReset = onResetResolution,
                         downscale = interventionDownscale,
@@ -905,26 +851,47 @@ fun GamingToolsScreen(
                     isToggleable = true,
                     isToggled = uiState.isOverlayRunning,
                     onToggleChange = onToggleOverlay,
-                    forceExpand = uiState.isOverlayRunning
+                    forceExpand = uiState.isOverlayRunning,
+                    notice = { FeaturePurposeNotice(R.string.notice_fps_overlay) }
                 ) {
-                    OverlayPositionContent(
+                    OverlayCardContent(
                         isRunning = uiState.isOverlayRunning,
                         isMoveMode = uiState.isOverlayMoveMode,
-                        isMoved = uiState.isOverlayMoved,
+                        // Read from the live privilege snapshot, so a Shizuku grant made while this
+                        // screen is open re-labels the frame-rate rows without a restart.
+                        environment = com.catsmoker.app.screens.gaming.performanceoverlay.MetricEnvironment(
+                            sdkInt = Build.VERSION.SDK_INT,
+                            hasPrivilege = uiState.isRooted || uiState.isShizukuActive
+                        ),
                         onSetMoveMode = onSetOverlayMoveMode,
-                        onReset = onResetOverlayPosition
+                        onOpenCustomize = { showOverlayCustomize = true }
                     )
                 }
             }
             val crosshairCard: @Composable () -> Unit = {
-                ExpandableToolCard(title = stringResource(R.string.gt_tool_crosshair_title), subtitle = stringResource(R.string.gt_tool_crosshair_sub), icon = Icons.Default.AddCircleOutline, isToggleable = true, isToggled = uiState.isCrosshairRunning, onToggleChange = onToggleCrosshair, forceExpand = uiState.isCrosshairRunning) {
-                    CrosshairPicker(
-                        onOpenLibrary = onOpenCrosshairLibrary,
+                ExpandableToolCard(
+                    title = stringResource(R.string.gt_tool_crosshair_title),
+                    subtitle = stringResource(R.string.gt_tool_crosshair_sub),
+                    icon = Icons.Default.AddCircleOutline,
+                    isToggleable = true,
+                    isToggled = uiState.isCrosshairRunning,
+                    onToggleChange = onToggleCrosshair,
+                    forceExpand = uiState.isCrosshairRunning,
+                    // Limitation, not a warning: the mark is static and the rules belong to the
+                    // game, so the sentence has to say both without implying either is settled here.
+                    notice = {
+                        FeaturePurposeNotice(R.string.notice_crosshair, NoticeTone.Limitation)
+                    }
+                ) {
+                    CrosshairCardContent(
                         isRunning = uiState.isCrosshairRunning,
                         isMoveMode = uiState.isCrosshairMoveMode,
                         isOffCentre = uiState.isCrosshairOffCentre,
                         onSetMoveMode = onSetCrosshairMoveMode,
-                        onRecentre = onRecentreCrosshair
+                        onOpenLibrary = onOpenCrosshairLibrary,
+                        onOpenDesigner = { showCrosshairDesigner = true },
+                        onImportClick = { crosshairImport.launch(IMPORT_MIME_TYPES) },
+                        viewModel = crosshairStyleViewModel
                     )
                 }
             }
@@ -1069,7 +1036,13 @@ fun GamingToolsScreen(
         }
         val maintenance: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
-                ExpandableToolCard(title = stringResource(R.string.gt_tool_cleaner_title), subtitle = stringResource(R.string.gt_tool_cleaner_sub), icon = Icons.Default.DeleteSweep, info = InfoTopics.cleaning) {
+                ExpandableToolCard(
+                    title = stringResource(R.string.gt_tool_cleaner_title),
+                    subtitle = stringResource(R.string.gt_tool_cleaner_sub),
+                    icon = Icons.Default.DeleteSweep,
+                    info = InfoTopics.cleaning,
+                    notice = { FeaturePurposeNotice(R.string.notice_cleaner, NoticeTone.Limitation) }
+                ) {
                     CleaningContent(
                         isRooted = uiState.isRooted,
                         isShizukuActive = uiState.isShizukuActive,
@@ -1118,10 +1091,28 @@ fun GamingToolsScreen(
                 section = GamingSection.entries.first { it.name == picked.id }
             }
             val contextBar: @Composable () -> Unit = {
-                GamingContextBar(
-                    gameName = selectedGame?.appName ?: uiState.selectedGamePkg,
-                    onGlobal = onGlobalSelection,
-                    compact = !wide
+                GamingProfileSelector(
+                    game = selectedGame,
+                    packageName = uiState.selectedGamePkg,
+                    help = InfoTopics.profile,
+                    onOpen = { showGamePicker = true }
+                )
+            }
+            if (showGamePicker) {
+                GamePickerSheet(
+                    games = uiState.games,
+                    selectedPkg = uiState.selectedGamePkg,
+                    optimizingPkg = uiState.optimizingGamePkg,
+                    // Selecting a profile is context only: it never launches, compiles or
+                    // activates anything, so the sheet cannot start a game by being tapped.
+                    onSelect = { pkg ->
+                        if (pkg == null) onGlobalSelection() else onSelectGame(pkg)
+                    },
+                    onAddGame = onAddGameClicked,
+                    onLaunchGame = onLaunchGame,
+                    onRemoveGame = onRemoveGame,
+                    onOptimizeGame = onOptimizeGame,
+                    onDismiss = { showGamePicker = false }
                 )
             }
             // Keep each section's scroll position independently of the library and navigation.
@@ -1131,11 +1122,11 @@ fun GamingToolsScreen(
                         bodyModifier.fillMaxWidth().verticalScroll(rememberScrollState())
                             .padding(top = if (compactSectionRail) 0.dp else 8.dp, bottom = 24.dp)
                     ) {
-                        if (compactSectionRail) contextBar()
                         when (section) {
                             GamingSection.PROFILE -> profile(wide, twoColumn)
                             GamingSection.GRAPHICS -> graphics()
                             GamingSection.PERFORMANCE -> performance(wide)
+                            GamingSection.AUDIO -> audio()
                             GamingSection.OVERLAYS -> overlays(twoColumn)
                             GamingSection.NETWORK -> network(twoColumn)
                             GamingSection.MAINTENANCE -> maintenance()
@@ -1144,14 +1135,10 @@ fun GamingToolsScreen(
                 }
             }
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (wide) {
-                    Column(Modifier.width(278.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                        gameLibrary(GAME_RAIL_COLUMNS)
-                    }
-                    VerticalDivider(Modifier.fillMaxHeight())
-                }
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    if (!compactSectionRail) contextBar()
+                    // Drawn once, above whichever switcher this window gets, so the profile it names
+                    // cannot scroll away from the section it introduces.
+                    contextBar()
                     if (sectionRail) {
                         Row(Modifier.weight(1f).fillMaxWidth()) {
                             SectionRail(
@@ -1227,7 +1214,7 @@ fun GamingToolsPreview() {
             onOpenSuspensionRescue = {},
             onBoostRam = {},
             onTrimStorage = {},
-            onRunBooster = { _, _ -> },
+            onRunBooster = {},
             onStopBooster = {},
             onSetDexoptSchedule = {},
             onSetDexoptInterval = {},
@@ -1250,7 +1237,7 @@ fun GamingToolsPreview() {
             onMeasureDnsPing = {},
             onLaunchGame = {},
             onOptimizeGame = {},
-            onSelectOptimizeScope = {},
+            onCompileScopeChange = {},
             onRemoveGame = {},
             onAddGameClicked = {},
             onToggleAutoForceStop = {},
@@ -1263,7 +1250,9 @@ fun GamingToolsPreview() {
             onResWidthChange = {},
             onResHeightChange = {},
             onResDpiChange = {},
-            onResOptionSelected = {},
+            onResolutionModeSelected = {},
+            onResolutionPercentChange = {},
+            onResolutionPercentCommitted = {},
             onApplyResolution = {},
             onResetResolution = {},
             onBack = {},

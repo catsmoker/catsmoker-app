@@ -10,32 +10,38 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The rounded surface every card on every screen is built from.
+ * [enabled] dims the container for ordinary disabled states. [availability] desaturates the
+ * whole surface for incompatibility; callers with interactive content also gate its actions.
  *
- * [enabled] dims the container and its border rather than the content, so a card the app cannot act
- * on still reads as present — the screens that gate on root or Shizuku need the card visible in order
- * to explain why it is unavailable.
+ * Sleek Gaming Pro grammar:
+ * - 18.dp corner radius (was 20)
+ * - 1.dp tonal border using outlineVariant
+ * - liquidGlassFinish with reflection on surface
  */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    // 16 dp rather than 20: the corner radius is 20, so 16 keeps the content inside the curve and
-    // still gives back 8 dp of height per card — which on a phone is a tenth of a row of controls.
     contentPadding: Dp = 16.dp,
+    availability: FeatureAvailability = FeatureAvailability.Available,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(18.dp)
+    val colors = MaterialTheme.colorScheme
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .featureAppearance(availability),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (enabled) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+            containerColor = if (enabled) colors.surface else colors.surface.copy(alpha = 0.5f)
         ),
-        border = BorderStroke(1.dp, if (enabled) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
         Column(
-            modifier = Modifier.liquidGlassFinish(shape, enabled = enabled).padding(contentPadding),
+            modifier = Modifier
+                .liquidGlassFinish(shape, enabled = enabled)
+                .padding(contentPadding),
             content = content
         )
     }

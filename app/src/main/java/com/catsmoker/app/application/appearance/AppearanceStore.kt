@@ -24,28 +24,12 @@ object AppearanceStore {
      * Capability, not preference: Material You dynamic color exists only on Android 12+
      * (API 31). A plain `val` on this singleton, so it is computed once per process —
      * the OS version cannot change under a running app, and no prefs/DataStore is spent
-     * remembering it. The UI offers the Dynamic option only where this is true; the
-     * stored [ThemeMode] preference itself is untouched.
+     * remembering it. The UI keeps Dynamic visible and uses this to disable selection.
      */
     val supportsDynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    /**
-     * Theme options the UI may offer. Pure in the capability argument so it stays
-     * JVM-testable (`Build.VERSION.SDK_INT` is 0 in unit tests): pass nothing in the
-     * app, `true`/`false` in tests.
-     */
-    fun availableThemeModes(supportsDynamic: Boolean = supportsDynamicColor): List<ThemeMode> =
-        if (supportsDynamic) listOf(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT, ThemeMode.DYNAMIC)
-        else listOf(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT)
-
-    /** Empty means "follow the system". Otherwise a BCP-47 tag resolvable by Resources. */
+    /** Empty means "follow the system". Otherwise a canonical BCP 47 tag from [Languages]. */
     const val LANGUAGE_SYSTEM = ""
-    const val LANGUAGE_ENGLISH = "en"
-    const val LANGUAGE_ARABIC = "ar"
-    const val LANGUAGE_SPANISH = "es"
-    const val LANGUAGE_CHINESE = "zh-CN"
-    const val LANGUAGE_PORTUGUESE = "pt-BR"
-    const val LANGUAGE_JAPANESE = "ja"
 
     private const val PREFS = "appearance_prefs"
     private const val KEY_THEME = "theme_mode"
@@ -79,8 +63,23 @@ object AppearanceStore {
         _themeMode.value = mode
     }
 
-    fun languageTag(context: Context): String =
-        prefs(context).getString(KEY_LANGUAGE, LANGUAGE_SYSTEM).orEmpty()
+    /**
+     * The stored language preference, already migrated.
+     *
+     * A tag written by an older build (`pt-BR`, `zh-CN`, `ar-EG`, `en-GB`) is folded to its
+     * consolidated standard and written back, so the migration happens once, on the first
+     * launch after the upgrade, without asking the user anything. A language this build does
+     * not ship is returned untouched (it falls back to English at runtime) rather than being
+     * reset to "system", which would silently discard a real choice.
+     */
+    fun languageTag(context: Context): String {
+        val raw = prefs(context).getString(KEY_LANGUAGE, LANGUAGE_SYSTEM).orEmpty()
+        val canonical = Languages.canonicalTag(raw)
+        if (canonical != raw) {
+            prefs(context).edit(commit = true) { putString(KEY_LANGUAGE, canonical) }
+        }
+        return canonical
+    }
 
     /**
      * Marks the gate answered. Synchronous commit, not apply: the language path recreates
@@ -99,9 +98,9 @@ object AppearanceStore {
      * Same reason [setChosen] commits.
      */
     fun setLanguage(context: Context, tag: String) {
-        // Normalized on write so a region variant (e.g. `ar-SA` from a previous build)
-        // can never persist and resolve to the wrong table later.
-        prefs(context).edit(commit = true) { putString(KEY_LANGUAGE, LocaleHelper.normalizeTag(tag)) }
+        // Normalized on write so a legacy region variant (e.g. `pt-BR` from a previous build)
+        // can never persist and resolve to a table that no longer exists.
+        prefs(context).edit(commit = true) { putString(KEY_LANGUAGE, Languages.canonicalTag(tag)) }
     }
 
     /** Whether the onboarding appearance gate was answered (survives a locale restart). */

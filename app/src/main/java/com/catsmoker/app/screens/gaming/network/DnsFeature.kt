@@ -81,13 +81,21 @@ class DnsFeature @Inject constructor(
      *
      * The hostname is what the platform needs — Private DNS is verified by certificate, so it takes a
      * name, never an IP. The published IPs are shown for reference.
+     *
+     * [logoRes] is the vendor's own mark, converted verbatim into a vector drawable from the SVG
+     * the operator publishes (see `res/drawable/ic_dns_*.xml`). Nothing here is redrawn or
+     * approximated, and the asset ships in the APK, so a tile never needs a network fetch.
+     * [tint] is the same brand colour, used only as the selection accent around the tile.
      */
     data class Provider(
         val id: String,
         val label: String,
         val hostname: String,
         val addresses: List<String>,
-        val note: String
+        val note: String,
+        @androidx.annotation.DrawableRes val logoRes: Int,
+        /** ARGB; the operator's public brand colour, used only as a tile accent. */
+        val tint: Long
     )
 
     /** Everything about the current DNS configuration that could be read. */
@@ -116,7 +124,7 @@ class DnsFeature @Inject constructor(
     data class Outcome(val success: Boolean, val message: String)
 
     suspend fun status(): Status = withContext(Dispatchers.IO) {
-        val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        val supported = isSupported
         val raw = if (supported) readGlobal(KEY_MODE) else null
         val link = activeLinkProperties()
         Status(
@@ -254,6 +262,7 @@ class DnsFeature @Inject constructor(
     }.getOrDefault(false)
 
     companion object {
+        val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
         /** `Settings.Global.PRIVATE_DNS_MODE`, which is `@hide` and so referenced by its literal name. */
         private const val KEY_MODE = "private_dns_mode"
 
@@ -273,28 +282,36 @@ class DnsFeature @Inject constructor(
                 label = "Cloudflare",
                 hostname = "one.one.one.one",
                 addresses = listOf("1.1.1.1", "1.0.0.1"),
-                note = "Usually the fastest. Blocks nothing."
+                note = "Usually the fastest. Blocks nothing.",
+                logoRes = R.drawable.ic_dns_cloudflare,
+                tint = 0xFFF6821F
             ),
             Provider(
                 id = "google",
                 label = "Google",
                 hostname = "dns.google",
                 addresses = listOf("8.8.8.8", "8.8.4.4"),
-                note = "Works well almost everywhere. Blocks nothing."
+                note = "Works well almost everywhere. Blocks nothing.",
+                logoRes = R.drawable.ic_dns_google,
+                tint = 0xFF4285F4
             ),
             Provider(
                 id = "quad9",
                 label = "Quad9",
                 hostname = "dns.quad9.net",
                 addresses = listOf("9.9.9.9", "149.112.112.112"),
-                note = "Blocks websites known to be dangerous."
+                note = "Blocks websites known to be dangerous.",
+                logoRes = R.drawable.ic_dns_quad9,
+                tint = 0xFFDC205E
             ),
             Provider(
                 id = "adguard",
                 label = "AdGuard",
                 hostname = "dns.adguard-dns.com",
                 addresses = listOf("94.140.14.14", "94.140.15.15"),
-                note = "Blocks ads and tracking. A few apps may stop working properly."
+                note = "Blocks ads and tracking. A few apps may stop working properly.",
+                logoRes = R.drawable.ic_dns_adguard,
+                tint = 0xFF68BC71
             )
         )
     }

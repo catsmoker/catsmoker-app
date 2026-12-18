@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,7 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
@@ -39,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.application.navigation.Routes
 import com.catsmoker.app.integrations.ads.AdBanner
 import com.catsmoker.app.integrations.ads.AdPlacement
+import com.catsmoker.app.integrations.ads.ReviewViewModel
 import com.catsmoker.app.screens.settings.rememberAvailableUpdateName
 import com.catsmoker.app.telemetry.model.FpsSource
 import com.catsmoker.app.telemetry.model.MetricReadStatus
@@ -56,12 +60,11 @@ fun HomeRoute(onNavigate: (String) -> Unit) {
     val viewModel: HomeViewModel = hiltViewModel()
     val availableUpdateName = rememberAvailableUpdateName()
     val state by viewModel.metricsState.collectAsStateWithLifecycle()
-    val fpsHistory by viewModel.fpsHistory.collectAsStateWithLifecycle()
-    val cpuHistory by viewModel.cpuHistory.collectAsStateWithLifecycle()
-    val ramHistory by viewModel.ramHistory.collectAsStateWithLifecycle()
-    val tempHistory by viewModel.tempHistory.collectAsStateWithLifecycle()
-    val pingHistory by viewModel.pingHistory.collectAsStateWithLifecycle()
     val adsEnabled by viewModel.adsEnabled.collectAsStateWithLifecycle()
+
+    // Review manager for automatic in-app review requests (Play Store variant only)
+    val reviewViewModel: ReviewViewModel = hiltViewModel()
+    val scope = rememberCoroutineScope()
 
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -89,17 +92,19 @@ fun HomeRoute(onNavigate: (String) -> Unit) {
         }
     }
 
+    // Automatic review request after positive engagement (delayed to avoid onboarding/important tasks)
+    LaunchedEffect(Unit) {
+        // Wait for user to engage with the app before checking eligibility
+        kotlinx.coroutines.delay(10.seconds)
+        (context as? Activity)?.let { reviewViewModel.requestReviewIfEligible(it, scope) }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.startMetrics()
     }
 
     HomeScreen(
         state = state,
-        fpsHistory = fpsHistory,
-        cpuHistory = cpuHistory,
-        ramHistory = ramHistory,
-        tempHistory = tempHistory,
-        pingHistory = pingHistory,
         adsEnabled = adsEnabled,
         availableUpdateName = availableUpdateName,
         onNavigateDistribution = onNavigate,
@@ -112,11 +117,6 @@ fun HomeRoute(onNavigate: (String) -> Unit) {
 @Composable
 fun HomeScreen(
     state: MetricsState,
-    fpsHistory: List<Int>,
-    cpuHistory: List<Int>,
-    ramHistory: List<Float>,
-    tempHistory: List<Float>,
-    pingHistory: List<Int>,
     adsEnabled: Boolean,
     /** Version name of a release the last check found, null when up to date. Drives the update indicator on the Settings tile. */
     availableUpdateName: String? = null,
@@ -173,11 +173,6 @@ fun HomeScreen(
         if (expanded) {
             ExpandedDashboard(
                 state = state,
-                fpsHistory = fpsHistory,
-                cpuHistory = cpuHistory,
-                ramHistory = ramHistory,
-                tempHistory = tempHistory,
-                pingHistory = pingHistory,
                 hydrationPhase = hydrationPhase,
                 adsEnabled = adsEnabled && hydrationPhase >= 3 && showAdsDeferred,
                 availableUpdateName = availableUpdateName,
@@ -196,11 +191,6 @@ fun HomeScreen(
         if (hydrationPhase >= 1) {
             TelemetryCard(
                 state = state,
-                fpsHistory = fpsHistory,
-                cpuHistory = cpuHistory,
-                ramHistory = ramHistory,
-                tempHistory = tempHistory,
-                pingHistory = pingHistory,
                 hydrationPhase = hydrationPhase,
                 contentPadding = 16.dp,
                 modifier = Modifier.fillMaxWidth().weight(1f)
@@ -253,11 +243,6 @@ fun HomeScreen(
                     if (hydrationPhase >= 1) {
                         TelemetryCard(
                             state = state,
-                            fpsHistory = fpsHistory,
-                            cpuHistory = cpuHistory,
-                            ramHistory = ramHistory,
-                            tempHistory = tempHistory,
-                            pingHistory = pingHistory,
                             hydrationPhase = hydrationPhase,
                             contentPadding = 12.dp,
                             modifier = Modifier.weight(1f).fillMaxHeight()
@@ -317,7 +302,8 @@ private fun HomeHeader(state: MetricsState, verticalPadding: Dp) {
 }
 
 /**
- * The live telemetry card: the FPS readout, four compact stats and the combined chart.
+ * The live telemetry card: the FPS readout, four compact stats, the combined chart and the
+ * Home-only wireframe-cube surface.
  *
  * Extracted because the phone, landscape and expanded dashboards all show exactly this card and
  * had three copies of it. [contentPadding] is the only thing they disagree on — the scale comes
@@ -327,15 +313,18 @@ private fun HomeHeader(state: MetricsState, verticalPadding: Dp) {
 @Composable
 private fun TelemetryCard(
     state: MetricsState,
-    fpsHistory: List<Int>,
-    cpuHistory: List<Int>,
-    ramHistory: List<Float>,
-    tempHistory: List<Float>,
-    pingHistory: List<Int>,
     hydrationPhase: Int,
     contentPadding: Dp,
     modifier: Modifier = Modifier
 ) {
+    // The engine deliberately excludes CatSmoker's own package, so while Home is in front there
+    // is no external target to read. This Home-only surface measures the UI's own frame clock
+    // and feeds both the FPS slot and the lane below; MetricsEngine itself stays untouched.
+    val live = rememberHomeLiveSurfaceState()
+    // One row per second, all five channels at the same instant. The chart projects those rows by
+    // timestamp, so every line scrolls at the same speed and shares one x per second.
+    val chartSamples = rememberHomeChartSamples(state = state, liveFps = live.uiFps)
+
     SectionCard(modifier = modifier, contentPadding = contentPadding) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -352,18 +341,25 @@ private fun TelemetryCard(
                     // The number is whatever was actually measured; when nothing was, the reason
                     // takes the label's place rather than a 0 appearing here.
                     Text(
-                        text = state.fps?.toString() ?: "—",
-                        style = MaterialTheme.typography.displayLarge,
+                        text = when {
+                            state.fps != null -> state.fps.toString()
+                            live.isRunning && live.uiFps != null -> live.uiFps.toString()
+                            else -> "—"
+                        },
+                        style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
                         color = NothingRed
                     )
                     Text(
                         text = when {
-                            state.fps == null -> stringResource(state.fpsReadStatus.labelRes)
-                            // The vsync fallback counts this app's frames, not the game's, so it
-                            // is never labelled plain "FPS".
-                            state.fpsSource == FpsSource.Choreographer ->
-                                stringResource(R.string.dash_fps_label_ui)
-                            else -> stringResource(R.string.dash_fps_label)
+                            state.fps != null -> stringResource(R.string.dash_fps_label)
+                            // The Home surface's own rate is the only FPS reading on screen, so it
+                            // uses the plain `FPS` label; "UI FPS" would read as a second metric.
+                            live.isRunning && live.uiFps != null ->
+                                stringResource(R.string.dash_fps_label)
+                            // Home's own surface owns the slot while it runs; the engine's
+                            // watchdog status describes external targets and must not surface here.
+                            live.isRunning -> stringResource(R.string.core_compact_loading)
+                            else -> stringResource(R.string.dash_live_paused)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -418,13 +414,10 @@ private fun TelemetryCard(
                     .weight(1f)
             ) {
                 CombinedChart(
-                    fpsHistory = fpsHistory,
-                    // No privilege gate needed: the engine only appends readings it actually
-                    // took, so an unreadable channel contributes no line.
-                    cpuHistory = cpuHistory,
-                    ramHistory = ramHistory,
-                    tempHistory = tempHistory,
-                    pingHistory = pingHistory,
+                    // One timestamped row per second: the same row feeds all five lines, so a
+                    // channel that had no reading leaves a gap instead of borrowing a neighbour's
+                    // timestamp. The engine only contributes readings it actually took.
+                    samples = chartSamples,
                     ramTotal = state.ramTotalGb,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -432,6 +425,12 @@ private fun TelemetryCard(
         } else {
             Spacer(modifier = Modifier.weight(1f))
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Home's own live rendering surface: a wireframe cube turning on its measured clock.
+        // It stops requesting frames the moment it is paused, hidden or backgrounded.
+        HomeLiveSurfaceStrip(reading = live, displayRefreshHz = state.displayRefreshHz)
     }
 }
 
@@ -460,11 +459,6 @@ private val DashboardTileHeight = 152.dp
 @Composable
 private fun ExpandedDashboard(
     state: MetricsState,
-    fpsHistory: List<Int>,
-    cpuHistory: List<Int>,
-    ramHistory: List<Float>,
-    tempHistory: List<Float>,
-    pingHistory: List<Int>,
     hydrationPhase: Int,
     adsEnabled: Boolean,
     availableUpdateName: String?,
@@ -485,11 +479,6 @@ private fun ExpandedDashboard(
             if (hydrationPhase >= 1) {
                 TelemetryCard(
                     state = state,
-                    fpsHistory = fpsHistory,
-                    cpuHistory = cpuHistory,
-                    ramHistory = ramHistory,
-                    tempHistory = tempHistory,
-                    pingHistory = pingHistory,
                     hydrationPhase = hydrationPhase,
                     contentPadding = 20.dp,
                     modifier = Modifier.fillMaxWidth().height(DashboardTelemetryHeight)
@@ -645,13 +634,24 @@ private fun EditGameFilesAction(
     )
 }
 
+/**
+ * The five-line Home chart on one fixed, timestamped axis.
+ *
+ * The chart always shows the last thirty seconds, right-aligned at the newest [samples] row. X is
+ * projected from the sample's own timestamp ([homeChartX]), not from its index, which is what makes
+ * all five lines scroll together: a second is `width / 30` for FPS, CPU, RAM, SoC and Ping alike,
+ * and the first five seconds of a session occupy the right-most sixth of the canvas instead of
+ * being stretched across the whole width until enough points exist.
+ *
+ * A channel with no reading at a timestamp leaves a gap ([homeChartSeries] breaks the path), so a
+ * paused FPS line stops where the measurement stopped rather than drawing a straight lie across it.
+ * Vertical hairlines every ten seconds keep the empty left side reading as a time axis rather than
+ * as a broken chart, and drawing is clipped to the canvas so the anchor sample just past the left
+ * edge exits cleanly instead of bleeding over the card.
+ */
 @Composable
 fun CombinedChart(
-    fpsHistory: List<Int>,
-    cpuHistory: List<Int>,
-    ramHistory: List<Float>,
-    tempHistory: List<Float>,
-    pingHistory: List<Int>,
+    samples: List<ChartSample>,
     /** Total RAM, used as the y-scale. Null when it could not be read. */
     ramTotal: Float?,
     modifier: Modifier = Modifier
@@ -659,9 +659,10 @@ fun CombinedChart(
     val nothingRed = NothingRed
     val colors = MaterialTheme.colorScheme
     val gridColor = colors.onSurface.copy(alpha = 0.05f)
+    val timeGridColor = colors.onSurface.copy(alpha = 0.10f)
     val chartBackground = colors.surfaceVariant.copy(alpha = 0.5f).compositeOver(colors.surface)
     val chartShape = RoundedCornerShape(12.dp)
-    
+
     Spacer(
         modifier = modifier
             .fillMaxWidth()
@@ -673,14 +674,38 @@ fun CombinedChart(
             .padding(8.dp)
             .drawWithCache {
                 val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                
-                val fpsP = createPath(fpsHistory.map { it.toFloat() }, size, 60f)
-                val cpuP = createPath(cpuHistory.map { it.toFloat() }, size, 100f)
-                // With no total there is no scale, and with no total there are also no samples —
-                // the engine only pushes readings it actually took — so this draws nothing.
-                val ramP = createPath(ramHistory, size, ramTotal ?: 0f)
-                val tempP = createPath(tempHistory, size, 60f)
-                val pingP = createPath(pingHistory.map { it.toFloat() }, size, 200f)
+                // The newest row is the right edge. Without one there is no time reference yet, so
+                // only the horizontal scale lines are drawn.
+                val windowEndMs = samples.lastOrNull()?.timestampMs
+                val series = if (windowEndMs == null) {
+                    emptyList()
+                } else {
+                    listOf(
+                        ChartSeries(
+                            color = nothingRed,
+                            segments = homeChartSeries(samples, { it.fps }, windowEndMs, size.width, size.height, 60f)
+                        ),
+                        ChartSeries(
+                            color = Color(0xFF22C55E),
+                            segments = homeChartSeries(samples, { it.cpu }, windowEndMs, size.width, size.height, 100f)
+                        ),
+                        // With no total there is no scale, and with no total there are also no
+                        // samples — the engine only pushes readings it actually took.
+                        ChartSeries(
+                            color = Color(0xFF3B82F6),
+                            segments = homeChartSeries(samples, { it.ram }, windowEndMs, size.width, size.height, ramTotal ?: 0f)
+                        ),
+                        ChartSeries(
+                            color = Color(0xFFF59E0B),
+                            segments = homeChartSeries(samples, { it.temp }, windowEndMs, size.width, size.height, 60f)
+                        ),
+                        ChartSeries(
+                            color = Color(0xFF8B5CF6),
+                            segments = homeChartSeries(samples, { it.ping }, windowEndMs, size.width, size.height, 200f)
+                        )
+                    )
+                }
+                val timeGridXs = windowEndMs?.let { homeChartGridXs(it, size.width) } ?: emptyList()
 
                 onDrawBehind {
                     // Draw horizontal telemetry grid lines
@@ -689,29 +714,47 @@ fun CombinedChart(
                     drawLine(gridColor, start = Offset(0f, h1), end = Offset(size.width, h1), strokeWidth = 1.dp.toPx())
                     drawLine(gridColor, start = Offset(0f, h2), end = Offset(size.width, h2), strokeWidth = 1.dp.toPx())
 
-                    drawPath(fpsP, nothingRed, style = stroke)
-                    drawPath(cpuP, Color(0xFF22C55E), style = stroke)
-                    drawPath(ramP, Color(0xFF3B82F6), style = stroke)
-                    drawPath(tempP, Color(0xFFF59E0B), style = stroke)
-                    drawPath(pingP, Color(0xFF8B5CF6), style = stroke)
+                    // Time grid: every ten seconds back from "now", so the window reads as a ruler.
+                    timeGridXs.forEach { x ->
+                        drawLine(timeGridColor, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = 1.dp.toPx())
+                    }
+
+                    clipRect {
+                        series.forEach { drawChartSeries(it, stroke) }
+                    }
                 }
             }
     )
 }
 
-private fun createPath(history: List<Float>, size: androidx.compose.ui.geometry.Size, baseMax: Float): Path {
+/** One projected line: its colour and the contiguous runs its readings form. */
+private class ChartSeries(val color: Color, val segments: List<List<HomeChartPoint>>)
+
+/**
+ * Draws the runs of one series as a single [Path], breaking at each gap.
+ *
+ * An isolated reading has no neighbour to draw a line to, so it is marked with a dot of the stroke's
+ * own width — a real measurement stays visible instead of disappearing for being alone.
+ */
+private fun DrawScope.drawChartSeries(
+    series: ChartSeries,
+    stroke: Stroke
+) {
+    if (series.segments.isEmpty()) return
     val path = Path()
-    if (history.size < 2) return path
-    val w = size.width
-    val h = size.height
-    val currentMax = history.maxOrNull()?.coerceAtLeast(baseMax)?.coerceAtLeast(1f) ?: 1f
-    
-    history.forEachIndexed { i, value ->
-        val x = w * i / (history.size - 1).toFloat()
-        val y = h * (1f - value / currentMax)
-        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    series.segments.forEach { segment ->
+        segment.forEachIndexed { index, point ->
+            if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+        }
     }
-    return path
+    drawPath(path, series.color, style = stroke)
+
+    val radius = stroke.width / 2f
+    series.segments.forEach { segment ->
+        if (segment.size == 1) {
+            drawCircle(series.color, radius = radius, center = Offset(segment[0].x, segment[0].y))
+        }
+    }
 }
 
 @Composable
@@ -801,11 +844,6 @@ fun MainPreview() {
                 hasRoot = true,
                 hasShizuku = true
             ),
-            fpsHistory = listOf(55, 58, 60, 59, 60, 60, 57, 58, 60),
-            cpuHistory = listOf(40, 45, 50, 42, 45),
-            ramHistory = listOf(4.0f, 4.2f, 4.1f),
-            tempHistory = listOf(37f, 38f, 38f),
-            pingHistory = listOf(20, 24, 22),
             adsEnabled = true,
             onNavigateDistribution = {},
             onOpenEditGameFiles = {},

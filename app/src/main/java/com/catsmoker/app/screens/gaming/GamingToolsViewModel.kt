@@ -32,10 +32,12 @@ import com.catsmoker.app.screens.gaming.cleaning.CleanerPatternStore
 import com.catsmoker.app.screens.gaming.cleaning.CleanerScheduleStore
 import com.catsmoker.app.screens.gaming.cleaning.CleanerSweepScheduler
 import com.catsmoker.app.screens.gaming.cleaning.CleaningFeature
+import com.catsmoker.app.screens.gaming.compilation.CompileScope
+import com.catsmoker.app.screens.gaming.compilation.CompileScopes
+import com.catsmoker.app.screens.gaming.compilation.CompileTarget
 import com.catsmoker.app.screens.gaming.compilation.AppBoosterService
 import com.catsmoker.app.screens.gaming.compilation.DexoptScheduleStore
 import com.catsmoker.app.screens.gaming.compilation.DexoptSweepScheduler
-import com.catsmoker.app.screens.gaming.crosshair.CrosshairAssets
 import com.catsmoker.app.screens.gaming.crosshair.CrosshairOverlayService
 import com.catsmoker.app.screens.gaming.crosshair.CrosshairPositionStore
 import com.catsmoker.app.screens.gaming.glyph.GlyphController
@@ -83,6 +85,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import com.catsmoker.app.screens.gaming.graphics.GameInterventions
+import com.catsmoker.app.screens.gaming.graphics.ResolutionMode
 import com.catsmoker.app.screens.gaming.mode.PointerSpeed
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -119,6 +122,11 @@ class GamingToolsViewModel @Inject constructor(
     private val gameSettingsStore: GameSettingsStore
 ) : ViewModel() {
 
+    /**
+     * The process-scoped boost/EQ effect owner, surfaced to the audio card so the 10-band EQ
+     * reads and writes the same instance the boost slider drives. Not created per screen: the
+     * effect sits on the global mix and must outlive navigation.
+     */
     val audioEffects: AudioBoostController get() = audioBoostController
 
     data class UiState(
@@ -142,7 +150,6 @@ class GamingToolsViewModel @Inject constructor(
         /** True when the readout sits somewhere other than the default corner, so a reset is worth offering. */
         val isOverlayMoved: Boolean = false,
         val isCrosshairRunning: Boolean = false,
-        val selectedCrosshair: String = "scope2.png",
         /**
          * True while the crosshair overlay is accepting touches so it can be dragged.
          *
@@ -189,8 +196,9 @@ class GamingToolsViewModel @Inject constructor(
         val isScanningJunk: Boolean = false,
         val isCleaningJunk: Boolean = false,
         val boostLevel: Int = 0,
-        val audioOutput: String? = null,
+        /** Whether the DynamicsProcessing boost effect is attached and has control. Null = not attempted yet. */
         val boostSupported: Boolean? = null,
+        val audioOutput: String? = null,
         val games: List<GameInfo> = emptyList(),
         val selectedGamePkg: String? = null,
         val allApps: List<GameInfo> = emptyList(),
@@ -198,11 +206,14 @@ class GamingToolsViewModel @Inject constructor(
         /** Package with a pre-launch compile in flight, or null when none is running. */
         val optimizingGamePkg: String? = null,
         /**
-         * The single-game scope selected in the unified App Compile Optimisation card
-         * (F8), or null for the all-games sweep. Set by the library PRE-COMPILE button
-         * (deep-link) and by the card's own picker — both run the same backend.
+         * Which set the App Compile card would compile.
+         *
+         * Three named scopes replaced a two-chip selector that also re-listed every game inside the
+         * card: the workspace already has one game picker at the top, and a second list here let the
+         * two disagree about which game was meant. [ThisGame] therefore resolves from the profile
+         * that is already selected rather than from a choice made twice.
          */
-        val optimizeScopePkg: String? = null,
+        val compileScope: CompileScope = CompileScope.ThisGame,
         /**
          * Outcome of the last clean, or null when none has run since this screen opened.
          *
@@ -266,8 +277,22 @@ class GamingToolsViewModel @Inject constructor(
         /** The `wm size` / `wm density` override in force, or null when the panel runs natively. */
         val activeOverride: DisplayMetricsProvider.Snapshot? = null,
         val resolutionStateVerified: Boolean = false,
-        val resolutionOptions: List<ResolutionOption> = emptyList(),
-        val selectedResolutionId: String? = null,
+        /**
+         * Native or Custom: the resolution card's only two modes.
+         *
+         * A mode plus a percentage replaces the old fixed list of downscales, which offered five
+         * ways to say "smaller" and made "back to the panel's own size" indistinguishable from
+         * "scale to 100 %".
+         */
+        val resolutionMode: ResolutionMode = ResolutionMode.Native,
+        /** Scale on the Custom slider, in whole percent. Ignored in Native. */
+        val resolutionPercent: Int = 100,
+        /**
+         * Lowest percentage this panel can actually take, derived from [DisplayMetricsProvider]
+         * own limits rather than hard-coded, so the slider never offers a size that would be
+         * refused on a small screen.
+         */
+        val resolutionMinPercent: Int = 100,
         val widthInput: String = "",
         val heightInput: String = "",
         val dpiInput: String = "",
@@ -311,11 +336,23 @@ class GamingToolsViewModel @Inject constructor(
         /**
          * Whether the width/height/DPI fields accept typing.
          *
-         * Only the Custom entry does. Under a preset the fields are a read-out of what that preset
-         * would apply, and letting them be edited made them a claim the preset no longer backed — the
-         * numbers on screen and the numbers about to be written could differ with nothing saying so.
+         * Only Custom allows it. In Native the fields are a read-out of the panel's own size, and
+         * letting them be edited made them a claim the mode no longer backed — the numbers on
+         * screen and the numbers about to be written could differ with nothing saying so.
          */
-        val resolutionEditable: Boolean get() = selectedResolutionId == CUSTOM_OPTION_ID
+        val resolutionEditable: Boolean get() = resolutionMode == ResolutionMode.Custom
+
+        /**
+         * Every scope resolved against the current workspace, keyed by scope.
+         *
+         * Derived rather than stored so it cannot go stale: the resolution depends on the selected
+         * profile and the installed-games list, and a copy updated by hand would keep offering a
+         * game that was uninstalled or a scope that no longer has a profile behind it.
+         */
+        val compileTargets: Map<CompileScope, CompileTarget>
+            get() = CompileScope.entries.associateWith { scope ->
+                CompileScopes.resolve(scope, selectedGamePkg, games.map { it.packageName })
+            }
     }
 
     private val _uiState = MutableStateFlow(UiState())
@@ -426,8 +463,7 @@ class GamingToolsViewModel @Inject constructor(
         accessPrefs.registerOnSharedPreferenceChangeListener(accessListener)
         _uiState.update {
             it.copy(
-                selectedCrosshair = CrosshairAssets.normalize(appPrefs.getString("selected_scope", "scope2.png")),
-                isCrosshairOffCentre = crosshairPositionStore.isOffCentre,
+                        isCrosshairOffCentre = crosshairPositionStore.isOffCentre,
                 isOverlayMoved = performanceOverlayPositionStore.movedFromDefault,
                 boostLevel = appPrefs.getInt("boost_level", 0),
                 extraSuspendPackages = suspendListStore.getSuspendPackages(),
@@ -520,6 +556,8 @@ class GamingToolsViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            // Track whether the DynamicsProcessing effect actually attached and has control.
+            // Null -> not attempted; true -> boosting works; false -> slider would be a lie.
             audioBoostController.effectsAttached.collect { attached ->
                 _uiState.update { it.copy(boostSupported = attached) }
             }
@@ -683,14 +721,22 @@ class GamingToolsViewModel @Inject constructor(
         pendingResApply = null
         val saved = selection.settings
         val native = _uiState.value.nativeResolution
-        val target = if (saved.resolutionId == null) native else null
+        val (mode, percent) = saved.resolutionMode to saved.resolutionPercent
+        val minPercent = _uiState.value.resolutionMinPercent
+        val clamped = percent.coerceIn(minPercent, 100)
+        // Native describes the panel, not the saved numbers: re-seeding from the profile's own
+        // width/height is what a restored Custom scale needs, and a Native profile has none.
+        val target = if (mode == ResolutionMode.Native) native else native?.let {
+            displayMetrics.scaledBy(clamped, it)
+        }
         _uiState.update {
             it.copy(
                 selectedGamePkg = selection.packageName,
                 anglePkg = selection.packageName,
                 angleDriver = null,
                 isChangingAngleDriver = false,
-                selectedResolutionId = saved.resolutionId ?: if (native != null) "scale_100" else null,
+                resolutionMode = mode,
+                resolutionPercent = clamped,
                 widthInput = target?.widthPixels?.toString() ?: saved.width,
                 heightInput = target?.heightPixels?.toString() ?: saved.height,
                 dpiInput = target?.densityDpi?.toString() ?: saved.dpi,
@@ -703,11 +749,24 @@ class GamingToolsViewModel @Inject constructor(
 
     private fun rememberResolutionInputs() {
         val state = _uiState.value
-        val pkg = state.selectedGamePkg ?: return
-        gameSettingsStore.update(pkg) {
-            it.copy(resolutionId = state.selectedResolutionId, width = state.widthInput,
-                height = state.heightInput, dpi = state.dpiInput)
+        val pkg = state.selectedGamePkg
+        val changed = { current: GameSettings ->
+            current.copy(
+                resolutionMode = state.resolutionMode,
+                resolutionPercent = state.resolutionPercent,
+                // Written alongside the mode so a build that only knows the old single-string
+                // shape still reads the same choice instead of an empty field.
+                resolutionId = if (state.resolutionMode == ResolutionMode.Native) RESOLUTION_ID_NATIVE
+                else "$RESOLUTION_ID_SCALE_PREFIX${state.resolutionPercent}",
+                width = state.widthInput,
+                height = state.heightInput,
+                dpi = state.dpiInput
+            )
         }
+        // A Global pick writes the defaults profile itself, not a per-game record: every later
+        // game with no display fields of its own inherits these exact values.
+        if (pkg == null) gameSettingsStore.updateDefaults(changed)
+        else gameSettingsStore.update(pkg, changed)
     }
 
     // Partial visibility is fine: the picker just lists whatever the platform returns.
@@ -839,10 +898,9 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     private fun startCrosshairService() {
-        ContextCompat.startForegroundService(
-            context,
-            Intent(context, CrosshairOverlayService::class.java)
-        )
+        // The style itself is not passed in: the service reads it from CrosshairStyleStore, so the
+        // overlay and the card can never disagree about which design is live.
+        ContextCompat.startForegroundService(context, Intent(context, CrosshairOverlayService::class.java))
     }
 
     /**
@@ -919,13 +977,6 @@ class GamingToolsViewModel @Inject constructor(
         _uiState.update { it.copy(isOverlayMoved = false) }
     }
 
-    fun onSelectCrosshair(scope: String) {
-        val normalized = CrosshairAssets.normalize(scope)
-        appPrefs.edit { putString("selected_scope", normalized) }
-        _uiState.update { it.copy(selectedCrosshair = normalized) }
-        if (_uiState.value.isCrosshairRunning) startCrosshairService()
-    }
-
     /**
      * Turns Android's Data Saver on and exempts the game library from it.
      *
@@ -995,16 +1046,26 @@ class GamingToolsViewModel @Inject constructor(
      * bounds each wait so a dead address cannot stall the round.
      */
     fun measureDnsPing() = viewModelScope.launch(Dispatchers.IO) {
-        _uiState.update { it.copy(isMeasuringDnsPing = true) }
+        // A second tap while a session is running is refused, not queued: each pass pings every
+        // provider, so overlapping sessions would double the traffic and race their published
+        // results against each other.
+        if (_uiState.value.isMeasuringDnsPing) return@launch
+        _uiState.update { it.copy(isMeasuringDnsPing = true, dnsPingMs = null) }
         val results = linkedMapOf<String, Int?>()
         for (provider in DnsFeature.PROVIDERS) {
             val host = provider.addresses.firstOrNull() ?: continue
             val output = runCatching {
                 shellRunner.execSafe("ping", "-c", "1", "-W", "2", host)
             }.getOrNull().orEmpty()
-            results[host] = PingParser.parseTimeMs(output)
+            // Keyed by provider, not by address: a provider may publish several addresses and the
+            // tile asks for its own measurement rather than one shared between them.
+            results[provider.id] = PingParser.parseTimeMs(output)
+            // Published as each one answers, so a slow or unreachable provider cannot hold the
+            // whole set back until the last one times out.
+            val partial = results.toMap()
+            _uiState.update { it.copy(dnsPingMs = partial) }
         }
-        _uiState.update { it.copy(dnsPingMs = results, isMeasuringDnsPing = false) }
+        _uiState.update { it.copy(isMeasuringDnsPing = false) }
     }
 
     private fun changeDns(action: suspend () -> DnsFeature.Outcome) {
@@ -1356,11 +1417,26 @@ class GamingToolsViewModel @Inject constructor(
         _toasts.tryEmit(message)
     }
 
-    fun runBooster(mode: String, force: Boolean) {
-        // Compiling every user app takes minutes, so it belongs to a foreground service rather
-        // than viewModelScope — closing the screen must not abandon a half-finished dexopt run.
-        // Progress reaches the UI through gamingEngine.boosterLog / boosterState.
-        ContextCompat.startForegroundService(context, AppBoosterService.startIntent(context, mode, force))
+    /**
+     * Starts an App Compile sweep over whichever set the card has selected.
+     *
+     * Compiling every user app takes minutes, so it belongs to a foreground service rather than
+     * viewModelScope — closing the screen must not abandon a half-finished dexopt run. Progress
+     * reaches the UI through gamingEngine.boosterLog / boosterState.
+     *
+     * The scope is resolved here rather than in the service: [CompileTarget.packages] is the card's
+     * own answer to "which apps", and passing it through unchanged keeps the service's view of the
+     * run identical to the one the user was shown. A null list is All Apps — the engine's own
+     * eligible inventory, which the UI deliberately cannot enumerate.
+     */
+    fun runBooster(force: Boolean) {
+        val state = _uiState.value
+        val target = state.compileTargets[state.compileScope] ?: return
+        if (!target.selectable) return
+        ContextCompat.startForegroundService(
+            context,
+            AppBoosterService.startIntent(context, BOOSTER_MODE, force, target.packages)
+        )
     }
 
     fun stopBooster() {
@@ -1377,7 +1453,7 @@ class GamingToolsViewModel @Inject constructor(
      */
     fun setDexoptSchedule(enabled: Boolean) = viewModelScope.launch {
         dexoptScheduleStore.setEnabled(enabled)
-        dexoptSweepScheduler.apply(dexoptScheduleStore)
+        dexoptSweepScheduler.apply()
         refreshDexoptScheduleState()
         _toasts.emit(
             if (enabled && _uiState.value.dexoptNextRunAt != null) {
@@ -1397,7 +1473,7 @@ class GamingToolsViewModel @Inject constructor(
     fun setDexoptInterval(hours: Int) = viewModelScope.launch {
         dexoptScheduleStore.setIntervalHours(hours)
         // Re-apply even when disabled, so the stored interval is what the next enable uses.
-        dexoptSweepScheduler.apply(dexoptScheduleStore)
+        dexoptSweepScheduler.apply()
         refreshDexoptScheduleState()
     }
 
@@ -1421,7 +1497,7 @@ class GamingToolsViewModel @Inject constructor(
      */
     fun setCleanSchedule(enabled: Boolean) = viewModelScope.launch {
         cleanerScheduleStore.setEnabled(enabled)
-        cleanerSweepScheduler.apply(cleanerScheduleStore)
+        cleanerSweepScheduler.apply()
         refreshCleanScheduleState()
         _toasts.emit(
             if (enabled && _uiState.value.cleanNextRunAt != null) {
@@ -1438,7 +1514,7 @@ class GamingToolsViewModel @Inject constructor(
     fun setCleanInterval(hours: Int) = viewModelScope.launch {
         cleanerScheduleStore.setIntervalHours(hours)
         // Re-apply even when disabled, so the stored interval is what the next enable uses.
-        cleanerSweepScheduler.apply(cleanerScheduleStore)
+        cleanerSweepScheduler.apply()
         refreshCleanScheduleState()
     }
 
@@ -1463,17 +1539,11 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     /** The render scale the next Gaming Mode activation writes into the game intervention. */
-    val interventionDownscale = combine(gameSettingsStore.selection, gamingEngine.interventionDownscale) { pick, legacy ->
-        if (pick.packageName == null) legacy else pick.settings.downscale
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, gameSettingsStore.selection.value.let {
-        if (it.packageName == null) gamingEngine.interventionDownscale.value else it.settings.downscale
-    })
+    val interventionDownscale = gameSettingsStore.selection.map { it.settings.downscale }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, gameSettingsStore.selection.value.settings.downscale)
     /** The touch speed for the next activation, or null for stock (untouched). */
-    val pointerSpeedChoice = combine(gameSettingsStore.selection, gamingEngine.pointerSpeedChoice) { pick, legacy ->
-        if (pick.packageName == null) legacy else pick.settings.pointerSpeed
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, gameSettingsStore.selection.value.let {
-        if (it.packageName == null) gamingEngine.pointerSpeedChoice.value else it.settings.pointerSpeed
-    })
+    val pointerSpeedChoice = gameSettingsStore.selection.map { it.settings.pointerSpeed }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, gameSettingsStore.selection.value.settings.pointerSpeed)
     /**
      * Chooses the render scale (or null for full resolution). A pure preference write, so the
      * toast confirms the stored choice rather than a device round-trip — the device verdict
@@ -1481,11 +1551,9 @@ class GamingToolsViewModel @Inject constructor(
      */
     fun setInterventionDownscale(factor: Float?) {
         val pkg = _uiState.value.selectedGamePkg
-        val stored = if (pkg == null) gamingEngine.setInterventionDownscale(factor) else {
-            val value = GameInterventions.sanitizeDownscale(factor)
-            gameSettingsStore.update(pkg) { it.copy(downscale = value) }
-            value
-        }
+        val stored = GameInterventions.sanitizeDownscale(factor)
+        if (pkg == null) gameSettingsStore.updateDefaults { it.copy(downscale = stored) }
+        else gameSettingsStore.update(pkg) { it.copy(downscale = stored) }
         _toasts.tryEmit(
             if (stored == null) context.getString(R.string.gt_downscale_off_set)
             else context.getString(R.string.gt_downscale_set, formatDownscale(stored))
@@ -1502,11 +1570,9 @@ class GamingToolsViewModel @Inject constructor(
      */
     fun setPointerSpeedChoice(speed: Int?) {
         val pkg = _uiState.value.selectedGamePkg
-        val stored = if (pkg == null) gamingEngine.setPointerSpeedChoice(speed) else {
-            val value = PointerSpeed.sanitize(speed)
-            gameSettingsStore.update(pkg) { it.copy(pointerSpeed = value) }
-            value
-        }
+        val stored = PointerSpeed.sanitize(speed)
+        if (pkg == null) gameSettingsStore.updateDefaults { it.copy(pointerSpeed = stored) }
+        else gameSettingsStore.update(pkg) { it.copy(pointerSpeed = stored) }
         _toasts.tryEmit(
             if (stored == null) context.getString(R.string.gt_pointer_stock_set)
             else context.getString(R.string.gt_pointer_set, formatPointerSpeed(stored))
@@ -1811,11 +1877,16 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     /**
-     * Selects the single-game scope in the unified optimisation card (F8).
-     * Null means the all-games sweep. Pure selection — runs nothing.
+     * Switches which set App Compile would cover. Pure selection — it starts nothing.
+     *
+     * A blocked scope cannot be selected at all: "This Game" under the Global profile has no single
+     * package to compile, and showing it as selected would promise a run that would immediately have
+     * nothing to do.
      */
-    fun selectOptimizeScope(pkg: String?) {
-        _uiState.update { it.copy(optimizeScopePkg = pkg) }
+    fun onCompileScopeChange(scope: CompileScope) {
+        val state = _uiState.value
+        if (state.compileTargets[scope]?.selectable != true) return
+        _uiState.update { it.copy(compileScope = scope) }
     }
 
     /**
@@ -1828,7 +1899,7 @@ class GamingToolsViewModel @Inject constructor(
      * only local state: the result toast reports what the platform said.
      */
     fun optimizeGame(pkg: String) = viewModelScope.launch {
-        _uiState.update { it.copy(optimizingGamePkg = pkg, optimizeScopePkg = pkg) }
+        _uiState.update { it.copy(optimizingGamePkg = pkg, compileScope = CompileScope.ThisGame) }
         val result = gamingEngine.runSinglePackageOptimization(pkg)
         _uiState.update { it.copy(optimizingGamePkg = null) }
         val message = when {
@@ -1844,54 +1915,93 @@ class GamingToolsViewModel @Inject constructor(
 
     // ---- Resolution Changer Logic ----
 
-    /** One entry in the resolution picker. Every fixed entry is a scaling of the real panel size. */
-    data class ResolutionOption(
-        val id: String,
-        val label: String,
-        /** What applying this entry would run. Null for [CUSTOM_OPTION_ID], which the user fills in. */
-        val target: DisplayMetricsProvider.Snapshot?
-    )
-
     fun onResWidthChange(v: String) = updateResInputs(width = v)
     fun onResHeightChange(v: String) = updateResInputs(height = v)
     fun onResDpiChange(v: String) = updateResInputs(dpi = v)
 
     /**
-     * Selects a picker entry and shows exactly what it would apply.
+     * Switches between Native and Custom and re-seeds the exact fields from what that mode means.
      *
-     * A fixed entry fills the fields with its own numbers, so the user always sees the values that
-     * are about to be written rather than a percentage that hides them.
+     * Nothing is written here: the fields only describe the pending target, and Apply is still the
+     * one action that touches the device. Native seeds from the panel's own size, Custom from the
+     * current slider percentage.
      */
-    fun onResOptionSelected(id: String) {
-        val option = _uiState.value.resolutionOptions.firstOrNull { it.id == id } ?: return
-        val target = option.target
-        if (target == null) {
-            _uiState.update { it.copy(selectedResolutionId = id) }
-            rememberResolutionInputs()
-            return
-        }
-        _uiState.update {
-            it.copy(
-                selectedResolutionId = id,
-                widthInput = target.widthPixels.toString(),
-                heightInput = target.heightPixels.toString(),
-                dpiInput = target.densityDpi.toString()
-            )
-        }
+    fun onResolutionModeSelected(mode: ResolutionMode) {
+        val state = _uiState.value
+        if (state.resolutionMode == mode) return
+        _uiState.update { it.copy(resolutionMode = mode) }
+        syncResolutionInputs()
         revalidateResInputs()
         rememberResolutionInputs()
     }
 
     /**
+     * Moves the Custom slider. Clamped to the panel's own floor so a drag cannot land on a size the
+     * platform would refuse, and the exact fields follow so nothing is applied unseen.
+     */
+    fun onResolutionPercentChange(percent: Int) {
+        val state = _uiState.value
+        val clamped = percent.coerceIn(state.resolutionMinPercent, 100)
+        if (state.resolutionPercent == clamped && state.resolutionMode == ResolutionMode.Custom) return
+        _uiState.update { it.copy(resolutionMode = ResolutionMode.Custom, resolutionPercent = clamped) }
+        syncResolutionInputs()
+        revalidateResInputs()
+    }
+
+    /**
+     * Writes the chosen scale to the profile — once per drag, not once per pixel of it.
+     *
+     * A slider emits a value on every frame; persisting each one would rewrite the profile dozens
+     * of times for one gesture and make the saved setting depend on where the finger stopped mid-frame.
+     */
+    fun onResolutionPercentCommitted() {
+        if (_uiState.value.resolutionMode != ResolutionMode.Custom) return
+        rememberResolutionInputs()
+    }
+
+    /**
+     * Re-derives the exact fields from the current mode and percentage.
+     *
+     * The fields are the single source of truth for what Apply writes, so they are re-seeded from
+     * the mode rather than left holding whatever the previous mode's numbers were.
+     */
+    private fun syncResolutionInputs() {
+        _uiState.update { state ->
+            val target = state.resolutionPendingTarget()
+            state.copy(
+                widthInput = target?.widthPixels?.toString() ?: "",
+                heightInput = target?.heightPixels?.toString() ?: "",
+                dpiInput = target?.densityDpi?.toString() ?: ""
+            )
+        }
+        revalidateResInputs()
+    }
+
+    /**
+     * The snapshot the current mode and percentage describe, or null when the panel is unreadable.
+     *
+     * Native resolves to the panel's own size; Custom resolves through [DisplayMetricsProvider.scaledBy],
+     * which is also what refuses a percentage this screen cannot take.
+     */
+    private fun UiState.resolutionPendingTarget(): DisplayMetricsProvider.Snapshot? {
+        val native = nativeResolution ?: return null
+        if (!native.isValid) return null
+        return when (resolutionMode) {
+            ResolutionMode.Native -> native
+            ResolutionMode.Custom -> displayMetrics.scaledBy(resolutionPercent, native)
+        }
+    }
+
+    /**
      * Applies a typed value.
      *
-     * Only reachable while the Custom entry is selected — the fields are read-only under a preset, so
-     * that a preset's numbers cannot drift away from what the preset actually applies. The guard is
-     * repeated here rather than left to the UI: a state update that silently reinterpreted a preset as
-     * custom is exactly the kind of thing a screen change could reintroduce.
+     * Only reachable in Custom — the fields are read-only in Native, so that the panel's own size
+     * cannot drift away from the mode that describes it. The guard is repeated here rather than left
+     * to the UI: a state update that silently reinterpreted Native as Custom is exactly the kind of
+     * thing a screen change could reintroduce.
      */
     private fun updateResInputs(width: String? = null, height: String? = null, dpi: String? = null) {
-        if (_uiState.value.selectedResolutionId != CUSTOM_OPTION_ID) return
+        if (_uiState.value.resolutionMode != ResolutionMode.Custom) return
         _uiState.update {
             it.copy(
                 widthInput = width?.take(16) ?: it.widthInput,
@@ -1921,12 +2031,11 @@ class GamingToolsViewModel @Inject constructor(
 
             val native = wm?.physical ?: metrics.takeIf { it.isValid }
             val override = wm?.override
-            val options = buildResolutionOptions(native)
+            val minPercent = minOverridePercent(native)
 
             _uiState.update { state ->
                 // Keep whatever the user has already typed; only seed the fields on the first read.
-                val seed = state.selectedResolutionId == null &&
-                    state.widthInput.isBlank() && state.heightInput.isBlank()
+                val seed = state.widthInput.isBlank() && state.heightInput.isBlank()
                 val applied = override ?: native
                 state.copy(
                     nativeResolution = native,
@@ -1937,9 +2046,10 @@ class GamingToolsViewModel @Inject constructor(
                     },
                     activeOverride = override,
                     resolutionStateVerified = wm != null,
-                    resolutionOptions = options,
-                    selectedResolutionId = state.selectedResolutionId
-                        ?: options.firstOrNull { it.target?.isSameSizeAndDensity(applied) == true }?.id,
+                    resolutionMinPercent = minPercent,
+                    // A floor that moved above the stored scale (a different panel) would leave the
+                    // slider pinned past its own end, so the percentage is re-clamped on every read.
+                    resolutionPercent = state.resolutionPercent.coerceIn(minPercent, 100),
                     widthInput = if (seed) applied?.widthPixels?.toString() ?: "" else state.widthInput,
                     heightInput = if (seed) applied?.heightPixels?.toString() ?: "" else state.heightInput,
                     dpiInput = if (seed) applied?.densityDpi?.toString() ?: "" else state.dpiInput
@@ -1950,28 +2060,18 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     /**
-     * Builds the picker entries: the native resolution, a set of downscales, and a custom entry.
+     * Lowest percentage this panel accepts, by asking [DisplayMetricsProvider.scaledBy] itself.
      *
-     * Only scalings the platform will actually accept survive — [DisplayMetricsProvider.scaledBy]
-     * drops anything that would fall below the minimum surface size or outside `wm density`'s range
-     * — so the list never offers a value that cannot be applied. Nothing is offered at all when the
-     * panel size could not be read, because every entry is derived from it.
+     * Sweeping the real function rather than re-deriving its two limits keeps the slider's floor and
+     * the platform's refusal in agreement: if the density or surface-size rule changes, the slider
+     * follows without a second copy of the arithmetic. Returns 100 when nothing smaller is legal, so
+     * the slider degrades to a single position instead of an inverted range.
      */
-    private fun buildResolutionOptions(
-        native: DisplayMetricsProvider.Snapshot?
-    ): List<ResolutionOption> {
-        if (native == null || !native.isValid) return emptyList()
-        val scalings = SCALE_PERCENTAGES.mapNotNull { percent ->
-            val target = displayMetrics.scaledBy(percent, native) ?: return@mapNotNull null
-            // A scaling that rounds back onto the native size would be a duplicate entry.
-            if (percent != 100 && target.isSameSizeAndDensity(native)) return@mapNotNull null
-            ResolutionOption(
-                id = "scale_$percent",
-                label = if (percent == 100) context.getString(R.string.gt_vm_res_native) else "$percent%",
-                target = target
-            )
-        }
-        return scalings + ResolutionOption(CUSTOM_OPTION_ID, context.getString(R.string.gt_vm_res_custom), null)
+    private fun minOverridePercent(native: DisplayMetricsProvider.Snapshot?): Int {
+        if (native == null || !native.isValid) return 100
+        return (MIN_OVERRIDE_PERCENT..100).firstOrNull {
+            displayMetrics.scaledBy(it, native) != null
+        } ?: 100
     }
 
     /**
@@ -2224,10 +2324,24 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     private companion object {
-        const val CUSTOM_OPTION_ID = "custom"
+        /**
+         * Legacy form of the resolution choice, written into the profile's existing `resolutionId`
+         * field so the stored shape stays readable by builds that predate the mode/percent pair.
+         */
+        const val RESOLUTION_ID_NATIVE = "native"
+        const val RESOLUTION_ID_SCALE_PREFIX = "scale_"
 
-        /** Downscales offered in the picker. All are safe: every one stays at or below native. */
-        val SCALE_PERCENTAGES = listOf(100, 90, 80, 75, 66, 50)
+        /** Lowest percentage the Custom slider will offer, before the panel's own limits raise it. */
+        const val MIN_OVERRIDE_PERCENT = 25
+
+        /**
+         * The one compile filter the sweep runs.
+         *
+         * `speed` is the only mode with a gaming rationale and the one the reference project uses;
+         * the picker that used to offer `verify`/`quicken`/`speed-profile` alongside it was removed
+         * because two of those make a game slower, which is not a choice worth presenting.
+         */
+        const val BOOSTER_MODE = "speed"
 
         /** Beyond this the target's aspect ratio no longer matches the panel's. */
         const val MAX_ASPECT_DRIFT = 0.02f

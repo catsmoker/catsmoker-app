@@ -31,7 +31,7 @@
     <string name="gt_automation_last_result">Last action result</string>
     <string name="gt_advanced_hide">Hide advanced details</string>
     <string name="gt_cache_experimental_badge">Experimental · optional</string>
-    <string name="gt_cache_intro">Preload selected game files into temporary memory. This may reduce loading delays, but performance improvements are not guaranteed.</string>
+    <string name="gt_cache_intro">Read selected game files into Android’s reclaimable filesystem cache. This may shorten loading times; performance gains are not guaranteed.</string>
     <string name="gt_cache_permissions">No root or Shizuku permission is needed for readable files. Choosing extra files grants read access through Android. Private or blocked game files are skipped.</string>
     <string name="gt_cache_budget">Maximum data to read</string>
     <string name="gt_cache_budget_value">%1$d MiB</string>
@@ -61,4 +61,13 @@
     <string name="gt_status_selected">Settings context selected — nothing applied</string>
     <string name="gt_status_launch">Launch request ready or completed</string>
     <string name="gt_status_idle">No recent operation for this context</string>
+    <string name="gt_cache_permissions_title">What access does it need?</string>
+    <string name="gt_cache_limits_title">What are the limits?</string>
+    <string name="gt_automation_limits_title">What are the limits?</string>
+    <string name="gt_automation_connect_off">Turn automation on to connect an app.</string>
+    <string name="gt_automation_advanced_sub">Key, battery and details</string>
+    <string name="gt_automation_info_what">Automation lets another app or a launcher shortcut prepare the selected game and restore your settings afterwards, without you opening CatSmoker first. Requests arrive at a broadcast receiver in CatSmoker and are refused unless they carry your key.</string>
+    <string name="gt_automation_info_limits">Every request runs as CatSmoker, so a sender holding the key can change device settings and stop apps. The key is refused while automation is off, and an operation already running is never undone by a new request. Replacing the key invalidates every existing integration.</string>
+    <string name="gt_automation_info_target">The intent is fixed: send it to the CatSmoker broadcast receiver, not to a system component. The game extra names one package; leaving it out acts on the profile currently selected.</string>
+    <string name="gt_automation_info_delivery">Preparation and Restore may need a tap on the continuation notification when Android blocks a background start. Launching a game always needs CatSmoker in the foreground.</string>
 </resources>

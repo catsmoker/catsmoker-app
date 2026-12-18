@@ -14,12 +14,14 @@
             visible in practice, but visibility by intent-match is implicit; a stricter
             OEM filter would turn a real installation into a silent NameNotFoundException and
             a false "not installed" dot. Naming the packages makes the probe's world
-            explicit: Genshin + six PUBG variants + New State, GRID, WuWa, five HSR variants,
+            explicit: Genshin + eight PUBG variants + New State, GRID, WuWa, five HSR variants,
             the Roblox test-only editor, and the researched experimental editors.
         -->
         <package android:name="com.miHoYo.GenshinImpact" />
         <package android:name="com.tencent.ig" />
         <package android:name="com.tencent.igfit" />
+        <package android:name="com.tencent.iglite" />
+        <package android:name="com.tencent.igce" />
         <package android:name="com.pubg.newstate" />
         <package android:name="com.pubg.krmobile" />
         <package android:name="com.vng.pubgmobile" />
@@ -54,6 +56,7 @@
         <package android:name="com.HoYoverse.hkrpg" />
         <package android:name="com.cognosphere.hkrpg" />
         <package android:name="com.HoYoverse.hkrpgsamsung" />
+        <package android:name="com.Chillgaming.oneState" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -66,15 +69,6 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.GAME" />
-        </intent>
-        <!--
-            Self-updater: the installed package installer must be visible so installUpdate can
-            grant it read access to the downloaded APK before handing the URI over. ACTION_VIEW
-            delivery itself is never filtered; the query used for the grant is.
-        -->
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="application/vnd.android.package-archive" />
         </intent>
     </queries>
 
@@ -146,17 +140,20 @@
         android:supportsRtl="true"
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Catsmoker"
-        android:enableOnBackInvokedCallback="true">
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33">
 
         <activity
             android:name="com.catsmoker.app.screens.gaming.automation.GameAutomationActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize" />
-        <!-- External automation apps deliver explicit broadcasts here; AutomationAccess gates them on consent. -->
+        <!-- External automation apps deliver explicit broadcasts here; AutomationAccess gates them on consent.
+             Exported on purpose: a non-exported receiver would never see those broadcasts. -->
         <receiver
             android:name="com.catsmoker.app.screens.gaming.automation.GameAutomationReceiver"
-            android:exported="true" />
+            android:exported="true"
+            tools:ignore="ExportedReceiver" />
 
         <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
         <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
@@ -225,19 +222,44 @@
         <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
 
         <service
-            android:name=".screens.gaming.crosshair.CrosshairOverlayService"
-            android:exported="false"
-            android:enabled="true"
-            android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled aiming overlay visible over a game; stopped by its notification action" />
-        </service>
-
-        <service
             android:name=".screens.gaming.performanceoverlay.PerformanceOverlayService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled on-screen device performance telemetry with a persistent Stop action" />
+        </service>
+
+        <!--
+          Declared here rather than in a flavor manifest because Crosshair Library is a shared
+          destination: the class lives in src/main, so an edition that omits this declaration ships
+          the code and cannot start it. The subtype text states what the overlay is, because a
+          reviewer reads this manifest: it draws a user-positioned mark above other apps and stops
+          from its own notification. Nothing is read from or written to the app beneath it.
+        -->
+        <service
+            android:name=".screens.gaming.crosshair.CrosshairOverlayService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled aiming overlay visible over a game; stopped by its notification action" />
+        </service>
+
+        <!--
+            Quick Settings tile for the same overlay. Exported because the system's tile host binds
+            it, and protected by BIND_QUICK_SETTINGS_TILE, which only the system can hold: the tile
+            can start and stop a crosshair the user already granted the overlay permission for, and
+            can do nothing else.
+        -->
+        <service
+            android:name=".screens.gaming.crosshair.CrosshairTileService"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/ic_crosshair"
+            android:label="@string/gt_tool_crosshair_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
 
         <!--
@@ -316,28 +338,6 @@
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled foreground game detection and automatic gaming-session management with a persistent Stop action" />
         </service>
-
-        <!-- Its platform superclass is only available from API 36; the resource gate keeps it off below. -->
-        <service
-            android:name=".application.appfunctions.CatsmokerAppFunctionService"
-            android:enabled="@bool/app_functions_service_enabled"
-            android:exported="true"
-            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
-            tools:targetApi="36">
-            <property
-                android:name="android.app.appfunctions.schema"
-                android:value="app_functions_schema.xsd" />
-            <property
-                android:name="android.app.appfunctions.v2"
-                android:value="catsmoker_app_function_service.xml" />
-            <intent-filter>
-                <action android:name="android.app.appfunctions.AppFunctionService" />
-            </intent-filter>
-        </service>
-
-        <property
-            android:name="android.app.appfunctions.app_metadata"
-            android:resource="@xml/app_metadata" />
 
         <!--
             VpnFirewallService is full-only following this app's Play rejection.

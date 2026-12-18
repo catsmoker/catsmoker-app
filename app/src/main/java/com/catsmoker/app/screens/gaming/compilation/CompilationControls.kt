@@ -52,7 +52,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.R
-import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.compilation.BoosterOutcome
 import com.catsmoker.app.screens.gaming.compilation.BoosterRun
 import com.catsmoker.app.screens.gaming.compilation.BoosterState
@@ -103,106 +102,57 @@ fun AppBoosterContent(
     state: BoosterState,
     log: List<String>,
     history: List<BoosterRun>,
-    games: List<GameInfo>,
-    /** Single-game scope, or null for the all-games sweep. Shared with the library button. */
-    scopePkg: String?,
-    /** Package with a single-game pre-compile in flight, or null. */
-    optimizingSinglePkg: String?,
-    onScopeChange: (String?) -> Unit,
-    onOptimizeSingle: (String) -> Unit,
+    /** The three scopes resolved against the current workspace, keyed by scope. */
+    targets: Map<CompileScope, CompileTarget>,
+    /** The scope the card currently has selected. */
+    scope: CompileScope,
+    /** The profile's own game name, for the This Game label; null under Global. */
+    selectedGameName: String?,
+    onScopeChange: (CompileScope) -> Unit,
     scheduleEnabled: Boolean,
     scheduleIntervalHours: Int,
     scheduleNextRunAt: Long?,
     onScheduleEnabledChange: (Boolean) -> Unit,
     onScheduleIntervalChange: (Int) -> Unit,
-    onRun: (String, Boolean) -> Unit,
+    onRun: (Boolean) -> Unit,
     onStop: () -> Unit
 ) {
     var force by remember { mutableStateOf(false) }
     Column {
-        // One backend, two scopes (F8): the all-games sweep (`speed`, minutes) and the
-        // single-game pre-compile (`speed-profile`, seconds). The library PRE-COMPILE
-        // button deep-links here through the same scope state, so both entries run one
-        // system instead of looking like two features.
-        Text(
-            text = stringResource(R.string.gt_booster_scope_title),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = scopePkg == null,
-                onClick = { onScopeChange(null) },
-                label = { Text(stringResource(R.string.gt_booster_scope_all)) }
+        // Three scopes over one backend. The card used to offer a two-chip selector plus a second
+        // list of every game, so choosing a game here meant choosing it twice; the single-game
+        // scope now reads the profile the workspace already has selected.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.gt_booster_scope_title),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
-            FilterChip(
-                selected = scopePkg != null,
-                onClick = {
-                    if (games.isNotEmpty()) {
-                        onScopeChange(
-                            games.firstOrNull { it.packageName == scopePkg }?.packageName
-                                ?: games.first().packageName
-                        )
-                    }
-                },
-                enabled = games.isNotEmpty(),
-                label = { Text(stringResource(R.string.gt_booster_scope_single)) }
-            )
+            InfoButton(InfoTopics.appBooster)
         }
+        Spacer(modifier = Modifier.height(6.dp))
+        SegmentedScopeSelector(
+            scope = scope,
+            targets = targets,
+            onScopeChange = onScopeChange
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = if (scopePkg == null) stringResource(R.string.gt_booster_scope_hint_all)
-            else stringResource(R.string.gt_booster_scope_hint_single),
-            fontSize = 12.sp,
+            text = scopeHint(scope, targets, selectedGameName),
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (scopePkg != null) {
-            Spacer(modifier = Modifier.height(4.dp))
-            if (games.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.gt_booster_no_games_scope),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                androidx.compose.foundation.layout.FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    games.forEach { game ->
-                        FilterChip(
-                            selected = game.packageName == scopePkg,
-                            onClick = { onScopeChange(game.packageName) },
-                            label = {
-                                Text(
-                                    game.appName,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                CatsmokerButton(
-                    onClick = { onOptimizeSingle(scopePkg) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isRunning && optimizingSinglePkg == null
-                ) {
-                    Text(stringResource(R.string.gt_booster_precompile))
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         // Without -f the platform skips any app already in the requested filter, so a re-run would
         // report success having compiled nothing. Kept as the reference project's "force optimize".
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = force, onCheckedChange = { force = it }, enabled = !state.isRunning)
             Text(stringResource(R.string.booster_force_label), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         if (state.isRunning) {
             CatsmokerButton(
                 onClick = onStop,
@@ -210,7 +160,13 @@ fun AppBoosterContent(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
             ) { Text(stringResource(R.string.booster_stop)) }
         } else {
-            CatsmokerButton(onClick = { onRun("speed", force) }, modifier = Modifier.fillMaxWidth()) {
+            // The only path from this card into compilation. Selecting a scope above cannot reach
+            // here, and neither can a schedule: both are configuration, not execution.
+            CatsmokerButton(
+                onClick = { onRun(force) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = targets[scope]?.selectable == true
+            ) {
                 Text(stringResource(R.string.booster_start))
             }
         }
@@ -328,6 +284,80 @@ internal fun DexoptScheduleSection(
         }
     }
 }
+/**
+ * The three scopes as one mutually-exclusive segmented row.
+ *
+ * Every scope stays visible. A scope the workspace cannot support is disabled with its reason on
+ * the hint line below rather than removed, so the card does not change shape when a profile is
+ * switched and the user can see that the option exists and why it is unavailable.
+ */
+@Composable
+internal fun SegmentedScopeSelector(
+    scope: CompileScope,
+    targets: Map<CompileScope, CompileTarget>,
+    onScopeChange: (CompileScope) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        CompileScope.entries.forEach { entry ->
+            val selectable = targets[entry]?.selectable == true
+            FilterChip(
+                selected = scope == entry,
+                onClick = { onScopeChange(entry) },
+                enabled = selectable,
+                label = {
+                    Text(
+                        stringResource(scopeLabel(entry)),
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@StringRes
+private fun scopeLabel(scope: CompileScope): Int = when (scope) {
+    CompileScope.ThisGame -> R.string.gt_booster_scope_this_game
+    CompileScope.AllGames -> R.string.gt_booster_scope_all_games
+    CompileScope.AllApps -> R.string.gt_booster_scope_all_apps
+}
+
+/**
+ * One line saying what the selected scope will actually compile.
+ *
+ * Names the resolved target instead of restating the scope: "Overwatch 2 only" and "3 games" are
+ * answers to the question the user is asking, and "This Game" alone is not.
+ */
+@Composable
+internal fun scopeHint(
+    scope: CompileScope,
+    targets: Map<CompileScope, CompileTarget>,
+    selectedGameName: String?
+): String {
+    val target = targets[scope]
+    return when (target?.block) {
+        CompileScopeBlock.NoGameProfile -> stringResource(R.string.gt_booster_scope_no_game)
+        CompileScopeBlock.NoGames -> stringResource(R.string.gt_booster_no_games_scope)
+        null -> when (scope) {
+            CompileScope.ThisGame -> stringResource(
+                R.string.gt_booster_scope_hint_this,
+                selectedGameName ?: target?.packages?.firstOrNull().orEmpty()
+            )
+            CompileScope.AllGames -> stringResource(
+                R.string.gt_booster_scope_hint_games,
+                target?.packages?.size ?: 0
+            )
+            CompileScope.AllApps -> stringResource(R.string.gt_booster_scope_hint_apps)
+        }
+    }
+}
+
 @Composable
 internal fun boosterHistoryLine(run: BoosterRun): String {
     val locale = LocalConfiguration.current.locales[0]

@@ -11,8 +11,13 @@ package com.catsmoker.app.screens.editgamefiles.model
  * four screens for one job — so selecting them swaps the content, not the destination.
  *
  * [shortLabel] is unused by the picker since it became a dialog (kept for callers that want a
- * compact name); the six PUBG entries are one game to the picker, which shows a single row
+ * compact name); the eight PUBG entries are one game to the picker, which shows a single row
  * and reveals [variantLabel] chips as a second selector once PUBG is the chosen game.
+ *
+ * Taiwan has exactly one release on Google Play: `com.rekoo.pubgm`, published by Rekoo as
+ * PUBG MOBILE：絕地求生M. [PUBG_REKOO] therefore carries the `Taiwan (Rekoo)` label. A separate
+ * Taiwan entry pointing at a different id used to sit beside it; that id resolves to no store
+ * listing at all, so its chip could never report "installed" and it is gone from the registry.
  */
 enum class GameType(val displayName: String, val shortLabel: String, val variantLabel: String? = null, val embeddedEditor: Boolean = false) {
     NONE("Select a game", "Select"),
@@ -20,8 +25,10 @@ enum class GameType(val displayName: String, val shortLabel: String, val variant
     PUBG_KRJP("PUBG Mobile Korea (KRJP)", "PUBG KR", "KRJP"),
     PUBG_VN("PUBG Mobile Vietnam", "PUBG VN", "Vietnam"),
     BGMI("BGMI (India)", "BGMI", "BGMI"),
-    PUBG_REKOO("PUBG Mobile (Rekoo)", "PUBG Rekoo", "Rekoo"),
+    PUBG_REKOO("PUBG Mobile Taiwan (Rekoo)", "PUBG Rekoo", "Taiwan (Rekoo)"),
     PUBG_FLASH("PUBG Mobile Flash", "PUBG Flash", "Flash"),
+    PUBG_LITE("PUBG Mobile Lite", "PUBG Lite", "Lite"),
+    PUBG_BETA("PUBG Mobile Beta", "PUBG Beta", "Beta"),
     GENSHIN_IMPACT("Genshin Impact", "Genshin"),
     PUBG_NEW_STATE("PUBG New State", "New State"),
     HSR("Honkai: Star Rail", "HSR", embeddedEditor = true),
@@ -48,5 +55,6 @@ enum class GameType(val displayName: String, val shortLabel: String, val variant
     XCOM_2("XCOM 2 Collection", "XCOM 2", embeddedEditor = true),
     MINECRAFT("Minecraft Bedrock", "Minecraft", embeddedEditor = true),
     TERRARIA("Terraria", "Terraria", embeddedEditor = true),
-    CIVILIZATION_VI("Sid Meier’s Civilization VI", "Civilization VI", embeddedEditor = true)
+    CIVILIZATION_VI("Sid Meier's Civilization VI", "Civilization VI", embeddedEditor = true),
+    ONESTATE("OneState RP", "OneState", embeddedEditor = true)
 }

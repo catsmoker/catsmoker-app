@@ -1,0 +1,17 @@
+<!--
+  AdGuard shield mark, from the vendor logo on Wikimedia Commons (public domain, simple geometry). The white plate behind the shield is dropped so the mark sits on the tile's own surface.
+  Geometry is normalised across providers: this square viewport is sized so the mark's ink
+  covers the same area as the other three when drawn at 30 dp, and the paths are centred in
+  it. Path data is copied from the vendor SVG, never redrawn or stretched.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="107.148"
+    android:viewportHeight="107.148">
+    <group android:translateX="25.349" android:translateY="24.649">
+        <path android:fillColor="#68BC71" android:pathData="M28.2221276,0 C19.4007575,0 8.75997994,2.07442553 8.65485005e-06,6.64038298 C8.65485005e-06,16.501617 -0.120909272,41.0689362 28.2221276,57.855 C56.5657909,41.0689362 56.4454995,16.501617 56.4454995,6.64038298 C47.6849017,2.07442553 37.0441241,0 28.2221276,0 L28.2221276,0 Z" />
+        <path android:fillColor="#67B279" android:pathData="M28.1932991,57.8379179 C-0.120827266,41.0522735 8.65485006e-06,16.4982725 8.65485006e-06,6.64038298 C8.75043947,2.07939831 19.3775821,0.00452145957 28.1932991,7.38217799e-06 L28.1932991,57.8379237 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M27.1926958,38.6027397 L44.2590846,15.6010416 C43.0084943,14.5986526 41.911548,15.3061181 41.3076915,15.8538333 L41.2856573,15.8555888 L27.0557264,30.6585285 L21.6942672,24.2064902 C19.1365123,21.2514028 15.6592758,23.5054616 14.8469876,24.1011604 L27.1926958,38.6027397" />
+    </group>
+</vector>

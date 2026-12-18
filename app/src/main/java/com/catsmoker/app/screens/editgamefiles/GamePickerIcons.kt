@@ -40,7 +40,8 @@ internal fun pickerIconPackages(
     installedGames: Map<GameType, Boolean> = emptyMap()
 ): List<String> = when (game) {
     GameType.PUBG_GLOBAL, GameType.PUBG_KRJP, GameType.PUBG_VN,
-    GameType.BGMI, GameType.PUBG_REKOO, GameType.PUBG_FLASH -> {
+    GameType.BGMI, GameType.PUBG_REKOO, GameType.PUBG_FLASH,
+    GameType.PUBG_LITE, GameType.PUBG_BETA -> {
         // Prefer the chosen installed variant, then another installed one, not always Global.
         (listOf(game) + PUBG_VARIANTS.filter { it != game })
             .sortedByDescending { installedGames[it] == true }
@@ -119,7 +120,7 @@ internal fun GameBadge(
 
 /**
  * Two letters from the short label: "Genshin Impact" -> GI, "GRID Legends" -> GL. The PUBG
- * family is the one exception: the short label starts with "PUBG" for all six variants, so
+ * family is the one exception: the short label starts with "PUBG" for all eight variants, so
  * initials would render "PG"/"PM" and throw away the only distinctive word -> "PB".
  */
 internal fun gameMonogram(game: GameType): String {
@@ -147,7 +148,8 @@ internal fun gameAccent(game: GameType): Color =
 
 private fun brandAccent(game: GameType): Color? = when (game) {
     GameType.PUBG_GLOBAL, GameType.PUBG_KRJP, GameType.PUBG_VN,
-    GameType.BGMI, GameType.PUBG_REKOO, GameType.PUBG_FLASH -> Color(0xFFF2A93B)
+    GameType.BGMI, GameType.PUBG_REKOO, GameType.PUBG_FLASH,
+    GameType.PUBG_LITE, GameType.PUBG_BETA -> Color(0xFFF2A93B)
     GameType.GENSHIN_IMPACT -> Color(0xFF4CC9B0)
     GameType.PUBG_NEW_STATE -> Color(0xFF5AA9E6)
     GameType.HSR -> Color(0xFFA78BFA)

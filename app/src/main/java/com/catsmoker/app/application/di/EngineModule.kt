@@ -11,12 +11,14 @@ import com.catsmoker.app.screens.gaming.mode.GamingEngine
 import com.catsmoker.app.screens.gaming.mode.GamingModeObservation
 import com.catsmoker.app.screens.gaming.mode.RefreshRateController
 import com.catsmoker.app.screens.gaming.network.BackgroundDataRestrictor
+import com.catsmoker.app.telemetry.MetricDiagnostics
 import com.catsmoker.app.telemetry.MetricsEngine
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import com.catsmoker.app.screens.gaming.audio.AppVolumeController
 import javax.inject.Singleton
 
 @Module
@@ -29,8 +31,9 @@ object EngineModule {
         @ApplicationContext context: Context,
         shellRunner: ShellRunner,
         refreshRates: DisplayRefreshRateProvider,
+        diagnostics: MetricDiagnostics,
         modeObservation: GamingModeObservation
-    ): MetricsEngine = MetricsEngine(context, shellRunner, refreshRates) {
+    ): MetricsEngine = MetricsEngine(context, shellRunner, refreshRates, diagnostics) {
         modeObservation.current()?.activeGamePackage
     }
 

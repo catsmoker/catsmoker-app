@@ -90,6 +90,10 @@ class DisplayModeCatalog @Inject constructor(
             display?.currentHz?.let { kotlin.math.abs(it - requestedHz) <= DisplayRateMath.HZ_TOLERANCE } == true
         }?.currentHz
 
+    /** Composer requests name a specific mode; another resolution at the same rate is different. */
+    suspend fun awaitMode(displayId: Int, modeId: Int): DisplayMode? =
+        awaitDisplay(displayId) { it?.activeMode?.id == modeId }?.activeMode
+
     private suspend fun awaitDisplay(
         displayId: Int,
         ready: (AttachedDisplay?) -> Boolean

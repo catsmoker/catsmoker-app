@@ -1,12 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- System per-app language settings (API 33+). The in-app Settings toggle covers all API
-     levels via LocaleHelper; this only advertises the same list to the OS settings screen. -->
+     levels via LocaleHelper; this only advertises the same list to the OS settings screen.
+     One entry per language standard: region locales (en-GB, es-MX, pt-BR, ar-EG, zh-CN) are
+     not listed because their consolidated standard serves them — see Languages.kt.
+     French is intentionally not offered anywhere in the app. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
-    <locale android:name="en-GB" />
     <locale android:name="ar" />
-    <locale android:name="es" />
+    <locale android:name="az" />
+    <locale android:name="be" />
+    <locale android:name="bn" />
+    <locale android:name="my" />
+    <locale android:name="zh" />
+    <locale android:name="da" />
+    <locale android:name="nl" />
+    <locale android:name="fil" />
+    <locale android:name="de" />
+    <locale android:name="hi" />
+    <locale android:name="in" />
     <locale android:name="ja" />
-    <locale android:name="zh-CN" />
-    <locale android:name="pt-BR" />
+    <locale android:name="kk" />
+    <locale android:name="ku" />
+    <locale android:name="ckb" />
+    <locale android:name="ms" />
+    <locale android:name="pa" />
+    <locale android:name="pa-Arab" />
+    <locale android:name="pt" />
+    <locale android:name="ru" />
+    <locale android:name="es" />
+    <locale android:name="sv" />
+    <locale android:name="th" />
+    <locale android:name="tr" />
+    <locale android:name="uk" />
+    <locale android:name="ur" />
+    <locale android:name="uz" />
+    <locale android:name="vi" />
+    <locale android:name="shi-Arab" />
 </locale-config>

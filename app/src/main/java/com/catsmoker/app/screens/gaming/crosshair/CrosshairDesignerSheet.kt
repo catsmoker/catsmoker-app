@@ -523,17 +523,8 @@ private fun SavedTab(
     var saveName by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf(CodeDialog.None) }
-    var imageToDelete by remember { mutableStateOf<String?>(null) }
 
     Column {
-        if (state.deleteError) {
-            Text(
-                stringResource(R.string.gt_crosshair_delete_failed),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.clickable { viewModel.dismissDeleteError() }
-            )
-        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CatsmokerOutlinedButton(
                 onClick = {
@@ -591,50 +582,6 @@ private fun SavedTab(
             }
         }
 
-        if (state.imported.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.gt_crosshair_my_images),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            state.imported.forEach { id ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(GalleryBackdrop)
-                            .padding(4.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CrosshairPreview(
-                            style = CrosshairStyle(assetId = id),
-                            modifier = Modifier.fillMaxWidth(),
-                            animated = false
-                        )
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        id,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    TextButton(onClick = { viewModel.select(id) }) {
-                        Text(stringResource(R.string.gt_crosshair_use))
-                    }
-                    TextButton(onClick = { imageToDelete = id }) {
-                        Text(stringResource(R.string.gt_crosshair_delete))
-                    }
-                }
-            }
-        }
-
         if (state.designs.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
@@ -686,25 +633,6 @@ private fun SavedTab(
         CodeDialog.Import -> CrosshairCodeImportDialog(
             onApply = { code -> viewModel.applyCode(code) },
             onDismiss = { dialog = CodeDialog.None }
-        )
-    }
-
-    imageToDelete?.let { id ->
-        AlertDialog(
-            onDismissRequest = { imageToDelete = null },
-            title = { Text(stringResource(R.string.gt_crosshair_delete)) },
-            text = { Text(stringResource(R.string.gt_crosshair_delete_import_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteImport(id)
-                    imageToDelete = null
-                }) { Text(stringResource(R.string.gt_crosshair_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { imageToDelete = null }) {
-                    Text(stringResource(R.string.sys_cancel))
-                }
-            }
         )
     }
 }

@@ -190,17 +190,32 @@ class DisplayEngine @Inject constructor(
         val details = mutableListOf<String>()
 
         val failedModes = mutableMapOf<Int, StoredMode>()
+        val acceptedModes = mutableMapOf<Int, StoredMode>()
         // Composer first: a stored mode is what a blanked external display needs back.
         for ((displayId, stored) in snapshot.displayModes) {
+            if (catalog.read().none { display ->
+                    display.id == displayId && display.modes.any {
+                        it.id == stored.modeId &&
+                            kotlin.math.abs(it.refreshRateHz - stored.refreshRateHz) <= DisplayRateMath.HZ_TOLERANCE
+                    }
+                }
+            ) {
+                failedModes[displayId] = stored
+                details += "display $displayId -> mode ${stored.modeId}: display or mode unavailable"
+                continue
+            }
             val outcome = backend.applyModeSpecs(
                 displayId = displayId.toLong(),
                 modeId = stored.modeId,
                 minHz = stored.refreshRateHz,
                 maxHz = stored.refreshRateHz
             )
-            details += "display $displayId -> mode ${stored.modeId}: " +
-                if (outcome.ok) "restored" else "not restored (${outcome.detail})"
-            if (!outcome.ok) failedModes[displayId] = stored
+            if (outcome.ok) {
+                acceptedModes[displayId] = stored
+            } else {
+                details += "display $displayId -> mode ${stored.modeId}: not restored (${outcome.detail})"
+                failedModes[displayId] = stored
+            }
         }
 
         // The pacesetter override is last-in first-out: clear it before the modes settle.
@@ -226,6 +241,14 @@ class DisplayEngine @Inject constructor(
             )
             details += if (ratesOk) "refresh-rate rows restored" else "refresh-rate rows not restored"
         }
+        for ((displayId, stored) in acceptedModes) {
+            val observed = catalog.awaitMode(displayId, stored.modeId)
+            val restored = observed?.id == stored.modeId &&
+                kotlin.math.abs(observed.refreshRateHz - stored.refreshRateHz) <= DisplayRateMath.HZ_TOLERANCE
+            details += "display $displayId -> mode ${stored.modeId}: " +
+                if (restored) "restored" else "not confirmed (active mode ${observed?.id ?: "unknown"})"
+            if (!restored) failedModes[displayId] = stored
+        }
 
         val remaining = snapshot.copy(
             minRefreshRate = snapshot.minRefreshRate.takeUnless { ratesOk },
@@ -245,8 +268,7 @@ class DisplayEngine @Inject constructor(
                     snapshot.dexHighResolution != null -> "The original DeX high-resolution setting is unknown"
                     else -> null
                 },
-                details = details,
-                observedHz = catalog.read().firstOrNull { it.isDefault }?.currentHz
+                details = details
             )
         )
     }
@@ -291,8 +313,9 @@ class DisplayEngine @Inject constructor(
             )
         }
         // Re-read: the composer accepting a policy is not the display being in the mode.
-        val observed = catalog.awaitRefreshRate(target.id, plan.mode.refreshRateHz)
-        val landed = observed != null &&
+        val observedMode = catalog.awaitMode(target.id, plan.mode.id)
+        val observed = observedMode?.refreshRateHz
+        val landed = observedMode?.id == plan.mode.id && observed != null &&
             kotlin.math.abs(observed - plan.mode.refreshRateHz) <= DisplayRateMath.HZ_TOLERANCE
         return report(
             DisplayApplyReport(
@@ -304,7 +327,8 @@ class DisplayEngine @Inject constructor(
                 details = buildList {
                     outcome.readBack?.let { add("composer policy $it") }
                     add("mode ${plan.mode.id} at ${plan.mode.width}x${plan.mode.height}")
-                    if (!landed) add("the display is still at ${observed?.let { DisplayPlanner.formatHz(it) } ?: "an unknown rate"}")
+                    if (!landed) add("active mode ${observedMode?.id ?: "unknown"} at " +
+                        (observed?.let { "${DisplayPlanner.formatHz(it)} Hz" } ?: "an unknown rate"))
                 },
                 refusedReason = if (landed) null else "The display did not switch to that mode"
             )
@@ -353,7 +377,7 @@ class DisplayEngine @Inject constructor(
         val modes = existing.displayModes.toMutableMap()
         val active = target.activeMode
         if (active != null && plan is DisplayPlan.Composer) {
-            modes.putIfAbsent(target.id, StoredMode(active.id, active.refreshRateHz))
+            modes.putIfAbsent(target.id, StoredMode(active.id, active.refreshRateHz, active.width, active.height))
         }
         snapshots.save(
             existing.copy(

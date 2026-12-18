@@ -47,14 +47,14 @@ class CrosshairStyleViewModel @Inject constructor(
         val presets: CrosshairPresets = CrosshairPresets(),
         val imported: List<String> = emptyList(),
         val designs: List<CrosshairDesignPreset> = emptyList(),
+        val toolboxEnabled: Boolean = false,
         val importInProgress: Boolean = false,
         /** Transient outcome of the last import, cleared once shown. */
         val importError: Int? = null,
-        val deleteError: Boolean = false,
         /** True while the user is dragging a slider, so the overlay is refreshed on release only. */
         val editing: Boolean = false
     ) {
-        val bundledIds: List<String> get() = listOf(CrosshairAssets.DEFAULT_ASSET)
+        val bundledIds: List<String> get() = CrosshairBuiltins.ids
         val secondaryActive: Boolean get() = presets.secondaryActive
     }
 
@@ -80,7 +80,8 @@ class CrosshairStyleViewModel @Inject constructor(
                 style = presets.active,
                 presets = presets,
                 imported = styleStore.importedIds(),
-                designs = styleStore.designs()
+                designs = styleStore.designs(),
+                toolboxEnabled = styleStore.toolboxEnabled
             )
         }
     }
@@ -146,7 +147,6 @@ class CrosshairStyleViewModel @Inject constructor(
     }
 
     fun dismissImportError() = _uiState.update { it.copy(importError = null) }
-    fun dismissDeleteError() = _uiState.update { it.copy(deleteError = false) }
 
     /**
      * Deletes an imported image, after making every reference to it safe.
@@ -162,15 +162,10 @@ class CrosshairStyleViewModel @Inject constructor(
         val repaired = presets.withoutAsset(id)
         if (repaired != presets) styleStore.setPresets(repaired)
         viewModelScope.launch {
-            val deleted = withContext(Dispatchers.IO) { styleStore.deleteImport(id) }
-            if (!deleted) {
-                _uiState.update { it.copy(deleteError = true, imported = styleStore.importedIds()) }
-                return@launch
-            }
+            withContext(Dispatchers.IO) { styleStore.deleteImport(id) }
             imageLoader.invalidate(id)
             _uiState.update {
                 it.copy(
-                    deleteError = false,
                     imported = styleStore.importedIds(),
                     presets = styleStore.presets(),
                     style = styleStore.activeStyle()
@@ -210,7 +205,7 @@ class CrosshairStyleViewModel @Inject constructor(
 
     fun nudge(dx: Int, dy: Int) {
         positionStore.save(positionStore.offsetX + dx, positionStore.offsetY + dy)
-        notifyService(CrosshairOverlayService.ACTION_APPLY_POSITION)
+        notifyService(CrosshairOverlayService.ACTION_RESET_POSITION)
     }
 
     fun recentre() {
@@ -247,6 +242,14 @@ class CrosshairStyleViewModel @Inject constructor(
         // A Library that goes away without running its DisposableEffect's dispose (process-level
         // teardown, task removal) must not leave the user's crosshair hidden.
         releaseMarkSuppression()
+    }
+
+    // ---- toolbox ---------------------------------------------------------------------------
+
+    fun setToolboxEnabled(enabled: Boolean) {
+        styleStore.toolboxEnabled = enabled
+        _uiState.update { it.copy(toolboxEnabled = enabled) }
+        notifyService(CrosshairOverlayService.ACTION_TOGGLE_TOOLBOX)
     }
 
     /** The overlay re-reads the persisted style; a stopped service simply ignores this. */

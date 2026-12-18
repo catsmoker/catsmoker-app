@@ -85,7 +85,7 @@ fun BackgroundDataContent(
     games: List<GameInfo>,
     onSetDataSaver: (Boolean) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BackgroundNetworkControls(games)
         NetworkBlockSwitch(
             title = stringResource(R.string.gt_net_ds_title),
@@ -101,67 +101,44 @@ fun BackgroundDataContent(
             )
         }
 
-        // --- Live state, or an honest gap where a reading should be ---
-        when {
-            status == null -> Text(stringResource(R.string.gt_net_checking), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else -> {
-                // Data Saver's own state and how many apps it is actually stopping, in one line, the
-                // same shape as the VPN switch above. This used to be two lines, the second listing
-                // every restricted package by name — but with Data Saver on that list is most of the
-                // phone, so it pushed everything under it off screen and said nothing the count does
-                // not. The number is `restrictedUids`, what `cmd netpolicy` actually reported, not the
-                // subset whose names happened to resolve.
-                val stoppedCount = status.restrictedUids.size
-                Text(
-                    when {
-                        status.dataSaverOn == null -> stringResource(R.string.gt_net_unknown)
-                        status.dataSaverOn == true && stoppedCount > 0 -> pluralStringResource(R.plurals.gt_net_ds_on_count, stoppedCount, stoppedCount)
-                        status.dataSaverOn == true -> stringResource(R.string.gt_net_on)
-                        // Off with apps still restricted is a real state, not a contradiction: the
-                        // per-app blacklist blocks whether or not Data Saver is on, and `disable`
-                        // deliberately leaves behind entries this app did not add.
-                        stoppedCount > 0 -> pluralStringResource(R.plurals.gt_net_ds_off_stopped, stoppedCount, stoppedCount)
-                        else -> stringResource(R.string.gt_net_off)
-                    },
-                    fontSize = 11.sp,
-                    color = if (status.dataSaverOn == null) Color(0xFFFFB74D) else MaterialTheme.colorScheme.primary
-                )
-                if (engaged) {
-                    Text(
-                        stringResource(R.string.gt_net_engaged),
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    when (status.meteredNow) {
-                        true -> stringResource(R.string.gt_net_metered)
-                        false -> stringResource(R.string.gt_net_unmetered)
-                        null -> stringResource(R.string.gt_net_unknown_net)
-                    },
-                    fontSize = 11.sp,
-                    color = if (status.meteredNow == false) Color(0xFFFFB74D) else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                // The per-app list is gone, but this stays: a build whose `cmd netpolicy` cannot list
-                // the blacklist is a real limitation the count line above cannot express, since an
-                // unreadable list and an empty one both leave `restrictedUids` empty.
-                if (!status.perAppSupported && status.privileged) {
-                    Text(
-                        stringResource(R.string.gt_net_no_perapp),
-                        fontSize = 11.sp,
-                        color = Color(0xFFFFB74D)
-                    )
-                }
-                if (status.exemptedPackages.isNotEmpty()) {
-                    Text(
-                        stringResource(
-                            R.string.gt_net_exempt,
-                            status.exemptedPackages.size,
-                            status.exemptedPackages.joinToString()
-                        ),
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+        // One state line, then a line only when something actually needs saying. The previous
+        // version printed the metered state, the per-app limitation and the full exempted-package
+        // list as three more paragraphs; the first is a fact the switch above already reflects, and
+        // the other two are in the card's info sheet.
+        val stateLine = when {
+            status == null -> stringResource(R.string.gt_net_checking)
+            status.dataSaverOn == null -> stringResource(R.string.gt_net_unknown)
+            status.dataSaverOn == true && status.restrictedUids.isNotEmpty() ->
+                pluralStringResource(R.plurals.gt_net_ds_on_count, status.restrictedUids.size, status.restrictedUids.size)
+            status.dataSaverOn == true -> stringResource(R.string.gt_net_on)
+            // Off with apps still restricted is a real state, not a contradiction: the per-app
+            // blacklist blocks whether or not Data Saver is on, and `disable` deliberately leaves
+            // behind entries this app did not add.
+            status.restrictedUids.isNotEmpty() ->
+                pluralStringResource(R.plurals.gt_net_ds_off_stopped, status.restrictedUids.size, status.restrictedUids.size)
+            else -> stringResource(R.string.gt_net_off)
+        }
+        Text(
+            stateLine,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (status?.dataSaverOn == null) Color(0xFFFFB74D) else MaterialTheme.colorScheme.primary
+        )
+        if (engaged) {
+            Text(
+                stringResource(R.string.gt_net_engaged),
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        // Only a limitation that changes what the switch above can do is worth a line here.
+        if (status != null && !status.perAppSupported && status.privileged) {
+            Text(
+                stringResource(R.string.gt_net_no_perapp),
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

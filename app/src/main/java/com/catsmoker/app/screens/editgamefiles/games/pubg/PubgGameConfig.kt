@@ -13,40 +13,45 @@ internal fun buildPubgConfig(packageName: String): GameConfig {
         saveDir = PubgUploadPlan.saveDir(packageName),
         saveFile = "Active.sav",
         profiles = listOf(
-            // The bundled saves are whole saves from the reference tools, but a player's
-            // Active.sav already holds their own sensitivity and layout. What each profile
-            // is actually about is patchable in place (ProfilePushPlan), so these edit maps
-            // are its payload; the blob only seeds a save the game has not written yet.
+            // Generated profiles (assetPath = null): the app produces bytes at push time from
+            // user-selected options. These profiles cannot seed a missing device file — they
+            // require an existing file to patch/merge into. The saveEdits map is the patch
+            // payload for Active.sav profiles; the UserCustom profile merges its generated
+            // template into the device's file (preserving [BackUp DeviceProfile]).
             GameProfile(
-                R.string.gf_profile_unlock_120,
-                "PUBG/MaxFPS/Active.sav",
+                labelRes = R.string.gf_profile_unlock_120,
+                assetPath = null,
                 saveEdits = PubgSavePatcher.fpsEdits(120)
             ),
             GameProfile(
-                R.string.gf_profile_tablet,
-                "PUBG/TabletView/Active.sav",
+                labelRes = R.string.gf_profile_tablet,
+                assetPath = null,
                 saveEdits = PubgSavePatcher.viewEdits(PubgSavePatcher.TABLET_VIEW)
             ),
-            // The eu tool's own file: `UserCustom.ini` sits in
-            // `Saved/Config/Android/`, not `SaveGames/`, so the profile carries its own
-            // target — and the game keeps its previous device profile in a
-            // `[BackUp DeviceProfile]` tail the push must carry over.
             GameProfile(
-                R.string.gf_profile_user_custom,
-                "PUBG/UserCustom/DeviceProfile.ini",
+                labelRes = R.string.gf_profile_user_custom,
+                assetPath = null,
                 targetDir = PubgUploadPlan.userCustomDir(packageName),
                 targetFile = "UserCustom.ini",
+                preserveDeviceProfileBackup = true
+            ),
+            // Same directory as UserCustom.ini, different file: [PubgUserSettings] merges two
+            // sections ([SoundQuality], [ArtQuality]) into the game-written UserSettings.ini.
+            // preserveDeviceProfileBackup keeps the push routed through a read-modify-write of
+            // the device file instead of a whole-file replace, so the game's own sections
+            // survive. The template carries no [BackUp DeviceProfile] block, so that merge is a
+            // pure pass-through of every line that does not match the two CVar keys.
+            GameProfile(
+                labelRes = R.string.gf_profile_user_settings,
+                assetPath = null,
+                targetDir = PubgUploadPlan.userCustomDir(packageName),
+                targetFile = "UserSettings.ini",
                 preserveDeviceProfileBackup = true
             )
         ),
         resetFilePath = "/storage/emulated/0" + PubgUploadPlan.saveDir(packageName) + "Active.sav",
-        // Custom upload accepts the two files this editor really understands; the chosen
-        // type resolves its own package-specific destination.
         allowCustomUpload = true,
         uploadTargets = PubgUploadPlan.targets(packageName),
-        // The save is a verified GVAS layout, so the inline read-modify-write editor is
-        // available too — the closed-source references' core mechanism (their savedit.sh
-        // sed-rewrites these same ints inside the user's own save).
         supportsSavePatching = true
     )
 }

@@ -17,8 +17,8 @@ import com.catsmoker.app.screens.editgamefiles.model.GameUploadTarget
  */
 object PubgUploadPlan {
 
-    /** Header every real `UserCustom.ini` carries. */
-    const val USER_CUSTOM_HEADER = "[UserCustom DeviceProfile]"
+    /** Header every real `UserCustom.ini` carries — one literals owner, [PubgUserCustom]. */
+    const val USER_CUSTOM_HEADER = PubgUserCustom.ACTIVE_SECTION
 
     // The largest checked-in save is under 8 KiB and the largest INI under 5 KiB.
     // Leave room for later game versions without accepting arbitrary document sizes.
@@ -65,18 +65,13 @@ object PubgUploadPlan {
             else -> null
         }
         GameUploadFormat.USER_CUSTOM_INI -> {
-            val text = bytes.toString(Charsets.UTF_8)
-            val header = text.indexOf(USER_CUSTOM_HEADER)
-            val backup = text.indexOf(PubgUserCustom.BACKUP_SECTION)
-            when {
-                bytes.isEmpty() -> Invalid.EMPTY
-                header < 0 -> Invalid.NOT_USER_CUSTOM_INI
-                // A file whose only section is another device's `[BackUp DeviceProfile]` has no
-                // active profile to import; [payload] would truncate it to nothing and rewrite
-                // the destination with an empty active section. Refuse instead.
-                backup in 0 until header -> Invalid.NOT_USER_CUSTOM_INI
-                else -> null
-            }
+            // The structural rules live in PubgUserCustom.inspect so the profile push, the custom
+            // upload and the tests share one definition. Beyond section order it rejects a
+            // `+CVars=` line whose body is empty, odd-length or not upper-case hex, and a
+            // duplicate line — each of which would otherwise be written into the game's config.
+            if (bytes.isEmpty()) Invalid.EMPTY
+            else if (!PubgUserCustom.inspect(bytes).isUsable) Invalid.NOT_USER_CUSTOM_INI
+            else null
         }
     }
 

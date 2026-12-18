@@ -30,10 +30,11 @@ class CrosshairStyleTest {
     }
 
     @Test
-    fun keepsDownloadedCatalogIdsResolvable() {
-        val style = CrosshairStyle(assetId = "downloaded_scope12.png").sanitized()
+    fun migratesDownloadedCatalogIdsToBundledAssets() {
+        val normalized = CrosshairAssets.normalize("downloaded_scope12.png")
 
-        assertEquals("downloaded_scope12.png", style.assetId)
+        assertEquals("scope12.png", normalized)
+        assertEquals(true, CrosshairAssets.isResolvable(normalized))
     }
 
     @Test

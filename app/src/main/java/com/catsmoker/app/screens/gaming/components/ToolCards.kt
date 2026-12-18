@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -22,7 +23,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
+import com.catsmoker.app.ui.components.FeatureAvailability
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -30,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -91,18 +96,31 @@ fun FeatureToggleCard(title: String, subtitle: String, icon: ImageVector, checke
  *   title no longer pretends to open anything.
  */
 @Composable
-fun ExpandableToolCard(title: String, subtitle: String, icon: ImageVector, isToggleable: Boolean = false, isToggled: Boolean = false, enabled: Boolean = true, requirementNote: String? = null, onToggleChange: (Boolean) -> Unit = {}, forceExpand: Boolean = false, info: InfoTopic? = null, notice: (@Composable () -> Unit)? = null, expandable: Boolean = true, content: @Composable () -> Unit = {}) {
+fun ExpandableToolCard(title: String, subtitle: String, icon: ImageVector, isToggleable: Boolean = false, isToggled: Boolean = false, enabled: Boolean = true, requirementNote: String? = null, onToggleChange: (Boolean) -> Unit = {}, forceExpand: Boolean = false, info: InfoTopic? = null, notice: (@Composable () -> Unit)? = null, expandable: Boolean = true, availability: FeatureAvailability = FeatureAvailability.Available, content: @Composable () -> Unit = {}) {
     // Saveable: a desktop window resize or fold recreates the activity, and losing which tool
     // the user had open there is a navigation reset they did not ask for. Section switches save
     // their content through the screen's SaveableStateHolder, so the same key restores this too.
     var expanded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(forceExpand) { if (forceExpand) expanded = true }
     val opens = enabled && expandable
+    // The whole row is the target: icon, title, whitespace and chevron all toggle the card,
+    // which is what a card that looks tappable promises. The chevron rotates in place rather
+    // than swapping icons, so expansion reads as one continuous movement.
+    val chevronAngle by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "toolCardChevron"
+    )
     SectionCard(enabled = enabled) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = opens) { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 // Decorative, not a second target: two adjacent controls with the same name and the
-                // same action are read out twice, and the title beside it is the wide target.
+                // same action are read out twice, and the row beside it is the wide target.
                 Box(
                     modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
                         .background(if (enabled) MaterialTheme.colorScheme.surfaceVariant else Color.Gray.copy(alpha = 0.1f)),
@@ -111,7 +129,7 @@ fun ExpandableToolCard(title: String, subtitle: String, icon: ImageVector, isTog
                     Icon(icon, null, tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
                 Spacer(modifier = Modifier.width(16.dp))
-                Column(modifier = Modifier.weight(1f).clickable(enabled = opens) { expanded = !expanded }) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(title, fontWeight = FontWeight.Bold, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
                     Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
@@ -128,12 +146,14 @@ fun ExpandableToolCard(title: String, subtitle: String, icon: ImageVector, isTog
                         enabled = enabled
                     )
                 } else if (expandable) {
-                    // Affordance only: the row's icon and title already toggle, and a third
-                    // unlabelled clickable for the same action was one target too many.
+                    // Standalone borderless chevron, no pill or container around it.
                     Icon(
-                        if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                        Icons.Rounded.KeyboardArrowDown,
                         null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .graphicsLayer { rotationZ = chevronAngle }
                     )
                 }
             }

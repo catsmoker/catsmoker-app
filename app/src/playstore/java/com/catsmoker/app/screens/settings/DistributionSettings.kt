@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,9 +23,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.integrations.ads.RemoveAdsRepository
+import com.catsmoker.app.integrations.ads.ReviewViewModel
 import com.catsmoker.app.ui.components.SectionCard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /** Play owns updates; no updater implementation, parser, state or preference reader is compiled. */
 @Composable
@@ -69,10 +73,21 @@ internal fun DistributionAdsSettings(onOpenDonate: () -> Unit) {
 @Composable
 internal fun DistributionStoreSettings() {
     val context = LocalContext.current
+    val reviewViewModel: ReviewViewModel = hiltViewModel()
+    val scope = rememberCoroutineScope()
     SettingsRowCard(icon = Icons.Default.Star,
         title = stringResource(R.string.sys_rate_app_title),
         summary = stringResource(R.string.sys_rate_app_summary),
-        onClick = { openRateApp(context) })
+        onClick = {
+            // In-app flow first; the listing answers only when Play cannot provide that flow.
+            requestReviewOrOpenListing(
+                activity = context as? Activity,
+                requestReview = { activity, onUnavailable ->
+                    reviewViewModel.requestReviewManually(activity, scope, onUnavailable)
+                },
+                openListing = { openRateApp(context) },
+            )
+        })
 }
 
 /** Confirms a recorded purchase, rather than presenting an informational-only card. */

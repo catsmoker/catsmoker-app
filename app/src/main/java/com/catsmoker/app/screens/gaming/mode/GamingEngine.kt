@@ -120,29 +120,6 @@ class GamingEngine(
     val backgroundProcessLimit: StateFlow<Boolean> = _backgroundProcessLimit.asStateFlow()
 
     /**
-     * The render-scale the next activation writes into the `game_overlay` intervention, or null
-     * for the FPS-only reference format.
-     *
-     * A pure preference — choosing it touches no setting — so the setter needs no privilege and
-     * takes effect on the next activation, never mid-session (re-writing the table under a
-     * running game would need a restart to take hold anyway). `0` in prefs means off, since 0
-     * is outside the official 0.3..0.9 range and can never be a real choice.
-     */
-    private val _interventionDownscale = MutableStateFlow<Float?>(null)
-    val interventionDownscale: StateFlow<Float?> = _interventionDownscale.asStateFlow()
-
-    /**
-     * The touch-speed choice for the next activation (`pointer_speed`, -7..+7), or null for
-     * stock (the setting is then never touched).
-     *
-     * A pure preference like the render scale and frame cap: choosing it touches no setting,
-     * takes effect on the next activation, never mid-session. `0` in prefs means stock, since
-     * stock is exactly what "don't touch it" produces.
-     */
-    private val _pointerSpeedChoice = MutableStateFlow<Int?>(null)
-    val pointerSpeedChoice: StateFlow<Int?> = _pointerSpeedChoice.asStateFlow()
-
-    /**
      * Static device facts, resolved once: which mechanisms this device can honor.
      * Device facts never change at runtime, so there is no reason to re-probe them
      * per activation — and every version gate below reads from here instead of
@@ -204,8 +181,8 @@ class GamingEngine(
     val boosterState = compiler.boosterState
     val boosterHistory = compiler.boosterHistory
 
-    suspend fun runArtOptimization(mode: String = "speed-profile", force: Boolean = false) =
-        compiler.runArtOptimization(mode, force)
+    suspend fun runArtOptimization(mode: String = "speed-profile", force: Boolean = false, targets: List<String>? = null) =
+        compiler.runArtOptimization(mode, force, targets)
 
     suspend fun runSinglePackageOptimization(pkg: String): SingleCompileResult =
         compiler.runSinglePackageOptimization(pkg)
@@ -230,9 +207,6 @@ class GamingEngine(
         // verifying), so the power button must offer the revert for it too.
         _sessionOpen.value = sessionOpen || hasSessionRecord
         val isFixedPerf = prefs.getBoolean("fixed_perf_manual", false)
-        _interventionDownscale.value =
-            GameInterventions.sanitizeDownscale(prefs.getFloat("intervention_downscale", 0f))
-        _pointerSpeedChoice.value = PointerSpeed.sanitize(prefs.getInt("pointer_speed_choice", 0))
         
         if (sessionOpen || hasSessionRecord) {
             // Never claim Active from the flag alone: the process that wrote it is gone. Startup
@@ -547,9 +521,12 @@ class GamingEngine(
 
     private suspend fun enableGamingMode(packageName: String?) {
         // Capture once, before any suspension point. Selecting B while A activates cannot retarget it.
-        val desired = packageName?.let { gameSettingsStore.read(it) }
-        val pointerChoice = if (desired != null) desired.pointerSpeed else _pointerSpeedChoice.value
-        val downscaleChoice = if (desired != null) desired.downscale else _interventionDownscale.value
+        // A Global session applies the defaults profile itself: [desired] is never null, and a
+        // per-game record inherits every field the game has not chosen for itself, so the two
+        // paths share one number instead of two parallel stores.
+        val desired = packageName?.let { gameSettingsStore.read(it) } ?: gameSettingsStore.currentDefaults()
+        val pointerChoice = desired.pointerSpeed
+        val downscaleChoice = desired.downscale
         // A previous session has not been closed: starting another one would capture its
         // half-applied values as the user's "original" and could suspend apps twice. Recovery
         // (or a full deactivation) has to come first.
@@ -588,9 +565,14 @@ class GamingEngine(
             // to before the first lever is written. Writing `is_active` only at the end is what
             // let a mid-activation death leave suspended apps with no session record at all.
             beginSession(identity)
-            prefs.edit { putString("active_desired_settings", desired?.encode()) }
+            prefs.edit { putString("active_desired_settings", desired.encode()) }
 
-            // Preparation is not a cache-cleaning/compilation pass. Keep warm assets intact.
+            // The preparation's safe clean pass, run before the suspend sweep so the apps it
+            // reclaims are the very ones the sweep then freezes — one pass, not two. "Safe" is the
+            // whole point: the active game and the user's keep list are already subtracted in
+            // getSuspendTargets, and neither `kill-all` nor a cache/compilation pass runs, so a
+            // running mapper/automation and warm assets survive.
+            val autoClean = autoCleanBeforeGame(packageName)
 
             _state.value = GamingModeState.Enabling(0.35f, context.getString(R.string.gt_eng_suspend))
             // The automatic sweep plus the user's own extra list, minus the user's keep list.
@@ -830,6 +812,9 @@ class GamingEngine(
                 // The scale the read-back confirmed, or null when the intervention landed
                 // without one (or did not land at all) — the row shows "raised" plus this.
                 gameInterventionDownscale = gameInterventionDownscale,
+                ramReclaimFreedMb = autoClean.ramFreedMb,
+                ramReclaimStopped = autoClean.ramStopped,
+                storageTrimmed = autoClean.storageTrimmed,
                 unavailable = unavailable
             )
             activeGamePackage = packageName
@@ -1081,6 +1066,79 @@ class GamingEngine(
         com.catsmoker.app.platform.memory.MemAvailableReader.readAvailableBytes()
 
     /**
+     * The preparation's safe clean pass: the RAM half of the Clean tab's "Reclaim RAM" and its
+     * "Trim Storage", minus the destructive ends.
+     *
+     * "Safe" is the qualifier. The reclaim force-stops the same background apps the suspend sweep
+     * would reach — [getSuspendTargets] with the active game and the user's keep list already
+     * subtracted — and compacts background, but it does not run `kill-all` (which would end the
+     * very mapper/automation the session itself needs) nor a cache/compilation pass (preparation
+     * keeps warm assets intact). The storage half is the Clean tab's own `fstrim` with the
+     * platform `sm fstrim` fallback, so flash blocks freed by the reclaimed apps are actually
+     * discarded rather than just handed back to the page cache.
+     */
+    data class AutoCleanResult(
+        val ramFreedMb: Long?,
+        val ramStopped: Int,
+        val storageTrimmed: Boolean?
+    )
+
+    private suspend fun autoCleanBeforeGame(activeGamePkg: String?): AutoCleanResult {
+        val availBefore = readAvailableMemoryBytes()
+        var stopped = 0
+        try {
+            execute(PrivilegeCommands.COMPACT_BACKGROUND)
+            val targets = getSuspendTargets(activeGamePkg)
+            for (pkg in targets) {
+                // `execute()` never throws for a command that merely failed, so counting attempts
+                // would report apps that were never stopped. Only a zero exit counts.
+                if (shellRunner.execSafeResult(*PrivilegeCommands.forceStopArgs(pkg)).isSuccess) stopped++
+            }
+        } catch (_: Exception) {
+        }
+        // The freed pages come back as the stopped apps relaunch, so one reading 500 ms later
+        // reports a peak the user never keeps (the CS-058 question [manualBoostRam] answers).
+        // Sample across a settle window and keep the LAST reading — the gain still standing when
+        // preparation moves on, which is what "freed" can honestly mean.
+        var availAfter: Long? = null
+        repeat(RAM_SETTLE_SAMPLES) { index ->
+            delay(if (index == 0) 400.milliseconds else RAM_SETTLE_STEP)
+            readAvailableMemoryBytes()?.let { availAfter = it }
+        }
+        val freedMb = if (availBefore != null && availAfter != null) {
+            ((availAfter - availBefore) / (1024L * 1024L)).coerceAtLeast(0L)
+        } else {
+            null
+        }
+        Log.d(TAG, "Auto-clean RAM reclaim: freed=${freedMb}MB stopped=$stopped")
+
+        val storageTrimmed: Boolean? = try {
+            // Only the direct command reports bytes. Run the platform fallback when it reported
+            // none, so a device without the binary still trims instead of claiming failure.
+            val direct = shellRunner.execResult("fstrim -v /data /cache")
+            val platform = if (StorageTrim.parse(direct.text) == null) {
+                shellRunner.execResult("sm fstrim")
+            } else {
+                null
+            }
+            when (
+                StorageTrim.outcome(
+                    direct = StorageTrim.Attempt(direct.text, direct.exitCode),
+                    platform = platform?.let { StorageTrim.Attempt(it.text, it.exitCode) }
+                )
+            ) {
+                is StorageTrim.Outcome.Measured,
+                is StorageTrim.Outcome.TrimmedWithoutReport -> true
+                is StorageTrim.Outcome.Failed -> false
+            }
+        } catch (_: Exception) {
+            // A trim refusal is reported, not swallowed: null says "not attempted", never "done".
+            null
+        }
+        return AutoCleanResult(freedMb, stopped, storageTrimmed)
+    }
+
+    /**
      * Turns Android's fixed-performance mode on or off, and says whether the device accepted it.
      *
      * `cmd power set-fixed-performance-mode-enabled` reaches PowerManagerService, which calls
@@ -1151,35 +1209,6 @@ class GamingEngine(
                 )
             }
         )
-    }
-
-    /**
-     * Chooses the render scale the next Gaming Mode activation writes into the game's
-     * `game_overlay` intervention, or null for the FPS-only reference entry.
-     *
-     * Out-of-range values are sanitized to null rather than refused: the stored result is
-     * always either a scale the platform accepts or off. Pure preference write — no privilege,
-     * no device contact — so it cannot fail and returns the stored value.
-     */
-    fun setInterventionDownscale(factor: Float?): Float? {
-        val sanitized = GameInterventions.sanitizeDownscale(factor)
-        prefs.edit { putFloat("intervention_downscale", sanitized ?: 0f) }
-        _interventionDownscale.value = sanitized
-        return sanitized
-    }
-
-    /**
-     * Chooses the touch speed for the next Gaming Mode activation, or null for stock.
-     *
-     * Out-of-range values sanitize to stock rather than being refused: the stored result is
-     * always either a speed the platform accepts or untouched. Pure preference write — returns
-     * the stored value.
-     */
-    fun setPointerSpeedChoice(speed: Int?): Int? {
-        val stored = PointerSpeed.sanitize(speed)
-        prefs.edit { putInt("pointer_speed_choice", stored ?: 0) }
-        _pointerSpeedChoice.value = stored
-        return stored
     }
 
     /** @return true when the setting actually holds the requested value afterwards. */
@@ -1781,6 +1810,10 @@ class GamingEngine(
             restoreGlobalSetting(vivoHighRefreshRateApps, snapshot.vivoHighRefreshRateApps)
             restoreGlobalSetting(vivoScreenRefreshRateAppsList, snapshot.vivoScreenRefreshRateAppsList)
         }
+        // DNS is deliberately absent here: Android owns resolver configuration through the
+        // network's LinkProperties and Private DNS, and a session that never wrote a resolver
+        // setting has nothing of its own to put back. Restoring a device-global resolver file
+        // would overwrite changes the system made while the game ran.
         // Qualcomm GPU mode, back to what the vendor booted with. Only when the snapshot recorded
         // the property as existing — a blank one was never set, and setprop can neither create nor
         // delete a property, so there is nothing an absent one could be restored *to*.

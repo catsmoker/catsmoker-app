@@ -1,8 +1,8 @@
 package com.catsmoker.app.screens.editgamefiles.games.pubg
 
 
-
 /**
+
  * Byte-level read and patch of PUBG Mobile's `Active.sav` — an UE4 GVAS binary — built from the
  * closed-source reference tools in `reference/pubg-closed-source-tools/`, whose APKs
  * were unpacked and their bundled saves read byte-by-byte to establish the layout below.
@@ -17,7 +17,7 @@ package com.catsmoker.app.screens.editgamefiles.games.pubg
  * (sensitivity, iPad view, everything) survives untouched.
  *
  * **The layout** (verified by hex dump against every save in both tools' APKs and against the
- * blobs this app already bundles under `assets/PUBG/`): each property is
+ * captured saves pinned under `app/src/test/resources/pubg_*_active.sav`): each property is
  *
  * - int32 LE (len+1) — the name fstr's length prefix, the length including the NUL
  * - ASCII name, then a 0x00 terminator
@@ -34,6 +34,11 @@ package com.catsmoker.app.screens.editgamefiles.games.pubg
  * string value must not match) and the type/size/hasGuid bytes are exactly as verified;
  * anything else is reported and left alone. Fields match the first occurrence whose length
  * prefix is valid — property names are unique in a top-level GVAS properties list.
+ *
+ * **Writable fields (Phase 18, from xenxaarn/cl-gfx MERGE_PROPERTIES):**
+ *   BattleFPS, LobbyFPS, FPSLevel, BattleRenderStyle, BattleRenderQuality, LobbyRenderStyle, LobbyRenderQuality
+ * Style fields (BattleRenderStyle, LobbyRenderStyle) moved from OBSERVED_FIELDS to writable.
+ * ArtQuality stays observed-only.
  */
 object PubgSavePatcher {
 
@@ -43,14 +48,21 @@ object PubgSavePatcher {
     const val FIELD_FPS_LEVEL = "FPSLevel"
     const val FIELD_BATTLE_RENDER = "BattleRenderQuality"
     const val FIELD_LOBBY_RENDER = "LobbyRenderQuality"
+    const val FIELD_BATTLE_STYLE = "BattleRenderStyle"
+    const val FIELD_LOBBY_STYLE = "LobbyRenderStyle"
     const val FIELD_TP_VIEW = "TpViewValue"
     const val FIELD_FP_VIEW = "FpViewValue"
 
-    val KNOWN_FIELDS = listOf(FIELD_BATTLE_FPS, FIELD_LOBBY_FPS, FIELD_FPS_LEVEL, FIELD_BATTLE_RENDER, FIELD_LOBBY_RENDER)
+    /** Seven writable fields: the three FPS ints + four render ints (quality + style for battle + lobby). */
+    val KNOWN_FIELDS = listOf(
+        FIELD_BATTLE_FPS, FIELD_LOBBY_FPS, FIELD_FPS_LEVEL,
+        FIELD_BATTLE_RENDER, FIELD_LOBBY_RENDER,
+        FIELD_BATTLE_STYLE, FIELD_LOBBY_STYLE
+    )
 
     /**
      * The camera-view pair, patchable through [VIEW_PRESETS] only — both fields always move
-     * together, never alone. Listed separately from [KNOWN_FIELDS] so the five-tier summary
+     * together, never alone. Listed separately from [KNOWN_FIELDS] so the summary
      * line stays the headline; they are still editable, just not in that line.
      */
     val VIEW_FIELDS = listOf(FIELD_TP_VIEW, FIELD_FP_VIEW)
@@ -58,20 +70,12 @@ object PubgSavePatcher {
     /**
      * Other int fields real saves carry, reported by [read] but never written by this editor.
      *
-     * The deep decompile (2026-09-07) pattern-scanned all 34 GVAS saves bundled in the two
-     * closed reference tools' APKs: these are the additional `IntProperty` fields found, each
-     * observed with only one to four distinct values from one author's tools. That is
-     * observation, not verification — unlike the FPS tiers (pinned per-tier by BattleGrounds_GFX's
-     * own assets), the render ladder (pinned by the GFX tool's `Render Quality/` tree) and the
-     * camera-view pair below (pinned by tq's phone-vs-iPad saves), no reference demonstrates
-     * what any of these values *mean* across a tier range, so editing them would be guessing
-     * with the user's save. They are read so the summary shows the whole file — a save whose
-     * FPS fields disagree with its render style is visible at a glance — and stay out of
-     * [patch]'s reach.
+     * Style fields (BattleRenderStyle, LobbyRenderStyle) were here but moved to KNOWN_FIELDS
+     * because upstream MERGE_PROPERTIES includes them as writable.
+     * ArtQuality stays observed-only (no reference demonstrates its meaning across tiers).
      */
     val OBSERVED_FIELDS = listOf(
         "ArtQuality",
-        "BattleRenderStyle",
         "CameraLensSensibility",
         "FireCameraLensSensibility",
         "GFBestQBattle",
@@ -81,7 +85,6 @@ object PubgSavePatcher {
         "HitEffectColor",
         "HurtEffectColor",
         "JoystickSprintSensitity",
-        "LobbyRenderStyle",
         "LobbyStyleID",
         "MainCityFPS",
         "MainCityRenderQuality",
@@ -90,6 +93,16 @@ object PubgSavePatcher {
         "ReceiverSetting",
         "SidewaysMode",
         "SoundVisualizationType"
+    )
+
+    /**
+     * The five fields [ReadResult.summary] reports: the FPS triple and the two render qualities.
+     * Render style is writable too but stays out of the line, exactly as the camera pair does,
+     * so an absent style field does not turn the headline into "absent" noise.
+     */
+    val SUMMARY_FIELDS = listOf(
+        FIELD_BATTLE_FPS, FIELD_LOBBY_FPS, FIELD_FPS_LEVEL,
+        FIELD_BATTLE_RENDER, FIELD_LOBBY_RENDER
     )
 
     private const val GVAS_MAGIC = "GVAS"
@@ -108,17 +121,40 @@ object PubgSavePatcher {
         data object Unrecognized : FieldOutcome()
     }
 
+    /**
+     * How much of the verified layout a save turned out to carry — the honest answer to "did the
+     * game change its save format?" without inventing version numbers to compare against.
+     *
+     * [UNRECOGNIZED] is the state a game update produces: still a GVAS file, but none of the
+     * fields this editor's layout check accepts. Nothing is offered for editing there, and the
+     * screen says the save does not carry the fields rather than showing a working-looking
+     * editor over a layout nobody verified.
+     */
+    enum class SaveLayout {
+        /** Not a UE4 save at all. */
+        NOT_GVAS,
+
+        /** GVAS, but not one field in this editor's verified layout — an unknown schema. */
+        UNRECOGNIZED,
+
+        /** GVAS with some verified fields; only those are editable and the rest stay refused. */
+        PARTIAL,
+
+        /** GVAS with every field this editor writes. */
+        FULL
+    }
+
     data class ReadResult(
         val fields: Map<String, FieldOutcome>,
         val sizeBytes: Int,
         val isGvas: Boolean
     ) {
         /**
-         * One line for the UI: the five editable fields — what the file holds, with anomalies
-         * named rather than hidden. The [OBSERVED_FIELDS] entries are [observedSummary]'s line,
-         * kept out of this one so the editable five stay the headline.
+         * One line for the UI: the five headline fields ([SUMMARY_FIELDS]) — what the file holds,
+         * with anomalies named rather than hidden. The render-style pair and [OBSERVED_FIELDS]
+         * stay out of this line so the reading an editor acts on stays the headline.
          */
-        fun summary(): String = KNOWN_FIELDS.mapNotNull { name ->
+        fun summary(): String = SUMMARY_FIELDS.mapNotNull { name ->
             val outcome = fields[name] ?: return@mapNotNull null
             when (outcome) {
                 is FieldOutcome.Value -> "$name ${outcome.value}"
@@ -129,7 +165,7 @@ object PubgSavePatcher {
 
         /**
          * The observed fields as their own line, or null when the save carries none — kept out
-         * of [summary] so the editable five stay the headline and the snackbar line stays short.
+         * of [summary] so the headline fields stay the headline and the snackbar line stays short.
          */
         fun observedSummary(): String? = OBSERVED_FIELDS.mapNotNull { name ->
             when (val outcome = fields[name] ?: return@mapNotNull null) {
@@ -138,6 +174,21 @@ object PubgSavePatcher {
                 is FieldOutcome.Unrecognized -> "$name unreadable"
             }
         }.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+        /**
+         * The layout classification for the screen: [SaveLayout.UNRECOGNIZED] means the file is
+         * a save but not one this editor's layout check recognises, which is what a game update
+         * that moved or retyped these fields looks like.
+         */
+        fun layout(): SaveLayout {
+            if (!isGvas) return SaveLayout.NOT_GVAS
+            val readable = (KNOWN_FIELDS + VIEW_FIELDS).count { fields[it] is FieldOutcome.Value }
+            return when (readable) {
+                0 -> SaveLayout.UNRECOGNIZED
+                KNOWN_FIELDS.size + VIEW_FIELDS.size -> SaveLayout.FULL
+                else -> SaveLayout.PARTIAL
+            }
+        }
     }
 
     /**
@@ -178,7 +229,12 @@ object PubgSavePatcher {
         if (edits.isEmpty()) return PatchResult.Ok(data)
         val offsets = mutableMapOf<String, Int>()
         val reasons = mutableMapOf<String, String>()
-        for (name in edits.keys) {
+        for ((name, value) in edits) {
+            val range = FIELD_RANGES[name]
+            if (range != null && value !in range) {
+                reasons[name] = "value $value is outside the verified $range range"
+                continue
+            }
             when (val located = locate(data, name)) {
                 is Locate.Found -> offsets[name] = located.valueOffset
                 is Locate.Missing -> reasons[name] = located.reason
@@ -190,54 +246,68 @@ object PubgSavePatcher {
         return PatchResult.Ok(out)
     }
 
-    /**
-     * The one remaining FPS tier: the 120 unlock. The 60 and 90 tiers were removed under the
-     * maximum-performance rule (2026-09-23) — this editor never offers a lower ceiling.
-     *
-     * Values are 8/8/8, the bundled `PUBG/MaxFPS/Active.sav` (tq.tech.Fps's own 120 unlock),
-     * not GFX's 8/8/7: GFX's `FPSLevel` 7 would lower a save that already carries 8, while the
-     * bundled save's 8 is the highest observed value.
-     */
+    // =========================================================================================
+    // FPS Tiers: 60 (6/6/6), 90 (7/7/7), 120 (8/8/8) — from xenxaarn/cl-gfx FPS ladder
+    // 30→4, 40→5, 60→6, 90→7, 120→8 (Battle/Lobby same value); offered tiers 60/90/120
+    // =========================================================================================
     data class FpsTier(val fps: Int, val battleFps: Int, val lobbyFps: Int, val fpsLevel: Int)
 
     val FPS_TIERS = listOf(
+        FpsTier(60, battleFps = 6, lobbyFps = 6, fpsLevel = 6),
+        FpsTier(90, battleFps = 7, lobbyFps = 7, fpsLevel = 7),
         FpsTier(120, battleFps = 8, lobbyFps = 8, fpsLevel = 8)
     )
 
     /**
-     * The three FPS fields the max tier writes, as a [patch] edit set. A lower `fps` is not
-     * offered and returns an empty set rather than capping the save.
+     * The three FPS fields a tier writes, as a [patch] edit set.
      */
     fun fpsEdits(fps: Int): Map<String, Int> =
         FPS_TIERS.firstOrNull { it.fps == fps }?.let {
             mapOf(FIELD_BATTLE_FPS to it.battleFps, FIELD_LOBBY_FPS to it.lobbyFps, FIELD_FPS_LEVEL to it.fpsLevel)
         } ?: emptyMap()
 
-    /**
-     * Render-quality tiers, pinned by the closed GFX tool's own assets —
-     * `assets/files/Render Quality/{Smooth,Balanced,HD,HDR,Ultra,Super Smooth}/Active.sav`:
-     * `BattleRenderQuality` and `LobbyRenderQuality` always move together, 1 through 6.
-     */
+    // =========================================================================================
+    // Render Quality Tiers: 1..4 (Low, Medium, High, Ultra) — was 1..6
+    // =========================================================================================
     data class RenderTier(val label: String, val value: Int)
 
     val RENDER_TIERS = listOf(
-        RenderTier("Smooth", 1),
-        RenderTier("Balanced", 2),
-        RenderTier("HD", 3),
-        RenderTier("HDR", 4),
-        RenderTier("Ultra", 5),
-        RenderTier("Super Smooth", 6)
+        RenderTier("Low", 1),
+        RenderTier("Medium", 2),
+        RenderTier("High", 3),
+        RenderTier("Ultra", 4)
     )
 
     /** The two render-quality fields one tier writes, as a [patch] edit set. */
     fun renderEdits(value: Int): Map<String, Int> =
         mapOf(FIELD_BATTLE_RENDER to value, FIELD_LOBBY_RENDER to value)
 
+    // =========================================================================================
+    // Render Style Tiers: {1,2,3,4,6} (Classic, Colorful, Realistic, Soft, Movie)
+    // Value 5 never demonstrated upstream — refuse it.
+    // =========================================================================================
+    data class StyleTier(val label: String, val value: Int)
+
+    val STYLE_TIERS = listOf(
+        StyleTier("Classic", 1),
+        StyleTier("Colorful", 2),
+        StyleTier("Realistic", 3),
+        StyleTier("Soft", 4),
+        StyleTier("Movie", 6)
+    )
+
+    /** The two render-style fields one tier writes, as a [patch] edit set. */
+    fun styleEdits(value: Int): Map<String, Int> =
+        mapOf(FIELD_BATTLE_STYLE to value, FIELD_LOBBY_STYLE to value)
+
+    // =========================================================================================
+    // Camera-view presets (unchanged)
+    // =========================================================================================
     /**
      * Camera-view presets, pinned by tq.tech.Fps's own shipped saves: every phone-context save
      * (its 120fps/bgm root profiles, `reference/pubg-save-tools/reference-saves/{1,2,5}`) carries
      * `TpViewValue` 90 with `FpViewValue` 103, while its tablet-view save
-     * (`active-sav/3`, byte-identical to this app's `assets/PUBG/TabletView` blob) carries
+     * (`active-sav/3`, byte-identical to the pinned fixture `pubg_tabletview_active.sav`) carries
      * 110 with 103. The *unit* — FOV degrees, camera-distance scale, multiplier — is not
      * established by any reference (no decompiled tool code reads or writes either field;
      * they appear only in save data), so the presets are the two device-shaped points the
@@ -248,7 +318,7 @@ object PubgSavePatcher {
     /** The phone-context point every reference save carries. */
     val PHONE_VIEW = ViewPreset("Phone (90/103)", tpView = 90, fpView = 103)
 
-    /** The tablet-widen point — this app's `assets/PUBG/TabletView` blob and the profile push. */
+    /** The tablet-widen point — the pinned `pubg_tabletview_active.sav` fixture and the profile push. */
     val TABLET_VIEW = ViewPreset("Tablet Wide (110/103)", tpView = 110, fpView = 103)
 
     val VIEW_PRESETS = listOf(PHONE_VIEW, TABLET_VIEW)
@@ -259,6 +329,30 @@ object PubgSavePatcher {
 
     /** [viewEdits] for a named preset — how the bundled tablet profile describes its payload. */
     fun viewEdits(preset: ViewPreset): Map<String, Int> = viewEdits(preset.tpView, preset.fpView)
+
+    // =========================================================================================
+    // Field ranges (verified bounds from upstream)
+    // =========================================================================================
+    /**
+     * The range each writable field is pinned to, so [patch] can refuse a value no reference
+     * demonstrates instead of writing it into a real save.
+     *
+     * FPS fields: 0..8 (highest observed is 8 for 120 FPS)
+     * Render quality: 1..4 (was 1..6)
+     * Render style: 1..6 (but only {1,2,3,4,6} offered — value 5 never demonstrated)
+     * Camera-view: 0..255 (only ever seen as 90/103/110, bounded to a byte)
+     */
+    val FIELD_RANGES: Map<String, IntRange> = mapOf(
+        FIELD_BATTLE_FPS to 0..8,
+        FIELD_LOBBY_FPS to 0..8,
+        FIELD_FPS_LEVEL to 0..8,
+        FIELD_BATTLE_RENDER to 1..4,
+        FIELD_LOBBY_RENDER to 1..4,
+        FIELD_BATTLE_STYLE to 1..6,
+        FIELD_LOBBY_STYLE to 1..6,
+        FIELD_TP_VIEW to 0..255,
+        FIELD_FP_VIEW to 0..255
+    )
 
     /** Where one field's int32 lives, or why it cannot be written honestly. */
     private sealed interface Locate {
@@ -272,18 +366,20 @@ object PubgSavePatcher {
         }
         val nameBytes = name.toByteArray(Charsets.US_ASCII) + NUL
         val typeBytes = INT_PROPERTY.toByteArray(Charsets.US_ASCII) + NUL
+        var found: Locate.Found? = null
         var from = 0
         while (true) {
             val i = indexOf(data, nameBytes, from)
-                ?: return Locate.Missing(absent = true, reason = "not in the file")
+                ?: return found ?: Locate.Missing(absent = true, reason = "not in the file")
             // The name fstr carries its length (name + NUL) immediately before the name — a match
             // without that prefix is the same letters inside some other value, not a property.
             if (i >= 4 && getIntLE(data, i - 4) == nameBytes.size) {
+                if (found != null) return Locate.Missing(false, "multiple property blocks use this name")
                 val afterName = i + nameBytes.size
                 val typeLen = if (afterName + 4 <= data.size) getIntLE(data, afterName) else -1
                 val afterType = afterName + 4 + typeLen
                 // 13 = the int64 size + the hasGuid byte + the int32 value that must follow.
-                return when {
+                val match = when {
                     typeLen != typeBytes.size || afterType + 13 > data.size ->
                         Locate.Missing(false, "the $INT_PROPERTY block is truncated or absent")
                     !matchesAt(data, afterName + 4, typeBytes) ->
@@ -294,6 +390,8 @@ object PubgSavePatcher {
                         Locate.Missing(false, "hasGuid byte is not 0")
                     else -> Locate.Found(afterType + 9)
                 }
+                if (match is Locate.Missing) return match
+                found = match as Locate.Found
             }
             from = i + 1
         }

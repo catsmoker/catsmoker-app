@@ -42,6 +42,7 @@ import com.catsmoker.app.platform.display.AttachedDisplay
 import com.catsmoker.app.platform.display.DisplayRateMath
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
 import com.catsmoker.app.ui.components.ChipFlowRow
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
 
 /**
  * The refresh-rate card.
@@ -64,7 +65,10 @@ fun DisplayCard(viewModel: DisplayViewModel = hiltViewModel()) {
         icon = Icons.Default.Speed,
         // A pending revert is the one state that must not be folded away: the change is undone
         // in seconds unless the user answers.
-        forceExpand = ui.awaitingConfirmation
+        forceExpand = ui.awaitingConfirmation,
+        // The rate is a display property. A game that renders below it keeps rendering below it,
+        // and saying so here is the whole reason the card is not read as a game FPS setting.
+        notice = { FeaturePurposeNotice(R.string.notice_refresh_rate) }
     ) {
         DisplayContent(
             ui = ui,

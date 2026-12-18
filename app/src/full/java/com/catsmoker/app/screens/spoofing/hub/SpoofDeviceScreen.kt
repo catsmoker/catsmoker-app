@@ -38,6 +38,8 @@ import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.screens.spoofing.state.SpoofMethodConflict
 import com.catsmoker.app.screens.spoofing.state.VectorActivation
 import com.catsmoker.app.ui.components.QuickActionButton
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
+import com.catsmoker.app.ui.components.NoticeTone
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SectionLabel
@@ -106,6 +108,14 @@ fun SpoofDeviceScreen(
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)
         ) {
+            // Above everything, because it qualifies everything below: this screen changes what
+            // other apps are told about the device. It is Critical rather than a limitation — the
+            // statement itself is the risk — and the second line names the access it needs so the
+            // requirement is never discovered only after a toggle fails.
+            FeaturePurposeNotice(R.string.notice_device_identity, NoticeTone.Critical)
+            Spacer(modifier = Modifier.height(6.dp))
+            FeaturePurposeNotice(R.string.notice_privileged, NoticeTone.Limitation)
+            Spacer(modifier = Modifier.height(12.dp))
             // Status Card
             SectionCard {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

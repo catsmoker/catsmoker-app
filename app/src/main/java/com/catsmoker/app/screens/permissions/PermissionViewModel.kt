@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Which half of the permission checklist is shown. */
+enum class PermissionPart { ACCESS, SYSTEM }
+
 @HiltViewModel
 class PermissionViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -38,8 +41,27 @@ class PermissionViewModel @Inject constructor(
         /** Applied immediately; the draft preserves the step across a process restart. */
         val languageTag: String = AppearanceStore.LANGUAGE_SYSTEM,
     ) {
-        val isAppearanceStep: Boolean get() = isOnboarding && choices.step == OnboardingState.Step.WELCOME
-        val isAgreementStep: Boolean get() = isOnboarding && choices.step == OnboardingState.Step.TERMS
+        val isLanguageStep: Boolean
+            get() = isOnboarding && choices.step == OnboardingState.Step.LANGUAGE
+        val isThemeStep: Boolean
+            get() = isOnboarding && choices.step == OnboardingState.Step.THEME
+        val isAgreementStep: Boolean
+            get() = isOnboarding && choices.step == OnboardingState.Step.AGREEMENT
+        val isAppearanceStep: Boolean
+            get() = isOnboarding && (choices.step == OnboardingState.Step.LANGUAGE ||
+                    choices.step == OnboardingState.Step.THEME)
+
+        /**
+         * The two halves of the permission checklist. Settings walks them as two wizard pages
+         * (`Next`, then `Back` + `Finish`), so the fallback half only decides which one onboarding
+         * is currently asking about.
+         */
+        val checklistPart: PermissionPart
+            get() = if (isOnboarding && choices.step == OnboardingState.Step.PERMISSIONS_SYSTEM) {
+                PermissionPart.SYSTEM
+            } else {
+                PermissionPart.ACCESS
+            }
     }
 
     /** One-shot UI actions the screen itself must perform (process restart for locale). */
@@ -68,9 +90,9 @@ class PermissionViewModel @Inject constructor(
         val confirmedGamingAccess = readConfirmedGamingAccess()
         val initial = OnboardingState(
             step = when {
-                !firstRun || accepted -> OnboardingState.Step.PERMISSIONS
-                AppearanceStore.isChosen(context) -> OnboardingState.Step.TERMS
-                else -> OnboardingState.Step.WELCOME
+                !firstRun || accepted -> OnboardingState.Step.PERMISSIONS_SYSTEM
+                AppearanceStore.isChosen(context) -> OnboardingState.Step.AGREEMENT
+                else -> OnboardingState.Step.LANGUAGE
             },
             agreed = accepted,
             analytics = if (accepted) AnalyticsConsent.isEnabled(context)
@@ -163,20 +185,39 @@ class PermissionViewModel @Inject constructor(
         }
     }
 
-    /** Appearance already previews live; Continue only marks this step answered and advances. */
-    fun onAppearanceContinue() {
-        val state = _uiState.value
-        AppearanceStore.setThemeMode(context, state.themeMode)
-        AppearanceStore.setChosen(context)
-        updateChoices { continueWelcome() }
+    /**
+     * Language step's Continue: advances from LANGUAGE to THEME.
+     * Picking a language already applied it and restarted the process.
+     */
+    fun onLanguageContinue() {
+        if (!_uiState.value.isLanguageStep) return
+        updateChoices { continueLanguage() }
         saveDraft(commit = true)
     }
 
-    /** Step two's Continue: advances only when the terms checkbox is checked. */
+    /**
+     * Theme step's Continue: records the theme and advances to AGREEMENT.
+     */
+    fun onThemeContinue() {
+        val state = _uiState.value
+        if (!state.isThemeStep) return
+        AppearanceStore.setThemeMode(context, state.themeMode)
+        AppearanceStore.setChosen(context)
+        updateChoices { continueTheme() }
+        saveDraft(commit = true)
+    }
+
+    /** First permission page's Continue: the choices are drafts until the flow is finished. */
+    fun onAccessContinue() {
+        if (!_uiState.value.isOnboarding) return
+        updateChoices { continueAccess() }
+    }
+
+    /** Agreement step's Continue: advances only when the terms checkbox is checked. */
     fun onAgreementContinue(): Boolean {
         val current = _uiState.value
         if (!current.isAgreementStep) return false
-        val next = current.choices.continueTerms()
+        val next = current.choices.continueAgreement()
         if (next == current.choices) return false
         AnalyticsConsent.acceptAgreement(context, current.choices.analytics)
         updateChoices { next }

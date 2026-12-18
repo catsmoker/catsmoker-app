@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,9 +33,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -56,58 +62,18 @@ import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import java.io.File
 
 /**
- * The Private DNS provider chips, shared by the supported and unsupported branches.
- *
- * Rendered disabled (never hidden) where Private DNS does not exist, so the options
- * stay visible with the reason above them. A disabled chip cannot be tapped, so the
- * write callbacks can never fire from the unsupported branch.
- */
-@Composable
-internal fun DnsProviderChips(
-    selectedHostname: String?,
-    selectedMode: DnsFeature.Mode?,
-    chipsEnabled: Boolean,
-    onApplyProvider: (DnsFeature.Provider) -> Unit,
-    onSetAutomatic: () -> Unit,
-    onDisable: () -> Unit
-) {
-    // Chips rather than buttons: one of these is the current state, and a chip can show
-    // which without a separate label.
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        DnsFeature.PROVIDERS.forEach { provider ->
-            FilterChip(
-                selected = selectedHostname == provider.hostname &&
-                    selectedMode == DnsFeature.Mode.PROVIDER,
-                onClick = { onApplyProvider(provider) },
-                enabled = chipsEnabled,
-                label = { Text(provider.label, fontSize = 12.sp) }
-            )
-        }
-        FilterChip(
-            selected = selectedMode == DnsFeature.Mode.AUTOMATIC,
-            onClick = onSetAutomatic,
-            enabled = chipsEnabled,
-            label = { Text(stringResource(R.string.gt_dns_auto), fontSize = 12.sp) }
-        )
-        FilterChip(
-            selected = selectedMode == DnsFeature.Mode.OFF,
-            onClick = onDisable,
-            enabled = chipsEnabled,
-            label = { Text(stringResource(R.string.gt_dns_off), fontSize = 12.sp) }
-        )
-    }
-}
-
-/**
  * The Private DNS card.
  *
- * It reports the resolvers the active network is *using*, not the ones this app asked for, because the
- * first is evidence and the second is only an intention. The previous version of this card wrote
- * `net.dns1`/`net.dns2` — properties nothing on Android has read since version 5 — so both buttons
- * reported success and changed nothing at all; see [DnsFeature] for the full account.
+ * It reports the resolver the device is actually configured to use — `private_dns_mode` and
+ * `private_dns_specifier` read back from the platform — not what this app last asked for. The
+ * provider tiles are the control: the one whose hostname matches the stored specifier is drawn
+ * selected, so nothing has to also say "set to …" in words.
+ *
+ * The default card is: two mode controls (Off / Automatic), the provider grid with each provider's
+ * measured round-trip inside its own tile, a compact measure action, and one line naming the
+ * network's own DNS when that is useful. The verbose labels the earlier version carried ("Set to",
+ * "Private DNS hostname reported by Android", the separate latency list) are gone — the tile that
+ * is selected and the number under each name say the same thing.
  */
 @Composable
 fun DnsContent(
@@ -117,13 +83,16 @@ fun DnsContent(
     onApplyProvider: (DnsFeature.Provider) -> Unit,
     onSetAutomatic: () -> Unit,
     onDisable: () -> Unit,
-    /** Measured reply ms per provider address (null per address = never replied); null = never measured. */
+    /**
+     * Measured ICMP round-trip per provider id, or null when never measured. A provider present
+     * with a null value was measured and did not answer — rendered as "no reply", never as 0 ms.
+     */
     pingMs: Map<String, Int?>?,
     isMeasuringPing: Boolean,
     onMeasurePing: () -> Unit
 ) {
-    // Private DNS is equally settable from Settings, so the reading is refreshed on open rather than
-    // trusted from whenever this app last wrote it.
+    // Private DNS is equally settable from Settings, so the reading is refreshed on open rather
+    // than trusted from whenever this app last wrote it.
     LaunchedEffect(Unit) { onRefresh() }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -136,51 +105,45 @@ fun DnsContent(
         }
 
         when {
-            status == null -> Text(stringResource(R.string.gt_dns_checking), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            status == null -> Text(
+                stringResource(R.string.gt_dns_checking),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             !status.supported -> {
                 Text(
                     status.unsupportedReason ?: stringResource(R.string.gt_dns_unsupported_generic),
                     fontSize = 12.sp, color = Color(0xFFEF9A9A)
                 )
-                // Global rule: the provider options stay visible but disabled, so
-                // the user sees what exists on newer phones instead of nothing.
-                // Disabled chips cannot be tapped, so nothing is written.
+                // Global rule: the options stay visible but disabled, so the user sees what newer
+                // phones offer instead of nothing. Disabled tiles cannot be tapped.
                 Spacer(modifier = Modifier.height(8.dp))
-                DnsProviderChips(
-                    selectedHostname = null,
-                    selectedMode = null,
-                    chipsEnabled = false,
-                    onApplyProvider = onApplyProvider,
+                DnsModeControls(
+                    mode = null,
+                    enabled = false,
                     onSetAutomatic = onSetAutomatic,
                     onDisable = onDisable
                 )
+                DnsProviderGrid(
+                    selectedHostname = null,
+                    selectedMode = null,
+                    enabled = false,
+                    pingMs = null,
+                    onApplyProvider = onApplyProvider
+                )
             }
             else -> {
-                Text(
-                    stringResource(
-                        R.string.gt_dns_now_using,
-                        status.mode?.let { dnsModeLabel(it) }
-                            ?: status.rawMode
-                            ?: stringResource(R.string.gt_dns_could_not_read)
-                    ),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (status.mode == null) Color(0xFFFFB74D) else MaterialTheme.colorScheme.primary
-                )
-                status.hostname?.let {
-                    Text(stringResource(R.string.gt_dns_set_to, it), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(
-                    if (status.reportedServers.isEmpty()) {
-                        stringResource(R.string.gt_dns_no_servers)
-                    } else {
-                        stringResource(R.string.gt_dns_in_use, status.reportedServers.joinToString())
-                    },
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                status.reportedPrivateDnsHostname?.let {
-                    Text(stringResource(R.string.gt_dns_reported_hostname, it), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // A mode that could not be read is the one thing here that needs attention: the
+                // tiles would otherwise all look unselected with no explanation.
+                if (status.mode == null) {
+                    Text(
+                        stringResource(
+                            R.string.gt_dns_unreadable_mode,
+                            status.rawMode ?: stringResource(R.string.gt_dns_could_not_read)
+                        ),
+                        fontSize = 12.sp,
+                        color = Color(0xFFFFB74D)
+                    )
                 }
                 if (status.vpnActive) {
                     Text(
@@ -195,24 +158,34 @@ fun DnsContent(
                 }
 
                 val writable = status.canWrite && !isChanging
-                Spacer(modifier = Modifier.height(2.dp))
-                // Chips rather than buttons: one of these is the current state, and a chip can show
-                // which without a separate label.
-                DnsProviderChips(
-                    selectedHostname = status.hostname,
-                    selectedMode = status.mode,
-                    chipsEnabled = writable,
-                    onApplyProvider = onApplyProvider,
+                // Modes first: Off and Automatic are not brands, so they are two small controls
+                // above the grid rather than tiles competing with the providers for attention.
+                DnsModeControls(
+                    mode = status.mode,
+                    enabled = writable,
                     onSetAutomatic = onSetAutomatic,
                     onDisable = onDisable
                 )
-
-                // The selected provider's note and proof addresses live in the card's info sheet,
-                // which builds the same section for the provider currently in use.
-
-                // Measured reply times, one line per provider — the numbers behind "usually
-                // the fastest". Never measured reads as no rows at all; a provider whose
-                // address never replied reads as "no reply", never 0 ms.
+                DnsProviderGrid(
+                    selectedHostname = status.hostname,
+                    selectedMode = status.mode,
+                    enabled = writable,
+                    pingMs = pingMs,
+                    onApplyProvider = onApplyProvider
+                )
+                // The network's own resolvers, when the platform reports them. One compact row;
+                // it is the only place the current network's DNS is stated, and it says nothing
+                // about the provider choice the tiles already show.
+                if (status.reportedServers.isNotEmpty()) {
+                    Text(
+                        text = stringResource(
+                            R.string.gt_dns_network_dns,
+                            status.reportedServers.joinToString()
+                        ),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 CatsmokerOutlinedButton(
                     onClick = onMeasurePing,
                     modifier = Modifier.fillMaxWidth(),
@@ -224,18 +197,159 @@ fun DnsContent(
                         Text(stringResource(R.string.gt_dns_ping_measure), fontSize = 12.sp)
                     }
                 }
-                pingMs?.forEach { (host, ms) ->
-                    val label = DnsFeature.PROVIDERS.firstOrNull { host in it.addresses }?.label
-                    Text(
-                        text = "${label ?: host} · $host · " +
-                            (ms?.let { "$it ms" } ?: stringResource(R.string.gt_dns_ping_none)),
-                        fontSize = 11.sp,
-                        color = if (ms != null) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
         }
+    }
+}
+
+/**
+ * Off and Automatic, as one compact segmented row.
+ *
+ * They are configuration modes, not providers: giving them a full branded tile made a mode look
+ * like a company, and they carried a badge with an invented letter. Two small chips above the grid
+ * say the same thing in a fraction of the space.
+ */
+@Composable
+private fun DnsModeControls(
+    mode: DnsFeature.Mode?,
+    enabled: Boolean,
+    onSetAutomatic: () -> Unit,
+    onDisable: () -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(
+            selected = mode == DnsFeature.Mode.OFF,
+            onClick = onDisable,
+            enabled = enabled,
+            label = { Text(stringResource(R.string.gt_dns_off), fontSize = 11.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Block, contentDescription = null, modifier = Modifier.size(14.dp))
+            }
+        )
+        FilterChip(
+            selected = mode == DnsFeature.Mode.AUTOMATIC,
+            onClick = onSetAutomatic,
+            enabled = enabled,
+            label = { Text(stringResource(R.string.gt_dns_auto), fontSize = 11.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Autorenew, contentDescription = null, modifier = Modifier.size(14.dp))
+            }
+        )
+    }
+}
+
+/**
+ * The provider grid: the vendor's own mark, its name, and its measured round-trip.
+ *
+ * Equally sized cells that fill the row they are on — the previous version used a fixed 104 dp
+ * width inside a wrapping FlowRow, which left a dead strip on the right of a phone. The column
+ * count follows the window so a tablet or DeX window shows one balanced row instead of two.
+ *
+ * The latency slot is reserved on every tile whether or not a measurement exists, so a result
+ * arriving does not change the tile's height.
+ */
+@Composable
+internal fun DnsProviderGrid(
+    selectedHostname: String?,
+    selectedMode: DnsFeature.Mode?,
+    enabled: Boolean,
+    pingMs: Map<String, Int?>?,
+    onApplyProvider: (DnsFeature.Provider) -> Unit
+) {
+    // Window size, not the display's: a split-screen or freeform window is what the grid lives in.
+    val density = LocalDensity.current
+    val width = with(density) { LocalWindowInfo.current.containerSize.width.toDp().value }
+    // Four real providers; two columns on a phone keeps each cell wide enough for a wordmark and
+    // "Cloudflare", and one column count everywhere means no second grid implementation.
+    val columns = if (width >= 600) 4 else 2
+    DnsFeature.PROVIDERS.chunked(columns).forEach { row ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            row.forEach { provider ->
+                DnsProviderTile(
+                    provider = provider,
+                    selected = selectedMode == DnsFeature.Mode.PROVIDER &&
+                        selectedHostname == provider.hostname,
+                    enabled = enabled,
+                    latencyMs = pingMs?.get(provider.id),
+                    measured = pingMs != null,
+                    onClick = { onApplyProvider(provider) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            // Keep the trailing row's cells the same width as the full rows.
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+/**
+ * The square every provider logo is drawn into.
+ *
+ * The drawables are built for exactly this box: each is 30 dp square and sized so its artwork
+ * covers the same ink area. Changing the number without regenerating them re-introduces the size
+ * mismatch the normalised canvases exist to remove.
+ */
+private val DnsLogoBox = 30.dp
+
+@Composable
+private fun DnsProviderTile(
+    provider: DnsFeature.Provider,
+    selected: Boolean,
+    enabled: Boolean,
+    latencyMs: Int?,
+    measured: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val accent = Color(provider.tint)
+    val border = if (selected) accent else MaterialTheme.colorScheme.outlineVariant
+    val container = if (selected) accent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(container)
+            .border(if (selected) 2.dp else 1.dp, border, RoundedCornerShape(12.dp))
+            // selectable, not clickable: the outline is also what a screen reader announces.
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp)
+            .semantics { this.selected = selected },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // One band, one box, one size for every provider. The drawables are pre-normalised: each is a
+        // 30 dp square canvas whose artwork covers the same ink area as the other three and is
+        // centred in it, so a wordmark and a square mark read as equals instead of one dominating.
+        // Same box for all four also means the baselines below line up without per-logo nudging.
+        Box(modifier = Modifier.height(DnsLogoBox).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Image(
+                painter = painterResource(provider.logoRes),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(DnsLogoBox)
+            )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = provider.label,
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        // Reserved line: a measurement filling in must not move the grid.
+        Text(
+            text = when {
+                !measured -> " "
+                latencyMs == null -> stringResource(R.string.gt_dns_ping_none)
+                else -> stringResource(R.string.gt_dns_latency, latencyMs)
+            },
+            fontSize = 10.sp,
+            maxLines = 1,
+            color = if (latencyMs == null && measured) Color(0xFFFFB74D)
+            else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

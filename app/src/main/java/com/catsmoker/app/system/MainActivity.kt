@@ -1,6 +1,7 @@
 package com.catsmoker.app.system
 
 import com.catsmoker.app.R
+import com.catsmoker.app.BuildConfig
 import com.catsmoker.app.format.ignoreFailure
 
 import android.app.ActivityManager
@@ -48,14 +49,21 @@ import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.application.appearance.LocaleHelper
 import com.catsmoker.app.application.distribution.DistributionSupportAction
 import com.catsmoker.app.application.navigation.AppNavHost
+import com.catsmoker.app.application.navigation.NavigationRequests
 import com.catsmoker.app.application.navigation.Routes
 import com.catsmoker.app.application.privacy.DistributionPrivacyGate
 import com.catsmoker.app.application.sharing.ProfileShareHandler
+import com.catsmoker.app.application.startup.AppVersionTracker
+import com.catsmoker.app.application.startup.ReleaseNotesEntry
+import com.catsmoker.app.application.startup.ReleaseNotesRepository
 import com.catsmoker.app.application.startup.StartupScreen
+import com.catsmoker.app.ui.components.WhatsNewDialog
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Support-dialog prompt state, persisted in `app_prefs` next to `app_launch_count`.
@@ -105,6 +113,7 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
 
         // Profiles shared from another Catsmoker install (ACTION_SEND / ACTION_VIEW).
         handleProfileShareIntent(intent)
+        handleNavigationIntent(intent)
         
         // Fix for icon and label in recent apps overview
         updateTaskDescription()
@@ -139,6 +148,51 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                     if (neverAskChecked) setSupportNeverAsk()
                     showSupportDialog = false
                 }
+
+                // What's New dialog state — shown after app update, not on fresh install
+                var showWhatsNewDialog by remember { mutableStateOf(false) }
+                var whatsNewEntry by remember { mutableStateOf<ReleaseNotesEntry?>(null) }
+                val closeWhatsNewDialog: () -> Unit = {
+                    // Remember that this version was acknowledged so it won't show again.
+                    AppVersionTracker.markVersionAcknowledged(
+                        this@MainActivity,
+                        BuildConfig.VERSION_CODE,
+                        BuildConfig.VERSION_NAME
+                    )
+                    showWhatsNewDialog = false
+                    whatsNewEntry = null
+                }
+
+                // Check for app update and load release notes on first launch. Because
+                // checkForUpdate does not persist the new version, this runs again after
+                // Activity recreation and re-shows the dialog until it is dismissed.
+                LaunchedEffect(Unit) {
+                    val previousVersion = AppVersionTracker.checkForUpdate(
+                        this@MainActivity,
+                        BuildConfig.VERSION_CODE,
+                        BuildConfig.VERSION_NAME
+                    )
+                    if (previousVersion != null) {
+                        // App was updated — load release notes for current version
+                        val entry = ReleaseNotesRepository.getForVersion(
+                            this@MainActivity,
+                            BuildConfig.VERSION_NAME
+                        )
+                        if (entry != null && entry.hasContent) {
+                            whatsNewEntry = entry
+                            showWhatsNewDialog = true
+                        } else {
+                            // No displayable notes for this version: acknowledge it so the
+                            // check does not re-run on every launch.
+                            AppVersionTracker.markVersionAcknowledged(
+                                this@MainActivity,
+                                BuildConfig.VERSION_CODE,
+                                BuildConfig.VERSION_NAME
+                            )
+                        }
+                    }
+                }
+
                 // Hoisted above the dialog so Donate can navigate: the dialog lives outside
                 // the NavHost, and creating a second controller here would split the back stack.
                 val navController = rememberNavController()
@@ -159,7 +213,9 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                if (!showStartup && showSupportDialog && !isFinishing) {
+                if (!showStartup && showWhatsNewDialog && !isFinishing && whatsNewEntry != null) {
+                    WhatsNewDialog(entry = whatsNewEntry!!, onDismiss = closeWhatsNewDialog)
+                } else if (!showStartup && showSupportDialog && !isFinishing) {
                     LaunchedEffect(Unit) { markSupportDialogShown() }
                     AlertDialog(
                         onDismissRequest = { closeSupportDialog() },
@@ -247,6 +303,23 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
         super.onNewIntent(intent)
         setIntent(intent)
         handleProfileShareIntent(intent)
+        handleNavigationIntent(intent)
+    }
+
+    companion object {
+        /** Raised by the overlay's "No metrics selected" pill; it owns no NavController. */
+        const val ACTION_OPEN_OVERLAY_SETTINGS = "com.catsmoker.app.action.OPEN_OVERLAY_SETTINGS"
+    }
+
+    /**
+     * Turns an overlay-pill tap into a section request for the NavHost.
+     *
+     * The overlay service owns no NavController, so it can only start this activity with an action;
+     * the request is parked in [NavigationRequests] and consumed by the GAMING_TOOLS destination.
+     */
+    private fun handleNavigationIntent(intent: Intent?) {
+        if (intent?.action != ACTION_OPEN_OVERLAY_SETTINGS) return
+        NavigationRequests.gamingSection.value = Routes.GAMING_SECTION_OVERLAYS
     }
 
     /**

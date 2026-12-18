@@ -84,22 +84,27 @@ fun GameSelector(
     // it does not silently pick Global.
     if (isPubg) {
         Spacer(modifier = Modifier.height(10.dp))
-        Text(stringResource(R.string.gf_version_label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(6.dp))
-        // All six variants at once: a wrapping flow, never a sideways-scrolling strip —
-        // every store version stays visible and directly tappable on any width.
-        ChipFlowRow {
-            PUBG_VARIANTS.forEach { variant ->
-                val variantInstalled = installedGames[variant]
-                FilterChip(
-                    selected = selectedGame == variant,
-                    onClick = { onGameSelected(variant) },
-                    label = { Text(variant.variantLabel ?: variant.shortLabel) },
-                    leadingIcon = { InstallDot(installed = variantInstalled) },
-                    // The dot already says absent; a chip you cannot select says it twice
-                    // and blocks re-selecting to read the caption's explanation.
-                    enabled = true
-                )
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                stringResource(R.string.gf_version_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ChipFlowRow {
+                PUBG_VARIANTS.forEach { variant ->
+                    FilterChip(
+                        selected = selectedGame == variant,
+                        onClick = { onGameSelected(variant) },
+                        label = { Text(variant.variantLabel ?: variant.shortLabel) },
+                        leadingIcon = { InstallDot(installed = installedGames[variant]) }
+                    )
+                }
             }
         }
     }
@@ -329,7 +334,7 @@ private fun railLabel(game: GameType, isPubgGroup: Boolean): String =
 /**
  * The full game list — one entry per game. The PUBG variants collapse into the single
  * "PUBG Mobile" row (their dot is green when *any* variant is installed, red only when none
- * of the six is, unknown when unprobed); choosing it reveals the variant chips under the
+ * of the eight is, unknown when unprobed); choosing it reveals the variant chips under the
  * field, so the two decisions — which game, which store version — happen in two steps.
  */
 @Composable

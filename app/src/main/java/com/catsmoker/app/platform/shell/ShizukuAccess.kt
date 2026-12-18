@@ -202,9 +202,8 @@ internal class ShizukuAccess(private val context: Context, private val scope: Co
                 putInt(USER_SERVICE_ARG_VERSION_CODE, BuildConfig.VERSION_CODE)
                 putString(USER_SERVICE_ARG_PROCESS_NAME, "service")
             })
-            withTimeoutOrNull(BIND_TIMEOUT_MS) { connection.result.await() }
+            val connected = withTimeoutOrNull(BIND_TIMEOUT_MS) { connection.result.await() }
         } catch (e: Exception) {
-            Log.w(TAG, "Could not bind Shizuku file service", e)
         } finally {
             synchronized(lock) {
                 if (binding === connection && connection.proxy == null) {

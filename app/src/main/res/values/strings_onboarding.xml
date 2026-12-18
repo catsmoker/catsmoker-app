@@ -14,4 +14,11 @@
     <string name="onb_allow_open_settings">Allow &amp; open settings</string>
     <string name="onb_save_access_finish">Save selected access and finish</string>
     <string name="onb_settings_unavailable">These settings are unavailable on this device. You can continue without this access.</string>
+    <string name="onb_tab_access">Access &amp; Essential</string>
+    <string name="onb_tab_system">System &amp; Additional</string>
+    <string name="onb_next">NEXT</string>
+    <string name="onb_finish">FINISH</string>
+    <string name="onb_essential_summary">Unlocks the deepest system tools.</string>
+    <string name="onb_system_summary">Android grants that keep tools working in the background.</string>
+    <string name="onb_additional_summary">Optional extras for status and audio.</string>
 </resources>

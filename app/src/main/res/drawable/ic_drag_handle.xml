@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grip bars: the only part of the toolbox that moves it, so a press can never be mistaken for a drag. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#B3FFFFFF">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,9h16v2H4zM4,13h16v2H4z" />
+</vector>

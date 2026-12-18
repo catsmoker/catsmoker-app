@@ -56,13 +56,6 @@ class SettingsViewModel @Inject constructor(
         _uiState.update { it.copy(themeMode = mode) }
     }
 
-    fun onLanguageChanged(tag: String) {
-        if (tag == _uiState.value.languageTag) return
-        AppearanceStore.setLanguage(context, tag)
-        _uiState.update { it.copy(languageTag = tag) }
-        // Engine/application-context strings also need to resolve the new locale.
-        _events.tryEmit(UiEvent.RestartApp)
-    }
 
     fun onAnalyticsToggled(enabled: Boolean) {
         AnalyticsConsent.setEnabled(context, enabled)

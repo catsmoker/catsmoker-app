@@ -27,6 +27,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -114,13 +115,16 @@ fun InfoButton(
      * glyph. The sheet itself is unchanged; only the trigger shrinks so a row can stay
      * compact without losing the explanation.
      */
-    compact: Boolean = false
+    compact: Boolean = false,
+    enabled: Boolean = true
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(enabled) { if (!enabled) open = false }
     val featureName = topic.name.resolve()
 
     IconButton(
         onClick = { open = true },
+        enabled = enabled,
         modifier = modifier.size(if (compact) 36.dp else 48.dp)
     ) {
         Icon(
@@ -131,7 +135,7 @@ fun InfoButton(
         )
     }
 
-    if (open) {
+    if (open && enabled) {
         InfoSheet(topic = topic, onDismiss = { open = false })
     }
 }

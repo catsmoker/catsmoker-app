@@ -15,6 +15,20 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.*
+import android.os.StatFs
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,6 +64,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.R
 import com.catsmoker.app.application.distribution.VariantCapabilities
@@ -60,6 +75,7 @@ import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.gaming.components.formatScheduleTime
 import com.catsmoker.app.screens.gaming.components.intervalLabel
 import com.catsmoker.app.ui.components.CatsmokerButton
+import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.InfoButton
 import java.io.File
@@ -110,6 +126,8 @@ fun CleaningContent(
     // One line that answers "what is there?". The channel note replaces it before the first
     // scan, because then the useful fact is how much of the device can be reached at all.
     val statusText = when {
+        isCleaning -> stringResource(R.string.gt_cleaner_busy_cleaning)
+        isScanning -> stringResource(R.string.gt_cleaner_busy_scanning)
         report == null -> stringResource(
             R.string.gt_cleaner_reach,
             when {
@@ -129,30 +147,74 @@ fun CleaningContent(
             }
         }
     }
-    val statusColor = when {
-        report == null -> MaterialTheme.colorScheme.onSurfaceVariant
-        !report.scannedAnything -> Color(0xFFFFB300)
-        else -> MaterialTheme.colorScheme.primary
+    val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    // One statvfs call, re-read when a scan or clean finishes, so the gauge's "free space" is a
+    // measurement taken now rather than a number remembered from when the card first composed.
+    val storage = remember(report, cleanResult) {
+        runCatching { StatFs(context.filesDir.absolutePath) }.getOrNull()?.let {
+            it.availableBytes to it.totalBytes
+        }
     }
+    // Haptics once per completed clean — not per recomposition, and not for a scan (there is
+    // nothing to confirm). Reduced-motion users still get it; this is touch feedback, not motion.
+    var hapticResult by remember { mutableStateOf<CleaningFeature.CleanResult?>(null) }
+    LaunchedEffect(cleanResult) {
+        if (cleanResult != null && cleanResult !== hapticResult) {
+            hapticResult = cleanResult
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+    // The ring's own centre: a measured size while idle, the live state while working. It is the
+    // one figure the card is about, so it is the one thing drawn at display size.
+    val gaugeHeadline = when {
+        isCleaning -> stringResource(R.string.gt_cleaner_gauge_working)
+        isScanning -> stringResource(R.string.gt_cleaner_gauge_scanning)
+        report != null -> formatBytes(report.totalBytes)
+        cleanResult != null && cleanResult.freedBytes > 0 -> formatBytes(cleanResult.freedBytes)
+        else -> "—"
+    }
+    val cleanedBytes = cleanResult?.freedBytes ?: 0L
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = statusText,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-            fontWeight = if (report != null) FontWeight.SemiBold else FontWeight.Normal,
-            color = statusColor
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CleaningGauge(
+                fraction = when {
+                    isScanning || isCleaning -> null
+                    // The ring's fill is the measured cleanable share of the data partition, which
+                    // is a real ratio; it is not a "health score" invented for the animation.
+                    storage != null && report != null && storage.second > 0 ->
+                        (report.totalBytes.toFloat() / storage.second.toFloat()).coerceIn(0f, 1f)
+                    else -> 0f
+                },
+                headline = gaugeHeadline,
+                caption = statusText,
+                animated = motionMs > 0,
+                success = cleanResult != null && !isScanning && !isCleaning && cleanedBytes > 0
+            )
+        }
+        if (storage != null) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(
+                    R.string.gt_cleaner_free_of,
+                    formatBytes(storage.first),
+                    formatBytes(storage.second)
+                ),
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Spacer(modifier = Modifier.height(10.dp))
-        // Memory and storage controls lead: they are one-tap actions, while the scan below is the
-        // longer inspection flow. Both are filled primary buttons so they read as actions, not as
-        // links. The divider keeps the scan's own block separate.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        // One primary action. Scanning is what the card is for, and cleaning is the same decision
+        // one step later, so they share the prominent slot instead of sitting side by side as two
+        // equally weighted buttons the user has to tell apart.
+        if (report != null && selectedCategories.isNotEmpty() && report.scannedAnything) {
             CatsmokerButton(
-                onClick = onBoostRam,
-                modifier = Modifier.weight(1f),
-                enabled = !isBoostingRam
+                onClick = { onPerform(selectedCategories.toList()) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isScanning && !isCleaning
             ) {
-                if (isBoostingRam) {
+                if (isCleaning) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(14.dp),
                         strokeWidth = 2.dp,
@@ -160,34 +222,70 @@ fun CleaningContent(
                     )
                 } else {
                     Text(
-                        stringResource(R.string.gt_ram_free),
-                        maxLines = 2,
-                        textAlign = TextAlign.Center
+                        stringResource(
+                            R.string.gt_cleaner_clean_selected,
+                            formatBytes(
+                                report.results
+                                    .filter { it.category in selectedCategories }
+                                    .sumOf { it.sizeBytes }
+                            )
+                        )
                     )
                 }
             }
+        } else {
             CatsmokerButton(
-                onClick = onTrimStorage,
-                modifier = Modifier.weight(1f),
-                enabled = !isTrimmingStorage && canTrim
+                onClick = onScan,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isScanning && !isCleaning
             ) {
-                if (isTrimmingStorage) {
+                if (isScanning) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(14.dp),
                         strokeWidth = 2.dp,
                         color = LocalContentColor.current
                     )
                 } else {
-                    Text(
-                        stringResource(R.string.gt_trim_title),
-                        maxLines = 2,
-                        textAlign = TextAlign.Center
-                    )
+                    Text(stringResource(R.string.gt_cleaner_scan))
                 }
             }
         }
+        // Secondary actions, deliberately quiet: memory reclaim and a filesystem trim are one-tap
+        // utilities, not the card's main job, and three filled buttons made the card look like a
+        // menu. Disabled rather than hidden when the backend is missing, so the possibility stays
+        // visible with its reason attached.
+        Spacer(modifier = Modifier.height(2.dp))
+        // The three actions below share a row, and only the memory one is a device-wide reclaim.
+        // Stating that here keeps "free RAM" from reading as "give the game more RAM".
+        FeaturePurposeNotice(R.string.notice_ram_boost)
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            CleaningSecondaryAction(
+                icon = Icons.Default.Memory,
+                label = stringResource(R.string.gt_ram_free),
+                busy = isBoostingRam,
+                enabled = !isBoostingRam,
+                onClick = onBoostRam
+            )
+            CleaningSecondaryAction(
+                icon = Icons.Default.CleaningServices,
+                label = stringResource(R.string.gt_trim_title),
+                busy = isTrimmingStorage,
+                enabled = !isTrimmingStorage && canTrim,
+                onClick = onTrimStorage
+            )
+            CleaningSecondaryAction(
+                icon = Icons.Default.Tune,
+                // The label names what the tap will do, so an open review is not a mystery fold.
+                label = stringResource(
+                    if (reviewExpanded) R.string.gt_cleaner_review_hide else R.string.gt_cleaner_review
+                ),
+                busy = false,
+                enabled = report != null && !isScanning && !isCleaning && report.scannedAnything,
+                onClick = { reviewExpanded = !reviewExpanded }
+            )
+        }
         if (!canTrim) {
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.gt_trim_need),
                 fontSize = 10.sp,
@@ -195,9 +293,9 @@ fun CleaningContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        // The toast is transient; keeping the measured result on the card lets the user read it.
+        // The toasts are transient; keeping the measured result on the card lets the user read it.
         listOfNotNull(ramResult, trimResult).forEach { result ->
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = result,
                 fontSize = 11.sp,
@@ -205,31 +303,8 @@ fun CleaningContent(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Spacer(modifier = Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CatsmokerButton(
-                onClick = onScan,
-                modifier = Modifier.weight(1f),
-                enabled = !isScanning && !isCleaning
-            ) {
-                Text(if (isScanning) stringResource(R.string.gt_cleaner_scanning) else stringResource(R.string.gt_cleaner_scan))
-            }
-            CatsmokerButton(
-                onClick = { reviewExpanded = !reviewExpanded },
-                modifier = Modifier.weight(1f),
-                enabled = report != null && !isScanning && !isCleaning && report.scannedAnything
-            ) {
-                Text(
-                    if (reviewExpanded) stringResource(R.string.gt_cleaner_review_hide)
-                    else stringResource(R.string.gt_cleaner_review)
-                )
-            }
-        }
-        // Review and clean are one disclosure: the category checkboxes decide what Clean
-        // removes, so separating them into "review here, clean there" was two steps for one
-        // decision.
+        // Review and clean are one disclosure: the category checkboxes decide what Clean removes,
+        // so separating them into "review here, clean there" was two steps for one decision.
         AnimatedVisibility(
             visible = reviewExpanded,
             enter = fadeIn(tween(motionMs)) + expandVertically(tween(motionMs)),
@@ -279,21 +354,13 @@ fun CleaningContent(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                CatsmokerButton(
-                    onClick = { onPerform(selectedCategories.toList()) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isScanning && !isCleaning && selectedCategories.isNotEmpty()
-                ) {
-                    Text(if (isCleaning) stringResource(R.string.gt_cleaner_cleaning) else stringResource(R.string.gt_cleaner_clean))
-                }
             }
         }
         // The outcome of the last clean, in one line. This replaced a scrolling terminal view: the
         // figures are the same measured counts the log lines were built from, so nothing is lost,
         // but the result is readable at a glance instead of needing to be parsed out of a transcript.
         if (cleanResult != null) {
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             CleanResultRow(cleanResult)
         }
         if (report != null) {
@@ -315,8 +382,8 @@ fun CleaningContent(
             }
             if (report.needsAllFilesAccess && VariantCapabilities.HAS_ALL_FILES_ACCESS) {
                 Spacer(modifier = Modifier.height(8.dp))
-                CatsmokerButton(onClick = onGrantStorageAccess, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.gt_cleaner_grant))
+                CatsmokerOutlinedButton(onClick = onGrantStorageAccess, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.gt_cleaner_grant), fontSize = 12.sp)
                 }
             }
             if (keepEntries.isNotEmpty() || cleanPatterns.isNotEmpty()) {
@@ -331,7 +398,7 @@ fun CleaningContent(
         }
         // Schedule and rule editing sit behind one disclosure. Neither is needed to scan once,
         // and both were permanently on screen before.
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
         TextButton(onClick = { advancedExpanded = !advancedExpanded }) {
             Text(
                 if (advancedExpanded) stringResource(R.string.gt_cleaner_advanced_hide)
@@ -360,6 +427,147 @@ fun CleaningContent(
                 )
             }
         }
+    }
+}
+
+/**
+ * The card's one large visual: a ring around the figure the card is about.
+ *
+ * The ring is a real ratio while idle (measured cleanable bytes against the data partition's
+ * capacity) and an indeterminate sweep while a scan or clean runs — never a made-up percentage for
+ * work whose progress cannot be measured. [animated] is false when the user has turned animations
+ * off, in which case the ring holds a static arc instead of spinning.
+ *
+ * The spinning state only exists while [fraction] is null, so an idle card costs no frame work.
+ */
+@Composable
+private fun CleaningGauge(
+    fraction: Float?,
+    headline: String,
+    caption: String,
+    animated: Boolean,
+    success: Boolean
+) {
+    val accent = if (success) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val settled by animateFloatAsState(
+        targetValue = fraction ?: 0f,
+        animationSpec = tween(if (animated) 480 else 0),
+        label = "cleanerGauge"
+    )
+    // Created only while indeterminate: an infinite transition left running on an idle card is a
+    // permanent frame callback for a decoration nobody is looking at.
+    val rotation = if (fraction == null && animated) {
+        val transition = rememberInfiniteTransition(label = "cleanerSweep")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing)),
+            label = "cleanerSweepAngle"
+        ).value
+    } else {
+        0f
+    }
+    val stroke = 9.dp
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.size(88.dp)) {
+                val inset = stroke.toPx() / 2f
+                val arcSize = androidx.compose.ui.geometry.Size(
+                    size.width - stroke.toPx(),
+                    size.height - stroke.toPx()
+                )
+                drawArc(
+                    color = track,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                    size = arcSize,
+                    style = Stroke(width = stroke.toPx(), cap = StrokeCap.Round)
+                )
+                if (fraction == null) {
+                    drawArc(
+                        color = accent,
+                        startAngle = rotation - 90f,
+                        sweepAngle = 80f,
+                        useCenter = false,
+                        topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                        size = arcSize,
+                        style = Stroke(width = stroke.toPx(), cap = StrokeCap.Round)
+                    )
+                } else {
+                    drawArc(
+                        color = accent,
+                        startAngle = -90f,
+                        sweepAngle = 360f * settled,
+                        useCenter = false,
+                        topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                        size = arcSize,
+                        style = Stroke(width = stroke.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (success) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = headline,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = accent
+                    )
+                } else {
+                    Text(
+                        text = headline,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = caption,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+/** A quiet icon-and-label action, sized for the row of secondary cleaner commands. */
+@Composable
+private fun CleaningSecondaryAction(
+    icon: ImageVector,
+    label: String,
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+    ) {
+        if (busy) {
+            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(label, fontSize = 11.sp, maxLines = 1)
     }
 }
 /**

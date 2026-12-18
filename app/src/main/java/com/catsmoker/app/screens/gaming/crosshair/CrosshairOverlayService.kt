@@ -1,31 +1,41 @@
 package com.catsmoker.app.screens.gaming.crosshair
 
-import com.catsmoker.app.R
-
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.catsmoker.app.R
+import com.catsmoker.app.format.ignoreFailure
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
+import com.catsmoker.app.screens.gaming.crosshair.CrosshairAssets
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.catsmoker.app.format.ignoreFailure
 
 /**
- * The crosshair overlay, and its reposition (move) mode.
+ * The crosshair overlay, its reposition (move) mode, and the optional floating toolbox.
  *
  * ## Why dragging is a mode rather than a property
  *
@@ -39,18 +49,32 @@ import com.catsmoker.app.format.ignoreFailure
  * So the flag is toggled instead. Move mode ([ACTION_ENTER_MOVE_MODE]) clears it and the crosshair
  * becomes draggable; [ACTION_EXIT_MOVE_MODE] sets it again and the overlay goes back to being
  * invisible to touch. The user is never left holding a touch-stealing overlay by accident, because
- * every route out of move mode is available while it is on:
+ * every route out of move mode lives in the one floating toolbox, which is reachable wherever it was
+ * dragged to:
  *
- *  - the **Done** button in the banner (a separate always-reachable window, see below),
- *  - the notification, whose tap action ends move mode,
+ *  - the toolbox's own **Done** button, which is shown in place of the normal controls while move
+ *    mode is on,
+ *  - the notification, whose action ends move mode,
  *  - turning the crosshair off entirely, which tears down both windows.
  *
- * ## Why the banner is its own window
+ * ## Why there is one floating control surface and not two
  *
- * The Done control cannot live in the crosshair window: that window is dragged under the user's
- * finger and could be left anywhere, including under a notch or off the edge, taking the only exit
- * with it. The banner is therefore a second window pinned to the top of the screen, which keeps the
- * exit in a fixed, known place for as long as move mode lasts.
+ * Repositioning used to get its own banner window pinned to the top of the screen, carrying an
+ * instructional line plus **Center** and **Done**, while the toolbox floated separately with the
+ * preset switch. Two floating surfaces for one feature: the banner could not be moved, so on a device
+ * with a tall cutout or an immersive game it could sit somewhere useless, and the toolbox stayed
+ * visible with controls that made no sense mid-drag. The toolbox now *is* the positioning interface —
+ * it swaps its controls for Center and Done while move mode lasts, keeps its drag handle, and adds
+ * no second window. When the user has the toolbox switched off it is shown anyway for the duration
+ * of move mode, because otherwise the only way out of a touch-taking mode would be the shade.
+ *
+ * ## What this service does not do
+ *
+ * It draws. It holds no reference to any other application, opens no game file, reads no memory,
+ * injects nothing, and produces no input events — the only touches it ever receives are the ones the
+ * user aims at its own views while move mode or the toolbox is on. Everything it needs comes from
+ * [CrosshairStyleStore] and [CrosshairImageLoader]; nothing arrives over the network, because the
+ * collection ships in the APK.
  *
  * ## Position
  *
@@ -75,15 +99,33 @@ class CrosshairOverlayService : Service() {
     @Inject
     lateinit var displayMetricsProvider: DisplayMetricsProvider
 
+    @Inject
+    lateinit var toolboxPositionStore: CrosshairToolboxPositionStore
+
+    @Inject
+    lateinit var markVisibility: CrosshairVisibility
+
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
     private var markView: CrosshairOverlayView? = null
     private var overlayParams: WindowManager.LayoutParams? = null
 
-    private var bannerView: View? = null
+    private var toolboxView: LinearLayout? = null
+    private var toolboxParams: WindowManager.LayoutParams? = null
+
+    /**
+     * Where the toolbox may be dragged, or null when the display could not be read.
+     *
+     * Cached because clamping runs on every move event; re-read at the only moments the answer can
+     * change — a drag starting, and a configuration change.
+     */
+    private var toolboxBounds: ToolboxPlacement.Bounds? = null
 
     private var isMoveMode = false
     private var style = CrosshairStyle()
+
+    /** User's show/hide choice from the toolbox; the style itself is unaffected. */
+    private var visible = true
 
     /** Slop below which a touch is a tap, not a drag — the platform's own threshold. */
     private var touchSlop = 0
@@ -100,32 +142,36 @@ class CrosshairOverlayService : Service() {
         super.onCreate()
         windowManager = getSystemService(WindowManager::class.java)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
-        style = styleStore.activeStyle()
         createNotificationChannel()
+        // Suppression is owned by the app (the Library sets it while it is open); the service only
+        // follows it, so hiding and restoring cannot depend on an intent arriving.
+        serviceScope.launch {
+            markVisibility.suppressed.collect {
+                withContext(Dispatchers.Main) { applyMarkVisibility() }
+            }
+        }
     }
 
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Every path calls startForeground, including the mode actions. Those arrive as fresh
-        // onStartCommand calls on a service started with startForegroundService, and Android kills a
-        // service that does not post its notification — so entering move mode must not skip it.
+        // Every path calls startForeground, including the mode and toolbox actions. Those arrive as
+        // fresh onStartCommand calls on a service started with startForegroundService, and Android
+        // kills a service that does not post its notification.
         startForeground(NOTIFICATION_ID, buildNotification())
         CatsmokerNotifications.attachOwner(this, "Crosshair")
 
-        // Move mode is delivered as an action on the running service rather than a fresh start, so a
-        // toggle must not rebuild the overlay and lose the position mid-drag.
         when (intent?.action) {
             ACTION_STOP_SERVICE -> {
                 // The notification's Stop button. onDestroy removes the window and reports
-                // ACTION_CROSSHAIR_SERVICE_STOPPED, which is what clears the switch in the UI — the
-                // same path context.stopService takes when the in-app switch is turned off.
+                // ACTION_CROSSHAIR_SERVICE_STOPPED, which is what clears the switch in the UI.
                 stopSelf()
                 return START_NOT_STICKY
             }
 
             ACTION_ENTER_MOVE_MODE -> {
                 // Rebuilds the overlay if it is not up. Normally it is; this covers the service having
-                // been restarted with a mode action as its first intent, where returning without an
-                // overlay would put move mode on with nothing to drag.
+                // been restarted with a mode action as its first intent.
                 if (overlayView == null) showOverlay()
                 setMoveMode(true)
                 return START_NOT_STICKY
@@ -142,8 +188,16 @@ class CrosshairOverlayService : Service() {
                 return START_NOT_STICKY
             }
 
-            ACTION_APPLY_POSITION -> {
-                applyStoredPosition()
+            ACTION_SWITCH_PRESET -> {
+                styleStore.switchPreset()
+                applyActiveStyle()
+                refreshToolboxPresetState()
+                postNotification()
+                return START_NOT_STICKY
+            }
+
+            ACTION_TOGGLE_VISIBLE -> {
+                setVisible(!visible)
                 return START_NOT_STICKY
             }
 
@@ -151,17 +205,55 @@ class CrosshairOverlayService : Service() {
                 applyActiveStyle()
                 return START_NOT_STICKY
             }
+
+            ACTION_TOGGLE_TOOLBOX -> {
+                // While move mode is on the toolbox is the only exit, so the switch cannot take it
+                // away; the user's preference is stored and takes effect when positioning ends.
+                if (shouldShowToolbox) showToolbox() else hideToolbox()
+                return START_NOT_STICKY
+            }
         }
 
         style = styleStore.activeStyle()
+        visible = styleStore.visible
         showOverlay()
+        if (shouldShowToolbox) showToolbox()
 
         return START_NOT_STICKY
     }
 
+    /**
+     * Draws the mark or holds it invisible, from the two independent inputs that decide it.
+     *
+     * The user's own hide/show toggle ([visible]) and the Library's temporary hold
+     * ([CrosshairVisibility.suppressed]) are deliberately separate: the Library must be able to take
+     * the mark off the screen for as long as it is open without touching the setting the user chose,
+     * so that closing it restores exactly what was there before.
+     */
+    private fun applyMarkVisibility() {
+        val suppressed = markVisibility.suppressed.value
+        markView?.visibility = if (visible && !suppressed) View.VISIBLE else View.INVISIBLE
+    }
+
+    /** Re-reads the active style and applies it: the single path for every style change. */
     private fun applyActiveStyle() {
         style = styleStore.activeStyle()
-        markView?.apply(style, style.assetId?.let(imageLoader::load))
+        visible = styleStore.visible
+        markView?.apply(style, style.assetId?.let { imageLoader.load(it) })
+        applyMarkVisibility()
+        // The toolbox's own switch button is labelled with the live preset, so a change made from the
+        // app (or from the notification) has to relabel it here rather than leave it naming the
+        // preset that was active when the toolbox was built.
+        refreshToolboxPresetState()
+        refreshToolboxVisibleState()
+    }
+
+    private fun setVisible(show: Boolean) {
+        visible = show
+        styleStore.visible = show
+        applyMarkVisibility()
+        refreshToolboxVisibleState()
+        postNotification()
     }
 
     private fun showOverlay() {
@@ -179,34 +271,7 @@ class CrosshairOverlayService : Service() {
             overlayParams = null
         }
 
-        val view = FrameLayout(this)
-        val halo = View(this).apply {
-            id = R.id.move_halo
-            background = androidx.core.content.ContextCompat.getDrawable(
-                this@CrosshairOverlayService,
-                R.drawable.bg_crosshair_move_halo
-            )
-            visibility = if (isMoveMode) View.VISIBLE else View.INVISIBLE
-        }
-        val haloSize = (72 * resources.displayMetrics.density).roundToInt()
-        view.addView(halo, FrameLayout.LayoutParams(haloSize, haloSize, Gravity.CENTER))
-        val mark = CrosshairOverlayView(this).apply {
-            apply(style, style.assetId?.let(imageLoader::load))
-        }
-        view.addView(
-            mark,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER
-            )
-        )
-        markView = mark
-
-        // Positioned from the centre so the stored offset means the same thing at any resolution, and
-        // so a re-centre is simply an offset of zero. The stored offset is applied to the params
-        // *before* addView, not with an updateViewLayout after it: adding at centre and then moving
-        // shows the crosshair in the wrong place for a frame.
+        val view = buildMark()
         refreshDragBounds()
         val stored = clampToDisplay(positionStore.offsetX, positionStore.offsetY)
         val params = WindowManager.LayoutParams(
@@ -232,11 +297,47 @@ class CrosshairOverlayService : Service() {
             isRunning = true
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STARTED).setPackage(packageName))
         } else {
-            markView = null
             isRunning = false
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
         }
+    }
+
+    /**
+     * The window's content: a halo (visible only while dragging) around the mark.
+     *
+     * Built in code rather than inflated: it is two views with no text, and keeping it here means the
+     * mark view always exists as the concrete type the style is applied to.
+     */
+    private fun buildMark(): View {
+        val container = FrameLayout(this)
+        val halo = View(this).apply {
+            background = ContextCompat.getDrawable(this@CrosshairOverlayService, R.drawable.bg_crosshair_move_halo)
+            visibility = if (isMoveMode) View.VISIBLE else View.INVISIBLE
+        }
+        container.addView(
+            halo,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
+            )
+        )
+        val mark = CrosshairOverlayView(this).apply {
+            apply(style, style.assetId?.let { imageLoader.load(it) })
+            visibility = if (visible && !markVisibility.suppressed.value) View.VISIBLE else View.INVISIBLE
+        }
+        container.addView(
+            mark,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            )
+        )
+        markView = mark
+        halo.tag = HALO_TAG
+        return container
     }
 
     /**
@@ -270,16 +371,17 @@ class CrosshairOverlayService : Service() {
         }
         overlayParams = updated
         isMoveMode = enabled
-        view.findViewById<View>(R.id.move_halo)?.visibility =
+        view.findViewWithTag<View>(HALO_TAG)?.visibility =
             if (enabled) View.VISIBLE else View.INVISIBLE
 
-        if (enabled) showBanner() else hideBanner()
+        // The toolbox is the positioning interface now: it swaps to Center/Done for the duration of
+        // the mode and returns to the normal controls afterwards. Showing it here (rather than in a
+        // second window) is what keeps one floating control surface on screen at any moment.
+        if (enabled) showToolbox() else if (!shouldShowToolbox) hideToolbox()
+        renderToolbox()
 
         // The notification's action is the backstop exit from move mode, so it has to track the mode.
-        ignoreFailure {
-            getSystemService(NotificationManager::class.java)
-                ?.notify(NOTIFICATION_ID, buildNotification())
-        }
+        postNotification()
 
         isInMoveMode = enabled
         sendBroadcast(
@@ -352,10 +454,6 @@ class CrosshairOverlayService : Service() {
      * grabbable rather than sitting half off the panel — a crosshair dragged fully into the corner is
      * one the user cannot pick up again.
      *
-     * Bounds come from [dragBounds], resolved once per drag rather than per touch event: this runs on
-     * the main thread for every `ACTION_MOVE`, and re-reading `WindowManager` a hundred times a second
-     * inside an overlay whose entire purpose is not to cost the game frames would be self-defeating.
-     *
      * A null [dragBounds] means the display could not be read, and the offset is returned untouched:
      * [DisplayMetricsProvider] reports that honestly instead of inventing a size, and clamping against
      * a made-up number would move the crosshair somewhere the user did not put it.
@@ -401,6 +499,23 @@ class CrosshairOverlayService : Service() {
             params.y = y
             ignoreFailure { windowManager?.updateViewLayout(view, params) }
         }
+        // The toolbox is a second, independently positioned window: rotating can leave it past the
+        // shorter edge, where it would be unreachable and take the Done control with it.
+        clampToolboxToDisplay()
+    }
+
+    /** Folds the toolbox back inside the display after a rotation or resolution change. */
+    private fun clampToolboxToDisplay() {
+        val view = toolboxView ?: return
+        val params = toolboxParams ?: return
+        refreshToolboxBounds()
+        val bounds = toolboxBounds ?: return
+        val (x, y) = bounds.clamp(params.x, params.y)
+        if (x != params.x || y != params.y) {
+            params.x = x
+            params.y = y
+            ignoreFailure { windowManager?.updateViewLayout(view, params) }
+        }
     }
 
     /**
@@ -422,44 +537,348 @@ class CrosshairOverlayService : Service() {
         ignoreFailure { windowManager?.updateViewLayout(view, params) }
     }
 
-    private fun showBanner() {
-        if (bannerView != null) return
+    // ---- floating toolbox ------------------------------------------------------------------
+
+    /**
+     * Whether the toolbox belongs on screen right now: the user's preference, or positioning mode.
+     *
+     * Positioning is not a preference, it is a state that has exactly one exit — the toolbox — so the
+     * toolbox is shown for its duration even when it is switched off, and the switch's stored value is
+     * left untouched so it comes back in whatever state the user chose.
+     */
+    private val shouldShowToolbox: Boolean get() = styleStore.toolboxEnabled || isMoveMode
+
+    /**
+     * The single floating control surface, off by default.
+     *
+     * It exists because the crosshair's whole use case is "the game is open", and leaving the game to
+     * change a preset or move the mark means leaving the match. It is deliberately tiny, sits where
+     * the user drags it, is dismissible from the notification and the settings card, and each of its
+     * buttons maps to an action that is also available elsewhere — it is a shortcut, not a second
+     * settings surface. It never shows an advertisement and covers no part of the screen except its
+     * own buttons.
+     *
+     * Two modes, one window. Normally it carries show/hide, preset switch, position and stop; while
+     * the crosshair is being positioned it carries **Center** and **Done** instead, which is what the
+     * separate positioning banner used to do from a second window that could not be moved.
+     */
+    private fun showToolbox() {
+        if (toolboxView != null) {
+            renderToolbox()
+            return
+        }
         val manager = windowManager ?: return
 
-        // No parent exists: the view is attached to the WindowManager, not a ViewGroup.
-        val view = LayoutInflater.from(this).inflate(R.layout.overlay_crosshair_banner, null)
-
-        view.findViewById<View>(R.id.banner_done)?.setOnClickListener { setMoveMode(false) }
-        view.findViewById<View>(R.id.banner_reset)?.setOnClickListener {
-            positionStore.clear()
-            applyStoredPosition()
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = TOOLBOX_CORNER_DP * resources.displayMetrics.density
+                setColor(Color.argb(0xCC, 0x18, 0x18, 0x18))
+                setStroke((1 * resources.displayMetrics.density).roundToInt(), Color.argb(0x66, 0xFF, 0xFF, 0xFF))
+            }
+            setPadding(4.dp, 4.dp, 4.dp, 4.dp)
         }
 
+        refreshToolboxBounds()
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            // Touchable (it carries the exit) but never focusable, so the game keeps the back key.
+            // Touchable and never focusable; it must not take the game's back key either.
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = (BANNER_TOP_MARGIN_DP * resources.displayMetrics.density).roundToInt()
+            gravity = Gravity.TOP or Gravity.START
+            // The stored position when there is one, else the default corner — clamped either way,
+            // because the panel may have been resized since it was written.
+            val storedX = if (toolboxPositionStore.hasPosition) toolboxPositionStore.x else defaultToolboxX()
+            val storedY = if (toolboxPositionStore.hasPosition) toolboxPositionStore.y else defaultToolboxY()
+            val (x, y) = toolboxBounds?.clamp(storedX, storedY) ?: (storedX to storedY)
+            this.x = x
+            this.y = y
         }
 
-        runCatching { manager.addView(view, params) }
-            .onSuccess { bannerView = view }
+        if (runCatching { manager.addView(row, params) }.isFailure) return
+        toolboxView = row
+        toolboxParams = params
+        renderToolbox()
+        // The view has no size before it is attached, so the first clamp uses the display alone. A
+        // measured re-clamp right after keeps a toolbox wider than its stored offset inside the panel.
+        row.post { if (toolboxView === row) applyStoredToolboxPosition() }
     }
 
-    private fun hideBanner() {
-        bannerView?.let { view ->
-            ignoreFailure { windowManager?.removeView(view) }
-            bannerView = null
+    /**
+     * Rebuilds the toolbox's buttons for the current mode, in place.
+     *
+     * The window itself is never recreated: recreating it on every mode change would reset the
+     * position the user just set and could briefly leave two windows on screen. Removing the children
+     * keeps one window, one set of params and one drag handler.
+     */
+    private fun renderToolbox() {
+        val row = toolboxView ?: return
+        row.removeAllViews()
+        row.addView(toolboxHandle())
+
+        if (isMoveMode) {
+            // Positioning: the two controls the banner used to carry, and nothing that could change
+            // the mark under the user's finger while they are placing it.
+            row.addView(
+                toolboxButton(R.drawable.ic_center_focus, R.string.crosshair_move_recenter) {
+                    positionStore.clear()
+                    applyStoredPosition()
+                }
+            )
+            row.addView(
+                toolboxButton(R.drawable.ic_check, R.string.gt_crosshair_done) {
+                    setMoveMode(false)
+                }
+            )
+        } else {
+            val toggle = toolboxButton(R.drawable.ic_visibility, R.string.gt_crosshair_toolbox_hide) {
+                setVisible(!visible)
+            }
+            toggle.tag = TOOLBOX_VISIBLE_TAG
+            val swap = toolboxButton(R.drawable.ic_swap, R.string.gt_crosshair_preset_switch) {
+                styleStore.switchPreset()
+                applyActiveStyle()
+                refreshToolboxPresetState()
+                postNotification()
+            }
+            swap.tag = TOOLBOX_PRESET_TAG
+            row.addView(toggle)
+            row.addView(swap)
+            // Move was previously only reachable by opening the app or the notification; the toolbox
+            // is exactly where a user notices the mark is off centre.
+            row.addView(
+                toolboxButton(R.drawable.ic_open_with, R.string.gt_crosshair_move_btn) {
+                    setMoveMode(true)
+                }
+            )
+            row.addView(toolboxButton(R.drawable.ic_close, R.string.notification_stop) { stopSelf() })
+        }
+        refreshToolboxVisibleState()
+        refreshToolboxPresetState()
+    }
+
+    /**
+     * The drag handle: the only part of the toolbox that moves the window.
+     *
+     * Dragging used to be attached to the whole row, which made every button a potential drag start —
+     * the row had to forward touches to its children and only the padding between buttons responded.
+     * A dedicated handle makes the two gestures impossible to confuse: a button press is always a
+     * press, and a drag always starts on the grip.
+     */
+    private fun toolboxHandle(): View = ImageView(this).apply {
+        setImageResource(R.drawable.ic_drag_handle)
+        contentDescription = getString(R.string.gt_crosshair_toolbox_handle)
+        val side = (TOOLBOX_BUTTON_DP * resources.displayMetrics.density).roundToInt()
+        layoutParams = LinearLayout.LayoutParams(side, side).apply {
+            marginStart = (2 * resources.displayMetrics.density).roundToInt()
+            marginEnd = (4 * resources.displayMetrics.density).roundToInt()
+        }
+        setPadding(
+            (6 * resources.displayMetrics.density).roundToInt(),
+            (6 * resources.displayMetrics.density).roundToInt(),
+            (6 * resources.displayMetrics.density).roundToInt(),
+            (6 * resources.displayMetrics.density).roundToInt()
+        )
+        attachToolboxDrag(this)
+    }
+
+    private fun toolboxButton(icon: Int, description: Int, onClick: () -> Unit): ImageView =
+        ImageView(this).apply {
+            setImageResource(icon)
+            contentDescription = getString(description)
+            setColorFilter(Color.WHITE)
+            val side = (TOOLBOX_BUTTON_DP * resources.displayMetrics.density).roundToInt()
+            layoutParams = LinearLayout.LayoutParams(side, side).apply {
+                marginStart = (2 * resources.displayMetrics.density).roundToInt()
+                marginEnd = (2 * resources.displayMetrics.density).roundToInt()
+            }
+            setPadding(
+                (6 * resources.displayMetrics.density).roundToInt(),
+                (6 * resources.displayMetrics.density).roundToInt(),
+                (6 * resources.displayMetrics.density).roundToInt(),
+                (6 * resources.displayMetrics.density).roundToInt()
+            )
+            setOnClickListener { onClick() }
+        }
+
+    /**
+     * Drags the toolbox window from [handle], and only from there.
+     *
+     * The position is clamped on every move event against [toolboxBounds], so the toolbox cannot be
+     * carried under a system bar, into a cutout, or off the panel where it would be unreachable. It is
+     * persisted on release rather than per move event, so a drag is one write.
+     *
+     * The crosshair's own position is a different store and a different window: nothing here touches
+     * [positionStore], so moving the toolbox can never move the mark.
+     */
+    private fun attachToolboxDrag(handle: View) {
+        var startRawX = 0f
+        var startRawY = 0f
+        var startX = 0
+        var startY = 0
+        var moved = false
+        handle.setOnTouchListener { _, event ->
+            val params = toolboxParams ?: return@setOnTouchListener false
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    // Bounds are resolved per drag: a rotation or a resolution change between drags is
+                    // only observable here.
+                    refreshToolboxBounds()
+                    startRawX = event.rawX
+                    startRawY = event.rawY
+                    startX = params.x
+                    startY = params.y
+                    moved = false
+                    true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - startRawX
+                    val dy = event.rawY - startRawY
+                    if (!moved && (abs(dx) > touchSlop || abs(dy) > touchSlop)) moved = true
+                    if (moved) {
+                        val (x, y) = toolboxBounds?.clamp(
+                            (startX + dx).roundToInt(),
+                            (startY + dy).roundToInt()
+                        ) ?: ((startX + dx).roundToInt() to (startY + dy).roundToInt())
+                        params.x = x
+                        params.y = y
+                        ignoreFailure { windowManager?.updateViewLayout(toolboxView, params) }
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (moved) {
+                        // Persisted on release rather than on every move event, so a drag is one write.
+                        toolboxPositionStore.save(params.x, params.y)
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        // A tap on the grip that never passed the slop does nothing, but it is still
+                        // dispatched so accessibility services receive an event for it.
+                        handle.performClick()
+                    }
+                    true
+                }
+
+                else -> false
+            }
         }
     }
 
     /**
-     * The notification, which doubles as the backstop exit from move mode.
+     * Moves the toolbox to its stored position, clamped to what is reachable now.
+     *
+     * Reachable on read as well as on drag: a position saved in landscape can be past the right edge
+     * in portrait, and the toolbox would then be invisible with no way to bring it back.
+     */
+    private fun applyStoredToolboxPosition() {
+        val view = toolboxView ?: return
+        val params = toolboxParams ?: return
+        refreshToolboxBounds()
+        val bounds = toolboxBounds ?: return
+        val storedX = if (toolboxPositionStore.hasPosition) toolboxPositionStore.x else defaultToolboxX()
+        val storedY = if (toolboxPositionStore.hasPosition) toolboxPositionStore.y else defaultToolboxY()
+        val (x, y) = bounds.clamp(storedX, storedY)
+        params.x = x
+        params.y = y
+        ignoreFailure { windowManager?.updateViewLayout(view, params) }
+    }
+
+    /**
+     * Re-reads the display and the system insets, and caches the toolbox's travel range.
+     *
+     * Nothing is cached when the display cannot be read: a clamp against an invented size would put
+     * the toolbox somewhere the user did not drag it, and [ToolboxPlacement] answers `null` rather
+     * than a guess.
+     */
+    private fun refreshToolboxBounds() {
+        val area = safeArea()
+        val view = toolboxView
+        val width = view?.width?.takeIf { it > 0 } ?: 0
+        val height = view?.height?.takeIf { it > 0 } ?: 0
+        toolboxBounds = if (area == null) {
+            null
+        } else {
+            val margin = (TOOLBOX_EDGE_MARGIN_DP * resources.displayMetrics.density).roundToInt()
+            ToolboxPlacement.bounds(area, width, height, margin)
+        }
+    }
+
+    /**
+     * The panel minus system bars and cutouts, or null when the display could not be read.
+     *
+     * Window metrics are asked first because they report the insets; a context that refuses the call
+     * (a bare service context on some versions) falls back to the app's single display reader with no
+     * insets, which still keeps the toolbox inside the panel thanks to the margin.
+     */
+    private fun safeArea(): ToolboxPlacement.SafeArea? {
+        val display = displayMetricsProvider.current()
+        if (!display.isValid) return null
+        var left = 0
+        var top = 0
+        var right = 0
+        var bottom = 0
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            runCatching {
+                val metrics = windowManager?.currentWindowMetrics ?: return@runCatching
+                val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                    android.view.WindowInsets.Type.systemBars() or
+                        android.view.WindowInsets.Type.displayCutout()
+                )
+                left = insets.left
+                top = insets.top
+                right = insets.right
+                bottom = insets.bottom
+            }
+        }
+        return ToolboxPlacement.SafeArea(
+            widthPixels = display.widthPixels,
+            heightPixels = display.heightPixels,
+            insetLeft = left,
+            insetTop = top,
+            insetRight = right,
+            insetBottom = bottom
+        )
+    }
+
+    private fun defaultToolboxX(): Int = (16 * resources.displayMetrics.density).roundToInt()
+
+    private fun defaultToolboxY(): Int = TOOLBOX_TOP_MARGIN_DP.toInt().dp
+
+    private fun refreshToolboxVisibleState() {
+        val toggle = toolboxView?.findViewWithTag<ImageView>(TOOLBOX_VISIBLE_TAG) ?: return
+        toggle.setImageResource(if (visible) R.drawable.ic_visibility else R.drawable.ic_visibility_off)
+        toggle.contentDescription =
+            getString(if (visible) R.string.gt_crosshair_toolbox_hide else R.string.gt_crosshair_toolbox_show)
+    }
+
+    /** Which of the two presets is live is otherwise invisible from inside a game. */
+    private fun refreshToolboxPresetState() {
+        val preset = if (styleStore.presets().secondaryActive) "B" else "A"
+        toolboxView?.findViewWithTag<ImageView>(TOOLBOX_PRESET_TAG)?.contentDescription =
+            getString(R.string.gt_crosshair_preset_switch_current, preset)
+    }
+
+    private fun hideToolbox() {
+        toolboxView?.let { view ->
+            ignoreFailure { windowManager?.removeView(view) }
+            toolboxView = null
+            toolboxParams = null
+        }
+    }
+
+    // ---- notification ----------------------------------------------------------------------
+
+    private fun postNotification() {
+        ignoreFailure { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, buildNotification()) }
+    }
+
+    /**
+     * The notification, which doubles as the backstop exit from move mode and the stop control.
      *
      * While move mode is on the overlay is taking touches, so the notification carries a "Done moving"
      * action that ends it — reachable even if the banner is not (a window the system declined to add,
@@ -468,14 +887,15 @@ class CrosshairOverlayService : Service() {
      * It is an action button rather than the notification's content intent deliberately: a content
      * intent that starts a service is what `LaunchActivityFromNotification` warns about, and an
      * explicit button is also the clearer affordance for "stop taking my taps".
-     *
-     * A Stop action is always present, so the overlay can be dismissed from the shade — the same
-     * teardown the in-app switch's context.stopService gets, not a shortcut around it.
      */
     private fun buildNotification(): android.app.Notification {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(
-                if (isMoveMode) getString(R.string.gt_svc_cross_moving) else getString(R.string.gt_svc_cross_active)
+                when {
+                    isMoveMode -> getString(R.string.gt_svc_cross_moving)
+                    !visible -> getString(R.string.gt_svc_cross_hidden)
+                    else -> getString(R.string.gt_svc_cross_active)
+                }
             )
             .setSmallIcon(R.drawable.ic_stat_name)
             .setOnlyAlertOnce(true)
@@ -487,12 +907,7 @@ class CrosshairOverlayService : Service() {
         builder.addAction(
             R.drawable.ic_action_name,
             getString(R.string.notification_stop),
-            PendingIntent.getForegroundService(
-                this,
-                REQUEST_STOP_SERVICE,
-                Intent(this, CrosshairOverlayService::class.java).setAction(ACTION_STOP_SERVICE),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            servicePendingIntent(REQUEST_STOP_SERVICE, ACTION_STOP_SERVICE)
         )
 
         if (isMoveMode) {
@@ -500,41 +915,41 @@ class CrosshairOverlayService : Service() {
             builder.addAction(
                 R.drawable.ic_action_name,
                 getString(R.string.gt_svc_cross_done),
-                PendingIntent.getForegroundService(
-                    this,
-                    REQUEST_EXIT_MOVE_MODE,
-                    Intent(this, CrosshairOverlayService::class.java).setAction(ACTION_EXIT_MOVE_MODE),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
+                servicePendingIntent(REQUEST_EXIT_MOVE_MODE, ACTION_EXIT_MOVE_MODE)
             )
         } else {
             builder.addAction(
                 R.drawable.ic_action_name,
                 getString(R.string.gt_crosshair_move_btn),
-                PendingIntent.getForegroundService(
-                    this,
-                    REQUEST_ENTER_MOVE_MODE,
-                    Intent(this, CrosshairOverlayService::class.java).setAction(ACTION_ENTER_MOVE_MODE),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
+                servicePendingIntent(REQUEST_ENTER_MOVE_MODE, ACTION_ENTER_MOVE_MODE)
             )
         }
+        // Preset switching from the shade: the one control a user reaches for mid-match.
+        builder.addAction(
+            R.drawable.ic_action_name,
+            getString(R.string.gt_crosshair_preset_switch),
+            servicePendingIntent(REQUEST_SWITCH_PRESET, ACTION_SWITCH_PRESET)
+        )
         builder.addAction(
             R.drawable.ic_action_name,
             getString(R.string.crosshair_move_recenter),
-            PendingIntent.getForegroundService(
-                this,
-                REQUEST_RESET_POSITION,
-                Intent(this, CrosshairOverlayService::class.java).setAction(ACTION_RESET_POSITION),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            servicePendingIntent(REQUEST_RESET_POSITION, ACTION_RESET_POSITION)
         )
         return builder.build()
     }
 
+    private fun servicePendingIntent(requestCode: Int, action: String): PendingIntent =
+        PendingIntent.getForegroundService(
+            this,
+            requestCode,
+            Intent(this, CrosshairOverlayService::class.java).setAction(action),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
     override fun onDestroy() {
+        serviceScope.cancel()
         CatsmokerNotifications.detachOwner(this, "Crosshair")
-        hideBanner()
+        hideToolbox()
         overlayView?.let { ignoreFailure { windowManager?.removeView(it) } }
         overlayView = null
         markView = null
@@ -552,9 +967,15 @@ class CrosshairOverlayService : Service() {
         val nm = getSystemService(NotificationManager::class.java) ?: return
         CatsmokerNotifications.ensureGroup(nm)
         nm.createNotificationChannel(
-            CatsmokerNotifications.channel(CHANNEL_ID, getString(R.string.gt_svc_cross_channel), NotificationManager.IMPORTANCE_LOW)
+            CatsmokerNotifications.channel(
+                CHANNEL_ID,
+                getString(R.string.gt_svc_cross_channel),
+                NotificationManager.IMPORTANCE_LOW
+            )
         )
     }
+
+    private val Int.dp: Int get() = (this * resources.displayMetrics.density).roundToInt()
 
     companion object {
         var isRunning = false
@@ -569,17 +990,36 @@ class CrosshairOverlayService : Service() {
         const val ACTION_ENTER_MOVE_MODE = "com.catsmoker.app.CROSSHAIR_ENTER_MOVE_MODE"
         const val ACTION_EXIT_MOVE_MODE = "com.catsmoker.app.CROSSHAIR_EXIT_MOVE_MODE"
         const val ACTION_RESET_POSITION = "com.catsmoker.app.CROSSHAIR_RESET_POSITION"
-        const val ACTION_APPLY_POSITION = "com.catsmoker.app.CROSSHAIR_APPLY_POSITION"
-        const val ACTION_REFRESH_STYLE = "com.catsmoker.app.CROSSHAIR_REFRESH_STYLE"
 
         /** Ends the service from the notification's Stop action; onDestroy does the real teardown. */
         const val ACTION_STOP_SERVICE = "com.catsmoker.app.CROSSHAIR_STOP_SERVICE"
+
+        /** Re-reads the stored style; sent after the user edits it while the overlay is up. */
+        const val ACTION_REFRESH_STYLE = "com.catsmoker.app.CROSSHAIR_REFRESH_STYLE"
+
+        /** Swaps the primary and secondary presets. Only ever sent from an explicit user action. */
+        const val ACTION_SWITCH_PRESET = "com.catsmoker.app.CROSSHAIR_SWITCH_PRESET"
+
+        /** Hides or shows the mark without stopping the service. */
+        const val ACTION_TOGGLE_VISIBLE = "com.catsmoker.app.CROSSHAIR_TOGGLE_VISIBLE"
+
+        /** Adds or removes the floating toolbox to match the stored preference. */
+        const val ACTION_TOGGLE_TOOLBOX = "com.catsmoker.app.CROSSHAIR_TOGGLE_TOOLBOX"
 
         const val EXTRA_MOVE_MODE = "move_mode"
 
         /** Keeps a dragged crosshair grabbable instead of letting it sit half off the panel. */
         private const val MOVE_EDGE_MARGIN_DP = 24f
-        private const val BANNER_TOP_MARGIN_DP = 48f
+
+        /** Keeps the toolbox clear of the physical edge, where a rounded corner could clip it. */
+        private const val TOOLBOX_EDGE_MARGIN_DP = 8f
+        private const val TOOLBOX_TOP_MARGIN_DP = 120f
+        private const val TOOLBOX_CORNER_DP = 20f
+        private const val TOOLBOX_BUTTON_DP = 36
+
+        private const val HALO_TAG = "crosshair_halo"
+        private const val TOOLBOX_VISIBLE_TAG = "crosshair_toolbox_visible"
+        private const val TOOLBOX_PRESET_TAG = "crosshair_toolbox_preset"
 
         private const val CHANNEL_ID = "crosshair_channel"
         // Was 102, colliding with Gaming Mode's foreground ID: NotificationManager.notify()
@@ -590,5 +1030,6 @@ class CrosshairOverlayService : Service() {
         private const val REQUEST_EXIT_MOVE_MODE = 1021
         private const val REQUEST_STOP_SERVICE = 1022
         private const val REQUEST_RESET_POSITION = 1023
+        private const val REQUEST_SWITCH_PRESET = 1024
     }
 }

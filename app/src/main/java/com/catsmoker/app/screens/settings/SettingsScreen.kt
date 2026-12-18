@@ -42,7 +42,6 @@ import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.ui.components.CardGroup
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.InfoTopic
-import com.catsmoker.app.ui.components.LanguageOptions
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SectionLabel
@@ -59,7 +58,8 @@ fun SettingsRoute(
     onOpenPermissions: () -> Unit,
     onOpenLogs: () -> Unit,
     onOpenDonate: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onOpenLanguage: () -> Unit
 ) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -113,7 +113,7 @@ fun SettingsRoute(
         languageTag = uiState.languageTag,
         notificationAccess = notificationAccess,
         onThemeModeChanged = viewModel::onThemeModeChanged,
-        onLanguageChanged = viewModel::onLanguageChanged,
+        onOpenLanguage = onOpenLanguage,
         onOpenPermissions = onOpenPermissions,
         onOpenLogs = onOpenLogs,
         onOpenAbout = onOpenAbout,
@@ -152,7 +152,7 @@ fun SettingsScreen(
     languageTag: String,
     notificationAccess: AccessStatus,
     onThemeModeChanged: (AppearanceStore.ThemeMode) -> Unit,
-    onLanguageChanged: (String) -> Unit,
+    onOpenLanguage: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenLogs: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -165,7 +165,6 @@ fun SettingsScreen(
     storeControls: @Composable () -> Unit = {}
 ) {
     var themeDialog by remember { mutableStateOf(false) }
-    var languageDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     ScreenScaffold(
@@ -205,7 +204,7 @@ fun SettingsScreen(
                         R.string.sys_language_summary,
                         languageDisplayName(languageTag)
                     ),
-                    onClick = { languageDialog = true }
+                    onClick = onOpenLanguage
                 )
             }
             updateControls()
@@ -375,20 +374,6 @@ fun SettingsScreen(
         )
     }
 
-    if (languageDialog) {
-        AlertDialog(
-            onDismissRequest = { languageDialog = false },
-            title = { Text(stringResource(R.string.sys_language_title)) },
-            text = {
-                LanguageOptions(
-                    selectedTag = languageTag,
-                    onSelect = { onLanguageChanged(it); languageDialog = false }
-                )
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { languageDialog = false }) { Text(stringResource(R.string.sys_later)) } }
-        )
-    }
 }
 
 /**
@@ -575,7 +560,7 @@ fun SettingsPreview() {
             languageTag = AppearanceStore.LANGUAGE_SYSTEM,
             notificationAccess = AccessStatus.GRANTED,
             onThemeModeChanged = {},
-            onLanguageChanged = {},
+            onOpenLanguage = {},
             onOpenPermissions = {},
             onOpenLogs = {},
             onOpenAbout = {},

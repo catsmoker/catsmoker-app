@@ -66,7 +66,8 @@ class GameDeveloperOptions @Inject constructor(
         val available: Boolean = false,
         val unavailableReason: String? = null,
         val detail: String? = null,
-        val openDeveloperOptions: Boolean = false
+        val openDeveloperOptions: Boolean = false,
+        val supported: Boolean = true
     )
 
     /** Both switches, as last read. */
@@ -95,6 +96,7 @@ class GameDeveloperOptions @Inject constructor(
         if (peak <= DEFAULT_REFRESH_RATE) {
             return ToggleState(
                 available = false,
+                supported = false,
                 unavailableReason = context.getString(R.string.gt_gdo_single_speed),
                 detail = context.getString(R.string.gt_gdo_runs_at, formatHz(peak))
             )
@@ -150,6 +152,7 @@ class GameDeveloperOptions @Inject constructor(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             return@withContext ToggleState(
                 available = false,
+                supported = false,
                 unavailableReason = context.getString(R.string.gt_gdo_old15, Build.VERSION.RELEASE)
             )
         }

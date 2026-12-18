@@ -283,6 +283,25 @@ data class GamingModeReport(
      */
     val gameInterventionDownscale: Float? = null,
     /**
+     * Available-memory gain (MB) from the preparation's safe RAM reclaim, or null when the
+     * device would not report a memory figure. Measured before and after the reclaim the same
+     * way [GamingEngine.manualBoostRam] is measured — the last reading of a settle window, so
+     * the number is the gain still standing when preparation moves on, not a peak.
+     *
+     * The reclaim force-stops background apps and compacts, but spares the active game and the
+     * user's keep list; it deliberately does not run `kill-all` or a cache/compilation pass, so
+     * a running mapper/automation and warm assets survive.
+     */
+    val ramReclaimFreedMb: Long? = null,
+    /** Background apps the preparation's RAM reclaim actually force-stopped. */
+    val ramReclaimStopped: Int = 0,
+    /**
+     * Whether the preparation's storage trim (`fstrim`, with the platform `sm fstrim` fallback)
+     * freed space. null when this report was not produced by a preparation pass (no trim was
+     * attempted), never a fabrication of a 0.
+     */
+    val storageTrimmed: Boolean? = null,
+    /**
      * Refused optimizations, as resource IDs resolved by the card at composition — never
      * pre-resolved strings (see [GamingModeNotice] for why resolving here would freeze the
      * previous language across a language switch).

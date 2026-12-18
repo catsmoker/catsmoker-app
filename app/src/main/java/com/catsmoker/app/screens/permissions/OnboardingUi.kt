@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -37,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -49,19 +49,18 @@ import androidx.compose.ui.unit.sp
 import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.R
 import com.catsmoker.app.ui.components.CatsmokerButton
-import com.catsmoker.app.ui.components.languageDisplayName
-import com.catsmoker.app.ui.components.languageOptions
 import com.catsmoker.app.ui.components.themeModeLabel
 
 /**
- * Shared frame for the three first-run screens.
+ * Shared frame for the five first-run screens.
  *
- * The frame keeps Back, progress, heading and footer pinned. Welcome retains its compact
- * fixed layout; Terms and Permissions scroll their consent disclosures so translations,
- * large font scales and landscape cannot hide a choice. [content] receives [compact].
+ * The frame keeps Back, progress, heading and footer pinned. No step scrolls: Language and Theme
+ * keep their compact fixed layout, Terms scrolls only its own document in the short-viewport
+ * fallback, and the two permission pages are each measured to fit one screen. [content] receives
+ * [compact].
  *
- * [dense] is for the permission checklist, which carries nine rows and therefore trades
- * the display heading for a 22 sp title. It is not a separate visual language — the
+ * [dense] is for the permission checklists, which carry eleven rows across two pages and therefore
+ * trade the display heading for a 22 sp title. It is not a separate visual language — the
  * progress bar, section labels, surfaces and footer button stay identical.
  */
 @Composable
@@ -76,8 +75,8 @@ fun OnboardingScaffold(
     showBack: Boolean = true,
     dense: Boolean = false,
     /**
-     * Drops the subtitle on short viewports. Only the permission checklist uses this: it
-     * carries the most content and its title already names the task.
+     * Drops the subtitle on short viewports. Only the permission checklists use this: they
+     * carry the most content and their title already names the task.
      */
     hideSubtitleWhenCompact: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
@@ -124,7 +123,7 @@ fun OnboardingScaffold(
                     // Weighted: OnboardingProgress fills its width, and a sibling with no weight
                     // would have pushed the counter and the trailing button off the row.
                     Box(modifier = Modifier.weight(1f)) {
-                        OnboardingProgress(step = step, total = 3)
+                        OnboardingProgress(step = step, total = 5)
                     }
                     progressTrailing?.invoke()
                 }
@@ -173,7 +172,7 @@ fun OnboardingScaffold(
 }
 
 /**
- * Three-segment progress bar with a numeric counter. Segments before the active step are
+ * Five-segment progress bar with a numeric counter. Segments before the active step are
  * already filled, so the user reads "how far in" without a second label.
  */
 @Composable
@@ -286,7 +285,8 @@ fun ThemeModeCards(
     compact: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val modes = remember { AppearanceStore.availableThemeModes() }
+    val dynamicAvailable = AppearanceStore.supportsDynamicColor
+    val modes = remember { AppearanceStore.ThemeMode.entries.toList() }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // A short step keeps the four previews on one line; a tall step gives them the
         // leftover height as a 2x2 board, so the screen has no dead band in the middle.
@@ -311,7 +311,9 @@ fun ThemeModeCards(
                                 compact = compact,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .fillMaxHeight()
+                                    .fillMaxHeight(),
+                                selectable = dynamicAvailable ||
+                                    mode != AppearanceStore.ThemeMode.DYNAMIC
                             )
                         }
                     }
@@ -332,7 +334,9 @@ fun ThemeModeCards(
                         compact = compact,
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
+                            .fillMaxHeight(),
+                        selectable = dynamicAvailable ||
+                            mode != AppearanceStore.ThemeMode.DYNAMIC
                     )
                 }
             }
@@ -346,7 +350,9 @@ private fun ThemeModeCard(
     selected: Boolean,
     onClick: () -> Unit,
     compact: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** False where the preview is shown but cannot be chosen (Dynamic below Android 12). */
+    selectable: Boolean = true
 ) {
     val shape = RoundedCornerShape(14.dp)
     Column(
@@ -362,7 +368,15 @@ private fun ThemeModeCard(
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = shape
             )
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(
+                selected = selected,
+                enabled = selectable,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+            // A mode this device cannot render stays visible but recedes, so the option exists
+            // without pretending a tap would change anything.
+            .alpha(if (selectable) 1f else 0.45f)
             .padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -556,66 +570,6 @@ private fun PreviewBars(color: Color) {
                     .clip(CircleShape)
                     .background(color.copy(alpha = 0.30f))
             )
-        }
-    }
-}
-
-/**
- * Language picker as wrapping pills. Six options stay visible at once (no dropdown, no
- * horizontal scroll); the selected pill fills with the brand accent and carries a check,
- * and selecting a different language immediately restarts the app in that language.
- */
-@Composable
-fun LanguagePills(
-    selectedTag: String,
-    onSelect: (String) -> Unit,
-    compact: Boolean
-) {
-    FlowRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        languageOptions().forEach { tag ->
-            val selected = selectedTag == tag
-            val shape = CircleShape
-            Row(
-                modifier = Modifier
-                    .heightIn(min = if (compact) 38.dp else 42.dp)
-                    .clip(shape)
-                    .background(
-                        if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surface
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
-                        shape = shape
-                    )
-                    .selectable(selected = selected, role = Role.RadioButton) { onSelect(tag) }
-                    .padding(horizontal = 13.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (selected) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(Modifier.width(5.dp))
-                }
-                Text(
-                    text = languageDisplayName(tag),
-                    fontSize = if (compact) 12.sp else 13.sp,
-                    maxLines = 1,
-                    color = if (selected) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurface
-                )
-            }
         }
     }
 }

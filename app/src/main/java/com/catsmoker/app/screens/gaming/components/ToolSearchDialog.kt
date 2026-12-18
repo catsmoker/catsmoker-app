@@ -174,12 +174,6 @@ private fun toolSearchCatalog(): List<ToolSearchEntry> {
             hint = stringResource(R.string.gt_display_sub)
         ),
         ToolSearchEntry(
-            label = stringResource(R.string.gt_cpu_policies),
-            sectionLabel = R.string.gt_tab_speed,
-            sectionId = "PERFORMANCE",
-            hint = ""
-        ),
-        ToolSearchEntry(
             label = stringResource(R.string.gt_tool_sound_title),
             sectionLabel = R.string.gt_tab_speed,
             sectionId = "PERFORMANCE",

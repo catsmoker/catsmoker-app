@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Feature-purpose notices: one permanently visible sentence per feature that would otherwise be
+  easy to misread. Not every card gets one — a notice on a self-explanatory switch is clutter.
+
+  Rules for this file:
+  - One sentence, present tense, about what the implementation does. No promises, no assurances,
+    no marketing, and nothing that reads as Google Play or publisher approval.
+  - Name the thing that is *not* touched when that is the likely misunderstanding ("changes the
+    device's display, not the game"), because that is the whole point of the notice.
+  - Keep it short enough for two lines on a 320 dp phone at a large font scale.
+  - Apostrophes are the typographic character (U+2019), never a backslash escape: one file per
+    language is generated from this one, and an escape that survives here can fail to flatten in a
+    translation that reorders the sentence.
+-->
+<resources>
+    <string name="notice_fps_overlay">Reads this device’s frame timing. Changes nothing in the game.</string>
+    <string name="notice_crosshair">Static visual overlay. Does not modify game files. Follow applicable game rules.</string>
+    <string name="notice_resolution">Changes this device’s display size and density only.</string>
+    <string name="notice_refresh_rate">Sets the display refresh rate, not the game’s frame rate.</string>
+    <string name="notice_touch_speed">Changes pointer speed, not the game’s own sensitivity.</string>
+    <string name="notice_render_scale">Adjusts supported rendering settings at the next activation.</string>
+    <string name="notice_cache_preload">Reads files into the memory cache. Speed-up is not guaranteed.</string>
+    <string name="notice_app_compile">Uses Android’s own app compilation. No app code is changed.</string>
+    <string name="notice_ram_boost">Reclaims memory by stopping background apps.</string>
+    <string name="notice_game_config">Edits game configuration files. Use only with authorization and each game’s rules.</string>
+    <string name="notice_device_identity">Changes what other apps read about this device.</string>
+    <string name="notice_privileged">Requires authorized root or Shizuku access.</string>
+    <string name="notice_automation">Local requests, gated by the access key. Game rules still apply.</string>
+    <string name="notice_cleaner">Deletes only what the scan shows and you confirm.</string>
+</resources>

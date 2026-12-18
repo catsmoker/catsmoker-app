@@ -29,4 +29,6 @@ class GameSettingsStore @Inject constructor(@ApplicationContext context: Context
     fun recentPackages(): List<String> = repository.recentPackages()
     fun reconcile(available: Set<String>) = repository.reconcile(available)
     fun update(pkg: String, change: (GameSettings) -> GameSettings) = repository.update(pkg, change)
+    fun updateDefaults(change: (GameSettings) -> GameSettings) = repository.updateDefaults(change)
+    fun currentDefaults(): GameSettings = repository.defaults()
 }

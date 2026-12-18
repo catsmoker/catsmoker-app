@@ -25,7 +25,7 @@ fun PermissionRoute(onDone: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    val hasPreviousStep = uiState.isOnboarding && !uiState.isAppearanceStep
+    val hasPreviousStep = uiState.isOnboarding && !uiState.isLanguageStep
     BackHandler(enabled = hasPreviousStep) { viewModel.onBack() }
     val onBack: () -> Unit = {
         if (hasPreviousStep) viewModel.onBack() else dispatcher?.onBackPressed()
@@ -44,13 +44,18 @@ fun PermissionRoute(onDone: () -> Unit) {
         }
     }
 
-    if (uiState.isAppearanceStep) {
-        AppearanceStepScreen(
-            themeMode = uiState.themeMode,
+    if (uiState.isLanguageStep) {
+        LanguageStepScreen(
             languageTag = uiState.languageTag,
-            onThemeChange = viewModel::onThemeModeChanged,
             onLanguageChange = viewModel::onLanguageChanged,
-            onContinue = viewModel::onAppearanceContinue,
+            onContinue = { viewModel.onLanguageContinue() },
+            onBack = onBack,
+        )
+    } else if (uiState.isThemeStep) {
+        ThemeStepScreen(
+            themeMode = uiState.themeMode,
+            onThemeChange = viewModel::onThemeModeChanged,
+            onContinue = { viewModel.onThemeContinue() },
             onBack = onBack,
         )
     } else if (uiState.isAgreementStep) {
@@ -76,6 +81,7 @@ fun PermissionRoute(onDone: () -> Unit) {
             onRequestShizuku = viewModel::requestShizukuPermission,
             onAccessChange = viewModel::onAccessChange,
             onConfirmAccessRequest = viewModel::confirmAccessRequest,
+            onContinue = viewModel::onAccessContinue,
             onBack = onBack,
             onDone = { viewModel.onDone(onDone) }
         )
@@ -84,14 +90,23 @@ fun PermissionRoute(onDone: () -> Unit) {
 
 
 @Composable
-fun AppearanceStepPreview() {
+fun LanguageStepPreview() {
     CatsmokerTheme {
-        AppearanceStepScreen(
-            themeMode = AppearanceStore.ThemeMode.SYSTEM,
+        LanguageStepScreen(
             languageTag = AppearanceStore.LANGUAGE_SYSTEM,
-            onThemeChange = {},
             onLanguageChange = {},
-            onContinue = {}
+            onContinue = {},
+        )
+    }
+}
+
+@Composable
+fun ThemeStepPreview() {
+    CatsmokerTheme {
+        ThemeStepScreen(
+            themeMode = AppearanceStore.ThemeMode.SYSTEM,
+            onThemeChange = {},
+            onContinue = {},
         )
     }
 }
@@ -110,7 +125,7 @@ fun PermissionsPreview() {
     CatsmokerTheme {
         PermissionsListScreen(
             uiState = PermissionViewModel.UiState(
-                choices = OnboardingState(step = OnboardingState.Step.PERMISSIONS),
+                choices = OnboardingState(step = OnboardingState.Step.PERMISSIONS_ACCESS),
             ),
             access = AndroidAccess(inventoryConsent = true, usageConsent = true)
                 .withStatus(AppPermission.USAGE, AccessStatus.GRANTED)

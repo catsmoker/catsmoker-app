@@ -12,7 +12,9 @@ class GameSettingsRepository(
 ) {
     data class Selection(val packageName: String?, val settings: GameSettings)
 
-    private val defaults = GameSettings.decode(readValue("defaults_v1"), legacyDefaults)
+    // Live, not frozen after construction: a Global edit rewrites this value and re-publishes it
+    // so the selection in Global mode and every new game's inheritance see the same number.
+    private var defaults = GameSettings.decode(readValue("defaults_v1"), legacyDefaults)
     private val _selection = MutableStateFlow(
         Selection(readValue("selected_package")?.takeIf(GameSettings::validPackage), defaults)
     )
@@ -73,6 +75,24 @@ class GameSettingsRepository(
         writeValue("game:$pkg", updated.encode())
         if (_selection.value.packageName == pkg) _selection.value = Selection(pkg, updated)
     }
+
+    /**
+     * The Global profile. Edits land in `defaults_v1` and in the live [defaults] value; a
+     * selection in Global mode re-publishes immediately so every reader — the Global branch of a
+     * tab, the engine's Global session, and per-game [read] as inheritance fallback — sees the
+     * same numbers from one write.
+     */
+    @Synchronized
+    fun updateDefaults(change: (GameSettings) -> GameSettings) {
+        val updated = change(defaults)
+        if (defaults == updated) return
+        defaults = updated
+        writeValue("defaults_v1", updated.encode())
+        if (_selection.value.packageName == null) _selection.value = Selection(null, updated)
+    }
+
+    @Synchronized
+    fun defaults(): GameSettings = defaults
 
     private companion object {
         const val GLOBAL = "@global"

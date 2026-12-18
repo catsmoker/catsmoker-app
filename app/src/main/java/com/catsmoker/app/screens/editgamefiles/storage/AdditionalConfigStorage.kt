@@ -29,7 +29,7 @@ class AdditionalConfigStorage @Inject constructor(
 
     data class Loaded(val source: Source, val bytes: ByteArray, val document: EditableConfigDocument)
 
-    private val backups = ScopedConfigBackups(context.filesDir)
+    private val backups = ScopedConfigBackups(context)
     private val mutex = Mutex()
 
     suspend fun load(file: EditableConfigFile, uri: Uri? = null): Loaded = withContext(Dispatchers.IO) {
