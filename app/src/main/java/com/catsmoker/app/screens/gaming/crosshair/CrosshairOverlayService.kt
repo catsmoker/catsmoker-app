@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
 import android.os.IBinder
 import android.view.Gravity
@@ -15,13 +14,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import android.widget.ImageView
+import android.widget.FrameLayout
 import androidx.core.app.NotificationCompat
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
-import com.catsmoker.app.screens.gaming.crosshair.CrosshairAssets
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.File
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -70,16 +67,23 @@ class CrosshairOverlayService : Service() {
     lateinit var positionStore: CrosshairPositionStore
 
     @Inject
+    lateinit var styleStore: CrosshairStyleStore
+
+    @Inject
+    lateinit var imageLoader: CrosshairImageLoader
+
+    @Inject
     lateinit var displayMetricsProvider: DisplayMetricsProvider
 
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
+    private var markView: CrosshairOverlayView? = null
     private var overlayParams: WindowManager.LayoutParams? = null
 
     private var bannerView: View? = null
 
     private var isMoveMode = false
-    private var currentAsset = DEFAULT_ASSET
+    private var style = CrosshairStyle()
 
     /** Slop below which a touch is a tap, not a drag — the platform's own threshold. */
     private var touchSlop = 0
@@ -96,6 +100,7 @@ class CrosshairOverlayService : Service() {
         super.onCreate()
         windowManager = getSystemService(WindowManager::class.java)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        style = styleStore.activeStyle()
         createNotificationChannel()
     }
 
@@ -121,7 +126,7 @@ class CrosshairOverlayService : Service() {
                 // Rebuilds the overlay if it is not up. Normally it is; this covers the service having
                 // been restarted with a mode action as its first intent, where returning without an
                 // overlay would put move mode on with nothing to drag.
-                if (overlayView == null) showOverlay(currentAsset)
+                if (overlayView == null) showOverlay()
                 setMoveMode(true)
                 return START_NOT_STICKY
             }
@@ -136,16 +141,30 @@ class CrosshairOverlayService : Service() {
                 applyStoredPosition()
                 return START_NOT_STICKY
             }
+
+            ACTION_APPLY_POSITION -> {
+                applyStoredPosition()
+                return START_NOT_STICKY
+            }
+
+            ACTION_REFRESH_STYLE -> {
+                applyActiveStyle()
+                return START_NOT_STICKY
+            }
         }
 
-        currentAsset = CrosshairAssets.normalize(intent?.getStringExtra(EXTRA_SCOPE_ASSET))
-
-        showOverlay(currentAsset)
+        style = styleStore.activeStyle()
+        showOverlay()
 
         return START_NOT_STICKY
     }
 
-    private fun showOverlay(assetName: String) {
+    private fun applyActiveStyle() {
+        style = styleStore.activeStyle()
+        markView?.apply(style, style.assetId?.let(imageLoader::load))
+    }
+
+    private fun showOverlay() {
         val manager = windowManager ?: run {
             stopSelf()
             return
@@ -156,24 +175,33 @@ class CrosshairOverlayService : Service() {
                 return
             }
             overlayView = null
+            markView = null
             overlayParams = null
         }
 
-        // No parent exists: the view is attached to the WindowManager, not a ViewGroup.
-        val view = LayoutInflater.from(this).inflate(R.layout.overlay_crosshair, null)
-        val image = view.findViewById<ImageView>(R.id.crosshair_image)
-
-        val normalizedAsset = CrosshairAssets.normalize(assetName)
-        val bitmap = if (CrosshairAssets.isDownloadedAsset(normalizedAsset)) {
-            BitmapFactory.decodeFile(File(filesDir, "crosshairs/$normalizedAsset").absolutePath)
-        } else {
-            assets.open("crosshair/$normalizedAsset").use { input -> BitmapFactory.decodeStream(input) }
+        val view = FrameLayout(this)
+        val halo = View(this).apply {
+            id = R.id.move_halo
+            background = androidx.core.content.ContextCompat.getDrawable(
+                this@CrosshairOverlayService,
+                R.drawable.bg_crosshair_move_halo
+            )
+            visibility = if (isMoveMode) View.VISIBLE else View.INVISIBLE
         }
-        image.setImageBitmap(
-            requireNotNull(bitmap) {
-                "Could not load crosshair $normalizedAsset"
-            }
+        val haloSize = (72 * resources.displayMetrics.density).roundToInt()
+        view.addView(halo, FrameLayout.LayoutParams(haloSize, haloSize, Gravity.CENTER))
+        val mark = CrosshairOverlayView(this).apply {
+            apply(style, style.assetId?.let(imageLoader::load))
+        }
+        view.addView(
+            mark,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            )
         )
+        markView = mark
 
         // Positioned from the centre so the stored offset means the same thing at any resolution, and
         // so a re-centre is simply an offset of zero. The stored offset is applied to the params
@@ -193,11 +221,6 @@ class CrosshairOverlayService : Service() {
             y = stored.second
         }
 
-        // The halo is set here rather than left to setMoveMode: the view was just inflated, so its
-        // visibility is the layout's default and a re-inflate during move mode would drop it.
-        view.findViewById<View>(R.id.move_halo)?.visibility =
-            if (isMoveMode) View.VISIBLE else View.INVISIBLE
-
         attachDragHandler(view)
 
         // `isRunning` and the broadcast are set from here rather than from onStartCommand so they
@@ -209,6 +232,7 @@ class CrosshairOverlayService : Service() {
             isRunning = true
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STARTED).setPackage(packageName))
         } else {
+            markView = null
             isRunning = false
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
@@ -513,6 +537,7 @@ class CrosshairOverlayService : Service() {
         hideBanner()
         overlayView?.let { ignoreFailure { windowManager?.removeView(it) } }
         overlayView = null
+        markView = null
         overlayParams = null
         isMoveMode = false
         isInMoveMode = false
@@ -544,14 +569,13 @@ class CrosshairOverlayService : Service() {
         const val ACTION_ENTER_MOVE_MODE = "com.catsmoker.app.CROSSHAIR_ENTER_MOVE_MODE"
         const val ACTION_EXIT_MOVE_MODE = "com.catsmoker.app.CROSSHAIR_EXIT_MOVE_MODE"
         const val ACTION_RESET_POSITION = "com.catsmoker.app.CROSSHAIR_RESET_POSITION"
+        const val ACTION_APPLY_POSITION = "com.catsmoker.app.CROSSHAIR_APPLY_POSITION"
+        const val ACTION_REFRESH_STYLE = "com.catsmoker.app.CROSSHAIR_REFRESH_STYLE"
 
         /** Ends the service from the notification's Stop action; onDestroy does the real teardown. */
         const val ACTION_STOP_SERVICE = "com.catsmoker.app.CROSSHAIR_STOP_SERVICE"
 
-        const val EXTRA_SCOPE_ASSET = "scope_asset_name"
         const val EXTRA_MOVE_MODE = "move_mode"
-
-        const val DEFAULT_ASSET = CrosshairAssets.DEFAULT_ASSET
 
         /** Keeps a dragged crosshair grabbable instead of letting it sit half off the panel. */
         private const val MOVE_EDGE_MARGIN_DP = 24f

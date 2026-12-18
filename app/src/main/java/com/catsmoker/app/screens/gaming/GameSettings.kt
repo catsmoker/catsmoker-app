@@ -14,7 +14,8 @@ data class GameSettings(
     val dpi: String = "",
     val cachePreload: Boolean = false,
     val cacheBudgetMiB: Int = 32,
-    val cacheDocuments: List<String> = emptyList()
+    val cacheDocuments: List<String> = emptyList(),
+    val appVolumePercent: Int? = null
 ) {
     fun encode(): String = JSONObject().apply {
         put("version", 1)
@@ -27,6 +28,7 @@ data class GameSettings(
         put("cachePreload", cachePreload)
         put("cacheBudgetMiB", cacheBudgetMiB)
         put("cacheDocuments", org.json.JSONArray(cacheDocuments))
+        put("appVolumePercent", appVolumePercent ?: JSONObject.NULL)
     }.toString()
 
     companion object {
@@ -52,7 +54,9 @@ data class GameSettings(
                         (0 until minOf(array.length(), 8)).mapNotNull { index ->
                             array.optString(index).takeIf { it.startsWith("content://") && it.length <= 2048 }
                         }
-                    }.orEmpty()
+                    }.orEmpty(),
+                    appVolumePercent = if (json.isNull("appVolumePercent")) null
+                    else json.getInt("appVolumePercent").takeIf { it in 0..100 }
                 )
             }.getOrDefault(fallback)
         }

@@ -64,7 +64,6 @@ import java.io.File
  */
 @Composable
 fun CrosshairPicker(
-    selected: String,
     onOpenLibrary: () -> Unit,
     isRunning: Boolean,
     isMoveMode: Boolean,
@@ -72,18 +71,16 @@ fun CrosshairPicker(
     onSetMoveMode: (Boolean) -> Unit,
     onRecentre: () -> Unit
 ) {
-    val context = LocalContext.current
-    val normalizedSelected = remember(selected) { CrosshairAssets.normalize(selected) }
+    val viewModel: CrosshairStyleViewModel = hiltViewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDesigner by rememberSaveable { mutableStateOf(false) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importImage(uri)
+    }
+
     Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.gt_crosshair_style), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            IconButton(onClick = onOpenLibrary) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.core_desc_add))
-            }
         }
         Spacer(modifier = Modifier.height(12.dp))
         Surface(
@@ -92,30 +89,57 @@ fun CrosshairPicker(
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) {
-                val bitmap = remember(normalizedSelected) {
-                    if (CrosshairAssets.isDownloadedAsset(normalizedSelected)) {
-                        BitmapFactory.decodeFile(File(context.filesDir, "crosshairs/$normalizedSelected").absolutePath)
-                    } else {
-                        context.assets.open("crosshair/${CrosshairAssets.DEFAULT_ASSET}").use {
-                            BitmapFactory.decodeStream(it)
-                        }
-                    }
-                }
-                if (bitmap != null) {
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.BrokenImage,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                CrosshairPreview(
+                    style = state.style,
+                    modifier = Modifier.fillMaxSize(),
+                    animated = false
+                )
             }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CatsmokerOutlinedButton(
+                onClick = onOpenLibrary,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.gt_crosshair_library_short), maxLines = 1)
+            }
+            CatsmokerOutlinedButton(
+                onClick = { importer.launch(arrayOf("image/png", "image/jpeg", "image/webp")) },
+                enabled = !state.importInProgress,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.gt_crosshair_import), maxLines = 1)
+            }
+            CatsmokerOutlinedButton(
+                onClick = { showDesigner = true },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.gt_crosshair_designer), maxLines = 1)
+            }
+        }
+
+        if (state.importInProgress) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.gt_crosshair_import_working),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        state.importError?.let { error ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                stringResource(error),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.clickable { viewModel.dismissImportError() }
+            )
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -157,5 +181,41 @@ fun CrosshairPicker(
             }
         }
     }
+
+    if (showDesigner) {
+        CrosshairDesignerSheet(
+            onDismiss = { showDesigner = false },
+            isRunning = isRunning,
+            isMoveMode = isMoveMode,
+            isOffCentre = isOffCentre,
+            onSetMoveMode = onSetMoveMode,
+            onRecentre = onRecentre,
+            viewModel = viewModel
+        )
+    }
 }
+
+@Composable
+internal fun PresetChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceVariant
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+internal val GalleryBackdrop = Color(0xFF2B2D31)
 

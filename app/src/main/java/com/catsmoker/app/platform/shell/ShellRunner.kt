@@ -105,6 +105,16 @@ class ShellRunner @Inject constructor(
 
     fun markShizukuServiceUnreachable() = shizukuAccess.invalidateHelper()
 
+    /**
+     * Binds the privileged UserService (IFileService) for one verified Shizuku session.
+     * The expected session prevents a stale grant or a different server UID from being reused.
+     */
+    internal suspend fun privilegedHelper(expected: ShizukuAccess.Session): IFileService? =
+        withContext(Dispatchers.IO) { shizukuAccess.helper(expected) }
+
+    /** Returns the current verified Shizuku session, if one is usable. */
+    internal fun verifiedShizukuSession(): ShizukuAccess.Session? = shizukuAccess.verify()
+
     // ------------------------------------------------------------------ execute
 
     /** Joins [args] into a command line, quoting any argument that needs it. */

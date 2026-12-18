@@ -115,6 +115,7 @@ mcp.json
 /tasks/
 /tools/
 /app/src/test*/
+!/app/src/test/
 /app/src/androidTest*/
 /.github/FUNDING.yml
 /.github/ISSUE_TEMPLATE/

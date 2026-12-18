@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Crosshair editor, gallery, preset, effect and sharing copy.
+
+  Kept apart from strings_gaming.xml because this is now a feature with its own surface (card, gallery,
+  editor sheet, toolbox, tile) rather than three labels on a card.
+
+  Rules for this file:
+  - Name the control, not the concept: "Size", not "Customisation".
+  - No promises about accuracy, fairness or what a game permits.
+  - Short enough for one line at a large font scale; the slider read-outs are numbers.
+  - The typographic apostrophe (U+2019), never a backslash escape.
+-->
+<resources>
+    <!-- Preset pair -->
+    <string name="gt_crosshair_preset_title">Preset</string>
+    <string name="gt_crosshair_preset_a">A</string>
+    <string name="gt_crosshair_preset_b">B</string>
+    <string name="gt_crosshair_preset_hint">Two looks, switched only when you tap.</string>
+    <string name="gt_crosshair_preset_switch">Switch preset</string>
+    <string name="gt_crosshair_preset_switch_current">Switch preset (current: %1$s)</string>
+
+    <!-- Appearance -->
+    <string name="gt_crosshair_section_appearance">Appearance</string>
+    <string name="gt_crosshair_section_effect">Motion</string>
+    <string name="gt_crosshair_size">Size</string>
+    <string name="gt_crosshair_opacity">Opacity</string>
+    <string name="gt_crosshair_rotation">Rotation</string>
+    <string name="gt_crosshair_thickness">Line thickness</string>
+    <string name="gt_crosshair_gap">Centre gap</string>
+    <string name="gt_crosshair_color_primary">Main colour</string>
+    <string name="gt_crosshair_color_secondary">Second colour</string>
+    <string name="gt_crosshair_color_dot">Centre dot</string>
+    <string name="gt_crosshair_color_follow">Follow main colour</string>
+    <string name="gt_crosshair_two_tone">Two-tone centre dot</string>
+    <string name="gt_crosshair_outline">Outline</string>
+    <string name="gt_crosshair_outline_color">Outline colour</string>
+    <string name="gt_crosshair_outline_thickness">Outline thickness</string>
+
+    <!-- Motion -->
+    <string name="gt_crosshair_effect_none">None</string>
+    <string name="gt_crosshair_effect_pulse">Pulse</string>
+    <string name="gt_crosshair_effect_breathing">Breathing</string>
+    <string name="gt_crosshair_effect_rainbow">Rainbow</string>
+    <string name="gt_crosshair_effect_glow">Glow</string>
+    <string name="gt_crosshair_effect_speed">Speed</string>
+
+    <!-- Position -->
+    <string name="gt_crosshair_nudge_step">Nudge step</string>
+    <string name="gt_crosshair_nudge_up">Move up</string>
+    <string name="gt_crosshair_nudge_down">Move down</string>
+    <string name="gt_crosshair_nudge_left">Move left</string>
+    <string name="gt_crosshair_nudge_right">Move right</string>
+
+    <!-- Gallery and editor -->
+    <string name="gt_crosshair_designer">Design</string>
+    <string name="gt_crosshair_designer_sub">Shapes and measurements, drawn as the overlay draws them.</string>
+    <string name="gt_crosshair_designer_reset">Reset shape</string>
+    <string name="gt_crosshair_designer_save">Save design</string>
+    <string name="gt_crosshair_design_name">Design name</string>
+    <string name="gt_crosshair_design_default_name">My crosshair</string>
+    <string name="gt_crosshair_my_designs">My designs</string>
+    <string name="gt_crosshair_my_images">My images</string>
+    <string name="gt_crosshair_bundled">Bundled designs</string>
+    <string name="gt_crosshair_delete">Delete</string>
+    <string name="gt_crosshair_delete_import_confirm">Remove this imported copy? The original image stays where it is.</string>
+    <string name="gt_crosshair_delete_failed">Could not remove the imported image. Try again.</string>
+    <string name="gt_crosshair_source">Source</string>
+    <string name="gt_crosshair_source_library">Library image</string>
+    <string name="gt_crosshair_source_imported">Imported image</string>
+    <string name="gt_crosshair_source_generated">Generated shape</string>
+    <string name="gt_crosshair_generated_note">Choosing a shape replaces the image with a generated crosshair.</string>
+    <string name="gt_crosshair_image_note">Size, rotation, opacity and motion apply to this image. Shape, colour and outline controls apply to generated crosshairs.</string>
+    <string name="gt_crosshair_tile_actions">Image actions</string>
+    <string name="gt_crosshair_import">Import</string>
+    <string name="gt_crosshair_import_working">Checking the image…</string>
+    <string name="gt_crosshair_import_too_large">That image is larger than 2 MB.</string>
+    <string name="gt_crosshair_import_unsupported">Only PNG, JPEG and WebP images can be used.</string>
+    <string name="gt_crosshair_import_corrupt">That file is not a readable image, or is too large in pixels.</string>
+    <string name="gt_crosshair_import_unreadable">The image could not be copied. Try another file.</string>
+
+    <!-- Shapes -->
+    <string name="gt_crosshair_design_dot">Dot</string>
+    <string name="gt_crosshair_design_cross">Cross</string>
+    <string name="gt_crosshair_design_circle">Circle</string>
+    <string name="gt_crosshair_design_cross_dot">Cross + dot</string>
+    <string name="gt_crosshair_design_circle_dot">Circle + dot</string>
+    <string name="gt_crosshair_design_chevron">Chevron</string>
+    <string name="gt_crosshair_design_square">Square</string>
+    <string name="gt_crosshair_design_x">X</string>
+    <string name="gt_crosshair_design_triple_dot">Triple dot</string>
+
+    <!-- Toolbox -->
+    <string name="gt_crosshair_toolbox">Floating toolbox</string>
+    <string name="gt_crosshair_toolbox_sub">Small on-screen controls while the mark is showing.</string>
+    <string name="gt_crosshair_toolbox_hide">Hide mark</string>
+    <string name="gt_crosshair_toolbox_show">Show mark</string>
+    <string name="gt_crosshair_toolbox_handle">Move toolbox</string>
+
+    <!-- Sharing -->
+    <string name="gt_crosshair_share">Share</string>
+    <string name="gt_crosshair_share_paste">Paste code</string>
+    <string name="gt_crosshair_share_title">Crosshair code</string>
+    <string name="gt_crosshair_share_hint">Appearance only. It carries no files or commands.</string>
+    <string name="gt_crosshair_share_code">Code</string>
+    <string name="gt_crosshair_share_invalid">That is not a crosshair code this version reads.</string>
+
+    <!-- Quick Settings tile and notification -->
+    <string name="gt_crosshair_tile_on">Showing</string>
+    <string name="gt_crosshair_tile_off">Hidden</string>
+    <string name="gt_svc_cross_hidden">Crosshair hidden</string>
+    <!-- Consolidated editor: short tab and button labels -->
+    <string name="gt_crosshair_library_short">Library</string>
+    <string name="gt_crosshair_tab_appearance">Look</string>
+    <string name="gt_crosshair_tab_motion">Motion</string>
+    <string name="gt_crosshair_tab_position">Position</string>
+    <string name="gt_crosshair_tab_saved">Saved</string>
+    <string name="gt_crosshair_shape">Shape</string>
+    <string name="gt_crosshair_motion_note">Motion is decorative and never reacts to the game.</string>
+</resources>

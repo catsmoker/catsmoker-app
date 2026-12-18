@@ -119,6 +119,8 @@ class GamingToolsViewModel @Inject constructor(
     private val gameSettingsStore: GameSettingsStore
 ) : ViewModel() {
 
+    val audioEffects: AudioBoostController get() = audioBoostController
+
     data class UiState(
         val isRooted: Boolean = false,
         val isShizukuActive: Boolean = false,
@@ -188,6 +190,7 @@ class GamingToolsViewModel @Inject constructor(
         val isCleaningJunk: Boolean = false,
         val boostLevel: Int = 0,
         val audioOutput: String? = null,
+        val boostSupported: Boolean? = null,
         val games: List<GameInfo> = emptyList(),
         val selectedGamePkg: String? = null,
         val allApps: List<GameInfo> = emptyList(),
@@ -517,6 +520,12 @@ class GamingToolsViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            audioBoostController.effectsAttached.collect { attached ->
+                _uiState.update { it.copy(boostSupported = attached) }
+            }
+        }
+
+        viewModelScope.launch {
             // The Glyph strip is a mirror of the loading bar above, nothing more: the engine's own
             // state decides what the LEDs show, so the two can never disagree about how far along
             // the run is. Collecting here (rather than at the start button) also catches the first
@@ -830,10 +839,10 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     private fun startCrosshairService() {
-        val intent = Intent(context, CrosshairOverlayService::class.java).apply {
-            putExtra(CrosshairOverlayService.EXTRA_SCOPE_ASSET, _uiState.value.selectedCrosshair)
-        }
-        ContextCompat.startForegroundService(context, intent)
+        ContextCompat.startForegroundService(
+            context,
+            Intent(context, CrosshairOverlayService::class.java)
+        )
     }
 
     /**

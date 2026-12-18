@@ -15,7 +15,9 @@ import com.catsmoker.app.screens.donate.DonateRoute
 import com.catsmoker.app.screens.editgamefiles.EditGameFilesRoute
 import com.catsmoker.app.screens.gaming.GamingToolsRoute
 import com.catsmoker.app.screens.gaming.GamingToolsViewModel
+import com.catsmoker.app.screens.gaming.crosshair.CrosshairAssets
 import com.catsmoker.app.screens.gaming.crosshair.CrosshairLibraryRoute
+import com.catsmoker.app.screens.gaming.crosshair.CrosshairStyleViewModel
 import com.catsmoker.app.screens.home.HomeRoute
 import com.catsmoker.app.screens.legal.LicensesRoute
 import com.catsmoker.app.screens.legal.PrivacyPolicyRoute
@@ -57,11 +59,15 @@ fun AppNavHost(navController: NavHostController, startDestination: String) {
                 navController.getBackStackEntry(Routes.GAMING_TOOLS)
             }
             val gamingToolsViewModel: GamingToolsViewModel = hiltViewModel(parentEntry)
-            val uiState by gamingToolsViewModel.uiState.collectAsStateWithLifecycle()
+            val crosshairStyleViewModel: CrosshairStyleViewModel = hiltViewModel(parentEntry)
+            val crosshairStyleState by crosshairStyleViewModel.uiState.collectAsStateWithLifecycle()
             CrosshairLibraryRoute(
-                selectedAsset = uiState.selectedCrosshair,
+                selectedAsset = crosshairStyleState.style.assetId
+                    ?.takeIf(CrosshairAssets::isDownloadedAsset)
+                    .orEmpty(),
                 onBack = { navController.popBackStack() },
                 onUse = { asset ->
+                    crosshairStyleViewModel.select(asset)
                     gamingToolsViewModel.onSelectCrosshair(asset)
                     navController.popBackStack()
                 }

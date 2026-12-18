@@ -74,6 +74,8 @@ import com.catsmoker.app.screens.gaming.graphics.AnimationScaleKind
 import com.catsmoker.app.screens.gaming.graphics.DeveloperOptionsContent
 import com.catsmoker.app.screens.gaming.graphics.GameDeveloperOptions
 import com.catsmoker.app.screens.gaming.graphics.ResolutionChangerContent
+import com.catsmoker.app.screens.gaming.audio.AudioBoostController
+import com.catsmoker.app.screens.gaming.audio.GamingAudioControls
 import com.catsmoker.app.screens.gaming.mode.BoostContent
 import com.catsmoker.app.screens.gaming.mode.CpuPolicyControls
 import com.catsmoker.app.screens.gaming.mode.FixedPerformanceModeCard
@@ -186,6 +188,7 @@ fun GamingToolsRoute(
     }
     GamingToolsScreen(
         uiState = uiState,
+        audioBoostController = viewModel.audioEffects,
         gamingState = gamingState,
         gamingReport = gamingReport,
         gamingRecovery = gamingRecovery,
@@ -380,6 +383,7 @@ fun GamingToolsRoute(
 @Composable
 fun GamingToolsScreen(
     uiState: GamingToolsViewModel.UiState,
+    audioBoostController: AudioBoostController? = null,
     gamingState: GamingModeState,
     gamingReport: GamingModeReport,
     gamingRecovery: GamingModeRecovery,
@@ -761,9 +765,14 @@ fun GamingToolsScreen(
                 ) { CpuPolicyControls() }
             }
             val soundCard: @Composable () -> Unit = {
-                ExpandableToolCard(title = stringResource(R.string.gt_tool_sound_title), subtitle = stringResource(R.string.gt_tool_sound_sub), icon = Icons.AutoMirrored.Filled.VolumeUp, info = InfoTopics.boost) {
-                    BoostContent(uiState.boostLevel, uiState.audioOutput, onBoostChange)
-                }
+                GamingAudioControls(
+                    pkg = uiState.selectedGamePkg,
+                    boostLevel = uiState.boostLevel,
+                    audioOutput = uiState.audioOutput,
+                    boostSupported = uiState.boostSupported,
+                    onBoostChange = onBoostChange,
+                    boostController = audioBoostController
+                )
             }
             val boosterCard: @Composable () -> Unit = {
                 ExpandableToolCard(
@@ -910,7 +919,6 @@ fun GamingToolsScreen(
             val crosshairCard: @Composable () -> Unit = {
                 ExpandableToolCard(title = stringResource(R.string.gt_tool_crosshair_title), subtitle = stringResource(R.string.gt_tool_crosshair_sub), icon = Icons.Default.AddCircleOutline, isToggleable = true, isToggled = uiState.isCrosshairRunning, onToggleChange = onToggleCrosshair, forceExpand = uiState.isCrosshairRunning) {
                     CrosshairPicker(
-                        selected = uiState.selectedCrosshair,
                         onOpenLibrary = onOpenCrosshairLibrary,
                         isRunning = uiState.isCrosshairRunning,
                         isMoveMode = uiState.isCrosshairMoveMode,
