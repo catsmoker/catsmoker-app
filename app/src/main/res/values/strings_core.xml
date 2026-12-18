@@ -126,17 +126,6 @@
     <!-- Accessible names for the shared info (i) button and its bottom sheet. -->
     <string name="info_more_about">More info about %1$s</string>
     <string name="info_close">Close</string>
-    <string name="about_license_shipped_title">Shipped license texts</string>
-    <string name="about_license_shipped_intro">The game-data corpora bundled with File Engineering, the Kyant libraries, and the split audio routing reference ship their complete license text inside the app. Open an entry to read the exact text being honored.</string>
-    <string name="about_license_view_text">View license text</string>
-    <string name="about_license_wuwa_cvars" translatable="false">WuWa CVar database · B3rr7/WuWa-Config-Android · MIT License</string>
-    <string name="about_license_cl_gfx" translatable="false">PUBG UserCustom.ini generator · xenxaarn/cl-gfx · MIT License</string>
-    <string name="about_license_kyant_backdrop" translatable="false">Kyant Backdrop · Apache License 2.0</string>
-    <string name="about_license_kyant_shapes" translatable="false">Kyant Shapes · Apache License 2.0</string>
-    <string name="about_license_volume_plus_plus" translatable="false">Volume++ · noel-digital-fan/volume_plus_plus · MIT License</string>
-    <string name="about_license_audio_focus_mixer" translatable="false">Audio Focus Mixer · milkei/audio-focus-mixer · MIT License</string>
-    <string name="about_license_amply" translatable="false">Amply · AgentKosticka/Amply · Apache License 2.0</string>
-    <string name="about_license_splitaudio" translatable="false">Split audio routing · monarchsofchaos004-gif/splitaudio · MIT License</string>
     <string name="core_read_shizuku_disconnected">Shizuku not running</string>
     <string name="core_read_shizuku_unauthorized">Shizuku access not granted</string>
     <string name="core_read_root_unauthorized">root not granted</string>

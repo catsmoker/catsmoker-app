@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
+import com.catsmoker.app.ui.components.FeatureAvailability
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 
@@ -89,7 +90,12 @@ internal fun BluetoothDeviceCard(
     ExpandableToolCard(
         title = stringResource(R.string.gt_audio_bt_title),
         subtitle = stringResource(R.string.gt_audio_bt_subtitle),
-        icon = icon
+        icon = icon,
+        availability = if (!bluetooth.hasPermission) {
+            FeatureAvailability.PermissionRequired
+        } else {
+            FeatureAvailability.Available
+        }
     ) {
         BluetoothDeviceContent(
             bluetooth = bluetooth,

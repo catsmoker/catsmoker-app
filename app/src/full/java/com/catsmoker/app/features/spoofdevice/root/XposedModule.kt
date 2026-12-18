@@ -158,12 +158,22 @@ class XposedModule : IXposedHookLoadPackage {
         val resolved = readConfig(context, lpparam.packageName)
         props = resolved
 
-        if (resolved.isEmpty()) {
+        val isOneState = lpparam.packageName == "com.Chillgaming.oneState"
+
+        if (resolved.isEmpty() && !isOneState) {
             // Put back every field we previously overwrote. Installed method hooks stay in place
             // but read `props`, so they become pass-throughs; the native table clears the same
             // way, without unloading anything.
             if (hooksInstalled) applyBuildFields(emptyMap())
             if (hooksInstalled) NativeSpoofChannel.install(emptyMap())
+            return
+        }
+
+        // For OneState RP, we want UnityFrameRateDelivery to activate even without a spoof profile,
+        // but we do NOT install device spoofing hooks unless a profile is actually assigned.
+        if (isOneState && resolved.isEmpty()) {
+            UnityFrameRateDelivery.schedule(context) { true }
+            XposedBridge.log("$TAG: OneState RP loaded without spoof profile - UnityFrameRateDelivery enabled")
             return
         }
 
