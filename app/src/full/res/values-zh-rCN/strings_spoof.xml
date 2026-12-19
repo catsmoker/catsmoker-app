@@ -6,6 +6,7 @@
     <string name="spoof_home_shizuku_granted">正在运行且已授权——游戏工具可使用；伪装仍需 Root。</string>
     <string name="spoof_home_shizuku_not_granted">正在运行——尚未授予权限。</string>
     <string name="spoof_home_shizuku_stopped">未运行。</string>
+    <string name="spoof_status_checking">正在检查…</string>
     <string name="spoof_root_provider_none">Root 不可用——Xposed 和 Magisk 模块都需要它。</string>
     <string name="spoof_root_provider_unknown">Root 权限可用，但无法识别提供者。</string>
     <string name="spoof_root_provider_magisk">已检测到 Magisk Root。</string>
@@ -245,6 +246,7 @@
     <string name="spoof_error_vulkan_not_live">已设置 Vulkan 伪装配置项，但当前设备未使用 Vulkan 图形 API。这些配置项将被跳过。</string>
     <string name="spoof_xposed_inactive_title">Xposed 模块未启用</string>
     <string name="spoof_xposed_inactive_body">请在 Xposed 管理器中启用 CatSmoker 模块并重启此应用，否则设备伪装不会生效。你可以现在继续分配配置，也可以先打开管理器。</string>
+    <string name="spoof_action_assign_anyway">仍然分配</string>
     <string name="spoof_action_open_manager">打开管理器</string>
     <string name="spoof_action_dismiss">关闭</string>
     <string name="core_desc_save">保存</string>

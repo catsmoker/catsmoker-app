@@ -1,6 +1,7 @@
 package com.catsmoker.app.platform.shell
 
 import android.content.Context
+import android.util.Log
 import androidx.core.content.edit
 import com.catsmoker.app.platform.permissions.AccessStatus
 import com.topjohnwu.superuser.Shell
@@ -14,7 +15,8 @@ import com.catsmoker.app.format.ignoreFailure
 
 /** Owns the exact libsu shell whose UID was verified. libsu's default cached shell is unrelated. */
 internal class RootAccess(context: Context, private val scope: CoroutineScope) {
-    private val consent = context.getSharedPreferences("privilege_consent", Context.MODE_PRIVATE)
+    private val consent =
+        context.applicationContext.getSharedPreferences("privilege_consent", Context.MODE_PRIVATE)
     private val lock = Any()
 
     /** Guards the shell's pipe: executors hold the read side, [close] holds the write side. */
@@ -42,8 +44,14 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
             _status.value = AccessStatus.GRANTED
             return scope.async { }
         }
+        // An existing `su` on disk is proof enough to try. The consent flags live in
+        // SharedPreferences, and the platform can hand the app an empty copy of that file after a
+        // backup restore, a user-data migration or an OS upgrade — which used to turn a rooted
+        // phone into "Root not available" until the user hunted down the grant button again.
+        // Probing is safe: Magisk only shows its dialog when the user actually asks for root.
         val seen = consent.getBoolean("root_seen", false)
-        val hasConsent = seen || consent.getBoolean("root_requested", false)
+        val binary = rootBinaryPath()
+        val probeAllowed = seen || request || binary != null
         val previous = probe?.takeIf { it.isActive }
         if (previous != null && (!request || probeHasConsent)) return previous
 
@@ -51,14 +59,11 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
         shell = null
         _status.value = AccessStatus.VERIFYING
         val probeId = ++revision
-        probeHasConsent = hasConsent
+        probeHasConsent = probeAllowed
         scope.async {
             previous?.join()
             close(oldShell)
-            val visible = rootBinaryIsVisible()
-            val candidate = if (hasConsent && (request || visible || seen)) {
-                runCatching { Shell.Builder.create().setTimeout(PROBE_TIMEOUT_SECONDS).build() }.getOrNull()
-            } else null
+            val candidate = if (probeAllowed) buildShell(binary) else null
             val verified = candidate?.takeIf { it.isRoot && it.isAlive }
             if (candidate !== verified) close(candidate)
             synchronized(lock) {
@@ -67,7 +72,7 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
                     if (verified != null) consent.edit { putBoolean("root_seen", true) }
                     _status.value = when {
                         verified != null -> AccessStatus.GRANTED
-                        visible || seen || request -> AccessStatus.DENIED
+                        binary != null || seen || request -> AccessStatus.DENIED
                         else -> AccessStatus.UNAVAILABLE
                     }
                 } else {
@@ -109,8 +114,39 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    private fun rootBinaryIsVisible(): Boolean = ROOT_PATHS.any { File(it).exists() } ||
-        System.getenv("PATH").orEmpty().split(':').any { it.isNotEmpty() && File(it, "su").exists() }
+    /**
+     * The absolute `su` this device actually has, or null when none is reachable.
+     *
+     * libsu's own discovery (`Utils.isAppGrantedRoot`) only scans `System.getenv("PATH")`, and
+     * `BuilderImpl.build()` then execs the bare name `su`, so the shell is only as good as the
+     * inherited PATH. On Magisk system-as-root builds (Xiaomi/POCO MIUI, Android 11+) `su` lives
+     * at `/product/bin/su` or `/debug_ramdisk/su`; a process that started before those mounts were
+     * visible — or whose PATH was set by the zygote — has neither, and libsu then reports no root
+     * even though `su` runs fine. Resolving the path here and passing it to the builder removes
+     * PATH from the decision entirely.
+     */
+    private fun rootBinaryPath(): String? =
+        ROOT_PATHS.firstOrNull { File(it).canExecute() }
+            ?: System.getenv("PATH").orEmpty().split(':')
+                .filter { it.isNotEmpty() }
+                .map { File(it, "su") }
+                .firstOrNull { it.canExecute() }
+                ?.absolutePath
+
+    /**
+     * Builds the root shell on [binary] when one was resolved.
+     *
+     * `build(cmd...)` runs `Runtime.exec(cmd)` verbatim and skips libsu's internal `su`-on-PATH
+     * check, which is what made a working Magisk install read as "Root not available". The
+     * default (PATH-based) builder stays as a fallback for layouts we do not enumerate.
+     */
+    private fun buildShell(binary: String?): Shell? = try {
+        val builder = Shell.Builder.create().setTimeout(PROBE_TIMEOUT_SECONDS)
+        if (binary != null) builder.build(binary) else builder.build()
+    } catch (t: Throwable) {
+        Log.w(TAG, "Root probe could not start a shell: ${t::class.java.name}: ${t.message}", t)
+        null
+    }
 
     private fun close(shell: Shell?) {
         if (shell == null) return
@@ -125,9 +161,19 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
     }
 
     private companion object {
+        const val TAG = "RootAccess"
         const val PROBE_TIMEOUT_SECONDS = 20L
+        /**
+         * Where root managers put their `su`, in the order the shells resolve it.
+         *
+         * `/product/bin/su` and `/debug_ramdisk/su` are the Magisk paths on Android 11+ system-as-root
+         * devices (Xiaomi/POCO MIUI included); omitting them made a rooted phone report "Root not
+         * available" because no candidate shell was ever built. `/system/bin/su` stays for older
+         * layouts, and the provider data-dir paths cover KernelSU and APatch.
+         */
         val ROOT_PATHS = listOf(
             "/system/bin/su", "/system/xbin/su", "/sbin/su", "/vendor/bin/su", "/su/bin/su",
+            "/product/bin/su", "/debug_ramdisk/su",
             "/data/adb/magisk/su", "/data/adb/ksu/bin/su", "/data/adb/apatch/bin/su"
         )
     }

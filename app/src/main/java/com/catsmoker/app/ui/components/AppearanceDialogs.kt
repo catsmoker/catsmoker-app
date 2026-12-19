@@ -118,8 +118,8 @@ fun languageDisplayName(tag: String): String {
  * `zh-CN`) so anyone arriving from an older build or from their OS locale still finds the
  * consolidated entry.
  *
- * The list scrolls inside a bounded height: 31 entries must not push the dialog's buttons
- * off screen on a small phone, and the same composable backs the onboarding step.
+ * The list scrolls inside a bounded height: every shipped entry must not push the dialog's
+ * buttons off screen on a small phone, and the same composable backs the onboarding step.
  *
  * One entry per row, no section headings: a language is named once, on its own row, and a
  * split language says which standard the row is in the secondary line ("Gurmukhi",

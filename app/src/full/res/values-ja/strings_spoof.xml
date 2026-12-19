@@ -8,6 +8,7 @@
     <string name="spoof_home_shizuku_granted">実行中かつ許可済み — ゲームツールで利用可能。スプーフィングには依然Rootが必要。</string>
     <string name="spoof_home_shizuku_not_granted">実行中 — まだ許可されていません。</string>
     <string name="spoof_home_shizuku_stopped">未実行。</string>
+    <string name="spoof_status_checking">確認中…</string>
     <string name="spoof_root_provider_none">Root利用不可 — XposedとMagiskモジュールの両方がRootを必要とします。</string>
     <string name="spoof_root_provider_unknown">Rootアクセスあり、プロバイダ未特定。</string>
     <string name="spoof_root_provider_magisk">Magisk Rootを検出。</string>
@@ -255,6 +256,7 @@
     <!-- Xposed inactive warning when assigning profiles (F-02). -->
     <string name="spoof_xposed_inactive_title">Xposedモジュールが非作動</string>
     <string name="spoof_xposed_inactive_body">CatSmokerモジュールをXposedマネージャーで有効化し、アプリを再起動するまで、このアプリではスプーフィングは効きません。このまま割り当てるか、先にマネージャーを開いてください。</string>
+    <string name="spoof_action_assign_anyway">とにかく割り当てる</string>
     <string name="spoof_action_open_manager">マネージャーを開く</string>
     <string name="spoof_action_dismiss">閉じる</string>
     <string name="core_desc_save">保存</string>

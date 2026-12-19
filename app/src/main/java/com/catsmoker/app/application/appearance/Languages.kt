@@ -96,6 +96,11 @@ data class AppLanguage(
  * build if one reappears, and a stored `fr`/`fr-CA` preference resolves to English instead.
  *
  * Nothing here is region-dependent: there is no `en-GB` or `pt-PT` entry to maintain.
+ *
+ * Shipping is a separate fact from policy: [shipped] intersects this catalog with the
+ * `values-*` tables the build actually contains, and only that list reaches the picker or the
+ * OS language settings. A language can be planned here (policy, hints, legacy tags) without a
+ * table landing yet; offering it before its table exists would just render English.
  */
 object Languages {
 
@@ -116,7 +121,7 @@ object Languages {
 
     /**
      * Every entry, sorted by parent English name so a grouped language keeps its variants
-     * adjacent. The picker renders this order directly; search filters it in place.
+     * adjacent. This is the *policy* list, not the picker: [shipped] is what the UI offers.
      */
     val all: List<AppLanguage> = listOf(
         DEFAULT,
@@ -478,8 +483,31 @@ object Languages {
         ),
     ).sortedWith(compareBy({ it.sortName }, { it.sortVariant }))
 
+    /**
+     * The standards this build actually has a `values-*` table for.
+     *
+     * The catalog below is the language *policy* — which standard each language would use — and
+     * it stays larger than the translations. The picker may only offer what it can honour: a
+     * row whose table does not exist renders English, so offering it is a broken promise.
+     *
+     * Keep this in step with the `values-*` directories under `app/src/main/res` (and with
+     * `localeFilters` in `app/build.gradle.kts` and `xml/locales_config.xml`): adding a table
+     * means adding its tag here, removing one means removing it here.
+     */
+    private val SHIPPED_TAGS: Set<String> = setOf(
+        "en", // base table
+        "ar",
+        "es",
+        "ja",
+        "pt", // values-pt-rBR
+        "zh", // values-zh-rCN
+    )
+
+    /** The entries the picker offers, in picker order. */
+    val shipped: List<AppLanguage> = all.filter { it.tag in SHIPPED_TAGS }
+
     /** Every shipped tag, in picker order. */
-    val tags: List<String> = all.map { it.tag }
+    val tags: List<String> = shipped.map { it.tag }
 
     private val byCanonical: Map<String, AppLanguage> =
         all.associateBy { it.tag.lowercase(Locale.ROOT) }
@@ -540,17 +568,21 @@ object Languages {
     }
 
     /** True when [tag] names a language this build ships resources for. */
-    fun isShipped(tag: String): Boolean = resolve(tag) != null
+    fun isShipped(tag: String): Boolean = resolve(tag)?.let { it.tag in SHIPPED_TAGS } == true
 
     /**
      * Picker search. Matches the native name, the English name, the tag itself, the parent
      * language, a country or variety name and legacy identifiers such as `pt-BR` or `Egypt`,
      * so a user who knows only their old region still finds the consolidated entry.
+     *
+     * Only languages this build has a table for are offered; a search for a translated-in-
+     * policy-but-not-shipped language (German, Danish, …) deliberately comes back empty
+     * rather than leading to an English UI.
      */
     fun search(query: String): List<AppLanguage> {
         val needle = query.trim().lowercase(Locale.ROOT)
-        if (needle.isEmpty()) return all
-        return all.filter { it.searchText.contains(needle) }
+        if (needle.isEmpty()) return shipped
+        return shipped.filter { it.searchText.contains(needle) }
     }
 }
 

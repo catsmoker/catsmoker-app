@@ -18,6 +18,7 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
@@ -80,9 +81,12 @@ class ShellRunner @Inject constructor(
 
     // ---------------------------------------------------------------- privileges
 
-    fun refreshRootPermission() {
-        rootAccess.refresh()
-    }
+    /**
+     * Starts a background re-probe. Callers that are about to read [isRootAvailable] must await
+     * the returned [Deferred] first — the probe tears the old shell down before building the new
+     * one, so an immediate read always says "no root" even on a working device.
+     */
+    fun refreshRootPermission(): Deferred<Unit> = rootAccess.refresh()
 
     suspend fun requestRootPermission(): Boolean {
         rootAccess.refresh(request = true).await()

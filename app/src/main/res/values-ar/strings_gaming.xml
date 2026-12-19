@@ -159,6 +159,7 @@
     <string name="gt_cleaner_cleaning">جارٍ التنظيف…</string>
     <string name="gt_cleaner_unreadable">تعذر قراءة مساحة التخزين، لذا لم يُقس شيء.</string>
     <string name="gt_cleaner_looked_empty">بحثنا في كل مكان — لا يوجد ما يُنظف.</string>
+    <string name="gt_cleaner_looked_partial">لم يُعثر على شيء في الجزء من التخزين الذي يستطيع هذا التطبيق رؤيته. ما تم تخطيه مذكور أدناه، لذا هذه ليست شهادة نظافة كاملة.</string>
     <plurals name="gt_cleaner_empty_only">
         <item quantity="zero">العناصر الفارغة المراد إزالتها: %1$d. لن يتم تحرير مساحة.</item>
         <item quantity="one">العناصر الفارغة المراد إزالتها: %1$d. لن يتم تحرير مساحة.</item>

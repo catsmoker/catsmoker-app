@@ -8,6 +8,7 @@
     <string name="spoof_home_shizuku_granted">Running and granted — game tools can use it; spoofing still needs root.</string>
     <string name="spoof_home_shizuku_not_granted">Running — permission not granted yet.</string>
     <string name="spoof_home_shizuku_stopped">Not running.</string>
+    <string name="spoof_status_checking">Checking…</string>
     <string name="spoof_root_provider_none">Root not available — Xposed and the Magisk module both need it.</string>
     <string name="spoof_root_provider_unknown">Root access available, provider not identified.</string>
     <string name="spoof_root_provider_magisk">Magisk root detected.</string>
@@ -258,6 +259,7 @@
     <!-- Xposed inactive warning when assigning profiles (F-02). -->
     <string name="spoof_xposed_inactive_title">Xposed module not active</string>
     <string name="spoof_xposed_inactive_body">Spoofing will not take effect in this app until the Catsmoker module is enabled in your Xposed manager and the app is restarted. Assign now anyway, or open the manager first.</string>
+    <string name="spoof_action_assign_anyway">Assign anyway</string>
     <string name="spoof_action_open_manager">Open Manager</string>
     <string name="spoof_action_dismiss">Dismiss</string>
     <string name="core_desc_save">Save</string>

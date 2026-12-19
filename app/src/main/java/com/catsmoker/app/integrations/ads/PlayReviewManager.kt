@@ -54,11 +54,20 @@ class PlayReviewManager @Inject constructor(
         private const val KEY_LAST_REVIEW_REQUEST_TIME = "last_review_request_time"
         private const val KEY_REVIEW_REQUEST_COUNT = "review_request_count"
         private const val KEY_LAST_REVIEW_VERSION_CODE = "last_review_version_code"
+        /**
+         * Launch counter for the version currently installed. Reset to 1 on the first launch
+         * after an update, so a fresh version is never asked for a rating before the user has
+         * had a chance to see it.
+         */
+        private const val KEY_VERSION_LAUNCH_COUNT = "review_version_launch_count"
+        private const val KEY_VERSION_LAUNCH_VERSION = "review_version_launch_version_code"
 
         // Minimum time between review requests (90 days in milliseconds)
         private const val MIN_REVIEW_INTERVAL_MS = 90L * 24 * 60 * 60 * 1000
         // Maximum review requests per version
         private const val MAX_REQUESTS_PER_VERSION = 2
+        // Launches of *this* version before it may prompt; the post-update launch counts as the first
+        private const val MIN_LAUNCHES_PER_VERSION = 3
     }
 
     /**
@@ -80,6 +89,7 @@ class PlayReviewManager @Inject constructor(
         scope.launch(Dispatchers.Main) {
             if (!flowInFlight.compareAndSet(false, true)) return@launch
             try {
+                recordVersionLaunch()
                 if (isEligibleForReview()) {
                     launchReviewFlow(activity)
                     recordReviewRequest()
@@ -106,6 +116,11 @@ class PlayReviewManager @Inject constructor(
         // Don't ask on first few launches
         if (launchCount < 10) return false
 
+        // A new version is not reviewed sight unseen: the launch right after an update used to
+        // prompt within seconds, before the user had seen what changed. Requiring a few launches
+        // of *this* version keeps the ask away from the first-run-after-update experience.
+        if (versionLaunchCount(currentVersionCode) < MIN_LAUNCHES_PER_VERSION) return false
+
         // Don't ask if we've already asked too many times for this version
         if (lastReviewVersionCode == currentVersionCode && requestCount >= MAX_REQUESTS_PER_VERSION) {
             return false
@@ -118,6 +133,22 @@ class PlayReviewManager @Inject constructor(
         }
 
         return true
+    }
+
+    /** Launches of the installed version so far; a new version starts the count over. */
+    private fun versionLaunchCount(currentVersionCode: Int): Int {
+        if (prefs.getInt(KEY_VERSION_LAUNCH_VERSION, -1) != currentVersionCode) return 0
+        return prefs.getInt(KEY_VERSION_LAUNCH_COUNT, 0)
+    }
+
+    /** Counts one launch of the installed version, resetting the count when the version changes. */
+    private fun recordVersionLaunch() {
+        val currentVersionCode = getVersionCode()
+        val count = versionLaunchCount(currentVersionCode) + 1
+        prefs.edit {
+            putInt(KEY_VERSION_LAUNCH_VERSION, currentVersionCode)
+            putInt(KEY_VERSION_LAUNCH_COUNT, count)
+        }
     }
 
     /**

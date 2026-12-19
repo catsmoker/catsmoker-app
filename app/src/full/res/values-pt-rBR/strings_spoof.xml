@@ -8,6 +8,7 @@
     <string name="spoof_home_shizuku_granted">Em execução e autorizado — as ferramentas de jogo podem usá-lo; o spoof ainda precisa de root.</string>
     <string name="spoof_home_shizuku_not_granted">Em execução — permissão ainda não concedida.</string>
     <string name="spoof_home_shizuku_stopped">Não está em execução.</string>
+    <string name="spoof_status_checking">Verificando…</string>
     <string name="spoof_root_provider_none">Root não disponível — tanto o Xposed quanto o módulo Magisk precisam dele.</string>
     <string name="spoof_root_provider_unknown">Acesso root disponível, provedor não identificado.</string>
     <string name="spoof_root_provider_magisk">Root do Magisk detectado.</string>
@@ -257,6 +258,7 @@
     <string name="spoof_error_vulkan_not_live">As chaves de falsificação do Vulkan estão configuradas, mas o Vulkan não é a API gráfica ativa neste dispositivo. Essas chaves serão ignoradas.</string>
     <string name="spoof_xposed_inactive_title">Módulo Xposed inativo</string>
     <string name="spoof_xposed_inactive_body">A falsificação só terá efeito neste app depois que você ativar o módulo CatSmoker no gerenciador do Xposed e reiniciar o app. Você pode atribuí-lo agora mesmo assim ou abrir o gerenciador primeiro.</string>
+    <string name="spoof_action_assign_anyway">Asignar de todos modos</string>
     <string name="spoof_action_open_manager">Abrir gerenciador</string>
     <string name="spoof_action_dismiss">Fechar</string>
     <string name="core_desc_save">Salvar</string>

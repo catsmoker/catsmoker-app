@@ -152,6 +152,7 @@
     <string name="gt_cleaner_cleaning">Cleaning…</string>
     <string name="gt_cleaner_unreadable">Your storage could not be read, so nothing was measured.</string>
     <string name="gt_cleaner_looked_empty">Looked everywhere — there is nothing to clean.</string>
+    <string name="gt_cleaner_looked_partial">Nothing found in the part of storage this app can see. What was skipped is listed below, so this is not a clean bill of health.</string>
     <plurals name="gt_cleaner_empty_only">
         <item quantity="one">%1$d empty item to remove — no space will be freed.</item>
         <item quantity="other">%1$d empty items to remove — no space will be freed.</item>

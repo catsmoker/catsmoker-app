@@ -137,6 +137,10 @@ fun CleaningContent(
             }
         )
         !report.scannedAnything -> stringResource(R.string.gt_cleaner_unreadable)
+        // A scan that could not walk shared storage has not "looked everywhere": say what
+        // it did check instead of reporting the skipped area as empty (see limitations).
+        report.results.isEmpty() && !report.scannedSharedStorage ->
+            stringResource(R.string.gt_cleaner_looked_partial)
         report.results.isEmpty() -> stringResource(R.string.gt_cleaner_looked_empty)
         else -> {
             val count = report.totalItems

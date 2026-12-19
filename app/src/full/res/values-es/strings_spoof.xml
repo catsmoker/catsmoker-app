@@ -6,6 +6,7 @@
     <string name="spoof_home_shizuku_granted">En ejecución y con permiso: las herramientas de juego pueden usarlo; el spoofing sigue necesitando root.</string>
     <string name="spoof_home_shizuku_not_granted">En ejecución: permiso aún no concedido.</string>
     <string name="spoof_home_shizuku_stopped">No está en ejecución.</string>
+    <string name="spoof_status_checking">Comprobando…</string>
     <string name="spoof_root_provider_none">Root no disponible: tanto Xposed como el módulo Magisk lo necesitan.</string>
     <string name="spoof_root_provider_unknown">Acceso root disponible, proveedor no identificado.</string>
     <string name="spoof_root_provider_magisk">Root de Magisk detectado.</string>
@@ -248,6 +249,7 @@
     <string name="spoof_error_vulkan_not_live">Hay claves de suplantación de Vulkan configuradas, pero Vulkan no es la API gráfica activa en este dispositivo. Se omitirán esas claves.</string>
     <string name="spoof_xposed_inactive_title">El módulo Xposed no está activo</string>
     <string name="spoof_xposed_inactive_body">La suplantación no surtirá efecto en esta aplicación hasta que actives el módulo CatSmoker en el gestor de Xposed y reinicies la aplicación. Puedes asignarlo ahora de todos modos o abrir primero el gestor.</string>
+    <string name="spoof_action_assign_anyway">Assign anyway</string>
     <string name="spoof_action_open_manager">Abrir gestor</string>
     <string name="spoof_action_dismiss">Cerrar</string>
     <string name="core_desc_save">Guardar</string>

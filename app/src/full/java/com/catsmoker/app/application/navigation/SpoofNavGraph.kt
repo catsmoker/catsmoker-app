@@ -79,6 +79,7 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
             onLoadApps = { viewModel.loadApps() },
             onAssignProfile = { pkg, id -> viewModel.assignProfile(pkg, id) },
             onForceStop = { pkg -> viewModel.forceStopApp(pkg) },
+            onOpenXposedManager = { viewModel.launchXposedManager() },
             onBack = { navController.popBackStack() }
         )
     }

@@ -113,6 +113,12 @@ class SpoofDeviceViewModel @Inject constructor(
          */
         val conflictResolutionFailed: Boolean = false,
         val isRefreshing: Boolean = false,
+        /**
+         * True once the privileged probe has answered at least once. Until then the all-false
+         * defaults below are "not known yet", not "checked and absent", and the hub says
+         * "Checking…" rather than claiming root and Shizuku are missing.
+         */
+        val hasProbed: Boolean = false,
         /** True while the Magisk ZIP is being built + written, so the card can show busy. */
         val isGeneratingMagisk: Boolean = false,
         /** False until the store has actually been read, so an empty list is not read as "none". */
@@ -278,7 +284,8 @@ class SpoofDeviceViewModel @Inject constructor(
     fun refreshStatus(silent: Boolean = false) {
         _uiState.update { it.copy(isRefreshing = true) }
         viewModelScope.launch(Dispatchers.IO) {
-            shellRunner.refreshRootPermission()
+            // The probe replaces the shell, so the read has to wait for this exact verdict.
+            shellRunner.refreshRootPermission().await()
             val rooted = shellRunner.isRootAvailable()
             val rootProviders = if (rooted) probeRootProviders() else emptySet()
             // Re-read the Shizuku grant: the status card used to show only root, so a
@@ -326,7 +333,8 @@ class SpoofDeviceViewModel @Inject constructor(
                         xposedEvidence = evidence,
                         magiskModuleStatus = magiskStatus,
                         conflictResolutionFailed = conflictResolutionFailed,
-                        isRefreshing = false
+                        isRefreshing = false,
+                        hasProbed = true
                     )
                 }
                 // Naming the verdict is the point of a user-initiated refresh: "Status
@@ -1100,6 +1108,26 @@ class SpoofDeviceViewModel @Inject constructor(
     fun launchRootManager() {
         val pm = context.packageManager
         val pkgs = arrayOf("com.topjohnwu.magisk", "me.weishu.kernelsu", "me.bmax.apatch")
+        val intent = pkgs.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } else {
+            _toasts.tryEmit(context.getString(R.string.spoof_error_no_manager))
+        }
+    }
+
+    /**
+     * Opens the installed Xposed manager (Vector first, then LSPosed), which is where
+     * this module is enabled and scoped.
+     *
+     * Spoofing needs a framework manager, not a root manager, so this is a separate
+     * entry point from [launchRootManager] - the assignment warning offers exactly this
+     * action when the module is not active.
+     */
+    fun launchXposedManager() {
+        val pm = context.packageManager
+        val pkgs = arrayOf("org.matrix.vector.manager", "org.lsposed.manager")
         val intent = pkgs.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

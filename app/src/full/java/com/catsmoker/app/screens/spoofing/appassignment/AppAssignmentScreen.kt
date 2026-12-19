@@ -36,6 +36,7 @@ fun AppAssignmentScreen(
     onLoadApps: () -> Unit,
     onAssignProfile: (String, String?) -> Unit,
     onForceStop: suspend (String) -> Boolean,
+    onOpenXposedManager: () -> Unit,
     onBack: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -43,9 +44,9 @@ fun AppAssignmentScreen(
     // An assignment held for exclusivity confirmation: non-null only between
     // the picker's Assign tap and the confirm dialog's verdict.
     var pendingAssign by remember { mutableStateOf<PendingAssign?>(null) }
-    // Warning shown when the user assigns a profile while the Xposed module is
-    // not active: spoofing will not take effect in the target until it is.
-    var showXposedWarning by remember { mutableStateOf(false) }
+    // The same holding state is reused when the module is inactive: the warning
+    // offers "Assign anyway", so the tap has to survive until that verdict.
+    var pendingXposedAssign by remember { mutableStateOf<PendingAssign?>(null) }
 
     LaunchedEffect(Unit) {
         onLoadApps()
@@ -107,12 +108,13 @@ fun AppAssignmentScreen(
             uiState = uiState,
             onAssignProfile = { profileId ->
                 // Spoofing only takes effect in target apps when the Xposed module is
-                // active (loaded into those processes). Warn before committing so the
-                // user isn't left wondering why nothing changed (see F-02 in the audit
-                // report). The Magisk-module exclusivity confirm is orthogonal and
-                // still applies when the module is active.
+                // active (loaded into those processes). Hold the assignment behind a
+                // warning so the user isn't left wondering why nothing changed (see
+                // F-02 in the audit report), then commit it if they choose to go on.
+                // The Magisk-module exclusivity confirm is orthogonal and still
+                // applies when the module is active.
                 if (!uiState.moduleActive) {
-                    showXposedWarning = true
+                    pendingXposedAssign = PendingAssign(app.packageName, profileId)
                 } else if (
                     SpoofMethodConflict.needsAssignConfirm(
                         profileId = profileId,
@@ -154,19 +156,41 @@ fun AppAssignmentScreen(
         )
     }
     // Warning: Xposed module not active — spoofing will not take effect until enabled.
-    if (showXposedWarning) {
+    // "Assign anyway" commits what the picker already held; "Open Manager" launches the
+    // Xposed manager and drops the pending assignment (the user asked to fix the cause
+    // first, so nothing is written behind their back).
+    pendingXposedAssign?.let { pending ->
         AlertDialog(
-            onDismissRequest = { showXposedWarning = false },
+            onDismissRequest = {
+                pendingXposedAssign = null
+                selectedApp = null
+            },
             title = { Text(stringResource(R.string.spoof_xposed_inactive_title)) },
             text = { Text(stringResource(R.string.spoof_xposed_inactive_body)) },
             confirmButton = {
-                TextButton(onClick = { showXposedWarning = false }) {
-                    Text(stringResource(R.string.spoof_action_open_manager))
+                TextButton(onClick = {
+                    onAssignProfile(pending.packageName, pending.profileId)
+                    pendingXposedAssign = null
+                    selectedApp = null
+                }) {
+                    Text(stringResource(R.string.spoof_action_assign_anyway))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showXposedWarning = false }) {
-                    Text(stringResource(R.string.spoof_action_dismiss))
+                Row {
+                    TextButton(onClick = {
+                        pendingXposedAssign = null
+                        selectedApp = null
+                        onOpenXposedManager()
+                    }) {
+                        Text(stringResource(R.string.spoof_action_open_manager))
+                    }
+                    TextButton(onClick = {
+                        pendingXposedAssign = null
+                        selectedApp = null
+                    }) {
+                        Text(stringResource(R.string.spoof_action_dismiss))
+                    }
                 }
             }
         )

@@ -123,7 +123,10 @@ fun SpoofDeviceScreen(
                         Text(stringResource(R.string.spoof_home_status), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            StatusIndicator(active = uiState.isRooted)
+                            StatusIndicator(
+                                active = uiState.isRooted,
+                                unknown = !uiState.hasProbed
+                            )
                             Text(stringResource(R.string.spoof_home_root), color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
                         }
                         // "Root" alone does not say which manager granted it. The subtitle names
@@ -142,6 +145,7 @@ fun SpoofDeviceScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             StatusIndicator(
                                 active = uiState.shizukuGranted,
+                                unknown = !uiState.hasProbed,
                                 warn = uiState.shizukuRunning && !uiState.shizukuGranted
                             )
                             Text(
@@ -152,6 +156,8 @@ fun SpoofDeviceScreen(
                         }
                         Text(
                             text = when {
+                                !uiState.hasProbed ->
+                                    stringResource(R.string.spoof_status_checking)
                                 uiState.shizukuGranted ->
                                     stringResource(R.string.spoof_home_shizuku_granted)
                                 uiState.shizukuRunning ->
@@ -164,16 +170,20 @@ fun SpoofDeviceScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            val headline = VectorActivation.headline(uiState.xposedEvidence)
+                            // Before the first probe lands, "Unknown" would be an answer we do
+                            // not have yet: say that the check is running instead.
+                            val headline = if (!uiState.hasProbed) null
+                            else VectorActivation.headline(uiState.xposedEvidence)
                             StatusIndicator(
                                 active = headline == VectorActivation.Headline.ACTIVE,
-                                unknown = headline == VectorActivation.Headline.UNKNOWN,
+                                unknown = headline == null || headline == VectorActivation.Headline.UNKNOWN,
                                 warn = headline == VectorActivation.Headline.ENABLED_UNVERIFIED ||
                                     headline == VectorActivation.Headline.ACTIVE_DISABLED
                             )
                             Text(
                                 stringResource(
                                     when (headline) {
+                                        null -> R.string.spoof_status_checking
                                         VectorActivation.Headline.ACTIVE -> R.string.spoof_home_xposed_on
                                         VectorActivation.Headline.ACTIVE_DISABLED ->
                                             R.string.spoof_home_xposed_loaded_disabled
@@ -196,7 +206,9 @@ fun SpoofDeviceScreen(
                         // proves the module loaded (nor does a missing heartbeat prove
                         // it did not — see VectorActivation). Read-only evidence; our
                         // own package needs no scope entry for any of this.
-                        XposedEvidenceLine(evidence = uiState.xposedEvidence)
+                        if (uiState.hasProbed) {
+                            XposedEvidenceLine(evidence = uiState.xposedEvidence)
+                        }
                         Spacer(modifier = Modifier.height(6.dp))
                         // The second spoofing method, stated as plainly as the first:
                         // installed/disabled/absent when the probe could answer,
@@ -205,42 +217,47 @@ fun SpoofDeviceScreen(
                             StatusIndicator(
                                 active = uiState.magiskModuleStatus ==
                                     SpoofMethodConflict.MagiskModuleStatus.INSTALLED,
-                                unknown = uiState.magiskModuleStatus ==
+                                unknown = !uiState.hasProbed || uiState.magiskModuleStatus ==
                                     SpoofMethodConflict.MagiskModuleStatus.UNKNOWN
                             )
                             Text(
                                 stringResource(
-                                    when (uiState.magiskModuleStatus) {
-                                        SpoofMethodConflict.MagiskModuleStatus.INSTALLED ->
+                                    when {
+                                        !uiState.hasProbed -> R.string.spoof_status_checking
+                                        uiState.magiskModuleStatus ==
+                                            SpoofMethodConflict.MagiskModuleStatus.INSTALLED ->
                                             R.string.spoof_method_magisk_installed
-                                        SpoofMethodConflict.MagiskModuleStatus.DISABLED ->
+                                        uiState.magiskModuleStatus ==
+                                            SpoofMethodConflict.MagiskModuleStatus.DISABLED ->
                                             R.string.spoof_method_magisk_disabled
-                                        SpoofMethodConflict.MagiskModuleStatus.ABSENT ->
+                                        uiState.magiskModuleStatus ==
+                                            SpoofMethodConflict.MagiskModuleStatus.ABSENT ->
                                             R.string.spoof_method_magisk_absent
-                                        SpoofMethodConflict.MagiskModuleStatus.UNKNOWN ->
-                                            R.string.spoof_method_magisk_unknown
+                                        else -> R.string.spoof_method_magisk_unknown
                                     }
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp
                             )
                         }
-                        Text(
-                            text = stringResource(
-                                when (uiState.magiskModuleStatus) {
-                                    SpoofMethodConflict.MagiskModuleStatus.INSTALLED ->
-                                        R.string.spoof_method_magisk_installed_sub
-                                    SpoofMethodConflict.MagiskModuleStatus.DISABLED ->
-                                        R.string.spoof_method_magisk_disabled_sub
-                                    SpoofMethodConflict.MagiskModuleStatus.ABSENT ->
-                                        R.string.spoof_method_magisk_absent_sub
-                                    SpoofMethodConflict.MagiskModuleStatus.UNKNOWN ->
-                                        R.string.spoof_method_magisk_unknown_sub
-                                }
-                            ),
-                            modifier = Modifier.padding(start = 16.dp, top = 2.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (uiState.hasProbed) {
+                            Text(
+                                text = stringResource(
+                                    when (uiState.magiskModuleStatus) {
+                                        SpoofMethodConflict.MagiskModuleStatus.INSTALLED ->
+                                            R.string.spoof_method_magisk_installed_sub
+                                        SpoofMethodConflict.MagiskModuleStatus.DISABLED ->
+                                            R.string.spoof_method_magisk_disabled_sub
+                                        SpoofMethodConflict.MagiskModuleStatus.ABSENT ->
+                                            R.string.spoof_method_magisk_absent_sub
+                                        SpoofMethodConflict.MagiskModuleStatus.UNKNOWN ->
+                                            R.string.spoof_method_magisk_unknown_sub
+                                    }
+                                ),
+                                modifier = Modifier.padding(start = 16.dp, top = 2.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     if (uiState.isRefreshing) {
                         CircularProgressIndicator(
@@ -564,6 +581,7 @@ private fun XposedEvidenceLine(evidence: VectorActivation.Evidence) {
  */
 @Composable
 private fun rootProviderSubtitle(uiState: SpoofDeviceViewModel.UiState): String {
+    if (!uiState.hasProbed) return stringResource(R.string.spoof_status_checking)
     if (!uiState.isRooted) return stringResource(R.string.spoof_root_provider_none)
     val providers = uiState.rootProviders
     return when {

@@ -159,6 +159,7 @@
     <string name="gt_cleaner_cleaning">Limpiando…</string>
     <string name="gt_cleaner_unreadable">No se pudo leer tu almacenamiento, así que no se midió nada.</string>
     <string name="gt_cleaner_looked_empty">Se miró en todas partes — no hay nada que limpiar.</string>
+    <string name="gt_cleaner_looked_partial">No se encontró nada en la parte del almacenamiento que esta aplicación puede ver. Lo que se omitió aparece abajo, así que esto no es un certificado de limpieza.</string>
     <plurals name="gt_cleaner_empty_only">
         <item quantity="one">%1$d elemento vacío para eliminar; no se liberará espacio.</item>
         <item quantity="other">%1$d elementos vacíos para eliminar; no se liberará espacio.</item>

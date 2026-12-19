@@ -159,6 +159,7 @@
     <string name="gt_cleaner_cleaning">清理中…</string>
     <string name="gt_cleaner_unreadable">存储无法读取，因此没有测得任何数据。</string>
     <string name="gt_cleaner_looked_empty">已查看所有地方 — 没有可清理的内容。</string>
+    <string name="gt_cleaner_looked_partial">在本应用可访问的存储范围内没有找到任何内容。被跳过的范围列在下方，因此这不代表已全部检查。</string>
     <plurals name="gt_cleaner_empty_only">
         <item quantity="other">%1$d 个待移除项 — 全是空的，不释放空间。</item>
     </plurals>

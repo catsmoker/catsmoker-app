@@ -175,8 +175,8 @@ private fun toolSearchCatalog(): List<ToolSearchEntry> {
         ),
         ToolSearchEntry(
             label = stringResource(R.string.gt_tool_sound_title),
-            sectionLabel = R.string.gt_tab_speed,
-            sectionId = "PERFORMANCE",
+            sectionLabel = R.string.gt_tab_audio,
+            sectionId = "AUDIO",
             hint = ""
         ),
         ToolSearchEntry(
