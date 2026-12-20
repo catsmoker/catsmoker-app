@@ -1,29 +1,29 @@
 [versions]
 agp = "9.5.3"
 api = "82"
-core = "1.19.1"
+core = "1.20.0"
 coreSplashscreen = "1.2.0"
 coreVersion = "6.0.0"
 documentfile = "1.1.0"
 junit = "4.13.2"
 material = "1.14.0"
-activity = "1.13.0"
+activity = "1.13.1"
 startioSdk = "5.5.2"
 okhttp = "5.5.1"
 # Play distribution variant only (AdMob banner and consent management). Declared here so the
 # version is pinned; the dependency itself is added via playstoreImplementation in
 # app/build.gradle.kts and never enters the full variant.
-playServicesAds = "25.5.0"
+playServicesAds = "25.6.0"
 ump = "4.0.0"
 # Play distribution variant only (ad-removal one-time product). Same isolation as
 # the ads SDK: pinned here, added via playstoreImplementation, never in full.
-billing = "9.1.0"
+billing = "9.2.1"
 # Firebase Analytics is SHARED (both variants, same project catsmoker-5b6c6).
 # google-services.json is gitignored/local-only; the build requires it present.
 googleServices = "4.6.0"
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 provider = "13.1.5"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
 navigationCompose = "2.10.2"
@@ -36,7 +36,7 @@ gson = "2.15.0"
 work = "2.12.0"
 coil = "2.7.0"
 backdrop = "2.0.2"
-playReview = "2.0.1"
+playReview = "2.0.2"
 
 [libraries]
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
@@ -46,7 +46,7 @@ core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = 
 documentfile = { module = "androidx.documentfile:documentfile", version.ref = "documentfile" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 # Real org.json for JVM unit tests only — android.jar's copy is a stub that throws.
-json-test = { group = "org.json", name = "json", version = "20260814" }
+json-test = { group = "org.json", name = "json", version = "20261213" }
 libsu-core = { module = "com.github.topjohnwu.libsu:core", version.ref = "coreVersion" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
