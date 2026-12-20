@@ -120,4 +120,42 @@
     <!-- Nombres accesibles del botón de información compartido y su hoja inferior. -->
     <string name="info_more_about">Más información sobre %1$s</string>
     <string name="info_close">Cerrar</string>
+
+    <!-- Requirement Gate & Dialog strings -->
+    <string name="gt_write_settings_title">Write System Settings</string>
+    <string name="gt_write_settings_sub">Required to modify display refresh rate and system toggles.</string>
+    <string name="gt_write_secure_settings_title">Write Secure Settings</string>
+    <string name="gt_write_secure_settings_sub">Required for Private DNS, global animation scales and background limits.</string>
+    <string name="gt_dev_options_title">Developer Options</string>
+    <string name="gt_dev_options_sub">Required to adjust peak refresh rate and ANGLE graphics driver.</string>
+    <string name="gt_root_or_shizuku_title">Root or Shizuku Privilege</string>
+    <string name="gt_root_or_shizuku_sub">This feature requires privileged system access via Root or Shizuku.</string>
+    <string name="gt_vpn_title">VPN Service Access</string>
+    <string name="gt_vpn_sub">Required for background firewall and local network restriction.</string>
+    <string name="gt_install_unknown_title">Install Unknown Apps</string>
+    <string name="gt_install_unknown_sub">Required to update CatSmoker from downloaded APK releases.</string>
+    <string name="gt_saf_title">Storage Access (SAF)</string>
+    <string name="gt_saf_sub">Required to access and modify game configuration files.</string>
+    <string name="gt_adb_hint_title">ADB Setup Hint</string>
+    <string name="gt_adb_hint_cmd">Run via ADB on your PC:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="gt_req_dialog_title">Permission Required</string>
+    <string name="gt_req_dialog_subtitle">%1$s requires the following access to proceed:</string>
+    <string name="gt_open_shizuku">Open Shizuku</string>
+    <string name="gt_grant_consent">Opt In &amp; Grant</string>
+    <string name="gt_grant_root">Conceder Root</string>
+    <string name="gt_grant_shizuku">Conceder Shizuku</string>
+    <string name="gt_label_root">Root</string>
+    <string name="gt_label_shizuku">Shizuku</string>
+    <string name="gt_vm_service_start_failed">No se pudo iniciar el servicio: %1$s</string>
+    <string name="gt_vm_action_blocked">Acción bloqueada: el acceso requerido no está concedido.</string>
+    <string name="gt_req_any_of_hint">Concede cualquiera de estos para continuar:</string>
+    <string name="gt_sched_needs_permission">Falta un permiso: las ejecuciones programadas se omitirán.</string>
+    <string name="gt_notif_advisory">Las notificaciones están desactivadas, así que el progreso y los resultados no se muestran.</string>
+    <string name="gt_cleaner_grant_priv">Permitir Android/data (Root o Shizuku)</string>
+    <string name="gf_uri_expired">Acceso caducado: vuelve a elegir los archivos</string>
+    <string name="gf_preload_not_ready">No hay archivos legibles ni carpeta OBB: la precarga está inactiva.</string>
+    <string name="gt_grant_app_list">Conceder acceso a la lista de apps</string>
+    <string name="gt_spoof_publish_failed">No se pudieron publicar los perfiles en los ajustes del sistema, así que las apps asignadas aún no los ven.</string>
+    <string name="gt_stop_refused">No se pudo forzar la detención de la app.</string>
+    <string name="gf_grant_lost_count">No se pudo conservar el acceso a %1$d archivos seleccionados.</string>
 </resources>

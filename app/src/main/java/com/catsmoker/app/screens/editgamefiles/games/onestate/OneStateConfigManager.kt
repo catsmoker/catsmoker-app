@@ -368,8 +368,13 @@ class OneStateConfigManager @Inject constructor(
         val bytes = backupStore.readBytes(latest, expectedPackage = PACKAGE)
             ?: return@withContext ApplyResult(false, appContext.getString(R.string.onestate_backup_unreadable))
 
-        // Force-stop the game
-        shellRunner.execSafe("am", "force-stop", PACKAGE)
+        // Force-stop the game. A refusal is not "already stopped": `am force-stop` exits 0 for a
+        // package that is not running, so a non-zero code means the shell refused the call and
+        // the running game would overwrite the restored file on its next save.
+        val stopResult = shellRunner.execSafeResult("am", "force-stop", PACKAGE)
+        if (!stopResult.isSuccess) {
+            return@withContext ApplyResult(false, appContext.getString(R.string.gt_stop_refused))
+        }
 
         // Write restored bytes verbatim (no text round-trip can corrupt non-UTF-8 content)
         val writeResult = writeConfig(deviceConfigPath(), bytes)

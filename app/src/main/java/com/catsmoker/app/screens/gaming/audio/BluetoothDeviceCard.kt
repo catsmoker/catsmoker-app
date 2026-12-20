@@ -1,8 +1,6 @@
 package com.catsmoker.app.screens.gaming.audio
 
 import android.annotation.SuppressLint
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -58,8 +56,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.R
+import com.catsmoker.app.platform.permissions.AppPermission
+import com.catsmoker.app.platform.permissions.FeatureRequirement
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
 import com.catsmoker.app.ui.components.FeatureAvailability
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 
@@ -77,12 +80,16 @@ import androidx.compose.material3.Icon
 internal fun BluetoothDeviceCard(
     bluetooth: BluetoothState,
     hasPrivilege: Boolean,
+    onRequestPrivilege: () -> Unit,
     onSwitch: (String) -> Unit,
     onRefresh: () -> Unit
 ) {
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { onRefresh() }
+    // Configuration-aware resources: LocalContext is not, and a language switch mid-session
+    // would otherwise hand the dialog a title from the previous configuration.
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    // Route the grant through the same live gate/dialog as every other tool: the permission is
+    // re-probed on ON_RESUME, and the stale flag from before a revocation cannot unlock the card.
+    val requester = rememberRequirementRequester()
 
     val info = bluetooth.codec
     val icon = if (info != null) selectBluetoothIcon(info) else Icons.Filled.Bluetooth
@@ -102,11 +109,16 @@ internal fun BluetoothDeviceCard(
             hasPrivilege = hasPrivilege,
             onSwitch = onSwitch,
             onRefresh = onRefresh,
+            onRequestPrivilege = onRequestPrivilege,
             onRequestPermission = {
-                permissionLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+                requester.request(
+                    listOf(FeatureRequirement.Android(AppPermission.BLUETOOTH)),
+                    resources.getString(R.string.gt_audio_bt_title)
+                ) { onRefresh() }
             }
         )
     }
+    RequirementDialog(requester = requester)
 }
 
 private fun selectBluetoothIcon(info: BluetoothCodecInfo): ImageVector {
@@ -172,6 +184,7 @@ private fun BluetoothDeviceContent(
     hasPrivilege: Boolean,
     onSwitch: (String) -> Unit,
     onRefresh: () -> Unit,
+    onRequestPrivilege: () -> Unit,
     onRequestPermission: () -> Unit
 ) {
     val bodyStyle = MaterialTheme.typography.bodySmall
@@ -188,6 +201,14 @@ private fun BluetoothDeviceContent(
                 TextButton(onClick = onRequestPermission) {
                     Text(stringResource(R.string.gt_audio_bt_grant))
                 }
+                // The codec itself still needs the privileged channel even once the runtime
+                // permission is granted, so offer that request here too rather than waiting
+                // for the user to discover the codec is unreadable afterwards.
+                if (!hasPrivilege) {
+                    TextButton(onClick = onRequestPrivilege) {
+                        Text(stringResource(R.string.core_grant))
+                    }
+                }
             }
             bluetooth.adapterEnabled == false -> {
                 Text(stringResource(R.string.gt_audio_bt_off))
@@ -196,12 +217,15 @@ private fun BluetoothDeviceContent(
                 // Without privilege the codec rows are unreadable by design (the readout needs
                 // hidden A2DP APIs through the privileged service); name the missing door
                 // instead of a generic error.
-                Text(
-                    stringResource(
-                        if (hasPrivilege) R.string.gt_audio_bt_no_read
-                        else R.string.gt_audio_bt_needs_privilege
+                if (hasPrivilege) {
+                    Text(stringResource(R.string.gt_audio_bt_no_read))
+                } else {
+                    RequirementNoticeAction(
+                        text = stringResource(R.string.gt_audio_bt_needs_privilege),
+                        actionLabel = stringResource(R.string.core_grant),
+                        onAction = onRequestPrivilege
                     )
-                )
+                }
             }
             else -> {
                 // Device identity header with squircle icon

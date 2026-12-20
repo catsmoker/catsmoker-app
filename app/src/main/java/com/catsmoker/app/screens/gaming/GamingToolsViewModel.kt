@@ -22,6 +22,8 @@ import com.catsmoker.app.platform.display.DisplayMetricsProvider
 import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.platform.permissions.AppPermission
 import com.catsmoker.app.platform.permissions.PermissionManager
+import com.catsmoker.app.platform.permissions.RequirementRules
+import com.catsmoker.app.application.distribution.VariantCapabilities
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.apps.AutoForceStopService
@@ -234,6 +236,12 @@ class GamingToolsViewModel @Inject constructor(
         val isAutoForceStopActive: Boolean = false,
         /** The "Usage access" appop the auto force-stop watcher reads foreground apps through. */
         val usageAccess: AccessStatus = AccessStatus.VERIFYING,
+        /** Live opt-in for the local app inventory; a schedule without it cannot run. */
+        val inventoryConsent: Boolean = false,
+        /** Live storage capability for the cleaner (all-files on 11+, legacy below). */
+        val storageGranted: Boolean = false,
+        /** True once the OS reports notifications off; a foreground service would be silent. */
+        val notificationsDenied: Boolean = false,
         /** Whether the automation receiver is exempt from battery optimisation. */
         val batteryExempt: Boolean = false,
         /** Whether the auto game session monitor is armed (service running). */
@@ -403,8 +411,12 @@ class GamingToolsViewModel @Inject constructor(
                     // The service can end from its notification's Stop button, which the switch's own
                     // tap knows nothing about — the state follows the service's report, not the request.
                     _uiState.update { it.copy(isAutoForceStopActive = false) }
+                AutoForceStopService.ACTION_SERVICE_STARTED ->
+                    _uiState.update { it.copy(isAutoForceStopActive = true) }
                 GameSessionService.ACTION_SERVICE_STOPPED ->
                     _uiState.update { it.copy(isGameSessionActive = false, gameSessionPkg = null) }
+                GameSessionService.ACTION_SERVICE_STARTED ->
+                    _uiState.update { it.copy(isGameSessionActive = true) }
                 PerformanceOverlayService.ACTION_SERVICE_STARTED ->
                     _uiState.update { it.copy(isOverlayRunning = true) }
                 PerformanceOverlayService.ACTION_SERVICE_STOPPED ->
@@ -492,7 +504,9 @@ class GamingToolsViewModel @Inject constructor(
             addAction(PerformanceOverlayService.ACTION_SERVICE_STOPPED)
             addAction(PerformanceOverlayService.ACTION_MOVE_MODE_CHANGED)
             addAction(AutoForceStopService.ACTION_SERVICE_STOPPED)
+            addAction(AutoForceStopService.ACTION_SERVICE_STARTED)
             addAction(GameSessionService.ACTION_SERVICE_STOPPED)
+            addAction(GameSessionService.ACTION_SERVICE_STARTED)
         }
         ContextCompat.registerReceiver(context, serviceStateReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
@@ -529,6 +543,21 @@ class GamingToolsViewModel @Inject constructor(
                 .collect { status -> _uiState.update { it.copy(usageAccess = status) } }
         }
         viewModelScope.launch {
+            permissions.android.collect { access ->
+                val storagePermission = RequirementRules.storageRequirement(
+                    android.os.Build.VERSION.SDK_INT,
+                    VariantCapabilities.HAS_ALL_FILES_ACCESS
+                )
+                _uiState.update {
+                    it.copy(
+                        inventoryConsent = access.inventoryConsent,
+                        storageGranted = storagePermission?.let { perm -> access[perm].isGranted } == true,
+                        notificationsDenied = access[AppPermission.NOTIFICATIONS] == AccessStatus.DENIED
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
             permissions.android.map { it[AppPermission.BATTERY_EXEMPTION] }.distinctUntilChanged()
                 .collect { status ->
                     _uiState.update { it.copy(batteryExempt = status == AccessStatus.GRANTED) }
@@ -543,8 +572,24 @@ class GamingToolsViewModel @Inject constructor(
         // was armed, the watch resumes now rather than sitting armed-but-blind. Mirrors the
         // engine's own recovery of a persisted-active Gaming Mode.
         if (gameSessionManager.isEnabled()) {
-            GameSessionService.start(context)
-            _uiState.update { it.copy(isGameSessionActive = true) }
+            val canWatch = GamingAccessConsent.allows(context, GamingAccessConsent.USAGE) &&
+                permissions.checkStatus(AppPermission.USAGE).isGranted &&
+                shellRunner.hasPrivilege()
+            if (canWatch) {
+                try {
+                    ContextCompat.startForegroundService(context, Intent(context, GameSessionService::class.java))
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    gameSessionManager.setEnabled(false)
+                    _uiState.update { it.copy(isGameSessionActive = false) }
+                    _toasts.tryEmit(context.getString(R.string.gt_vm_service_start_failed, e.message ?: e.javaClass.simpleName))
+                }
+            } else {
+                // A persisted "armed" flag with no live consent/permission/privilege must not keep
+                // claiming the monitor is active; disarm it and let the switch show the truth.
+                gameSessionManager.setEnabled(false)
+                _uiState.update { it.copy(isGameSessionActive = false) }
+            }
         }
 
         viewModelScope.launch {
@@ -878,29 +923,48 @@ class GamingToolsViewModel @Inject constructor(
         refreshGameSessionPkg()
     }
 
+    /** Starts a foreground service without hiding a platform refusal; the UI learns it failed. */
+    private fun startServiceChecked(intent: Intent): Boolean = try {
+        ContextCompat.startForegroundService(context, intent)
+        true
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        _toasts.tryEmit(context.getString(R.string.gt_vm_service_start_failed, e.message ?: e.javaClass.simpleName))
+        false
+    }
+
     fun toggleOverlay(enable: Boolean) {
         val intent = Intent(context, PerformanceOverlayService::class.java)
-        if (enable) ContextCompat.startForegroundService(context, intent) else context.stopService(intent)
-        // Stopping clears move mode as a side effect, and the receiver will confirm it. Set it here
-        // too so the card cannot show a stale "moving" state before the broadcast lands.
-        _uiState.update { it.copy(isOverlayRunning = enable, isOverlayMoveMode = false) }
+        if (enable) {
+            if (!permissions.checkStatus(AppPermission.OVERLAY).isGranted) {
+                _toasts.tryEmit(context.getString(R.string.gt_vm_action_blocked))
+                return
+            }
+            startServiceChecked(intent)
+        } else {
+            context.stopService(intent)
+            _uiState.update { it.copy(isOverlayMoveMode = false) }
+        }
     }
 
     fun toggleCrosshair(enable: Boolean) {
         if (enable) {
+            if (!permissions.checkStatus(AppPermission.OVERLAY).isGranted) {
+                _toasts.tryEmit(context.getString(R.string.gt_vm_action_blocked))
+                return
+            }
             startCrosshairService()
         } else {
-            // Stopping clears move mode as a side effect, and the receiver will confirm it. Set it
-            // here too so the card cannot show a stale "moving" state before the broadcast lands.
+            // Stopping clears move mode as a side effect, and the receiver will confirm it.
             context.stopService(Intent(context, CrosshairOverlayService::class.java))
+            _uiState.update { it.copy(isCrosshairMoveMode = false) }
         }
-        _uiState.update { it.copy(isCrosshairRunning = enable, isCrosshairMoveMode = false) }
     }
 
     private fun startCrosshairService() {
         // The style itself is not passed in: the service reads it from CrosshairStyleStore, so the
         // overlay and the card can never disagree about which design is live.
-        ContextCompat.startForegroundService(context, Intent(context, CrosshairOverlayService::class.java))
+        startServiceChecked(Intent(context, CrosshairOverlayService::class.java))
     }
 
     /**
@@ -918,17 +982,13 @@ class GamingToolsViewModel @Inject constructor(
         } else {
             CrosshairOverlayService.ACTION_EXIT_MOVE_MODE
         }
-        ContextCompat.startForegroundService(
-            context,
-            Intent(context, CrosshairOverlayService::class.java).setAction(action)
-        )
+        startServiceChecked(Intent(context, CrosshairOverlayService::class.java).setAction(action))
     }
 
     /** Puts the crosshair back in the middle, both on screen and in the store. */
     fun recentreCrosshair() {
         if (_uiState.value.isCrosshairRunning) {
-            ContextCompat.startForegroundService(
-                context,
+            startServiceChecked(
                 Intent(context, CrosshairOverlayService::class.java)
                     .setAction(CrosshairOverlayService.ACTION_RESET_POSITION)
             )
@@ -955,17 +1015,13 @@ class GamingToolsViewModel @Inject constructor(
         } else {
             PerformanceOverlayService.ACTION_EXIT_MOVE_MODE
         }
-        ContextCompat.startForegroundService(
-            context,
-            Intent(context, PerformanceOverlayService::class.java).setAction(action)
-        )
+        startServiceChecked(Intent(context, PerformanceOverlayService::class.java).setAction(action))
     }
 
     /** Puts the readout back in the default corner, both on screen and in the store. */
     fun resetOverlayPosition() {
         if (_uiState.value.isOverlayRunning) {
-            ContextCompat.startForegroundService(
-                context,
+            startServiceChecked(
                 Intent(context, PerformanceOverlayService::class.java)
                     .setAction(PerformanceOverlayService.ACTION_RESET_POSITION)
             )
@@ -1452,6 +1508,17 @@ class GamingToolsViewModel @Inject constructor(
      * switch that flipped and did nothing.
      */
     fun setDexoptSchedule(enabled: Boolean) = viewModelScope.launch {
+        // Re-check the live privileged channel and inventory consent before recording an opt-in,
+        // so a schedule can never be left enabled with nothing able to run it.
+        if (enabled && (!shellRunner.hasPrivilege() ||
+                !GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY))
+        ) {
+            dexoptScheduleStore.setEnabled(false)
+            dexoptSweepScheduler.apply()
+            refreshDexoptScheduleState()
+            _toasts.emit(context.getString(R.string.gt_vm_action_blocked))
+            return@launch
+        }
         dexoptScheduleStore.setEnabled(enabled)
         dexoptSweepScheduler.apply()
         refreshDexoptScheduleState()
@@ -1496,6 +1563,16 @@ class GamingToolsViewModel @Inject constructor(
      * [com.catsmoker.app.features.gamingtools.tools.cleaner.CleanerSweepWorker]).
      */
     fun setCleanSchedule(enabled: Boolean) = viewModelScope.launch {
+        // Live-check for a working channel before recording the opt-in: a revoked permission must
+        // not leave a dead recurring sweep enrolled. Storage and Root/Shizuku are alternatives —
+        // either one lets the sweep reach the buckets it cleans.
+        if (enabled && !withContext(Dispatchers.IO) { permissions.hasFileAccessChannel() }) {
+            cleanerScheduleStore.setEnabled(false)
+            cleanerSweepScheduler.apply()
+            refreshCleanScheduleState()
+            _toasts.emit(context.getString(R.string.gt_vm_action_blocked))
+            return@launch
+        }
         cleanerScheduleStore.setEnabled(enabled)
         cleanerSweepScheduler.apply()
         refreshCleanScheduleState()
@@ -1723,9 +1800,20 @@ class GamingToolsViewModel @Inject constructor(
     }
 
     fun toggleAutoForceStop(enabled: Boolean) {
-        if (enabled) AutoForceStopService.start(context)
-        else AutoForceStopService.stop(context)
-        _uiState.update { it.copy(isAutoForceStopActive = enabled) }
+        if (enabled) {
+            val canWatch = GamingAccessConsent.allows(context, GamingAccessConsent.USAGE) &&
+                permissions.checkStatus(AppPermission.USAGE).isGranted &&
+                shellRunner.hasPrivilege()
+            if (!canWatch) {
+                _toasts.tryEmit(context.getString(R.string.gt_vm_action_blocked))
+                return
+            }
+            if (!AutoForceStopService.start(context)) {
+                _toasts.tryEmit(context.getString(R.string.gt_vm_service_start_failed, "AutoForceStopService"))
+            }
+        } else {
+            AutoForceStopService.stop(context)
+        }
     }
 
     /**
@@ -1738,14 +1826,23 @@ class GamingToolsViewModel @Inject constructor(
      */
     fun toggleGameSession(enabled: Boolean) {
         if (enabled) {
+            val canWatch = GamingAccessConsent.allows(context, GamingAccessConsent.USAGE) &&
+                permissions.checkStatus(AppPermission.USAGE).isGranted &&
+                shellRunner.hasPrivilege()
+            if (!canWatch) {
+                _toasts.tryEmit(context.getString(R.string.gt_vm_action_blocked))
+                return
+            }
             syncGames()
             gameSessionManager.setEnabled(true)
-            GameSessionService.start(context)
+            if (!GameSessionService.start(context)) {
+                gameSessionManager.setEnabled(false)
+                _toasts.tryEmit(context.getString(R.string.gt_vm_service_start_failed, "GameSessionService"))
+            }
         } else {
             gameSessionManager.setEnabled(false)
             GameSessionService.stop(context)
         }
-        _uiState.update { it.copy(isGameSessionActive = enabled, gameSessionPkg = null) }
     }
 
     /** Mirrors the monitor's live session holder so the card can name the game being boosted. */

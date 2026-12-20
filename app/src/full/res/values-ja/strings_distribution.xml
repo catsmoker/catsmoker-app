@@ -35,6 +35,8 @@
     <string name="sys_download_failed">ダウンロードに失敗: %1$s</string>
     <string name="sys_update_cancelled">アップデートのダウンロードをキャンセルしました</string>
     <string name="sys_update_rejected">アップデートパッケージが拒否されました: %1$s</string>
+    <string name="sys_update_install_permission">更新を完了するには、CatSmoker に不明なアプリのインストールを許可してください。</string>
+    <string name="sys_update_install_failed">パッケージ インストーラーを開けませんでした。</string>
     <string name="sys_update_installed">%1$s にアップデートしました</string>
     <string name="sys_updates_summary">バージョン %1$s</string>
     <string name="sys_updates_available">アップデート %1$s あり</string>

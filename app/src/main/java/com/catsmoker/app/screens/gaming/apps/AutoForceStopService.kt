@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.platform.apps.ForegroundWatcher
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
 import com.catsmoker.app.platform.shell.ShellRunner
@@ -67,45 +68,80 @@ class AutoForceStopService : Service() {
         /** Delivered by the notification's Stop button and by [stop]; stopSelf() answers it. */
         const val ACTION_STOP = "com.catsmoker.app.action.STOP_AUTO_FORCE_STOP"
 
+        /** Sent when the switch must flip ON, i.e. the service actually started and passed its gate. */
+        const val ACTION_SERVICE_STARTED = "com.catsmoker.app.action.AUTO_FORCE_STOP_STARTED"
+
         /** Sent when the service ends from any path, so the switch reflects the service, not the tap. */
         const val ACTION_SERVICE_STOPPED = "com.catsmoker.app.action.AUTO_FORCE_STOP_STOPPED"
 
-        fun start(context: Context) {
-            val intent = Intent(context, AutoForceStopService::class.java)
-            ContextCompat.startForegroundService(context, intent)
+        /** @return false when the platform refused the foreground start, so the caller can say so. */
+        fun start(context: Context): Boolean = try {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, AutoForceStopService::class.java)
+            )
+            true
+        } catch (_: Exception) {
+            false
         }
 
-        fun stop(context: Context) {
+        fun stop(context: Context): Boolean = try {
             // Delivered as the service's own stop action rather than stopService(), so the
             // notification's Stop button and the in-app switch take the one code path.
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, AutoForceStopService::class.java).setAction(ACTION_STOP)
             )
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** False when the platform refused the foreground start, so onStartCommand must not run. */
+    private var foregroundReady = false
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
-        CatsmokerNotifications.attachOwner(this, "AutoForceStop")
+        try {
+            startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
+            CatsmokerNotifications.attachOwner(this, "AutoForceStop")
+            foregroundReady = true
+        } catch (_: Exception) {
+            // A refused or disallowed foreground start means there is no service to keep alive:
+            // report the stop instead of leaving a zombie the switch still shows as running.
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
+            stopSelf()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!com.catsmoker.app.application.privacy.GamingAccessConsent.allows(this,
-                com.catsmoker.app.application.privacy.GamingAccessConsent.USAGE)) {
+        // onCreate already reported the stop and called stopSelf() when the foreground start was
+        // refused; Android still delivers this call, so it must not start the loop or announce a
+        // STARTED state for a service that is already going away.
+        if (!foregroundReady) return START_NOT_STICKY
+        // Every requirement is re-checked live at each start: consent, the usage-access appop
+        // and a privileged channel. A service started without them can do nothing at all, so it
+        // stops and says so rather than sitting in the notification as a working monitor.
+        if (!GamingAccessConsent.allows(this, GamingAccessConsent.USAGE) ||
+            !hasUsageAccess() ||
+            !shellRunner.hasPrivilege()
+        ) {
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
             return START_NOT_STICKY
         }
         // The notification's Stop action arrives as a fresh start of this already-foreground service,
         // so it must not restart the poll loop after onDestroy cancelled it.
         if (intent?.action == ACTION_STOP) {
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
             return START_NOT_STICKY
         }
+        sendBroadcast(Intent(ACTION_SERVICE_STARTED).setPackage(packageName))
         if (pollingJob?.isActive != true) {
             pollingJob = scope.launch { pollLoop() }
         }
@@ -123,21 +159,16 @@ class AutoForceStopService : Service() {
 
         while (true) {
             delay(POLL_INTERVAL_MS.milliseconds)
-            if (!com.catsmoker.app.application.privacy.GamingAccessConsent.allows(this,
-                    com.catsmoker.app.application.privacy.GamingAccessConsent.USAGE)) {
+            // Re-checked every cycle: consent can be revoked, the appop can be withdrawn and the
+            // privileged channel can die while the service runs. Any of those ends the watch
+            // honestly — the switch follows the STOPPED broadcast rather than claiming to protect.
+            if (!GamingAccessConsent.allows(this, GamingAccessConsent.USAGE) ||
+                !hasUsageAccess() ||
+                !shellRunner.hasPrivilege()
+            ) {
+                sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
                 stopSelf()
                 return
-            }
-
-            // Re-checked every cycle rather than once at startup, so the service starts working the
-            // moment the user grants what is missing — no restart, no toggling the switch again.
-            if (!hasUsageAccess()) {
-                postStatus(getString(R.string.gt_svc_afs_no_usage))
-                continue
-            }
-            if (!shellRunner.hasPrivilege()) {
-                postStatus(getString(R.string.gt_svc_afs_no_priv))
-                continue
             }
 
             val now = System.currentTimeMillis()
@@ -235,7 +266,12 @@ class AutoForceStopService : Service() {
         if (text == lastStatus) return
         lastStatus = text
         val nm = getSystemService(NotificationManager::class.java) ?: return
-        nm.notify(NOTIF_ID, buildNotification(text))
+        try {
+            nm.notify(NOTIF_ID, buildNotification(text))
+        } catch (_: SecurityException) {
+            // POST_NOTIFICATIONS withdrawn mid-session: the status cannot be shown, but the
+            // service keeps its real state and the UI learns it from the broadcasts.
+        }
     }
 
     private fun createNotificationChannel() {

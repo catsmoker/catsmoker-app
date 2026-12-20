@@ -64,6 +64,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.catsmoker.app.screens.gaming.components.RequirementNotice
 import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.R
@@ -97,11 +98,23 @@ fun CleaningContent(
     onScan: () -> Unit,
     onPerform: (List<CleaningFeature.Category>) -> Unit,
     onGrantStorageAccess: () -> Unit,
+    /** Live storage capability (all-files on Android 11+, legacy runtime grant below). */
+    storageGranted: Boolean,
+    /**
+     * Whether this device/flavor has any storage grant to offer at all. False on Android 11+ Play
+     * builds, which declare no all-files access: offering a "let this app see all files" button
+     * there would only open a dialog whose requirement can never be satisfied.
+     */
+    storageGrantAvailable: Boolean,
+    /** Opens the Root/Shizuku request for `Android/data`, which no storage grant can reach. */
+    onRequestPrivilege: () -> Unit,
     scheduleEnabled: Boolean,
     scheduleIntervalHours: Int,
     scheduleNextRunAt: Long?,
     onScheduleEnabledChange: (Boolean) -> Unit,
     onScheduleIntervalChange: (Int) -> Unit,
+    /** True when the enrolled sweep has no working channel left and will skip its runs. */
+    scheduleNeedsPermission: Boolean = false,
     // The memory half. RAM reclaim and filesystem trim live in this same card because they are
     // the same job — make room now — and three stacked cards made the memory section one and a
     // half screens tall before a single button was pressed.
@@ -384,12 +397,6 @@ fun CleaningContent(
                     }
                 }
             }
-            if (report.needsAllFilesAccess && VariantCapabilities.HAS_ALL_FILES_ACCESS) {
-                Spacer(modifier = Modifier.height(8.dp))
-                CatsmokerOutlinedButton(onClick = onGrantStorageAccess, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.gt_cleaner_grant), fontSize = 12.sp)
-                }
-            }
             if (keepEntries.isNotEmpty() || cleanPatterns.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 CleanerRulesSummary(
@@ -398,6 +405,27 @@ fun CleaningContent(
                     onRemoveKeepEntry = onRemoveKeepEntry,
                     onRemoveCleanPattern = onRemoveCleanPattern
                 )
+            }
+        }
+        // The two grants the cleaner can use, offered whenever they are missing rather than only
+        // after a scan has already come back empty. Android 11+ all-files access and the Android
+        // 8-10 legacy storage prompt are different mechanisms, and Android/data is reachable only
+        // through Root/Shizuku on either — each missing piece gets its own button.
+        val needsStorage = !storageGranted && storageGrantAvailable
+        val needsPrivilege = !isRooted && !isShizukuActive
+        if (needsStorage || needsPrivilege) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (needsStorage) {
+                    CatsmokerOutlinedButton(onClick = onGrantStorageAccess, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.gt_cleaner_grant), fontSize = 12.sp)
+                    }
+                }
+                if (needsPrivilege) {
+                    CatsmokerOutlinedButton(onClick = onRequestPrivilege, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.gt_cleaner_grant_priv), fontSize = 12.sp)
+                    }
+                }
             }
         }
         // Schedule and rule editing sit behind one disclosure. Neither is needed to scan once,
@@ -417,6 +445,7 @@ fun CleaningContent(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 CleanerScheduleSection(
+                    needsPermission = scheduleNeedsPermission,
                     enabled = scheduleEnabled,
                     intervalHours = scheduleIntervalHours,
                     nextRunAt = scheduleNextRunAt,
@@ -802,9 +831,15 @@ internal fun CleanerScheduleSection(
     intervalHours: Int,
     nextRunAt: Long?,
     onEnabledChange: (Boolean) -> Unit,
-    onIntervalChange: (Int) -> Unit
+    onIntervalChange: (Int) -> Unit,
+    needsPermission: Boolean = false
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (needsPermission) {
+            // Still enrolled, but the worker will skip every run without a channel — the switch
+            // must not read as "sweeping every N hours" while that is true.
+            RequirementNotice(stringResource(R.string.gt_sched_needs_permission))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.gaming.components.RequirementNotice
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.InfoTopic
@@ -141,7 +142,9 @@ internal fun GamingModeAppPickerSection(
     info: InfoTopic,
     modifier: Modifier = Modifier,
     statusText: String? = null,
-    rowBadge: (@Composable (GamingModePickedApp) -> Unit)? = null
+    rowBadge: (@Composable (GamingModePickedApp) -> Unit)? = null,
+    /** Opens the Root/Shizuku request from the locked notice, instead of only naming the need. */
+    onRequestPrivilege: (() -> Unit)? = null
 ) {
     val preview = remember(rows) { GamingModeAppPicker.preview(rows) }
 
@@ -270,7 +273,16 @@ internal fun GamingModeAppPickerSection(
         }
         if (!canEdit) {
             Spacer(modifier = Modifier.height(8.dp))
-            RequirementNotice(stringResource(R.string.gt_needs_root_shizuku_close))
+            val text = stringResource(R.string.gt_needs_root_shizuku_close)
+            if (onRequestPrivilege != null) {
+                RequirementNoticeAction(
+                    text = text,
+                    actionLabel = stringResource(R.string.core_grant),
+                    onAction = onRequestPrivilege
+                )
+            } else {
+                RequirementNotice(text)
+            }
         }
     }
 }

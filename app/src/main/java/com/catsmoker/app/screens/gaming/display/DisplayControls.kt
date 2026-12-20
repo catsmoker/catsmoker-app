@@ -59,6 +59,16 @@ import com.catsmoker.app.ui.components.FeaturePurposeNotice
 @Composable
 fun DisplayCard(viewModel: DisplayViewModel = hiltViewModel()) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    // Returning from a Root/Shizuku grant re-probes the privileged backends, so the composer rows
+    // stop saying "no privilege" the moment the device actually has it.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.onResume()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     ExpandableToolCard(
         title = stringResource(R.string.gt_display_title),
         subtitle = stringResource(R.string.gt_display_sub),

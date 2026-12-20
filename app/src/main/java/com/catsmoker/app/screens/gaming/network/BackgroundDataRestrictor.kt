@@ -182,7 +182,12 @@ class BackgroundDataRestrictor @Inject constructor(
                 blacklisted.map { it.toString() }.toSet() +
                     prefs.getStringSet("uids_we_blocked", emptySet()).orEmpty()
             )
-            putBoolean("engaged", true)
+            // Only claim ownership when something was actually observed in effect (or an earlier
+            // attempt already owns retained restrictions), never from the attempt alone.
+            putBoolean(
+                "engaged",
+                prefs.getBoolean("engaged", false) || blacklisted.isNotEmpty() || dataSaverOn
+            )
         }
 
         val saverNote = when {

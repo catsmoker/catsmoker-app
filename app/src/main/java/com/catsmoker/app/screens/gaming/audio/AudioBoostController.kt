@@ -116,6 +116,7 @@ class AudioBoostController(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && hasActiveEffect()) {
             applyDynamicsProcessing()
         }
+        _effectsAttached.value = dynamicsProcessing?.hasControl() == true
     }
 
     /** [AudioDeviceInfo.getAddress] exists from API 28; below it Bluetooth matching cannot use it. */

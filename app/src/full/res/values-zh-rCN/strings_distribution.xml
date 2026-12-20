@@ -35,6 +35,8 @@
     <string name="sys_download_failed">下载失败：%1$s</string>
     <string name="sys_update_cancelled">已取消更新下载。</string>
     <string name="sys_update_rejected">更新包被拒绝：%1$s</string>
+    <string name="sys_update_install_permission">请允许 CatSmoker 安装未知应用以完成更新。</string>
+    <string name="sys_update_install_failed">无法打开软件包安装程序。</string>
     <string name="sys_update_installed">已更新到%1$s。</string>
     <string name="sys_updates_summary">版本 %1$s</string>
     <string name="sys_updates_available">有可用更新 %1$s</string>

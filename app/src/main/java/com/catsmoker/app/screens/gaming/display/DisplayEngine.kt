@@ -101,8 +101,16 @@ class DisplayEngine @Inject constructor(
     /** The countdown's own scope, so it survives the caller that started it going away. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** Re-reads the displays and the privileged probe; the answer changes on every hotplug. */
-    suspend fun refresh() {
+    /**
+     * Re-reads the displays and the privileged probe; the answer changes on every hotplug.
+     *
+     * @param recheckPrivilege drops the cached firmware probe first. Used when the screen comes
+     *   back from a Root/Shizuku grant: only the prerequisite changed, and the cached "no
+     *   privilege" answer would otherwise keep the composer rows refused for the rest of the
+     *   process.
+     */
+    suspend fun refresh(recheckPrivilege: Boolean = false) {
+        if (recheckPrivilege) backend.invalidate()
         val probe = backend.probe()
         _state.update {
             it.copy(
@@ -367,7 +375,7 @@ class DisplayEngine @Inject constructor(
      * Existing values are kept rather than re-read, so a second change does not snapshot the
      * first one's result and then "restore" to it.
      */
-    private fun recordSnapshot(target: AttachedDisplay, plan: DisplayPlan, pendingConfirm: Boolean) {
+    private suspend fun recordSnapshot(target: AttachedDisplay, plan: DisplayPlan, pendingConfirm: Boolean) {
         val existing = snapshots.load() ?: DisplaySnapshot(
             recordedAt = System.currentTimeMillis(),
             settingsTouched = false,

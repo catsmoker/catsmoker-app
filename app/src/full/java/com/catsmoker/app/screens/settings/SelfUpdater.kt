@@ -341,18 +341,47 @@ object SelfUpdater {
             (field.get(packageInfo) as? Array<*>)?.filterIsInstance<Signature>()?.toSet().orEmpty()
         }.getOrDefault(emptySet())
 
-    fun installUpdate(context: Context, file: File): Boolean {
-        if (!context.packageManager.canRequestPackageInstalls()) {
+    enum class InstallOutcome {
+        /** The package installer was launched; the user still has to confirm. */
+        HANDED_TO_INSTALLER,
+        /** "Install unknown apps" is not granted yet; Settings was opened and the file is kept. */
+        NEEDS_INSTALL_PERMISSION,
+        /** Nothing could be launched. */
+        FAILED
+    }
+
+    fun canInstallPackages(context: Context): Boolean =
+        context.packageManager.canRequestPackageInstalls()
+
+    /**
+     * Whether the verified APK must be kept on disk after [outcome].
+     *
+     * Only a hard failure earns a delete. `NEEDS_INSTALL_PERMISSION` means the user is on their
+     * way to Android's "install unknown apps" screen with a package that already passed the
+     * signature and size checks — deleting it there forced a full re-download after the grant.
+     */
+    fun keepStagedApk(outcome: InstallOutcome): Boolean = outcome != InstallOutcome.FAILED
+
+    fun installUpdate(context: Context, file: File): InstallOutcome {
+        if (!canInstallPackages(context)) {
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 "package:${context.packageName}".toUri()
             ).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(settingsIntent)
-            return false
+            return try {
+                context.startActivity(settingsIntent)
+                InstallOutcome.NEEDS_INSTALL_PERMISSION
+            } catch (_: Exception) {
+                InstallOutcome.FAILED
+            }
         }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val uri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        } catch (_: Exception) {
+            return InstallOutcome.FAILED
+        }
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -364,20 +393,24 @@ object SelfUpdater {
         // grant is recorded independently of how the intent is delivered and survives the
         // installer handing the URI to its own staging activity. Visibility for that lookup
         // comes from the APK-install <queries> intent in the manifest.
-        context.packageManager
-            .queryInstalledInstallerPackages(intent)
-            .forEach { packageName ->
-                context.grantUriPermission(
-                    packageName,
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
-            }
+        try {
+            context.packageManager
+                .queryInstalledInstallerPackages(intent)
+                .forEach { packageName ->
+                    context.grantUriPermission(
+                        packageName,
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+        } catch (_: Exception) {
+            // The intent flag still carries the read grant; the package lookup is best-effort.
+        }
         return try {
             context.startActivity(intent)
-            true
-        } catch (e: ActivityNotFoundException) {
-            false
+            InstallOutcome.HANDED_TO_INSTALLER
+        } catch (_: Exception) {
+            InstallOutcome.FAILED
         }
     }
 

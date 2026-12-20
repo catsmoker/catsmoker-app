@@ -6,9 +6,9 @@ data class OnboardingState(
     val agreed: Boolean = false,
     /** A checked draft is not an applied analytics choice. */
     val analytics: Boolean = DEFAULT_ANALYTICS_SELECTION,
-    val inventory: Boolean = true,
-    val usage: Boolean = true,
-    val notifications: Boolean = true,
+    val inventory: Boolean = false,
+    val usage: Boolean = false,
+    val notifications: Boolean = false,
 ) {
     /**
      * The first-run order is fixed. Language comes first because it decides the copy every later

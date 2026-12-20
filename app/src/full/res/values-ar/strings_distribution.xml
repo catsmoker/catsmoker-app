@@ -35,6 +35,8 @@
     <string name="sys_download_failed">فشل التنزيل: %1$s</string>
     <string name="sys_update_cancelled">تم إلغاء تنزيل التحديث.</string>
     <string name="sys_update_rejected">تم رفض حزمة التحديث: %1$s</string>
+    <string name="sys_update_install_permission">اسمح لـ CatSmoker بتثبيت التطبيقات من مصادر غير معروفة لإكمال التحديث.</string>
+    <string name="sys_update_install_failed">تعذر فتح مثبت الحزم.</string>
     <string name="sys_update_installed">تم التحديث إلى %1$s.</string>
     <string name="sys_updates_summary">الإصدار %1$s</string>
     <string name="sys_updates_available">يتوفر تحديث %1$s</string>

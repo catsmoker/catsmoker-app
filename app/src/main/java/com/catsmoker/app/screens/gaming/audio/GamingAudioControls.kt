@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,8 +64,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.platform.apps.AppDisplayName
+import com.catsmoker.app.platform.permissions.FeatureRequirement
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
 import com.catsmoker.app.screens.gaming.components.InfoTopics
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import com.catsmoker.app.screens.gaming.mode.BoostContent
 import com.catsmoker.app.screens.gaming.audio.AudioBoostController
 import com.catsmoker.app.ui.components.CatsmokerSlider
@@ -88,7 +93,16 @@ internal fun GamingAudioControls(
     val supportsAppVolume by viewModel.supportsAppVolume.collectAsStateWithLifecycle()
     val mixer by viewModel.mixer.collectAsStateWithLifecycle()
     val bluetooth by viewModel.bluetooth.collectAsStateWithLifecycle()
-    val hasPrivilege = viewModel.hasPrivilege
+    // Collected, not sampled: a grant or a loss while this card is open re-enables or locks the
+    // sliders, routing and codec rows on its own.
+    val hasPrivilege by viewModel.hasPrivilege.collectAsStateWithLifecycle()
+    // One gate for the card's privilege requirement: the locked notes are tappable and open the
+    // real Root/Shizuku request instead of only naming what is missing.
+    val requester = rememberRequirementRequester()
+    val mixerTitle = stringResource(R.string.gt_audio_mixer)
+    val requestPrivilege: () -> Unit = {
+        requester.request(listOf(FeatureRequirement.RootOrShizuku), mixerTitle) {}
+    }
     val appVolumeOperation = operation?.takeIf { it.packageName == pkg }
     val appVolumeBusy = appVolumeOperation?.busy == true
     val probe = pkg to hasPrivilege
@@ -98,6 +112,20 @@ internal fun GamingAudioControls(
             lastProbe = probe
             if (pkg != null) viewModel.read(pkg)
         }
+    }
+    // Returning from system settings or a permission prompt must re-read the live hardware
+    // state (Bluetooth grant, output devices, active players) instead of showing the old snapshot.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshBluetooth()
+                viewModel.refreshRouteTargets()
+                viewModel.refreshPlayers()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)) {
         ExpandableToolCard(
@@ -114,6 +142,7 @@ internal fun GamingAudioControls(
                 appVolumeBusy = appVolumeBusy,
                 supportsAppVolume = supportsAppVolume,
                 hasPrivilege = hasPrivilege,
+                onRequestPrivilege = requestPrivilege,
                 onRetry = viewModel::retry,
                 onGainChange = viewModel::setPlayerGain,
                 onReadAppVolume = { packageName ->
@@ -132,6 +161,7 @@ internal fun GamingAudioControls(
         BluetoothDeviceCard(
             bluetooth = bluetooth,
             hasPrivilege = hasPrivilege,
+            onRequestPrivilege = requestPrivilege,
             onSwitch = viewModel::switchBluetoothCodec,
             onRefresh = viewModel::refreshBluetooth
         )
@@ -146,6 +176,7 @@ internal fun GamingAudioControls(
             BoostContent(boostLevel, audioOutput, boostSupported, onBoostChange, boostController)
         }
     }
+    RequirementDialog(requester = requester)
 }
 
 @Composable
@@ -156,6 +187,7 @@ private fun MixerContent(
     appVolumeBusy: Boolean,
     supportsAppVolume: Boolean?,
     hasPrivilege: Boolean,
+    onRequestPrivilege: () -> Unit,
     onRetry: suspend () -> Boolean,
     onGainChange: (Int, Float) -> Unit,
     onReadAppVolume: (String) -> Unit,
@@ -178,6 +210,7 @@ private fun MixerContent(
             busy = appVolumeBusy,
             supportsAppVolume = supportsAppVolume,
             hasPrivilege = hasPrivilege,
+            onRequestPrivilege = onRequestPrivilege,
             onRefresh = onReadAppVolume,
             onApply = onApplyAppVolume,
             onSave = onSaveAppVolume
@@ -255,6 +288,7 @@ private fun AppVolumeProfileControls(
     busy: Boolean,
     supportsAppVolume: Boolean?,
     hasPrivilege: Boolean,
+    onRequestPrivilege: () -> Unit,
     onRefresh: (String) -> Unit,
     onApply: (String, Int) -> Unit,
     onSave: (String, Int?) -> Unit
@@ -270,7 +304,11 @@ private fun AppVolumeProfileControls(
         when {
             packageName == null -> Text(stringResource(R.string.gt_audio_select_app), style = MaterialTheme.typography.bodySmall)
             supportsAppVolume == false -> Text(stringResource(R.string.gt_audio_unsupported), style = MaterialTheme.typography.bodySmall)
-            !hasPrivilege -> Text(stringResource(R.string.gt_audio_needs_privilege), style = MaterialTheme.typography.bodySmall)
+            !hasPrivilege -> RequirementNoticeAction(
+                text = stringResource(R.string.gt_audio_needs_privilege),
+                actionLabel = stringResource(R.string.core_grant),
+                onAction = onRequestPrivilege
+            )
             !hasActivePlayer -> Text(stringResource(R.string.gt_audio_no_active_player), style = MaterialTheme.typography.bodySmall)
             state == null -> Text(stringResource(R.string.gt_audio_reading), style = MaterialTheme.typography.bodySmall)
         }

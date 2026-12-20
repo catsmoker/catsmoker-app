@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.ui.components.ScreenScaffold
+import com.catsmoker.app.screens.spoofing.components.SpoofInventoryGateCard
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 
@@ -81,7 +82,10 @@ fun SafeModeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (uiState.isLoadingApps) {
+            if (!uiState.inventoryConsent) {
+                // Safe Mode is a per-app list too, so the same opt-in card stands in for the list.
+                SpoofInventoryGateCard(onGranted = { onLoadApps() })
+            } else if (uiState.isLoadingApps) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }

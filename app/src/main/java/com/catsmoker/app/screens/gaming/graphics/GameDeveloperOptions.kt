@@ -134,7 +134,9 @@ class GameDeveloperOptions @Inject constructor(
      * @return the state read back afterwards.
      */
     suspend fun setForcePeakRefreshRate(enabled: Boolean): ToggleState {
-        refreshController.setForcePeak(enabled)
+        shellRunner.refreshRootPermission().await()
+        shellRunner.verifyShizukuAccessNow()
+        if (refreshController.canWrite()) refreshController.setForcePeak(enabled)
         val result = readForcePeakRefreshRate()
         _state.value = _state.value.copy(forcePeakRefreshRate = result)
         return result
@@ -189,10 +191,16 @@ class GameDeveloperOptions @Inject constructor(
      */
     suspend fun setGameDefaultFrameRateDisabled(disabled: Boolean): ToggleState {
         withContext(Dispatchers.IO) {
-            shellRunner.execSafeResult(
-                "setprop", PROP_GAME_FRAME_RATE_DISABLED, if (disabled) "true" else "false"
-            )
+            shellRunner.refreshRootPermission().await()
+            shellRunner.verifyShizukuAccessNow()
+            if (shellRunner.hasPrivilege()) {
+                shellRunner.execSafeResult(
+                    "setprop", PROP_GAME_FRAME_RATE_DISABLED, if (disabled) "true" else "false"
+                )
+            }
         }
+        // The read-back is the verdict: whether the write landed, was refused, or never
+        // ran for lack of privilege, the switch reports the system's actual value.
         val result = readGameDefaultFrameRate()
         _state.value = _state.value.copy(gameDefaultFrameRateDisabled = result)
         return result

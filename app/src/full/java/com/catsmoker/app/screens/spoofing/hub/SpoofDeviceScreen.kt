@@ -37,6 +37,8 @@ import com.catsmoker.app.screens.spoofing.state.RootProvider
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.screens.spoofing.state.SpoofMethodConflict
 import com.catsmoker.app.screens.spoofing.state.VectorActivation
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
+import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.QuickActionButton
 import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import com.catsmoker.app.ui.components.NoticeTone
@@ -83,6 +85,10 @@ fun SpoofRoute(
         onNavigate = onNavigate,
         onDownloadMagisk = viewModel::installBundledMagiskZip,
         onOpenRootManager = viewModel::launchRootManager,
+        onRequestRoot = viewModel::requestRoot,
+        onRequestShizuku = viewModel::requestShizuku,
+        onOpenShizuku = viewModel::openShizukuApp,
+        onRetryPublish = viewModel::republishConfig,
         onRefresh = viewModel::refreshStatus,
         onBack = onBack
     )
@@ -94,6 +100,13 @@ fun SpoofDeviceScreen(
     onNavigate: (String) -> Unit,
     onDownloadMagisk: () -> Unit,
     onOpenRootManager: () -> Unit,
+    /** Asks the su manager for root right from the status card. */
+    onRequestRoot: () -> Unit = {},
+    /** Requests the Shizuku grant, or opens Shizuku when the service is not running. */
+    onRequestShizuku: () -> Unit = {},
+    onOpenShizuku: () -> Unit = {},
+    /** Re-runs the Settings.Global publish after a grant or a failed write. */
+    onRetryPublish: () -> Unit = {},
     onRefresh: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -274,6 +287,47 @@ fun SpoofDeviceScreen(
                         }
                     }
                 }
+            // The missing grants are not just reported: each one has its request button here,
+            // so "no root" is not a dead end the user has to leave the screen to fix.
+            if (uiState.hasProbed && (!uiState.isRooted || !uiState.shizukuGranted)) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!uiState.isRooted) {
+                        CatsmokerOutlinedButton(onClick = onRequestRoot) {
+                            Text(stringResource(R.string.gt_grant_root), fontSize = 12.sp)
+                        }
+                    }
+                    if (!uiState.shizukuGranted) {
+                        CatsmokerOutlinedButton(
+                            onClick = { if (uiState.shizukuRunning) onRequestShizuku() else onOpenShizuku() }
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (uiState.shizukuRunning) R.string.gt_grant_shizuku
+                                    else R.string.gt_open_shizuku
+                                ),
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+            // Assignments that never reached Settings.Global are not active in any target app.
+            // This state stays on screen until a publish actually lands.
+            if (uiState.configPublishStatus == SpoofDeviceViewModel.ConfigPublishStatus.NO_PRIVILEGE ||
+                uiState.configPublishStatus == SpoofDeviceViewModel.ConfigPublishStatus.FAILED
+            ) {
+                Spacer(modifier = Modifier.height(10.dp))
+                RequirementNoticeAction(
+                    text = stringResource(R.string.gt_spoof_publish_failed),
+                    actionLabel = stringResource(R.string.core_grant),
+                    onAction = {
+                        // With a channel held the only fix is to write again; without one the
+                        // grant is the missing piece.
+                        if (uiState.isRooted || uiState.shizukuGranted) onRetryPublish() else onRequestRoot()
+                    }
+                )
+            }
             if (uiState.isRefreshing) {
                 Spacer(modifier = Modifier.height(12.dp))
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

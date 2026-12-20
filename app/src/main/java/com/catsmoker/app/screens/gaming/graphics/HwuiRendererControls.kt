@@ -41,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
 import com.catsmoker.app.R
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
@@ -173,7 +174,12 @@ internal class HwuiRendererViewModel @Inject constructor(private val controller:
 }
 
 @Composable
-internal fun HwuiRendererCard(hasPrivilege: Boolean, vm: HwuiRendererViewModel = hiltViewModel()) {
+internal fun HwuiRendererCard(
+    hasPrivilege: Boolean,
+    vm: HwuiRendererViewModel = hiltViewModel(),
+    /** Opens the Root/Shizuku request from the locked line instead of only naming the need. */
+    onRequestPrivilege: (() -> Unit)? = null
+) {
     ExpandableToolCard(
         title = stringResource(R.string.gt_hwui_title),
         subtitle = stringResource(R.string.gt_hwui_scope),
@@ -237,7 +243,18 @@ internal fun HwuiRendererCard(hasPrivilege: Boolean, vm: HwuiRendererViewModel =
                     Text(stringResource(R.string.gt_hwui_apply))
                 }
             }
-            if (!hasPrivilege) Text(stringResource(R.string.gt_needs_root_shizuku_change))
+            if (!hasPrivilege) {
+                val text = stringResource(R.string.gt_needs_root_shizuku_change)
+                if (onRequestPrivilege != null) {
+                    RequirementNoticeAction(
+                        text = text,
+                        actionLabel = stringResource(R.string.core_grant),
+                        onAction = onRequestPrivilege
+                    )
+                } else {
+                    Text(text)
+                }
+            }
         }
         if (state.canRestore) {
             TextButton(onClick = { vm.load(restore = true) }, enabled = canWrite) {

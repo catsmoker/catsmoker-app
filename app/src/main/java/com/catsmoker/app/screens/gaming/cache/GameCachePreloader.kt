@@ -84,6 +84,13 @@ class GameCachePreloader @Inject constructor(
         return try {
             publish(JSONObject().put("result", "running").put("game", pkg))
             val info = context.packageManager.getApplicationInfo(pkg, 0)
+            // Live validation of the stored SAF grants: a revoked grant is reported as its own
+            // outcome instead of being lumped in with "inaccessible_or_unsupported", so the
+            // result says "re-pick these files" rather than "this file is unreadable".
+            val expiredDocuments = desired.cacheDocuments.filter { uriString ->
+                uriString.startsWith("content://") &&
+                    !com.catsmoker.app.platform.storage.SafGrants.hasPersisted(context, Uri.parse(uriString))
+            }.toSet()
             // Selected asset documents go first, then APKs. No arbitrary path/executable from an Intent.
             val candidates = desired.cacheDocuments.map(Uri::parse).toMutableList()
             candidates += listOfNotNull(info.sourceDir).plus(info.splitSourceDirs.orEmpty()).map { Uri.fromFile(File(it)) }
@@ -96,6 +103,12 @@ class GameCachePreloader @Inject constructor(
             for (uri in candidates.distinct().take(24)) {
                 if (!budget.canStartIo()) break
                 val row = JSONObject().put("source", if (uri.scheme == "content") "selected_document" else File(uri.path.orEmpty()).name)
+                if (uri.toString() in expiredDocuments) {
+                    failures++
+                    row.put("result", "access_expired")
+                    files.put(row)
+                    continue
+                }
                 try {
                     val pfd = if (uri.scheme == "file") ParcelFileDescriptor.open(File(requireNotNull(uri.path)), ParcelFileDescriptor.MODE_READ_ONLY)
                         else context.contentResolver.openFileDescriptor(uri, "r")
@@ -136,7 +149,10 @@ class GameCachePreloader @Inject constructor(
                 } catch (cancelled: CancellationException) { throw cancelled
                 } catch (_: Exception) {
                     failures++
-                    row.put("result", "inaccessible_or_unsupported")
+                    row.put(
+                        "result",
+                        if (uri.toString() in expiredDocuments) "access_expired" else "inaccessible_or_unsupported"
+                    )
                 }
                 files.put(row)
             }

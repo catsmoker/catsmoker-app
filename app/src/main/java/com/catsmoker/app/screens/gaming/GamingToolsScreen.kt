@@ -50,6 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.integrations.ads.GamingToolsBanner
@@ -66,6 +67,7 @@ import com.catsmoker.app.screens.gaming.components.AppPickerDialog
 import com.catsmoker.app.screens.gaming.components.ExpandableToolCard
 import com.catsmoker.app.screens.gaming.components.FeatureToggleCard
 import com.catsmoker.app.screens.gaming.components.InfoTopics
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
 import com.catsmoker.app.screens.gaming.components.backgroundDataInfo
 import com.catsmoker.app.screens.gaming.components.backgroundNetworkIcon
 import com.catsmoker.app.screens.gaming.crosshair.CrosshairCardContent
@@ -92,7 +94,13 @@ import com.catsmoker.app.screens.gaming.network.DnsContent
 import com.catsmoker.app.screens.gaming.network.DnsFeature
 import com.catsmoker.app.screens.gaming.performanceoverlay.OverlayCardContent
 import com.catsmoker.app.screens.gaming.performanceoverlay.OverlayCustomizeSheet
+import com.catsmoker.app.platform.permissions.AppPermission
+import com.catsmoker.app.platform.permissions.FeatureRequirement
+import com.catsmoker.app.platform.permissions.RequirementRules
+import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.ui.components.FeaturePurposeNotice
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import com.catsmoker.app.ui.components.NoticeTone
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionLabel
@@ -141,7 +149,34 @@ fun GamingToolsRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val suspensionRescue by viewModel.suspensionRescue.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val noDevOptions = stringResource(R.string.gt_dialog_no_dev_options)
+    // One gate for every tool on this surface: each action asks the live OS state first and,
+    // when something is missing, shows the actionable requirement dialog instead of running.
+    val requester = rememberRequirementRequester()
+    val storageRequirement: FeatureRequirement =
+        when (RequirementRules.storageRequirement(Build.VERSION.SDK_INT, VariantCapabilities.HAS_ALL_FILES_ACCESS)) {
+            AppPermission.ALL_FILES -> FeatureRequirement.Android(AppPermission.ALL_FILES)
+            AppPermission.LEGACY_STORAGE -> FeatureRequirement.Android(AppPermission.LEGACY_STORAGE)
+            // Neither storage channel exists on this device/flavor: report the modern requirement
+            // as unsupported, which lets the AnyOf below fall back to the privileged channel.
+            else -> FeatureRequirement.Android(AppPermission.ALL_FILES)
+        }
+    // The cleaner works through either channel, so the gate is satisfied by any one of them.
+    val cleanerRequirements = listOf(
+        FeatureRequirement.AnyOf(listOf(storageRequirement, FeatureRequirement.RootOrShizuku))
+    )
+    val privilegedRequirements = listOf(FeatureRequirement.RootOrShizuku)
+    // App inventory is a separate opt-in from privilege: the sweep needs both.
+    val boosterRequirements = listOf(
+        FeatureRequirement.RootOrShizuku,
+        FeatureRequirement.Consent(GamingAccessConsent.INVENTORY)
+    )
+    val secureSettingsRequirements = listOf(FeatureRequirement.RootOrShizukuOrWriteSecureSettings)
+    // Configuration-aware: the dialog's title follows the current language, not the one captured
+    // when the composition first read LocalContext.
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val gated: (List<FeatureRequirement>, Int, () -> Unit) -> Unit = { reqs, titleRes, action ->
+        requester.request(reqs, resources.getString(titleRes), action)
+    }
     // The Glyph strip mirrors the loading bar on this screen. Once the screen is no longer
     // visible there is nothing left to mirror, so the LEDs are dropped rather than left running
     // behind the game the user just switched to. A service connection must never outlive the
@@ -156,6 +191,19 @@ fun GamingToolsRoute(
             if (owner != null) owner.lifecycle.removeObserver(observer)
             viewModel.onHostStopped()
         }
+    }
+    // Re-read live privilege, overlay/service state and system settings whenever the screen comes
+    // back (e.g. from a permission or Developer Options screen), never trusting the old snapshot.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshPrivilegeState()
+                viewModel.syncState()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val gamingState by viewModel.gamingState.collectAsStateWithLifecycle()
     val gamingReport by viewModel.gamingReport.collectAsStateWithLifecycle()
@@ -172,20 +220,6 @@ fun GamingToolsRoute(
     val gameDevOptions by viewModel.gameDevOptions.collectAsStateWithLifecycle()
     val interventionDownscale by viewModel.interventionDownscale.collectAsStateWithLifecycle()
     val pointerSpeedChoice by viewModel.pointerSpeedChoice.collectAsStateWithLifecycle()
-    val overlayLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.syncState()
-    }
-    // Coming back from the all-files-access screen, re-run the scan so the user sees straight away
-    // whether the grant actually took effect instead of having to guess.
-    val storageAccessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.scanForJunk()
-    }
-    // Developer options owns the same refresh-rate overlay switch this app cannot reach without a
-    // privileged channel. Coming back, the whole state is re-read rather than assumed: the user may
-    // have turned it on, turned it off, or not found it at all, and only a fresh read knows which.
-    val developerOptionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.syncState()
-    }
     LaunchedEffect(Unit) {
         viewModel.toasts.collect { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -211,109 +245,262 @@ fun GamingToolsRoute(
         interventionDownscale = interventionDownscale,
         pointerSpeedChoice = pointerSpeedChoice,
         onToggleOverlay = { enable ->
-            if (enable && !viewModel.canDrawOverlays()) {
-                overlayLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()))
+            if (enable) {
+                gated(listOf(FeatureRequirement.Android(AppPermission.OVERLAY)), R.string.gt_tool_fps_title) {
+                    viewModel.toggleOverlay(true)
+                }
             } else {
-                viewModel.toggleOverlay(enable)
+                viewModel.toggleOverlay(false)
             }
         },
-        onSetOverlayMoveMode = viewModel::setOverlayMoveMode,
+        onSetOverlayMoveMode = { enable ->
+            // Entering move mode draws a draggable window on top of other apps, so it needs the
+            // same live overlay grant the toggle does — a revoked grant must not silently no-op.
+            if (enable) {
+                gated(listOf(FeatureRequirement.Android(AppPermission.OVERLAY)), R.string.gt_tool_fps_title) {
+                    viewModel.setOverlayMoveMode(true)
+                }
+            } else {
+                viewModel.setOverlayMoveMode(false)
+            }
+        },
         onResetOverlayPosition = viewModel::resetOverlayPosition,
         onToggleCrosshair = { enable ->
-            if (enable && !viewModel.canDrawOverlays()) {
-                overlayLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()))
+            if (enable) {
+                gated(listOf(FeatureRequirement.Android(AppPermission.OVERLAY)), R.string.gt_tool_crosshair_title) {
+                    viewModel.toggleCrosshair(true)
+                }
             } else {
-                viewModel.toggleCrosshair(enable)
+                viewModel.toggleCrosshair(false)
             }
         },
         onOpenCrosshairLibrary = onOpenCrosshairLibrary,
-        onSetCrosshairMoveMode = viewModel::setCrosshairMoveMode,
-        onRecentreCrosshair = viewModel::recentreCrosshair,
-        onSetBackgroundDataRestriction = viewModel::setBackgroundDataRestriction,
-        onToggleDnd = { enable ->
-            if (!viewModel.toggleDnd(enable)) {
-                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        onSetCrosshairMoveMode = { enable ->
+            if (enable) {
+                gated(listOf(FeatureRequirement.Android(AppPermission.OVERLAY)), R.string.gt_tool_crosshair_title) {
+                    viewModel.setCrosshairMoveMode(true)
+                }
+            } else {
+                viewModel.setCrosshairMoveMode(false)
             }
         },
-        onPerformMaintenance = viewModel::onPerformMaintenance,
-        onScanJunk = viewModel::scanForJunk,
-        onSetCleanSchedule = viewModel::setCleanSchedule,
+        onRecentreCrosshair = viewModel::recentreCrosshair,
+        onSetBackgroundDataRestriction = { enable ->
+            if (enable) {
+                gated(privilegedRequirements, R.string.gt_tool_net_title) {
+                    viewModel.setBackgroundDataRestriction(true)
+                }
+            } else {
+                viewModel.setBackgroundDataRestriction(false)
+            }
+        },
+        onToggleDnd = { enable ->
+            if (enable) {
+                gated(listOf(FeatureRequirement.Android(AppPermission.DO_NOT_DISTURB)), R.string.gt_tool_dnd_title) {
+                    viewModel.toggleDnd(true)
+                }
+            } else {
+                viewModel.toggleDnd(false)
+            }
+        },
+        onPerformMaintenance = { categories ->
+            gated(cleanerRequirements, R.string.gt_tool_cleaner_title) {
+                viewModel.onPerformMaintenance(categories)
+            }
+        },
+        onScanJunk = {
+            gated(cleanerRequirements, R.string.gt_tool_cleaner_title) {
+                viewModel.scanForJunk()
+            }
+        },
+        onRequestPrivilege = {
+            gated(privilegedRequirements, R.string.gt_tool_cleaner_title) {}
+        },
+        gate = gated,
+        onSetCleanSchedule = { enabled ->
+            if (enabled) {
+                gated(cleanerRequirements, R.string.gt_tool_cleaner_title) {
+                    viewModel.setCleanSchedule(true)
+                }
+            } else {
+                viewModel.setCleanSchedule(false)
+            }
+        },
         onSetCleanInterval = viewModel::setCleanInterval,
         onAddCleanerKeepEntry = viewModel::addCleanerKeepEntry,
         onRemoveCleanerKeepEntry = viewModel::removeCleanerKeepEntry,
         onAddCleanerCleanPattern = viewModel::addCleanerCleanPattern,
         onRemoveCleanerCleanPattern = viewModel::removeCleanerCleanPattern,
         onGrantStorageAccess = {
-            if (VariantCapabilities.HAS_ALL_FILES_ACCESS) {
-                val intent = viewModel.allFilesAccessIntent()
-                if (intent == null) {
-                    // Below API 30 the cleaner runs on the runtime storage permission, which lives on
-                    // the app's own settings page.
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
-                    )
-                } else {
+            // AnyOf, not storage-only: on a build with no all-files mechanism the same button
+            // offers the privileged channel instead of a requirement that cannot be satisfied.
+            gated(cleanerRequirements, R.string.gt_tool_cleaner_title) {
+                viewModel.scanForJunk()
+            }
+        },
+        onActivateGamingMode = {
+            // Priv/core only: the app-list opt-in gates the freeze sweep inside the engine, and the
+            // report names it as a skipped tweak. Requiring it here would refuse Gaming Mode to
+            // every user who declined the inventory.
+            gated(privilegedRequirements, R.string.gt_gm_title) {
+                viewModel.activateGamingMode()
+            }
+        },
+        onDeactivateGamingMode = viewModel::deactivateGamingMode,
+        onRestoreGamingApps = viewModel::restoreSuspendedApps,
+        onOpenSuspensionRescue = viewModel::openSuspensionRescue,
+        onBoostRam = {
+            gated(privilegedRequirements, R.string.gt_tool_cleaner_title) {
+                viewModel.boostRam()
+            }
+        },
+        onTrimStorage = {
+            gated(privilegedRequirements, R.string.gt_tool_cleaner_title) {
+                viewModel.trimStorage()
+            }
+        },
+        onRunBooster = { force ->
+            gated(boosterRequirements, R.string.gt_tool_booster_title) {
+                viewModel.runBooster(force)
+            }
+        },
+        onStopBooster = viewModel::stopBooster,
+        onSetDexoptSchedule = { enabled ->
+            if (enabled) {
+                gated(boosterRequirements, R.string.gt_tool_booster_title) {
+                    viewModel.setDexoptSchedule(true)
+                }
+            } else {
+                viewModel.setDexoptSchedule(false)
+            }
+        },
+        onSetDexoptInterval = viewModel::setDexoptInterval,
+        onToggleFixedPerformance = { enabled ->
+            if (enabled) {
+                gated(privilegedRequirements, R.string.gt_tool_devopts_title) {
+                    viewModel.toggleFixedPerformance(true)
+                }
+            } else {
+                viewModel.toggleFixedPerformance(false)
+            }
+        },
+        onSetInterventionDownscale = viewModel::setInterventionDownscale,
+        onSetPointerSpeedChoice = viewModel::setPointerSpeedChoice,
+        onBoostChange = viewModel::onBoostChange,
+        onSetAnimationScale = { scale, value ->
+            gated(secureSettingsRequirements, R.string.gt_tool_devopts_title) {
+                viewModel.setAnimationScale(scale, value)
+            }
+        },
+        onToggleAlwaysFinish = { enabled ->
+            gated(secureSettingsRequirements, R.string.gt_tool_devopts_title) {
+                viewModel.toggleAlwaysFinish(enabled)
+            }
+        },
+        onToggleBackgroundLimit = { enabled ->
+            gated(secureSettingsRequirements, R.string.gt_tool_devopts_title) {
+                viewModel.toggleBackgroundLimit(enabled)
+            }
+        },
+        onSetForcePeakRefreshRate = { enabled ->
+            // RefreshRateController writes through root/Shizuku OR a granted WRITE_SETTINGS, so
+            // gating on privilege alone blocked a device that could actually make the change.
+            gated(listOf(FeatureRequirement.RootOrShizukuOrWriteSettings), R.string.gt_tool_devopts_title) {
+                viewModel.setForcePeakRefreshRate(enabled)
+            }
+        },
+        onSetGameDefaultFrameRateDisabled = { enabled ->
+            gated(privilegedRequirements, R.string.gt_tool_devopts_title) {
+                viewModel.setGameDefaultFrameRateDisabled(enabled)
+            }
+        },
+        onSelectAnglePackage = viewModel::selectAnglePackage,
+        onSetAngleDriver = { driver ->
+            gated(privilegedRequirements, R.string.gt_tool_devopts_title) {
+                viewModel.setAngleDriver(driver)
+            }
+        },
+        onOpenDeveloperOptions = {
+            gated(listOf(FeatureRequirement.Android(AppPermission.DEVELOPER_OPTIONS)), R.string.gt_tool_devopts_title) {
+                // ACTION_APPLICATION_DEVELOPMENT_SETTINGS is the Developer options screen itself. On
+                // a device where it has never been unlocked the Activity does not exist, so the
+                // fallback is the top-level Settings app — from which the user can reach it.
+                try {
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                } catch (_: Exception) {
                     try {
-                        storageAccessLauncher.launch(intent)
-                    } catch (_: Exception) {
                         context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                    } catch (_: Exception) {
+                        Toast.makeText(context, R.string.gt_dialog_no_dev_options, Toast.LENGTH_LONG).show()
                     }
                 }
             }
         },
-        onActivateGamingMode = viewModel::activateGamingMode,
-        onDeactivateGamingMode = viewModel::deactivateGamingMode,
-        onRestoreGamingApps = viewModel::restoreSuspendedApps,
-        onOpenSuspensionRescue = viewModel::openSuspensionRescue,
-        onBoostRam = viewModel::boostRam,
-        onTrimStorage = viewModel::trimStorage,
-        onRunBooster = viewModel::runBooster,
-        onStopBooster = viewModel::stopBooster,
-        onSetDexoptSchedule = viewModel::setDexoptSchedule,
-        onSetDexoptInterval = viewModel::setDexoptInterval,
-        onToggleFixedPerformance = viewModel::toggleFixedPerformance,
-        onSetInterventionDownscale = viewModel::setInterventionDownscale,
-        onSetPointerSpeedChoice = viewModel::setPointerSpeedChoice,
-        onBoostChange = viewModel::onBoostChange,
-        onSetAnimationScale = viewModel::setAnimationScale,
-        onToggleAlwaysFinish = viewModel::toggleAlwaysFinish,
-        onToggleBackgroundLimit = viewModel::toggleBackgroundLimit,
-        onSetForcePeakRefreshRate = viewModel::setForcePeakRefreshRate,
-        onSetGameDefaultFrameRateDisabled = viewModel::setGameDefaultFrameRateDisabled,
-        onSelectAnglePackage = viewModel::selectAnglePackage,
-        onSetAngleDriver = viewModel::setAngleDriver,
-        onOpenDeveloperOptions = {
-            // ACTION_APPLICATION_DEVELOPMENT_SETTINGS is the Developer options screen itself. On a
-            // device where it has never been unlocked the Activity does not exist, so the fallback is
-            // the top-level Settings app — from which the user can reach it.
-            try {
-                developerOptionsLauncher.launch(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-            } catch (_: Exception) {
-                try {
-                    developerOptionsLauncher.launch(Intent(Settings.ACTION_SETTINGS))
-                } catch (_: Exception) {
-                    Toast.makeText(context, noDevOptions, Toast.LENGTH_LONG).show()
-                }
+        onRefreshDns = viewModel::refreshDnsStatus,
+        onRefreshBackgroundData = viewModel::refreshBackgroundDataStatus,
+        onApplyDnsProvider = { provider ->
+            gated(secureSettingsRequirements, R.string.gt_tool_net_title) {
+                viewModel.applyDnsProvider(provider)
             }
         },
-        onRefreshDns = viewModel::refreshDnsStatus,
-        onApplyDnsProvider = viewModel::applyDnsProvider,
-        onSetDnsAutomatic = viewModel::setDnsAutomatic,
-        onDisableDns = viewModel::disableDns,
+        onSetDnsAutomatic = {
+            gated(secureSettingsRequirements, R.string.gt_tool_net_title) {
+                viewModel.setDnsAutomatic()
+            }
+        },
+        onDisableDns = {
+            gated(secureSettingsRequirements, R.string.gt_tool_net_title) {
+                viewModel.disableDns()
+            }
+        },
         onMeasureDnsPing = viewModel::measureDnsPing,
         onLaunchGame = viewModel::launchGame,
         onSelectGame = viewModel::toggleGameSelection,
         onGlobalSelection = { viewModel.selectGame(null) },
-        onOptimizeGame = viewModel::optimizeGame,
+        onOptimizeGame = { pkg ->
+            gated(privilegedRequirements, R.string.gt_tool_booster_title) {
+                viewModel.optimizeGame(pkg)
+            }
+        },
         onCompileScopeChange = viewModel::onCompileScopeChange,
         onRemoveGame = viewModel::removeGameFromLibrary,
         onAddGameClicked = viewModel::onAddGameClicked,
-        onToggleAutoForceStop = viewModel::toggleAutoForceStop,
+        onToggleAutoForceStop = { enabled ->
+            if (enabled) {
+                gated(
+                    listOf(
+                        FeatureRequirement.RootOrShizuku,
+                        FeatureRequirement.Android(AppPermission.USAGE),
+                        FeatureRequirement.Consent(com.catsmoker.app.application.privacy.GamingAccessConsent.USAGE)
+                    ),
+                    R.string.gt_tool_afs_title
+                ) {
+                    viewModel.toggleAutoForceStop(true)
+                }
+            } else {
+                viewModel.toggleAutoForceStop(false)
+            }
+        },
         onShowSuspendPicker = viewModel::showSuspendPicker,
         onRemoveExtraSuspendPackage = viewModel::removeExtraSuspendPackage,
         onShowSuspendExemptPicker = viewModel::showSuspendExemptPicker,
         onRemoveSuspendExemptPackage = viewModel::removeSuspendExemptPackage,
-        onToggleGameSession = viewModel::toggleGameSession,
+        onToggleGameSession = { enabled ->
+            if (enabled) {
+                gated(
+                    listOf(
+                        FeatureRequirement.RootOrShizuku,
+                        FeatureRequirement.Android(AppPermission.USAGE),
+                        FeatureRequirement.Consent(com.catsmoker.app.application.privacy.GamingAccessConsent.USAGE)
+                    ),
+                    R.string.gt_gm_title
+                ) {
+                    viewModel.toggleGameSession(true)
+                }
+            } else {
+                viewModel.toggleGameSession(false)
+            }
+        },
         onToggleGamingModeAdvanced = viewModel::toggleGamingModeAdvanced,
         
         onResWidthChange = viewModel::onResWidthChange,
@@ -322,8 +509,16 @@ fun GamingToolsRoute(
         onResolutionModeSelected = viewModel::onResolutionModeSelected,
         onResolutionPercentChange = viewModel::onResolutionPercentChange,
         onResolutionPercentCommitted = viewModel::onResolutionPercentCommitted,
-        onApplyResolution = viewModel::applyResolutionChanges,
-        onResetResolution = viewModel::resetResolutionChanges,
+        onApplyResolution = {
+            gated(listOf(FeatureRequirement.RootOrShizuku), R.string.gt_tool_screen_title) {
+                viewModel.applyResolutionChanges()
+            }
+        },
+        onResetResolution = {
+            gated(listOf(FeatureRequirement.RootOrShizuku), R.string.gt_tool_screen_title) {
+                viewModel.resetResolutionChanges()
+            }
+        },
         onBack = onBack,
         onSync = {
             viewModel.refreshPrivilegeState()
@@ -331,6 +526,7 @@ fun GamingToolsRoute(
             viewModel.syncGames()
         }
     )
+    RequirementDialog(requester = requester)
     if (uiState.isPickingGame) {
         AppPickerDialog(
             apps = uiState.allApps,
@@ -437,6 +633,14 @@ fun GamingToolsScreen(
     onAddCleanerCleanPattern: (String) -> Unit,
     onRemoveCleanerCleanPattern: (String) -> Unit,
     onGrantStorageAccess: () -> Unit,
+    /** Asks for the Root/Shizuku channel the cleaner needs to reach `Android/data`. */
+    onRequestPrivilege: () -> Unit,
+    /**
+     * The one live requirement gate for this surface. Every action routes through it: when a
+     * requirement is missing the dialog offers its own grant button, and the action only runs
+     * once the OS reports the requirement satisfied. Defaulted for previews.
+     */
+    gate: (List<FeatureRequirement>, Int, () -> Unit) -> Unit = { _, _, action -> action() },
     onActivateGamingMode: () -> Unit,
     onDeactivateGamingMode: () -> Unit,
     onRestoreGamingApps: () -> Unit,
@@ -461,6 +665,8 @@ fun GamingToolsScreen(
     /** Opens Android's Developer options screen for the switches this app cannot reach itself. */
     onOpenDeveloperOptions: () -> Unit,
     onRefreshDns: () -> Unit,
+    /** Re-reads the Data Saver / app-block state after a privilege grant. */
+    onRefreshBackgroundData: () -> Unit = {},
     onApplyDnsProvider: (DnsFeature.Provider) -> Unit,
     onSetDnsAutomatic: () -> Unit,
     onDisableDns: () -> Unit,
@@ -498,6 +704,13 @@ fun GamingToolsScreen(
     onBack: () -> Unit,
     onSync: () -> Unit,
 ) {
+    // Recomputed here so the content can gate its own inline notices without threading the list.
+    val privilegedRequirements = listOf(FeatureRequirement.RootOrShizuku)
+    val storageRequirementExists =
+        RequirementRules.storageRequirement(
+            Build.VERSION.SDK_INT,
+            VariantCapabilities.HAS_ALL_FILES_ACCESS
+        ) != null
     val isActive = gamingState is GamingModeState.Active
     val isBusy = gamingState is GamingModeState.Enabling ||
         gamingState is GamingModeState.Disabling ||
@@ -624,6 +837,24 @@ fun GamingToolsScreen(
                     onOpenSuspensionRescue = onOpenSuspensionRescue,
                     onActivate = onActivateGamingMode,
                     onDeactivate = onDeactivateGamingMode,
+                    onRequestPrivilege = {
+                        gate(privilegedRequirements, R.string.gt_gm_title) {}
+                    },
+                    // The report names a skipped DND tweak; its grant sits beside that summary.
+                    dndNeedsGrant = gamingReport.unavailable.any {
+                        it is com.catsmoker.app.screens.gaming.mode.GamingModeNotice.Res &&
+                            (it.resId == R.string.gt_eng_un_dnd_perm ||
+                                it.resId == R.string.gt_eng_un_dnd_consent)
+                    },
+                    onRequestDndAccess = {
+                        gate(
+                            listOf(
+                                FeatureRequirement.Android(AppPermission.DO_NOT_DISTURB),
+                                FeatureRequirement.Consent(GamingAccessConsent.NOTIFICATIONS)
+                            ),
+                            R.string.gt_tool_dnd_title
+                        ) {}
+                    },
                     sessionActive = uiState.isGameSessionActive,
                     sessionEnabled = uiState.games.isNotEmpty(),
                     onToggleSession = onToggleGameSession,
@@ -702,10 +933,32 @@ fun GamingToolsScreen(
                     title = stringResource(R.string.gt_tool_booster_title),
                     subtitle = stringResource(R.string.gt_tool_booster_sub),
                     icon = Icons.Default.RocketLaunch,
-                    enabled = hasPrivilege,
-                    requirementNote = stringResource(R.string.gt_tool_booster_need),
+                    // Open instead of locked: the card's actions gate themselves through the
+                    // requirement dialog, so a tap on Start or the schedule switch offers the
+                    // grant instead of the card refusing to open at all.
                     info = InfoTopics.appBooster,
-                    notice = { FeaturePurposeNotice(R.string.notice_app_compile) }
+                    notice = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FeaturePurposeNotice(R.string.notice_app_compile, NoticeTone.Limitation)
+                            if (!hasPrivilege) {
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.gt_tool_booster_need),
+                                    actionLabel = stringResource(R.string.core_grant)
+                                ) { gate(privilegedRequirements, R.string.gt_tool_booster_title) {} }
+                            }
+                            if (!uiState.inventoryConsent) {
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.onb_inventory_visibility),
+                                    actionLabel = stringResource(R.string.gt_grant_consent)
+                                ) {
+                                    gate(
+                                        listOf(FeatureRequirement.Consent(GamingAccessConsent.INVENTORY)),
+                                        R.string.gt_tool_booster_title
+                                    ) {}
+                                }
+                            }
+                        }
+                    }
                 ) {
                     AppBoosterContent(
                         state = boosterState,
@@ -724,7 +977,9 @@ fun GamingToolsScreen(
                         onScheduleEnabledChange = onSetDexoptSchedule,
                         onScheduleIntervalChange = onSetDexoptInterval,
                         onRun = onRunBooster,
-                        onStop = onStopBooster
+                        onStop = onStopBooster,
+                        scheduleNeedsPermission = uiState.dexoptScheduleEnabled &&
+                            !(hasPrivilege && uiState.inventoryConsent)
                     )
                 }
             }
@@ -852,7 +1107,31 @@ fun GamingToolsScreen(
                     isToggled = uiState.isOverlayRunning,
                     onToggleChange = onToggleOverlay,
                     forceExpand = uiState.isOverlayRunning,
-                    notice = { FeaturePurposeNotice(R.string.notice_fps_overlay) }
+                    notice = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FeaturePurposeNotice(R.string.notice_fps_overlay)
+                            // FPS and GPU rows are filled through a privileged read; without a
+                            // channel the readout still draws, so say which rows stay empty and
+                            // offer the grant rather than leaving a silently blank graph.
+                            if (!hasPrivilege) {
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.gt_needs_root_shizuku_change),
+                                    actionLabel = stringResource(R.string.core_grant)
+                                ) { gate(privilegedRequirements, R.string.gt_tool_fps_title) {} }
+                            }
+                            if (uiState.notificationsDenied) {
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.gt_notif_advisory),
+                                    actionLabel = stringResource(R.string.core_grant)
+                                ) {
+                                    gate(
+                                        listOf(FeatureRequirement.Android(AppPermission.NOTIFICATIONS)),
+                                        R.string.gt_tool_fps_title
+                                    ) {}
+                                }
+                            }
+                        }
+                    }
                 ) {
                     OverlayCardContent(
                         isRunning = uiState.isOverlayRunning,
@@ -880,7 +1159,20 @@ fun GamingToolsScreen(
                     // Limitation, not a warning: the mark is static and the rules belong to the
                     // game, so the sentence has to say both without implying either is settled here.
                     notice = {
-                        FeaturePurposeNotice(R.string.notice_crosshair, NoticeTone.Limitation)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FeaturePurposeNotice(R.string.notice_crosshair, NoticeTone.Limitation)
+                            if (uiState.notificationsDenied) {
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.gt_notif_advisory),
+                                    actionLabel = stringResource(R.string.core_grant)
+                                ) {
+                                    gate(
+                                        listOf(FeatureRequirement.Android(AppPermission.NOTIFICATIONS)),
+                                        R.string.gt_tool_crosshair_title
+                                    ) {}
+                                }
+                            }
+                        }
                     }
                 ) {
                     CrosshairCardContent(
@@ -949,7 +1241,8 @@ fun GamingToolsScreen(
                         isChanging = uiState.isChangingBackgroundData,
                         hasPrivilege = hasPrivilege,
                         games = uiState.games,
-                        onSetDataSaver = onSetBackgroundDataRestriction
+                        onSetDataSaver = onSetBackgroundDataRestriction,
+                        onRefresh = onRefreshBackgroundData
                     )
                 }
                 ExpandableToolCard(
@@ -990,10 +1283,30 @@ fun GamingToolsScreen(
                     isToggleable = true,
                     isToggled = uiState.isAutoForceStopActive,
                     onToggleChange = onToggleAutoForceStop,
-                    enabled = hasPrivilege,
-                    requirementNote = stringResource(R.string.gt_tool_afs_need),
                     info = InfoTopics.autoForceStop,
-                    notice = { AutoForceStopUsageNotice(uiState.usageAccess) },
+                    notice = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AutoForceStopUsageNotice(uiState.usageAccess)
+                            if (uiState.notificationsDenied) {
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.gt_notif_advisory),
+                                    actionLabel = stringResource(R.string.core_grant)
+                                ) {
+                                    gate(
+                                        listOf(FeatureRequirement.Android(AppPermission.NOTIFICATIONS)),
+                                        R.string.gt_tool_afs_title
+                                    ) {}
+                                }
+                            }
+                            if (!hasPrivilege) {
+                                // The switch stays tappable so its gate can ask for Root/Shizuku.
+                                RequirementNoticeAction(
+                                    text = stringResource(R.string.gt_tool_afs_need),
+                                    actionLabel = stringResource(R.string.core_grant)
+                                ) { gate(privilegedRequirements, R.string.gt_tool_afs_title) {} }
+                            }
+                        }
+                    },
                     // No body of its own: the Q&A moved to the info sheet and the remaining
                     // Usage-access warning stays visible above the fold.
                     expandable = false
@@ -1059,11 +1372,16 @@ fun GamingToolsScreen(
                         onScan = onScanJunk,
                         onPerform = onPerformMaintenance,
                         onGrantStorageAccess = onGrantStorageAccess,
+                        storageGranted = uiState.storageGranted,
+                        storageGrantAvailable = storageRequirementExists,
+                        onRequestPrivilege = onRequestPrivilege,
                         scheduleEnabled = uiState.cleanScheduleEnabled,
                         scheduleIntervalHours = uiState.cleanIntervalHours,
                         scheduleNextRunAt = uiState.cleanNextRunAt,
                         onScheduleEnabledChange = onSetCleanSchedule,
                         onScheduleIntervalChange = onSetCleanInterval,
+                        scheduleNeedsPermission = uiState.cleanScheduleEnabled &&
+                            !uiState.storageGranted && !hasPrivilege,
                         isBoostingRam = uiState.isBoostingRam,
                         ramResult = uiState.ramResult,
                         onBoostRam = onBoostRam,
@@ -1208,6 +1526,7 @@ fun GamingToolsPreview() {
             onAddCleanerCleanPattern = {},
             onRemoveCleanerCleanPattern = {},
             onGrantStorageAccess = {},
+            onRequestPrivilege = {},
             onActivateGamingMode = {},
             onDeactivateGamingMode = {},
             onRestoreGamingApps = {},
@@ -1231,6 +1550,7 @@ fun GamingToolsPreview() {
             onSetAngleDriver = {},
             onOpenDeveloperOptions = {},
             onRefreshDns = {},
+            onRefreshBackgroundData = {},
             onApplyDnsProvider = {},
             onSetDnsAutomatic = {},
             onDisableDns = {},

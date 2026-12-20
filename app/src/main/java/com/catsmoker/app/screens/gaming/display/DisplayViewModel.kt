@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.platform.device.isSamsung
 import com.catsmoker.app.platform.display.AttachedDisplay
+import com.catsmoker.app.platform.permissions.PermissionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +49,8 @@ data class DisplayUiState(
 @HiltViewModel
 class DisplayViewModel @Inject constructor(
     private val engine: DisplayEngine,
-    private val rates: DisplayRateStore
+    private val rates: DisplayRateStore,
+    private val permissions: PermissionManager
 ) : ViewModel() {
 
     private val _ui = MutableStateFlow(DisplayUiState())
@@ -75,6 +77,18 @@ class DisplayViewModel @Inject constructor(
     }
 
     fun refresh() = viewModelScope.launch { engine.refresh() }
+
+    /**
+     * Called when the card returns to the foreground.
+     *
+     * The privileged probe is cached per process, so a Root/Shizuku grant made in Settings while
+     * this screen was away has to invalidate it — otherwise the composer rows stay refused until
+     * the app is restarted even though the device can drive them now.
+     */
+    fun onResume() = viewModelScope.launch {
+        permissions.refreshPrivileges()
+        engine.refresh(recheckPrivilege = true)
+    }
 
     fun select(displayId: Int) = _ui.update {
         it.copy(selectedDisplayId = displayId).withSavedRate()

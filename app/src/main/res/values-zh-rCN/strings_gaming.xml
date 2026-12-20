@@ -859,4 +859,6 @@
     <string name="gt_display_saved_none">没有已保存的偏好设置</string>
     <string name="gt_display_unavailable">—</string>
     <string name="gt_display_maximum">最高刷新率 · %2$s 下 %1$s Hz</string>
+    <string name="gt_eng_un_dnd_consent">静音通知 — 你尚未同意游戏模式的勿扰设置</string>
+    <string name="gt_eng_un_suspend_consent">冻结后台应用 — 应用列表访问已关闭</string>
 </resources>

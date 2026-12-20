@@ -155,11 +155,27 @@ class CrosshairOverlayService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // The draw-over-apps grant is checked before anything else: without it every window this
+        // service adds is refused, so it would otherwise post a notification and a STARTED
+        // broadcast for a crosshair that never appears.
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
+            stopSelf()
+            return START_NOT_STICKY
+        }
         // Every path calls startForeground, including the mode and toolbox actions. Those arrive as
         // fresh onStartCommand calls on a service started with startForegroundService, and Android
         // kills a service that does not post its notification.
-        startForeground(NOTIFICATION_ID, buildNotification())
-        CatsmokerNotifications.attachOwner(this, "Crosshair")
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+            CatsmokerNotifications.attachOwner(this, "Crosshair")
+        } catch (_: Exception) {
+            // A refused foreground start (SecurityException, or a disallowed start on 12+): no
+            // notification means no service, so report the stop and leave the switch off.
+            sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         when (intent?.action) {
             ACTION_STOP_SERVICE -> {
@@ -171,8 +187,10 @@ class CrosshairOverlayService : Service() {
 
             ACTION_ENTER_MOVE_MODE -> {
                 // Rebuilds the overlay if it is not up. Normally it is; this covers the service having
-                // been restarted with a mode action as its first intent.
-                if (overlayView == null) showOverlay()
+                // been restarted with a mode action as its first intent. A rebuild that fails means
+                // there is no window to drag, so move mode is not entered — claiming it would take
+                // the game's taps with nothing on screen to explain them.
+                if (overlayView == null && !showOverlay()) return START_NOT_STICKY
                 setMoveMode(true)
                 return START_NOT_STICKY
             }
@@ -256,15 +274,16 @@ class CrosshairOverlayService : Service() {
         postNotification()
     }
 
-    private fun showOverlay() {
+    /** @return true only when the mark's window is actually attached to the window manager. */
+    private fun showOverlay(): Boolean {
         val manager = windowManager ?: run {
             stopSelf()
-            return
+            return false
         }
         overlayView?.let { existing ->
             if (runCatching { manager.removeViewImmediate(existing) }.isFailure) {
                 stopSelf()
-                return
+                return false
             }
             overlayView = null
             markView = null
@@ -296,11 +315,12 @@ class CrosshairOverlayService : Service() {
             overlayParams = params
             isRunning = true
             sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STARTED).setPackage(packageName))
-        } else {
-            isRunning = false
-            sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
-            stopSelf()
+            return true
         }
+        isRunning = false
+        sendBroadcast(Intent(ACTION_CROSSHAIR_SERVICE_STOPPED).setPackage(packageName))
+        stopSelf()
+        return false
     }
 
     /**
@@ -599,7 +619,13 @@ class CrosshairOverlayService : Service() {
             this.y = y
         }
 
-        if (runCatching { manager.addView(row, params) }.isFailure) return
+        if (runCatching { manager.addView(row, params) }.isFailure) {
+            // The window was refused (revoked overlay grant, OEM window limit). Leave the toolbox
+            // unattached instead of pretending it is on screen, and say so in the log: the
+            // preference stays set so the next successful start shows it.
+            android.util.Log.w(TAG, "Crosshair toolbox window was refused")
+            return
+        }
         toolboxView = row
         toolboxParams = params
         renderToolbox()
@@ -978,6 +1004,8 @@ class CrosshairOverlayService : Service() {
     private val Int.dp: Int get() = (this * resources.displayMetrics.density).roundToInt()
 
     companion object {
+        private const val TAG = "CrosshairOverlay"
+
         var isRunning = false
 
         /** Whether the overlay is currently taking touches. Mirrored to the UI so the switch can say so. */

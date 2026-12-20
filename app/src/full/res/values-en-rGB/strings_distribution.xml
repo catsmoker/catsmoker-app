@@ -35,6 +35,8 @@
     <string name="sys_download_failed">Download failed: %1$s</string>
     <string name="sys_update_cancelled">Update download cancelled.</string>
     <string name="sys_update_rejected">Update package rejected: %1$s</string>
+    <string name="sys_update_install_permission">Allow CatSmoker to install unknown apps to finish the update.</string>
+    <string name="sys_update_install_failed">Could not open the package installer.</string>
     <string name="sys_update_installed">Updated to %1$s.</string>
     <string name="sys_updates_summary">Version %1$s</string>
     <string name="sys_updates_available">Update %1$s available</string>

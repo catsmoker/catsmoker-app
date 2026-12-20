@@ -110,6 +110,16 @@ fun EditGameFilesRoute(onBack: () -> Unit) {
                     Toast.makeText(context, zarchiverCopied, Toast.LENGTH_LONG).show()
                     viewModel.launchZArchiver()
                 }
+                EditGameFilesViewModel.EditEvent.OpenShizukuApp -> {
+                    val launch = context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                    if (launch != null) {
+                        try {
+                            context.startActivity(launch)
+                        } catch (_: Exception) {
+                            Toast.makeText(context, R.string.onb_settings_unavailable, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
             }
         }
     }

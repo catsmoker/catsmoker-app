@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,8 +55,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
-import com.catsmoker.app.screens.gaming.components.RequirementNotice
+import com.catsmoker.app.platform.permissions.FeatureRequirement
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
 import com.catsmoker.app.screens.gaming.network.DnsFeature
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import java.io.File
 
@@ -91,6 +93,8 @@ fun DnsContent(
     isMeasuringPing: Boolean,
     onMeasurePing: () -> Unit
 ) {
+    val toolTitle = stringResource(R.string.gt_tool_net_title)
+    val requester = rememberRequirementRequester()
     // Private DNS is equally settable from Settings, so the reading is refreshed on open rather
     // than trusted from whenever this app last wrote it.
     LaunchedEffect(Unit) { onRefresh() }
@@ -152,9 +156,17 @@ fun DnsContent(
                     )
                 }
                 if (!status.canWrite) {
-                    RequirementNotice(
-                        stringResource(R.string.gt_dns_need)
-                    )
+                    // Actionable: the same live gate every other tool uses, so the missing
+                    // Root/Shizuku grant (or the ADB hint) is one tap away.
+                    RequirementNoticeAction(
+                        text = stringResource(R.string.gt_dns_need),
+                        actionLabel = stringResource(R.string.core_grant)
+                    ) {
+                        requester.request(
+                            listOf(FeatureRequirement.RootOrShizukuOrWriteSecureSettings),
+                            toolTitle
+                        ) { onRefresh() }
+                    }
                 }
 
                 val writable = status.canWrite && !isChanging
@@ -200,6 +212,8 @@ fun DnsContent(
             }
         }
     }
+    // Hosted here, next to the notice that opens it: the card owns its own grant flow.
+    RequirementDialog(requester = requester)
 }
 
 /**

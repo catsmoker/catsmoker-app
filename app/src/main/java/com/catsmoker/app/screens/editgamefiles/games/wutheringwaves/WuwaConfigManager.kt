@@ -10,6 +10,7 @@ import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.catsmoker.app.R
 import com.catsmoker.app.platform.shell.ShellRunner
+import com.catsmoker.app.platform.storage.SafGrants
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -244,18 +245,15 @@ class WuwaConfigManager @Inject constructor(
     }
 
     private fun safTreeUri(): Uri? =
-        safPrefs.getString(SAF_PREFS_KEY, null)?.toUri()
+        safPrefs.getString(SAF_PREFS_KEY, null)?.toUri()?.takeIf {
+            SafGrants.hasPersisted(context, it, requireWrite = true)
+        }
 
     /** Persists the SAF grant the folder picker returned; the pending action then re-runs. */
-    fun onSafFolderPicked(uri: Uri): Boolean = try {
-        context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        )
+    fun onSafFolderPicked(uri: Uri): Boolean {
+        if (!SafGrants.takePersisted(context, uri, requireWrite = true)) return false
         safPrefs.edit { putString(SAF_PREFS_KEY, uri.toString()) }
-        true
-    } catch (_: Exception) {
-        false
+        return true
     }
 
     // ---------------------------------------------------------------- community packs

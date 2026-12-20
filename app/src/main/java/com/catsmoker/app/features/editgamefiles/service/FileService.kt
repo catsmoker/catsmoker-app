@@ -458,25 +458,43 @@ class FileService : IFileService.Stub {
     }
 
     /** Forces the SBC fallback by disabling the device's optional codecs. Reversible. */
-    override fun disableBluetoothOptionalCodecs(): Boolean = try {
+    override fun disableBluetoothOptionalCodecs(): Boolean = setOptionalCodecs(enable = false)
+
+    /** Re-allows the device's preferred codecs; pair with [setBluetoothCodecPreference]. */
+    override fun enableBluetoothOptionalCodecs(): Boolean = setOptionalCodecs(enable = true)
+
+    /**
+     * Issues the optional-codec toggle and only reports true when the binder's own state read-back
+     * confirms the requested state; a bare return value or missing read-back is not proof.
+     */
+    private fun setOptionalCodecs(enable: Boolean): Boolean = try {
         val a2dp = bluetoothA2dp() ?: return false
         val device = firstConnectedA2dpDevice(a2dp) ?: return false
-        optionalCodecsMethod(a2dp, "disableOptionalCodecs")
-            ?.invoke(a2dp, device, attributionSource()) as? Boolean ?: false
+        val methodName = if (enable) "enableOptionalCodecs" else "disableOptionalCodecs"
+        val method = optionalCodecsMethod(a2dp, methodName) ?: run {
+            android.util.Log.w(TAG, "$methodName method not found")
+            return false
+        }
+        runCatching { method.invoke(a2dp, device, attributionSource()) }
+            .onFailure { android.util.Log.w(TAG, "$methodName failed", it) }
+        val confirmed = optionalCodecsEnabled(a2dp, device)
+        if (confirmed == null) {
+            android.util.Log.w(TAG, "$methodName: optional codec state unreadable, not confirmed")
+        }
+        confirmed == enable
     } catch (e: Exception) {
-        android.util.Log.w(TAG, "disableBluetoothOptionalCodecs failed", e)
+        android.util.Log.w(TAG, "setOptionalCodecs($enable) failed", e)
         false
     }
 
-    /** Re-allows the device's preferred codecs; pair with [setBluetoothCodecPreference]. */
-    override fun enableBluetoothOptionalCodecs(): Boolean = try {
-        val a2dp = bluetoothA2dp() ?: return false
-        val device = firstConnectedA2dpDevice(a2dp) ?: return false
-        optionalCodecsMethod(a2dp, "enableOptionalCodecs")
-            ?.invoke(a2dp, device, attributionSource()) as? Boolean ?: false
+    /** Reads whether the connected device currently has optional codecs enabled, or null if hidden. */
+    private fun optionalCodecsEnabled(a2dp: Any, device: Any): Boolean? = try {
+        val method = listOf("isOptionalCodecsEnabled", "getOptionalCodecsEnabled")
+            .firstNotNullOfOrNull { resolveMethod(a2dp.javaClass, it) }
+        method?.invoke(a2dp, device) as? Boolean
     } catch (e: Exception) {
-        android.util.Log.w(TAG, "enableBluetoothOptionalCodecs failed", e)
-        false
+        android.util.Log.w(TAG, "optionalCodecsEnabled read failed", e)
+        null
     }
 
     /**
@@ -515,7 +533,14 @@ class FileService : IFileService.Stub {
         }
 
         val method = setCodecConfigMethod(a2dp)
-        method?.invoke(a2dp, device, config, attributionSource())
+        val accepted = issueCodecPreference(
+            methodFound = method != null,
+            invoke = { method?.invoke(a2dp, device, config, attributionSource()) }
+        )
+        if (!accepted) {
+            android.util.Log.w(TAG, "setBluetoothCodecPreference: setCodecConfigPreference unavailable or refused")
+            return false
+        }
         android.util.Log.i(TAG, "setBluetoothCodecPreference: $codecName issued successfully")
         true
     } catch (e: Exception) {
@@ -1329,4 +1354,25 @@ internal fun audioFocusModeCode(modeWord: String): Int = when (modeWord) {
     "default" -> 3     // MODE_DEFAULT
     "foreground" -> 4  // MODE_FOREGROUND
     else -> -1
+}
+
+/**
+ * Whether the codec-preference binder call can be considered issued.
+ *
+ * Split out as a pure function because the failure it guards was silent: a device whose
+ * `BluetoothA2dp` exposes no `setCodecConfigPreference` method reported success, so the codec
+ * card moved to "Confirming" for a write that never happened. A missing method, a null callback
+ * and a thrown binder exception all mean "not issued".
+ *
+ * @param methodFound whether the hidden binder method was actually resolved on this device.
+ * @param invoke performs the call; any exception it throws is treated as a refusal.
+ */
+internal fun issueCodecPreference(methodFound: Boolean, invoke: () -> Unit): Boolean {
+    if (!methodFound) return false
+    return try {
+        invoke()
+        true
+    } catch (_: Throwable) {
+        false
+    }
 }

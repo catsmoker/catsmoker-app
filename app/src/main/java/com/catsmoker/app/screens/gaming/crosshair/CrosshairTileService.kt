@@ -97,7 +97,11 @@ class CrosshairTileService : TileService() {
             startActivityAndCollapseCompat(intent)
             return
         }
-        ContextCompat.startForegroundService(this, Intent(this, CrosshairOverlayService::class.java))
+        try {
+            ContextCompat.startForegroundService(this, Intent(this, CrosshairOverlayService::class.java))
+        } catch (_: Exception) {
+            refresh()
+        }
         // The service broadcasts its real state once the window is added/removed; the receiver
         // updates the tile then instead of assuming the click succeeded.
     }

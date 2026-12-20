@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +52,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.GameInfo
+import com.catsmoker.app.platform.permissions.FeatureRequirement
 import com.catsmoker.app.screens.gaming.components.RequirementNotice
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import com.catsmoker.app.screens.gaming.network.BackgroundDataRestrictor
 import com.catsmoker.app.screens.gaming.network.BackgroundNetworkControls
 import java.io.File
@@ -83,8 +86,16 @@ fun BackgroundDataContent(
     isChanging: Boolean,
     hasPrivilege: Boolean,
     games: List<GameInfo>,
-    onSetDataSaver: (Boolean) -> Unit
+    onSetDataSaver: (Boolean) -> Unit,
+    /** Re-reads the switch state after the privilege grant lands. */
+    onRefresh: () -> Unit = {}
 ) {
+    // Hoisted out of the lambda: LocalContext is not configuration-aware, so a language or theme
+    // change mid-composition would otherwise hand the dialog a stale title.
+    val toolTitle = stringResource(R.string.gt_tool_net_title)
+    // The switch stays disabled without privilege, so the notice beside it carries the grant:
+    // tapping Grant opens the Root/Shizuku request instead of leaving a dead row.
+    val requester = rememberRequirementRequester()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BackgroundNetworkControls(games)
         NetworkBlockSwitch(
@@ -96,9 +107,15 @@ fun BackgroundDataContent(
             onCheckedChange = onSetDataSaver
         )
         if (!hasPrivilege) {
-            RequirementNotice(
-                stringResource(R.string.gt_net_ds_need)
-            )
+            RequirementNoticeAction(
+                text = stringResource(R.string.gt_net_ds_need),
+                actionLabel = stringResource(R.string.core_grant)
+            ) {
+                requester.request(
+                    listOf(FeatureRequirement.RootOrShizuku),
+                    toolTitle
+                ) { onRefresh() }
+            }
         }
 
         // One state line, then a line only when something actually needs saying. The previous
@@ -141,6 +158,7 @@ fun BackgroundDataContent(
             )
         }
     }
+    RequirementDialog(requester = requester)
 }
 
 /**

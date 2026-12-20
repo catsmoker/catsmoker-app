@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.catsmoker.app.platform.shell.ShellRunner
+import com.catsmoker.app.platform.storage.SafGrants
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -63,7 +64,9 @@ class GridPreferencesManager @Inject constructor(
 
     /** The persisted SAF grant for the game's Android/data root, as the custom-upload flow stores it. */
     fun safTreeUri(): Uri? =
-        safPrefs.getString("saf_tree_uri_${GridPreferences.PACKAGE}", null)?.toUri()
+        safPrefs.getString("saf_tree_uri_${GridPreferences.PACKAGE}", null)?.toUri()?.takeIf {
+            SafGrants.hasPersisted(context, it, requireWrite = true)
+        }
 
     fun hasSafGrant(): Boolean = safTreeUri() != null
 
@@ -71,17 +74,12 @@ class GridPreferencesManager @Inject constructor(
      * Persists the SAF grant the folder picker returned — the same store and key shape the
      * custom-upload flow uses, so a grant taken here also serves that flow and vice versa.
      * The ViewModel calls this instead of writing prefs itself; the manager owns its store.
+     * Only a grant the OS actually records is stored and reported as kept.
      */
-    fun onSafFolderPicked(uri: Uri): Boolean = try {
-        context.contentResolver.takePersistableUriPermission(
-            uri,
-            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        )
+    fun onSafFolderPicked(uri: Uri): Boolean {
+        if (!SafGrants.takePersisted(context, uri, requireWrite = true)) return false
         safPrefs.edit { putString("saf_tree_uri_${GridPreferences.PACKAGE}", uri.toString()) }
-        true
-    } catch (_: Exception) {
-        false
+        return true
     }
 
     /** Whether any backup exists for this game — the restore button's gate. */

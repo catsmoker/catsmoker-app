@@ -107,6 +107,9 @@ class ShellRunner @Inject constructor(
         shizukuAccessState.value
     }
 
+    /** Live synchronous re-verify of the Shizuku binder grant for requirement gates. */
+    fun verifyShizukuAccessNow(): ShizukuAccessState = shizukuAccess.verify().let { shizukuAccessState.value }
+
     fun markShizukuServiceUnreachable() = shizukuAccess.invalidateHelper()
 
     /**

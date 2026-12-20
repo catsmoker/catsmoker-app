@@ -114,6 +114,19 @@ class SpoofDeviceViewModel @Inject constructor(
         val conflictResolutionFailed: Boolean = false,
         val isRefreshing: Boolean = false,
         /**
+         * Live opt-in for the local app inventory. False leaves [apps] empty by design, so the
+         * assignment screens offer the grant instead of showing an empty list.
+         */
+        val inventoryConsent: Boolean = false,
+        /**
+         * Outcome of the last attempt to publish the assignment config into Settings.Global.
+         *
+         * The hooks read their config from there, so an assignment that never reached it is not
+         * active in any target app. Held as state (not only a toast) so the hub can keep saying
+         * so until a publish actually lands.
+         */
+        val configPublishStatus: ConfigPublishStatus = ConfigPublishStatus.IDLE,
+        /**
          * True once the privileged probe has answered at least once. Until then the all-false
          * defaults below are "not known yet", not "checked and absent", and the hub says
          * "Checking…" rather than claiming root and Shizuku are missing.
@@ -142,6 +155,9 @@ class SpoofDeviceViewModel @Inject constructor(
         val applyScreenMetrics: Boolean = false
     )
 
+    /** Where the last config publish ended. [IDLE] = nothing published yet this process. */
+    enum class ConfigPublishStatus { IDLE, PUBLISHED, NO_PRIVILEGE, FAILED }
+
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
@@ -153,13 +169,18 @@ class SpoofDeviceViewModel @Inject constructor(
     private val devicePrefs by lazy { openXposedPrefs(deviceContext) }
     private val accessPrefs = context.getSharedPreferences(GamingAccessConsent.PREFS, Context.MODE_PRIVATE)
     private val accessListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
-            _uiState.update { it.copy(apps = emptyList(), isLoadingApps = false) }
+        val allowed = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
+        _uiState.update {
+            if (allowed) it.copy(inventoryConsent = true)
+            else it.copy(apps = emptyList(), isLoadingApps = false, inventoryConsent = false)
         }
     }
 
     init {
         accessPrefs.registerOnSharedPreferenceChangeListener(accessListener)
+        _uiState.update {
+            it.copy(inventoryConsent = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY))
+        }
         refreshStatus()
         observeStore()
     }
@@ -1105,6 +1126,52 @@ class SpoofDeviceViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Re-publishes the assignment config after a privilege grant or a failed write.
+     *
+     * The hooks read Settings.Global, so "publish failed" is only cleared by writing again —
+     * refreshing the status card would just re-read the same missing state.
+     */
+    fun republishConfig() {
+        syncXposedConfig()
+    }
+
+    /** Asks the su manager for root; the status card's own button, so a refusal is visible. */
+    fun requestRoot() {
+        viewModelScope.launch {
+            val granted = shellRunner.requestRootPermission()
+            if (!granted) _toasts.tryEmit(context.getString(R.string.core_perm_root_denied))
+            refreshStatus(silent = true)
+        }
+    }
+
+    /** Asks Shizuku for the shell grant, or opens the app when the service is not running. */
+    fun requestShizuku() {
+        viewModelScope.launch {
+            if (shellRunner.isShizukuRunning()) {
+                shellRunner.requestShizukuPermission()
+            } else {
+                openShizukuApp()
+            }
+            refreshStatus(silent = true)
+        }
+    }
+
+    /** Opens Shizuku so the user can start the service the spoofing hub reads status from. */
+    fun openShizukuApp() {
+        val intent = context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                _toasts.tryEmit(context.getString(R.string.onb_settings_unavailable))
+            }
+        } else {
+            _toasts.tryEmit(context.getString(R.string.core_perm_shizuku_not_running))
+        }
+    }
+
     fun launchRootManager() {
         val pm = context.packageManager
         val pkgs = arrayOf("com.topjohnwu.magisk", "me.weishu.kernelsu", "me.bmax.apatch")
@@ -1189,21 +1256,31 @@ class SpoofDeviceViewModel @Inject constructor(
             if (rendered != null) writeStringToBoth(XposedConfig.KEY_DEVICE_PROPS, rendered)
 
             if (shellRunner.hasPrivilege()) {
-                putGlobalBase64(XposedConfig.KEY_GLOBAL_PROFILES_B64, sections)
+                var allLanded = putGlobalBase64(XposedConfig.KEY_GLOBAL_PROFILES_B64, sections)
                 // The legacy channel's target list stays assignment-only on purpose: that channel
                 // carries one profile for every listed package, so a ladder package listed here
                 // would receive some other package's winner instead of its own section above.
-                putGlobalBase64(
+                allLanded = putGlobalBase64(
                     XposedConfig.KEY_GLOBAL_TARGET_PACKAGES_B64,
                     data.assignments.keys.joinToString("\n")
-                )
-                if (rendered != null) putGlobalBase64(XposedConfig.KEY_GLOBAL_DEVICE_PROPS_B64, rendered)
+                ) && allLanded
+                if (rendered != null) {
+                    allLanded = putGlobalBase64(XposedConfig.KEY_GLOBAL_DEVICE_PROPS_B64, rendered) && allLanded
+                }
+                // The published state is the writes that actually landed, never the attempt.
+                _uiState.update {
+                    it.copy(
+                        configPublishStatus = if (allLanded) ConfigPublishStatus.PUBLISHED
+                        else ConfigPublishStatus.FAILED
+                    )
+                }
                 // repository.save() already broadcast, but that was before these writes landed.
                 context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
             } else if (sections.isNotEmpty()) {
                 // Assignments exist but no privilege channel can publish them: hooks in target
                 // apps will never receive the config, so spoofing silently does nothing. Tell
                 // the user instead of leaving them to wonder (see F-01 in the audit report).
+                _uiState.update { it.copy(configPublishStatus = ConfigPublishStatus.NO_PRIVILEGE) }
                 _toasts.tryEmit(context.getString(R.string.spoof_error_privilege_required))
             }
             // Warn when Vulkan keys were configured but Vulkan is not the live API: they were
@@ -1226,11 +1303,23 @@ class SpoofDeviceViewModel @Inject constructor(
         return stripped.entries.joinToString("\n") { "${it.key}=${it.value}" }
     }
 
-    private suspend fun putGlobalBase64(key: String, value: String) {
+    /**
+     * @return true only when the value is actually readable back from Settings.Global.
+     *
+     * The exit code alone is not evidence: `settings put` returns 0 for a namespace that refuses
+     * the write, and "published" is exactly the claim this status exists to stop making on a
+     * write that never landed. The same key is read by the hooks and by XposedModule, so a
+     * successful read-back is the same view of the setting they will get.
+     */
+    private suspend fun putGlobalBase64(key: String, value: String): Boolean {
         val encoded = Base64.encodeToString(value.toByteArray(), Base64.NO_WRAP)
-        // `settings put` succeeds with empty stdout, so the exit code is the only usable signal.
         val result = shellRunner.execSafeResult("settings", "put", "global", key, encoded)
-        if (!result.isSuccess) _toasts.tryEmit(context.getString(R.string.spoof_error_publish, key))
+        val stored = if (result.isSuccess) {
+            runCatching { android.provider.Settings.Global.getString(context.contentResolver, key) }.getOrNull()
+        } else null
+        val landed = result.isSuccess && stored == encoded
+        if (!landed) _toasts.tryEmit(context.getString(R.string.spoof_error_publish, key))
+        return landed
     }
 
     private fun writeStringToBoth(k: String, v: String) {

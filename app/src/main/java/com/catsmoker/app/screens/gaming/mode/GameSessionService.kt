@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.platform.apps.ForegroundWatcher
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
 import com.catsmoker.app.platform.shell.ShellRunner
@@ -71,40 +72,72 @@ class GameSessionService : Service() {
         /** Delivered by the notification's Stop button and by [stop]; stopSelf() answers it. */
         const val ACTION_STOP = "com.catsmoker.app.action.STOP_GAME_SESSION"
 
+        /** Sent when the switch must flip ON, i.e. the watch really started and passed its gate. */
+        const val ACTION_SERVICE_STARTED = "com.catsmoker.app.action.GAME_SESSION_STARTED"
+
         /** Sent when the service ends from any path, so the switch reflects the service. */
         const val ACTION_SERVICE_STOPPED = "com.catsmoker.app.action.GAME_SESSION_STOPPED"
 
-        fun start(context: Context) {
+        /** @return false when the platform refused the foreground start, so the caller can say so. */
+        fun start(context: Context): Boolean = try {
             ContextCompat.startForegroundService(context, Intent(context, GameSessionService::class.java))
+            true
+        } catch (_: Exception) {
+            false
         }
 
-        fun stop(context: Context) {
+        fun stop(context: Context): Boolean = try {
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, GameSessionService::class.java).setAction(ACTION_STOP)
             )
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** False when the platform refused the foreground start, so onStartCommand must not run. */
+    private var foregroundReady = false
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
-        CatsmokerNotifications.attachOwner(this, "GameSession")
+        try {
+            startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
+            CatsmokerNotifications.attachOwner(this, "GameSession")
+            foregroundReady = true
+        } catch (_: Exception) {
+            // Foreground start refused: there is no live watch, so report the stop rather than
+            // leaving the card claiming the session monitor is armed.
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
+            stopSelf()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!com.catsmoker.app.application.privacy.GamingAccessConsent.allows(this,
-                com.catsmoker.app.application.privacy.GamingAccessConsent.USAGE)) {
+        // onCreate already reported the stop and called stopSelf() when the foreground start was
+        // refused; Android still delivers this call, so it must not start the loop or announce a
+        // STARTED state for a service that is already going away.
+        if (!foregroundReady) return START_NOT_STICKY
+        // Consent, usage access and a privileged channel are all re-checked live here: without
+        // any one of them this service can neither see the foreground app nor start Gaming Mode.
+        if (!GamingAccessConsent.allows(this, GamingAccessConsent.USAGE) ||
+            !hasUsageAccess() ||
+            !shellRunner.hasPrivilege()
+        ) {
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
             return START_NOT_STICKY
         }
         if (intent?.action == ACTION_STOP) {
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
             stopSelf()
             return START_NOT_STICKY
         }
+        sendBroadcast(Intent(ACTION_SERVICE_STARTED).setPackage(packageName))
         if (pollingJob?.isActive != true) {
             pollingJob = scope.launch { pollLoop() }
         }
@@ -117,22 +150,19 @@ class GameSessionService : Service() {
 
         while (true) {
             delay(POLL_INTERVAL_MS.milliseconds)
-            if (!com.catsmoker.app.application.privacy.GamingAccessConsent.allows(this,
-                    com.catsmoker.app.application.privacy.GamingAccessConsent.USAGE)) {
+            // Re-checked every cycle: a revoked consent, a withdrawn usage grant or a dead
+            // privileged channel ends the watch instead of letting it claim to be watching.
+            if (!GamingAccessConsent.allows(this, GamingAccessConsent.USAGE) ||
+                !hasUsageAccess() ||
+                !shellRunner.hasPrivilege()
+            ) {
+                sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
                 stopSelf()
                 return
             }
 
             if (!sessionManager.isEnabled()) {
                 postStatus(getString(R.string.gt_svc_session_off))
-                continue
-            }
-            if (!hasUsageAccess()) {
-                postStatus(getString(R.string.gt_svc_session_no_usage))
-                continue
-            }
-            if (!shellRunner.hasPrivilege()) {
-                postStatus(getString(R.string.gt_svc_session_no_priv))
                 continue
             }
 
@@ -212,7 +242,12 @@ class GameSessionService : Service() {
         if (text == lastStatus) return
         lastStatus = text
         val nm = getSystemService(NotificationManager::class.java) ?: return
-        nm.notify(NOTIF_ID, buildNotification(text))
+        try {
+            nm.notify(NOTIF_ID, buildNotification(text))
+        } catch (_: SecurityException) {
+            // POST_NOTIFICATIONS withdrawn mid-session: the watch keeps its real state and the
+            // UI still follows the STARTED/STOPPED broadcasts.
+        }
     }
 
     private fun createNotificationChannel() {

@@ -37,7 +37,8 @@ fun GamingModeKeepRunningSection(
     canEdit: Boolean,
     onAdd: () -> Unit,
     onRemove: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRequestPrivilege: (() -> Unit)? = null
 ) {
     val nameByPackage = remember(apps) { apps.associate { it.packageName to it.appName } }
     val rows = remember(picked, nameByPackage) { gamingModePickedApps(picked, nameByPackage) }
@@ -61,6 +62,7 @@ fun GamingModeKeepRunningSection(
         onRemove = onRemove,
         canEdit = canEdit,
         info = InfoTopics.keepRunning,
-        modifier = modifier
+        modifier = modifier,
+        onRequestPrivilege = onRequestPrivilege
     )
 }

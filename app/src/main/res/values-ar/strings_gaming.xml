@@ -1119,4 +1119,6 @@
 
 
 
+    <string name="gt_eng_un_dnd_consent">كتم الإشعارات — لم توافق على وضع عدم الإزعاج لوضع الألعاب</string>
+    <string name="gt_eng_un_suspend_consent">تجميد تطبيقات الخلفية — الوصول إلى قائمة التطبيقات متوقف</string>
 </resources>

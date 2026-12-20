@@ -117,11 +117,30 @@ class PerformanceOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // The draw-over-apps grant is checked before startForeground and before any window work:
+        // with it revoked, a move-mode or toggle action would otherwise post a notification and
+        // report a readout that cannot be drawn. The persisted "was running" flag is cleared so
+        // the boot receiver does not resurrect a service that can only fail.
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            prefs.edit { putBoolean(KEY_WAS_RUNNING, false) }
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
+            stopSelf()
+            return START_NOT_STICKY
+        }
         // Every path calls startForeground, including the mode actions. Those arrive as fresh
         // onStartCommand calls on a service started with startForegroundService, and Android kills a
         // service that does not post its notification — so entering move mode must not skip it.
-        startForeground(NOTIFICATION_ID, buildNotification())
-        CatsmokerNotifications.attachOwner(this, "PerfOverlay")
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+            CatsmokerNotifications.attachOwner(this, "PerfOverlay")
+        } catch (_: Exception) {
+            // Refused foreground start: no notification, so no service. Report the stop and drop
+            // the persisted flag instead of leaving the switch claiming a live readout.
+            prefs.edit { putBoolean(KEY_WAS_RUNNING, false) }
+            sendBroadcast(Intent(ACTION_SERVICE_STOPPED).setPackage(packageName))
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         // Move mode is delivered as an action on the running service rather than a fresh start, so
         // a toggle must not rebuild the overlay and lose the position mid-drag.
@@ -173,10 +192,18 @@ class PerformanceOverlayService : Service() {
                     if (setMoveMode(false)) hideOverlay()
                 } else if (!isRunning) {
                     startOverlay()
-                } else {
-                    showOverlay()
+                } else if (!showOverlay()) {
+                    // The window was refused: the notification must not be re-posted as if the
+                    // readout were back on screen.
+                    return START_NOT_STICKY
                 }
-                getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, buildNotification())
+                getSystemService(NotificationManager::class.java)?.let { manager ->
+                    try {
+                        manager.notify(NOTIFICATION_ID, buildNotification())
+                    } catch (_: SecurityException) {
+                        // POST_NOTIFICATIONS withdrawn mid-session; the overlay keeps its state.
+                    }
+                }
                 return START_NOT_STICKY
             }
         }

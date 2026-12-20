@@ -54,7 +54,11 @@ import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.components.AppPickerDialog
 import com.catsmoker.app.screens.gaming.components.InfoTopics
+import com.catsmoker.app.platform.permissions.FeatureRequirement
 import com.catsmoker.app.screens.gaming.components.RequirementNotice
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import com.catsmoker.app.screens.gaming.graphics.AngleDriverOptions
 import com.catsmoker.app.screens.gaming.graphics.AnimationScaleKind
 import com.catsmoker.app.screens.gaming.graphics.GameDeveloperOptions
@@ -111,6 +115,16 @@ fun DeveloperOptionsContent(
      */
     onOpenDeveloperOptions: () -> Unit
 ) {
+    val toolTitle = stringResource(R.string.gt_tool_devopts_title)
+    // One gate for this card: every locked row offers the grant that unlocks it, instead of a
+    // static "needs root or Shizuku" line with nowhere to go.
+    val requester = rememberRequirementRequester()
+    val requestPrivilege: () -> Unit = {
+        requester.request(
+            listOf(FeatureRequirement.RootOrShizuku),
+            toolTitle
+        ) {}
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // --- Animation scales ---
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,9 +138,15 @@ fun DeveloperOptionsContent(
             InfoButton(InfoTopics.animationScales)
         }
         if (!canWriteGlobalSettings) {
-            RequirementNotice(
-                stringResource(R.string.gt_dev_anim_need)
-            )
+            RequirementNoticeAction(
+                text = stringResource(R.string.gt_dev_anim_need),
+                actionLabel = stringResource(R.string.core_grant)
+            ) {
+                requester.request(
+                    listOf(FeatureRequirement.RootOrShizukuOrWriteSecureSettings),
+                    toolTitle
+                ) {}
+            }
         }
         AnimationScaleRow(stringResource(R.string.gt_dev_anim_windows), AnimationScaleKind.WINDOW, animationScales.first, canWriteGlobalSettings, onSetAnimationScale)
         AnimationScaleRow(stringResource(R.string.gt_dev_anim_transition), AnimationScaleKind.TRANSITION, animationScales.second, canWriteGlobalSettings, onSetAnimationScale)
@@ -140,7 +160,8 @@ fun DeveloperOptionsContent(
             checked = backgroundProcessLimit,
             enabled = hasPrivilege,
             onCheckedChange = onToggleBackgroundLimit,
-            info = InfoTopics.keepFewerApps
+            info = InfoTopics.keepFewerApps,
+            onRequestPrivilege = requestPrivilege
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -150,7 +171,8 @@ fun DeveloperOptionsContent(
             checked = alwaysFinishActivities,
             enabled = hasPrivilege,
             onCheckedChange = onToggleAlwaysFinish,
-            info = InfoTopics.closeOnLeave
+            info = InfoTopics.closeOnLeave,
+            onRequestPrivilege = requestPrivilege
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -182,7 +204,8 @@ fun DeveloperOptionsContent(
             isChanging = isChangingAngleDriver,
             canChange = hasPrivilege,
             onSelectPackage = onSelectAnglePackage,
-            onSetDriver = onSetAngleDriver
+            onSetDriver = onSetAngleDriver,
+            onRequestPrivilege = requestPrivilege
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -194,6 +217,7 @@ fun DeveloperOptionsContent(
             Text(stringResource(R.string.gt_dev_open_developer))
         }
     }
+    RequirementDialog(requester = requester)
 }
 
 /**
@@ -212,7 +236,9 @@ internal fun AngleDriverSection(
     isChanging: Boolean,
     canChange: Boolean,
     onSelectPackage: (String?) -> Unit,
-    onSetDriver: (AngleDriverOptions.Driver) -> Unit
+    onSetDriver: (AngleDriverOptions.Driver) -> Unit,
+    /** Opens the Root/Shizuku request from the locked chips' notice. */
+    onRequestPrivilege: (() -> Unit)? = null
 ) {
     var picking by remember { mutableStateOf(false) }
     val pickedName = games.firstOrNull { it.packageName == anglePkg }?.appName
@@ -275,7 +301,15 @@ internal fun AngleDriverSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (!canChange) {
-                RequirementNotice(stringResource(R.string.gt_angle_need))
+                if (onRequestPrivilege != null) {
+                    RequirementNoticeAction(
+                        text = stringResource(R.string.gt_angle_need),
+                        actionLabel = stringResource(R.string.core_grant),
+                        onAction = onRequestPrivilege
+                    )
+                } else {
+                    RequirementNotice(stringResource(R.string.gt_angle_need))
+                }
             }
         }
     }
@@ -305,7 +339,9 @@ internal fun DevSwitchRow(
     checked: Boolean,
     enabled: Boolean,
     info: InfoTopic,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    /** Opens the Root/Shizuku request when the row is locked. */
+    onRequestPrivilege: (() -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -326,7 +362,15 @@ internal fun DevSwitchRow(
             LabelledSwitch(label = label, checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
         }
         if (!enabled) {
-            RequirementNotice(stringResource(R.string.gt_needs_root_shizuku_change))
+            if (onRequestPrivilege != null) {
+                RequirementNoticeAction(
+                    text = stringResource(R.string.gt_needs_root_shizuku_change),
+                    actionLabel = stringResource(R.string.core_grant),
+                    onAction = onRequestPrivilege
+                )
+            } else {
+                RequirementNotice(stringResource(R.string.gt_needs_root_shizuku_change))
+            }
         }
     }
 }

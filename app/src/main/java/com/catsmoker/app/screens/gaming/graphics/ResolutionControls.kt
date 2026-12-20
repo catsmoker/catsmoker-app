@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -52,7 +51,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.components.CommandInspector
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
+import com.catsmoker.app.platform.permissions.FeatureRequirement
 import com.catsmoker.app.screens.gaming.components.RequirementNotice
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
+import com.catsmoker.app.ui.components.RequirementDialog
+import com.catsmoker.app.ui.components.rememberRequirementRequester
 import com.catsmoker.app.screens.gaming.graphics.ResolutionMode
 import com.catsmoker.app.screens.gaming.mode.DownscaleRow
 import com.catsmoker.app.screens.gaming.mode.PointerSpeedRow
@@ -125,6 +128,10 @@ fun ResolutionChangerContent(
     tuningEnabled: Boolean,
     showGameTuning: Boolean = true,
 ) {
+    val toolTitle = stringResource(R.string.gt_tool_screen_title)
+    // The locked notice offers the grant instead of only naming it: `wm` needs one of the two
+    // privileged channels, and the gate asks for exactly that.
+    val requester = rememberRequirementRequester()
     // execResult prefers root and only falls back to Shizuku, so this names the channel that will
     // actually run `wm` rather than offering a choice the app does not honour.
     val channel = when {
@@ -265,9 +272,15 @@ fun ResolutionChangerContent(
 
         Spacer(modifier = Modifier.height(10.dp))
         if (channel == null) {
-            RequirementNotice(
-                stringResource(R.string.gt_res_need)
-            )
+            RequirementNoticeAction(
+                text = stringResource(R.string.gt_res_need),
+                actionLabel = stringResource(R.string.core_grant)
+            ) {
+                requester.request(
+                    listOf(FeatureRequirement.RootOrShizuku),
+                    toolTitle
+                ) {}
+            }
         }
         Spacer(modifier = Modifier.height(8.dp))
         // Tighter than the field row: an apply/reset pair reads as a cluster, not as one
@@ -354,4 +367,5 @@ fun ResolutionChangerContent(
             }
         }
     }
+    RequirementDialog(requester = requester)
 }

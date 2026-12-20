@@ -77,6 +77,9 @@ class FullSettingsViewModel @Inject constructor(
         private const val PREF_PENDING_TAG = "update_pending_tag"
         /** Cached tag of the newest release found, so the badge survives process death. */
         private const val PREF_CACHED_UPDATE_TAG = "update_cached_tag"
+        /** Verified APK kept while the user grants "install unknown apps". */
+        private const val PREF_STAGED_APK = "update_staged_apk"
+        private const val PREF_STAGED_TAG = "update_staged_tag"
         /** Timestamp (ms) of the last completed update check, for throttling repeats. */
         private const val PREF_LAST_CHECK_TS = "update_last_check_ts"
         /** Minimum gap between automatic checks, to avoid hammering the GitHub API. */
@@ -191,7 +194,52 @@ class FullSettingsViewModel @Inject constructor(
      * start, when the Updates screen opens, and on return to the foreground.
      */
     fun refreshUpdateStatus() {
+        resumeStagedInstall()
         maybeAutoCheck(_uiState.value.autoCheck)
+    }
+
+    /**
+     * Continuing an update the user started before the installer permission was granted.
+     *
+     * The verified APK is kept on disk while Android's "install unknown apps" screen was open.
+     * On return we live-check the grant; only once it is actually held is the retained package
+     * re-verified (same package + signing certificate) and handed back to the installer. A
+     * revoked or still-missing grant leaves the file untouched instead of pretending to install.
+     */
+    private fun resumeStagedInstall() {
+        if (!SelfUpdater.SUPPORTED) return
+        val path = prefs.getString(PREF_STAGED_APK, null) ?: return
+        val file = java.io.File(path)
+        val stagedTag = prefs.getString(PREF_STAGED_TAG, null)
+        if (!file.isFile) {
+            prefs.edit { remove(PREF_STAGED_APK); remove(PREF_STAGED_TAG) }
+            return
+        }
+        if (stagedTag != null &&
+            SelfUpdater.isTagInstalled(stagedTag, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
+        ) {
+            prefs.edit { remove(PREF_STAGED_APK); remove(PREF_STAGED_TAG) }
+            file.delete()
+            return
+        }
+        if (!SelfUpdater.canInstallPackages(context)) return
+        if (!SelfUpdater.isCompatibleApk(context, file)) {
+            prefs.edit { remove(PREF_STAGED_APK); remove(PREF_STAGED_TAG) }
+            file.delete()
+            _toasts.tryEmit(context.getString(R.string.sys_update_rejected, "signature"))
+            return
+        }
+        when (SelfUpdater.installUpdate(context, file)) {
+            SelfUpdater.InstallOutcome.HANDED_TO_INSTALLER -> {
+                prefs.edit { remove(PREF_STAGED_APK); remove(PREF_STAGED_TAG) }
+            }
+            SelfUpdater.InstallOutcome.NEEDS_INSTALL_PERMISSION -> Unit
+            SelfUpdater.InstallOutcome.FAILED -> {
+                prefs.edit { remove(PREF_STAGED_APK); remove(PREF_STAGED_TAG) }
+                file.delete()
+                _toasts.tryEmit(context.getString(R.string.sys_update_install_failed))
+            }
+        }
     }
 
     /**
@@ -329,7 +377,7 @@ class FullSettingsViewModel @Inject constructor(
         _uiState.update { it.copy(isUpdating = true, updateProgress = 0f) }
         downloadJob = viewModelScope.launch(Dispatchers.IO) {
             var downloaded: java.io.File? = null
-            var handedToInstaller = false
+            var keepDownloaded = false
             try {
                 val file = SelfUpdater.downloadUpdate(context.cacheDir, url, expectedSize) { progress ->
                     _uiState.update { it.copy(updateProgress = progress) }
@@ -363,7 +411,26 @@ class FullSettingsViewModel @Inject constructor(
                 }
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(isUpdating = false) }
-                    handedToInstaller = SelfUpdater.installUpdate(context, file)
+                    val outcome = SelfUpdater.installUpdate(context, file)
+                    keepDownloaded = SelfUpdater.keepStagedApk(outcome)
+                    when (outcome) {
+                        SelfUpdater.InstallOutcome.HANDED_TO_INSTALLER -> {
+                            prefs.edit { remove(PREF_STAGED_APK); remove(PREF_STAGED_TAG) }
+                        }
+                        SelfUpdater.InstallOutcome.NEEDS_INSTALL_PERMISSION -> {
+                            // Keep the verified APK; ON_RESUME re-checks the live grant and
+                            // resumes the install instead of silently dropping the update.
+                            val pendingTag = prefs.getString(PREF_PENDING_TAG, null)
+                            prefs.edit {
+                                putString(PREF_STAGED_APK, file.absolutePath)
+                                if (pendingTag != null) putString(PREF_STAGED_TAG, pendingTag)
+                            }
+                            _toasts.tryEmit(context.getString(R.string.sys_update_install_permission))
+                        }
+                        SelfUpdater.InstallOutcome.FAILED -> {
+                            _toasts.tryEmit(context.getString(R.string.sys_update_install_failed))
+                        }
+                    }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -373,7 +440,7 @@ class FullSettingsViewModel @Inject constructor(
                     _toasts.tryEmit(context.getString(R.string.sys_download_failed, e.message ?: "?"))
                 }
             } finally {
-                if (!handedToInstaller) downloaded?.delete()
+                if (!keepDownloaded) downloaded?.delete()
             }
         }
     }

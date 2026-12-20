@@ -44,7 +44,9 @@ fun GamingModeSuspensionSection(
     suspended: Set<String>,
     canEdit: Boolean,
     onAdd: () -> Unit,
-    onRemove: (String) -> Unit
+    onRemove: (String) -> Unit,
+    /** Opens the Root/Shizuku request from the locked notice. */
+    onRequestPrivilege: (() -> Unit)? = null
 ) {
     var expanded by rememberSaveable { mutableStateOf(GamingModeAppPicker.DEFAULT_EXPANDED) }
     val rows = remember(picked, apps) {
@@ -77,6 +79,7 @@ fun GamingModeSuspensionSection(
         onRemove = onRemove,
         canEdit = canEdit,
         info = InfoTopics.extraSuspend,
+        onRequestPrivilege = onRequestPrivilege,
         rowBadge = { row ->
             GamingModeSuspendBadge(isFrozen = row.packageName in suspended)
         }

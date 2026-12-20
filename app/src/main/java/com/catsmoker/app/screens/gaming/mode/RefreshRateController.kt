@@ -76,8 +76,14 @@ class RefreshRateController @Inject constructor(
         OemRefreshKeys.readings(values)
     }
 
-    /** One settings row by namespace, preferring the in-process provider over the shell. */
-    private fun readSettingRaw(namespace: String, key: String): String? {
+    /**
+     * One settings row by namespace, preferring the in-process provider over the shell.
+     *
+     * Suspended rather than blocking: the shell fallback is a coroutine call, and wrapping it in
+     * `runBlocking` inside a `Dispatchers.IO` coroutine pinned a thread waiting on this same
+     * dispatcher's work — a stall that could starve the very probe it was waiting for.
+     */
+    private suspend fun readSettingRaw(namespace: String, key: String): String? {
         try {
             val direct = when (namespace) {
                 "system" -> Settings.System.getString(context.contentResolver, key)
@@ -87,9 +93,7 @@ class RefreshRateController @Inject constructor(
             if (!direct.isNullOrBlank()) return direct
         } catch (_: Exception) { }
         val result = runCatching {
-            kotlinx.coroutines.runBlocking {
-                shellRunner.execSafeResult("settings", "get", namespace, key)
-            }
+            shellRunner.execSafeResult("settings", "get", namespace, key)
         }.getOrNull() ?: return null
         if (!result.isSuccess) return null
         val text = result.stdout.trim()
@@ -115,6 +119,9 @@ class RefreshRateController @Inject constructor(
      * our own value), mirroring the platform controller's own semantics.
      */
     suspend fun setForcePeak(enabled: Boolean): Boolean {
+        // Refuse before stashing anything: without a write path the stash would record a
+        // "previous" value for a change that never happened.
+        if (!canWrite()) return false
         val peak = peakHz()
         if (enabled) {
             if (isForcePeakActive()) return true
@@ -167,7 +174,7 @@ class RefreshRateController @Inject constructor(
     }
 
     /** The stored `peak_refresh_rate` as a number, or null when the row is unset or unparsable. */
-    fun readPeakHz(): Float? = readRaw(KEY_PEAK_REFRESH_RATE)?.trim()?.toFloatOrNull()
+    suspend fun readPeakHz(): Float? = readRaw(KEY_PEAK_REFRESH_RATE)?.trim()?.toFloatOrNull()
 
     private suspend fun deleteRow(key: String): Boolean = withContext(Dispatchers.IO) {
         val deleted = shellRunner.execSafeResult("settings", "delete", "system", key)
@@ -282,7 +289,7 @@ class RefreshRateController @Inject constructor(
         return isVerified(key, value)
     }
 
-    private fun isVerified(key: String, value: String): Boolean {
+    private suspend fun isVerified(key: String, value: String): Boolean {
         val readBack = readRaw(key) ?: return false
         val actual = readBack.toFloatOrNull()
         val wanted = value.toFloatOrNull()
@@ -308,16 +315,13 @@ class RefreshRateController @Inject constructor(
 
     private suspend fun deleteMin(): Boolean = deleteRow(KEY_MIN_REFRESH_RATE)
 
-    private fun readRaw(key: String): String? {
+    /** Suspended for the same reason as [readSettingRaw]: no `runBlocking` on the IO pool. */
+    private suspend fun readRaw(key: String): String? {
         try {
             Settings.System.getString(context.contentResolver, key)?.let { return it }
         } catch (_: Exception) { }
         val result = runCatching {
-            // Blocking read inside IO callers only; kept synchronous to preserve
-            // the verified-write contract without restructuring callers.
-            kotlinx.coroutines.runBlocking {
-                shellRunner.execSafeResult("settings", "get", "system", key)
-            }
+            shellRunner.execSafeResult("settings", "get", "system", key)
         }.getOrNull() ?: return null
         if (!result.isSuccess) return null
         val text = result.stdout.trim()

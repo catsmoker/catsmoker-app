@@ -69,9 +69,15 @@ class VpnFirewallService : VpnService() {
             return START_NOT_STICKY
         }
 
+        if (VpnService.prepare(this) != null) {
+            firewall.onFailed(getString(R.string.gt_vpn_consent))
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         try {
             establishTunnel(targets)
-        } catch (e: RuntimeException) {
+        } catch (e: Exception) {
             firewall.onFailed(getString(R.string.gt_vpn_fail_refused, e.javaClass.simpleName))
             stopSelf()
         }
@@ -79,8 +85,14 @@ class VpnFirewallService : VpnService() {
     }
 
     private fun establishTunnel(targets: List<String>) {
-        startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
-        CatsmokerNotifications.attachOwner(this, "VpnFirewall")
+        try {
+            startForeground(NOTIF_ID, buildNotification(getString(R.string.gt_svc_starting)))
+            CatsmokerNotifications.attachOwner(this, "VpnFirewall")
+        } catch (e: Exception) {
+            firewall.onFailed(getString(R.string.gt_vpn_fail_refused, e.javaClass.simpleName))
+            stopSelf()
+            return
+        }
 
         val builder = Builder()
             .setSession(getString(R.string.gt_svc_vpn_session))

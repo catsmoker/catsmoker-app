@@ -214,10 +214,13 @@ class GamingEngine(
             // then publishes either a clean Idle or an Interrupted session with recovery evidence.
             _state.value = GamingModeState.Checking
             _recovery.value = GamingModeRecovery(isChecking = true)
-            _isFixedPerformanceMode.value = sessionOpen && isFixedPerf
+            // Never claim fixed-performance mode is still held from a persisted flag alone: the
+            // process that set it is gone, and a reboot resets it. Only a live verified re-apply
+            // (below) or a fresh activation may publish it.
+            _isFixedPerformanceMode.value = false
             scope.launch { toggleMutex.withLock { reconcilePersistedSession() } }
         } else if (isFixedPerf) {
-            _isFixedPerformanceMode.value = true
+            // Verify by re-applying before showing it as on; the command is idempotent.
             scope.launch { reapplyFixedPerformanceMode() }
         }
 
@@ -537,8 +540,15 @@ class GamingEngine(
             _state.value = GamingModeState.Error(context.getString(R.string.gt_gm_recovery_first))
             return
         }
+        // App-list access is an opt-in for the freeze sweep, not a prerequisite for Gaming Mode:
+        // refresh rate, CPU, DND and the rest need no inventory. Without the opt-in the sweep is
+        // skipped and reported as a skipped tweak, so activation still succeeds and the summary
+        // says exactly what was left out instead of refusing to start.
+        val inventoryAllowed = hasInventoryConsent()
         _state.value = GamingModeState.Enabling(0f, context.getString(R.string.gt_eng_init))
         try {
+            // Live re-probe both channels at the committed operation, not just the cached state.
+            shellRunner.refreshRootPermission().await()
             shellRunner.refreshShizukuPermission()
             val identity = shellRunner.preferredPrivilegedIdentity()
             if (identity == null) {
@@ -589,6 +599,9 @@ class GamingEngine(
                 activeGamePkg = packageName,
                 selfPkg = context.packageName
             )
+            if (!inventoryAllowed) {
+                unavailable += GamingModeNotice.Res(R.string.gt_eng_un_suspend_consent)
+            }
             val appResult = appChanges.apply(targets, identity)
             _suspendedPackages.value = appResult.suspended
             if (appResult.suspendFailures > 0) {
@@ -603,7 +616,11 @@ class GamingEngine(
             when (dndResult) {
                 GamingDoNotDisturb.Result.DENIED -> unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_perm)
                 GamingDoNotDisturb.Result.FAILED -> unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_off)
-                GamingDoNotDisturb.Result.SKIPPED, GamingDoNotDisturb.Result.ACTIVE -> Unit
+                // Not opted in: the tweak was skipped, and the report must say so rather than
+                // reading as a full success — the row names the missing opt-in instead of
+                // silently counting an unapplied tweak as applied.
+                GamingDoNotDisturb.Result.SKIPPED -> unavailable += GamingModeNotice.Res(R.string.gt_eng_un_dnd_consent)
+                GamingDoNotDisturb.Result.ACTIVE -> Unit
             }
 
             _state.value = GamingModeState.Enabling(0.9f, context.getString(R.string.gt_eng_hw))
@@ -3032,9 +3049,19 @@ class GamingEngine(
     }
 
     private suspend fun reapplyFixedPerformanceMode() {
-        val applied = runCatching {
-            shellRunner.execSafeResult(*PrivilegeCommands.fixedPerformanceArgs(true)).isSuccess
-        }.getOrDefault(false)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !shellRunner.hasPrivilege()) {
+            _isFixedPerformanceMode.value = false
+            return
+        }
+        val result = runCatching {
+            shellRunner.execSafeResult(*PrivilegeCommands.fixedPerformanceArgs(true))
+        }.getOrNull()
+        // `cmd power` exits 0 even when it does not recognise the sub-command (and an optional
+        // vendor PowerHAL may accept the request without implementing the mode), so the
+        // exit code alone is not an acceptance verdict.
+        val applied = result != null && result.isSuccess &&
+            !result.stderr.contains("Unknown", ignoreCase = true) &&
+            !result.stdout.contains("Unknown", ignoreCase = true)
         _isFixedPerformanceMode.value = applied
     }
 

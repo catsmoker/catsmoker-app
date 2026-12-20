@@ -905,4 +905,6 @@
     <string name="gt_display_saved_none">Nenhuma preferência salva</string>
     <string name="gt_display_unavailable">—</string>
     <string name="gt_display_maximum">Taxa máxima · %1$s Hz em %2$s</string>
+    <string name="gt_eng_un_dnd_consent">Silenciar notificações — você não aceitou o Não perturbe do modo jogo</string>
+    <string name="gt_eng_un_suspend_consent">Congelar apps em segundo plano — o acesso à lista de apps está desativado</string>
 </resources>

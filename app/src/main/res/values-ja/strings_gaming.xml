@@ -873,4 +873,6 @@
     <string name="gt_display_saved_none">保存された設定はありません</string>
     <string name="gt_display_unavailable">—</string>
     <string name="gt_display_maximum">最大リフレッシュレート · %2$s で %1$s Hz</string>
+    <string name="gt_eng_un_dnd_consent">通知の消音 — ゲームモードのサイレント設定に同意していません</string>
+    <string name="gt_eng_un_suspend_consent">バックグラウンドアプリの凍結 — アプリ一覧へのアクセスがオフです</string>
 </resources>

@@ -57,6 +57,7 @@ import com.catsmoker.app.screens.gaming.compilation.BoosterRun
 import com.catsmoker.app.screens.gaming.compilation.BoosterState
 import com.catsmoker.app.screens.gaming.compilation.DexoptScheduleStore
 import com.catsmoker.app.screens.gaming.components.CollapsibleExplainer
+import com.catsmoker.app.screens.gaming.components.RequirementNotice
 import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.gaming.components.formatScheduleTime
 import com.catsmoker.app.screens.gaming.components.intervalLabel
@@ -115,7 +116,9 @@ fun AppBoosterContent(
     onScheduleEnabledChange: (Boolean) -> Unit,
     onScheduleIntervalChange: (Int) -> Unit,
     onRun: (Boolean) -> Unit,
-    onStop: () -> Unit
+    onStop: () -> Unit,
+    /** True when the enrolled schedule can no longer run (privilege or consent revoked). */
+    scheduleNeedsPermission: Boolean = false
 ) {
     var force by remember { mutableStateOf(false) }
     Column {
@@ -228,7 +231,8 @@ fun AppBoosterContent(
             intervalHours = scheduleIntervalHours,
             nextRunAt = scheduleNextRunAt,
             onEnabledChange = onScheduleEnabledChange,
-            onIntervalChange = onScheduleIntervalChange
+            onIntervalChange = onScheduleIntervalChange,
+            needsPermission = scheduleNeedsPermission
         )
     }
 }
@@ -244,9 +248,16 @@ internal fun DexoptScheduleSection(
     intervalHours: Int,
     nextRunAt: Long?,
     onEnabledChange: (Boolean) -> Unit,
-    onIntervalChange: (Int) -> Unit
+    onIntervalChange: (Int) -> Unit,
+    needsPermission: Boolean = false
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (needsPermission) {
+            // The schedule is still enrolled, but the worker will skip every run until the
+            // missing privilege comes back — say so here rather than letting the switch imply
+            // that sweeps are happening.
+            RequirementNotice(stringResource(R.string.gt_sched_needs_permission))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

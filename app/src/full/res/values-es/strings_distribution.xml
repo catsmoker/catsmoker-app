@@ -35,6 +35,8 @@
     <string name="sys_download_failed">Error de descarga: %1$s</string>
     <string name="sys_update_cancelled">Descarga de actualización cancelada.</string>
     <string name="sys_update_rejected">Paquete de actualización rechazado: %1$s</string>
+    <string name="sys_update_install_permission">Permite que CatSmoker instale apps de origen desconocido para completar la actualización.</string>
+    <string name="sys_update_install_failed">No se pudo abrir el instalador de paquetes.</string>
     <string name="sys_update_installed">Actualizado a %1$s.</string>
     <string name="sys_updates_summary">Versión %1$s</string>
     <string name="sys_updates_available">Actualización %1$s disponible</string>

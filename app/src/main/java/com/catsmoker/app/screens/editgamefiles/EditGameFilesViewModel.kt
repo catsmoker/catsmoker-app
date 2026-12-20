@@ -41,6 +41,7 @@ import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgWriteGuard
 import com.catsmoker.app.screens.editgamefiles.games.roblox.RobloxConfig
 import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigManager
+import com.catsmoker.app.platform.storage.SafGrants
 import com.catsmoker.app.screens.editgamefiles.model.GameConfig
 import com.catsmoker.app.screens.editgamefiles.model.GameProfile
 import com.catsmoker.app.screens.editgamefiles.model.GameType
@@ -95,6 +96,12 @@ class EditGameFilesViewModel @Inject constructor(
          */
         data class LaunchExportDocument(val suggestedName: String) : EditEvent()
         object ShowZArchiverDialog : EditEvent()
+        /**
+         * Opens the Shizuku app so the user can start the service. Emitted instead of a bare
+         * "Shizuku is not running" toast: that message told the user what was missing with no
+         * way to fix it from where they were.
+         */
+        object OpenShizukuApp : EditEvent()
     }
 
     /** Which card started the running job. One job at a time: the active card shows the bar + spinner, the rest only disable. */
@@ -1393,8 +1400,20 @@ class EditGameFilesViewModel @Inject constructor(
      */
     private fun performRootAction(rootAction: () -> Unit, fallbackAction: () -> Unit) {
         if (!shellRunner.isRootAvailable()) {
-            showSnackbar(context.getString(R.string.gf_root_fallback))
-            fallbackAction()
+            // Ask the su manager right here: the tap either grants root and continues, or the
+            // refusal is named and the Shizuku path runs. Naming the fallback before asking read
+            // as a verdict on a request the user had not been asked for yet.
+            viewModelScope.launch {
+                val granted = shellRunner.requestRootPermission()
+                withContext(Dispatchers.Main) {
+                    if (granted) {
+                        rootAction()
+                    } else {
+                        showSnackbar(context.getString(R.string.gf_root_fallback))
+                        fallbackAction()
+                    }
+                }
+            }
             return
         }
         rootAction()
@@ -2200,17 +2219,19 @@ class EditGameFilesViewModel @Inject constructor(
     }
 
     fun onCustomFolderPicked(uri: Uri) {
-        try {
-            context.contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            )
-            customPackagePending?.let { pkg ->
-                customUploadPrefs.edit { putString(getCustomPrefsKey(pkg), uri.toString()) }
-            }
-            pendingAction?.invoke()
+        if (!SafGrants.takePersisted(context, uri, requireWrite = true)) {
+            // The picker returned but the provider did not record a persistable grant: keep
+            // nothing, do not run the parked write against a folder we cannot reach, and say so.
+            customPackagePending = null
             pendingAction = null
-        } catch (_: Exception) {}
+            showSnackbar(context.getString(R.string.gf_grant_lost))
+            return
+        }
+        customPackagePending?.let { pkg ->
+            customUploadPrefs.edit { putString(getCustomPrefsKey(pkg), uri.toString()) }
+        }
+        pendingAction?.invoke()
+        pendingAction = null
     }
 
     fun onLaunchGame() {
@@ -2472,7 +2493,11 @@ class EditGameFilesViewModel @Inject constructor(
     }
 
     private fun getCustomGameTreeUri(packageName: String): Uri? =
-        customUploadPrefs.getString(getCustomPrefsKey(packageName), null)?.toUri()
+        customUploadPrefs.getString(getCustomPrefsKey(packageName), null)?.toUri()?.takeIf {
+            // A stored URI is only usable while the OS still lists the persisted grant; a
+            // revoked permission must lead the caller to request the folder again.
+            SafGrants.hasPersisted(context, it, requireWrite = true)
+        }
 
     private fun getCustomPrefsKey(packageName: String): String = "saf_tree_uri_$packageName"
 
@@ -2522,6 +2547,9 @@ class EditGameFilesViewModel @Inject constructor(
             else -> R.string.gf_shizuku_denied
         }
         showSnackbar(context.getString(reason))
+        // A stopped Shizuku service cannot be fixed from inside this app; open Shizuku itself so
+        // the next tap works instead of repeating the same refusal.
+        if (!shellRunner.isShizukuRunning()) _events.tryEmit(EditEvent.OpenShizukuApp)
         return false
     }
 

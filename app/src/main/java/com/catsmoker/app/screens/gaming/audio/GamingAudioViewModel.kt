@@ -1,14 +1,11 @@
 package com.catsmoker.app.screens.gaming.audio
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.AudioManager.AudioPlaybackCallback
 import android.media.AudioPlaybackConfiguration
@@ -17,6 +14,9 @@ import android.os.Looper
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.catsmoker.app.platform.permissions.AccessStatus
+import com.catsmoker.app.platform.permissions.AppPermission
+import com.catsmoker.app.platform.permissions.PermissionManager
 import com.catsmoker.app.screens.gaming.GameSettingsStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,8 +25,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -101,6 +104,7 @@ internal class GamingAudioViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val controller: AppVolumeController,
     private val backendProvider: AudioBackendProvider,
+    private val permissions: PermissionManager,
     private val settings: GameSettingsStore
 ) : ViewModel() {
     private val operation = MutableStateFlow<VolumeOperation?>(null)
@@ -271,6 +275,12 @@ internal class GamingAudioViewModel @Inject constructor(
     /** Sets one player's gain and updates the local copy only after the backend confirms. */
     fun setPlayerGain(piid: Int, volume: Float) {
         if (_mixer.value.busy) return
+        // The privileged backend is the only channel that can reach another app's player, so a
+        // missing one is reported as a gain error instead of a slider that appears to save.
+        if (backendProvider.backend.value == null) {
+            _mixer.value = _mixer.value.copy(gainError = true)
+            return
+        }
         _mixer.value = _mixer.value.copy(busy = true)
         viewModelScope.launch {
             val backend = backendProvider.backend.value
@@ -374,11 +384,19 @@ internal class GamingAudioViewModel @Inject constructor(
 
     // ---- Bluetooth device manager ----
 
-    /** True when the app holds BLUETOOTH_CONNECT (Android 12+). */
-    @SuppressLint("InlinedApi") // The permission name is a String constant, not an API call.
+    /**
+     * True when the app may talk to Bluetooth controllers.
+     *
+     * Checked through [PermissionManager] rather than a raw `checkSelfPermission`: on Android 8-11
+     * `BLUETOOTH_CONNECT` does not exist, and treating that as a denial locked the Bluetooth card
+     * on every device below Android 12. There the permission is [AccessStatus.UNSUPPORTED], which
+     * means "not required", not "denied".
+     */
     fun hasBluetoothPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
-            PackageManager.PERMISSION_GRANTED
+        when (permissions.checkStatus(AppPermission.BLUETOOTH)) {
+            AccessStatus.GRANTED, AccessStatus.UNSUPPORTED -> true
+            else -> false
+        }
 
     /**
      * Re-reads everything the card shows. The codec read is also the device-identity read:
@@ -414,6 +432,18 @@ internal class GamingAudioViewModel @Inject constructor(
      */
     fun switchBluetoothCodec(codec: String) {
         if (_bluetooth.value.switching) return
+        // Two live requirements, checked at the tap rather than from a cached flag: the runtime
+        // Bluetooth permission (Android 12+, not required below) and a privileged channel for the
+        // hidden A2DP write. Either missing is an honest failure, never a "Confirming" that can
+        // only end unconfirmed.
+        if (!hasBluetoothPermission() || backendProvider.backend.value == null) {
+            _bluetooth.value = _bluetooth.value.copy(
+                hasPermission = hasBluetoothPermission(),
+                switching = false,
+                switchOutcome = CodecSwitchOutcome.Failed
+            )
+            return
+        }
         _bluetooth.value = _bluetooth.value.copy(switching = true, switchOutcome = CodecSwitchOutcome.Confirming)
         codecSwitchJob?.cancel()
         codecSwitchJob = viewModelScope.launch {
@@ -454,10 +484,18 @@ internal class GamingAudioViewModel @Inject constructor(
 
     /**
      * True when the backend is bound and can control players.
-     * Used by the UI to enable/disable controls like volume sliders, routing, codec switching.
+     *
+     * A [StateFlow], not a computed getter: Compose reads it during composition, so a getter left
+     * the sliders, routing and codec rows on the privilege state from whenever they last
+     * recomposed — a Shizuku grant or loss while the screen was open never reached them.
      */
-    val hasPrivilege: Boolean
-        get() = backendProvider.capability.value is AudioCapabilityState.Available
+    val hasPrivilege: StateFlow<Boolean> = backendProvider.capability
+        .map { it is AudioCapabilityState.Available }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            backendProvider.capability.value is AudioCapabilityState.Available
+        )
 
     private fun run(pkg: String, action: suspend () -> AppVolumeState) {
         if (operation.value?.busy == true) return

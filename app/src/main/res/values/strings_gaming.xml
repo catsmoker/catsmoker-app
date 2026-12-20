@@ -984,4 +984,6 @@
     <string name="gt_pointer_back_to_stock">Back to stock</string>
     <string name="gt_pointer_stored">Stored: %1$s</string>
     <string name="gt_eng_auto_clean">Trimming caches and freeing memory</string>
+    <string name="gt_eng_un_dnd_consent">Silencing notifications — you have not opted in to Gaming Mode Do Not Disturb</string>
+    <string name="gt_eng_un_suspend_consent">Freezing background apps — app list access is off</string>
 </resources>

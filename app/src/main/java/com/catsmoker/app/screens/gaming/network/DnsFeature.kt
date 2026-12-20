@@ -159,9 +159,13 @@ class DnsFeature @Inject constructor(
         val guard = writeGuard() ?: return@withContext guardFailure()
         val specifierOk = putGlobal(KEY_SPECIFIER, provider.hostname)
         if (!specifierOk) {
+            // The channel is re-read instead of quoting the guard from before the write: a
+            // privilege revoked mid-call is the difference between "your ROM refused it" and
+            // "there is no longer any way to write this".
+            val liveGuard = writeGuard() ?: return@withContext guardFailure()
             return@withContext Outcome(
                 false,
-                context.getString(R.string.gt_dns_refused_provider, provider.label, guard)
+                context.getString(R.string.gt_dns_refused_provider, provider.label, liveGuard)
             )
         }
         val modeOk = putGlobal(KEY_MODE, Mode.PROVIDER.settingValue) && readGlobal(KEY_SPECIFIER) == provider.hostname
@@ -178,9 +182,10 @@ class DnsFeature @Inject constructor(
     suspend fun setAutomatic(): Outcome = withContext(Dispatchers.IO) {
         val guard = writeGuard() ?: return@withContext guardFailure()
         if (!putGlobal(KEY_MODE, Mode.AUTOMATIC.settingValue)) {
+            val liveGuard = writeGuard() ?: return@withContext guardFailure()
             return@withContext Outcome(
                 false,
-                context.getString(R.string.gt_dns_no_auto, guard)
+                context.getString(R.string.gt_dns_no_auto, liveGuard)
             )
         }
         Outcome(true, context.getString(R.string.gt_dns_auto_done))
@@ -190,9 +195,10 @@ class DnsFeature @Inject constructor(
     suspend fun disable(): Outcome = withContext(Dispatchers.IO) {
         val guard = writeGuard() ?: return@withContext guardFailure()
         if (!putGlobal(KEY_MODE, Mode.OFF.settingValue)) {
+            val liveGuard = writeGuard() ?: return@withContext guardFailure()
             return@withContext Outcome(
                 false,
-                context.getString(R.string.gt_dns_no_off, guard)
+                context.getString(R.string.gt_dns_no_off, liveGuard)
             )
         }
         Outcome(true, context.getString(R.string.gt_dns_off_done))

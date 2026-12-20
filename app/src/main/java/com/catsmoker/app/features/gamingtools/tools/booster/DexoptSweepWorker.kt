@@ -12,10 +12,12 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
+import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.gaming.compilation.AppBoosterService
 import com.catsmoker.app.screens.gaming.compilation.BoosterOutcome
 import com.catsmoker.app.screens.gaming.compilation.BoosterState
 import com.catsmoker.app.screens.gaming.compilation.DexoptScheduleStore
+import com.catsmoker.app.screens.gaming.compilation.DexoptSweepScheduler
 import com.catsmoker.app.screens.gaming.compilation.DexoptSweepStopReceiver
 import com.catsmoker.app.screens.gaming.mode.GamingEngine
 import dagger.assisted.Assisted
@@ -41,13 +43,25 @@ class DexoptSweepWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
     private val gamingEngine: GamingEngine,
-    private val scheduleStore: DexoptScheduleStore
+    private val scheduleStore: DexoptScheduleStore,
+    private val shellRunner: ShellRunner,
+    private val scheduler: DexoptSweepScheduler
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
         // The user switched the schedule off while this run was already queued. Running anyway
         // would be the opposite of listening, and it is not a failure of anything.
         if (!scheduleStore.isEnabled()) return Result.success()
+
+        // Live-check privilege. If root/Shizuku was revoked after enrollment, disarm the schedule
+        // and report once instead of leaving a dead schedule enrolled forever.
+        if (!shellRunner.hasPrivilege()) {
+            scheduleStore.setEnabled(false)
+            scheduler.apply()
+            ensureChannel()
+            postSkippedNotification(applicationContext.getString(R.string.gt_vm_action_blocked))
+            return Result.success()
+        }
 
         // A manual sweep (or an earlier scheduled one) already holds the engine. Starting would
         // only log "already running" and leave the other sweep's state untouched — the engine's

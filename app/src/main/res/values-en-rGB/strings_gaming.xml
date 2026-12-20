@@ -898,4 +898,6 @@
     <string name="gt_display_saved_none">No saved preference</string>
     <string name="gt_display_unavailable">—</string>
     <string name="gt_display_maximum">Max refresh · %1$s Hz at %2$s</string>
+    <string name="gt_eng_un_dnd_consent">Silencing notifications — you have not opted in to Gaming Mode Do Not Disturb</string>
+    <string name="gt_eng_un_suspend_consent">Freezing background apps — app list access is off</string>
 </resources>

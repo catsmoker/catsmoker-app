@@ -139,6 +139,11 @@ class VpnFirewall @Inject constructor(
         if (previous.running || previous.starting) return null
         pendingBlockList = targets
         return try {
+            // startService, not startForegroundService: the service posts its notification from
+            // establishTunnel, and the refusal paths (no targets, consent withdrawn) return before
+            // it, which would trip the "did not start in time" crash. From the background Android
+            // 8+ rejects this call, and that refusal is reported as the start failure below instead
+            // of leaving the switch on with no tunnel.
             context.startService(Intent(context, VpnFirewallService::class.java))
             null
         } catch (e: Exception) {
@@ -150,9 +155,24 @@ class VpnFirewall @Inject constructor(
     }
 
     fun stop() {
-        context.startService(
-            Intent(context, VpnFirewallService::class.java).setAction(VpnFirewallService.ACTION_STOP)
-        )
+        val stop = Intent(context, VpnFirewallService::class.java).setAction(VpnFirewallService.ACTION_STOP)
+        try {
+            context.startService(stop)
+        } catch (_: IllegalStateException) {
+            // Background start refused (Android 8+): stopService is always permitted, and the
+            // service's own onDestroy closes the descriptor and reports the stop.
+            try {
+                context.stopService(stop)
+            } catch (_: Exception) {
+                _state.update { it.copy(running = false, blockedCount = 0, starting = false) }
+            }
+        } catch (_: SecurityException) {
+            try {
+                context.stopService(stop)
+            } catch (_: Exception) {
+                _state.update { it.copy(running = false, blockedCount = 0, starting = false) }
+            }
+        }
     }
 
     internal fun consumeBlockList(): List<String> =

@@ -97,9 +97,9 @@ class PermissionViewModel @Inject constructor(
             agreed = accepted,
             analytics = if (accepted) AnalyticsConsent.isEnabled(context)
                 else prefs.getBoolean(AnalyticsConsent.KEY_ENABLED, OnboardingState.DEFAULT_ANALYTICS_SELECTION),
-            inventory = if (accessAnswered) GamingAccessConsent.INVENTORY in confirmedGamingAccess else firstRun,
-            usage = if (accessAnswered) GamingAccessConsent.USAGE in confirmedGamingAccess else firstRun,
-            notifications = if (accessAnswered) GamingAccessConsent.NOTIFICATIONS in confirmedGamingAccess else firstRun,
+            inventory = if (accessAnswered) GamingAccessConsent.INVENTORY in confirmedGamingAccess else false,
+            usage = if (accessAnswered) GamingAccessConsent.USAGE in confirmedGamingAccess else false,
+            notifications = if (accessAnswered) GamingAccessConsent.NOTIFICATIONS in confirmedGamingAccess else false,
         )
         _uiState.update {
             it.copy(
@@ -130,15 +130,23 @@ class PermissionViewModel @Inject constructor(
         if (!selected) setAccessAllowed(key, false)
     }
 
-    /** A dedicated request button consents only to this capability, not the other defaults. */
+    /** A dedicated request button consents only to this capability when access is verified. */
     fun confirmAccessRequest(key: String) {
         val choices = _uiState.value.choices
         val selected = when (key) {
             GamingAccessConsent.USAGE -> choices.usage
             GamingAccessConsent.NOTIFICATIONS -> choices.notifications
+            GamingAccessConsent.INVENTORY -> choices.inventory
             else -> false
         }
-        if (selected) setAccessAllowed(key, true)
+        if (selected) {
+            val isGranted = when (key) {
+                GamingAccessConsent.USAGE -> permissions.checkStatus(AppPermission.USAGE).isGranted
+                GamingAccessConsent.NOTIFICATIONS -> permissions.checkStatus(AppPermission.DO_NOT_DISTURB).isGranted
+                else -> true
+            }
+            if (isGranted) setAccessAllowed(key, true)
+        }
     }
 
     private fun setAccessAllowed(key: String, allowed: Boolean) {

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.work.WorkManager
+import com.catsmoker.app.platform.permissions.PermissionManager
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.UUID
 import java.util.concurrent.ExecutionException
@@ -25,6 +26,9 @@ class CleanerSweepStopReceiver : BroadcastReceiver() {
 
     @Inject
     lateinit var scheduler: CleanerSweepScheduler
+
+    @Inject
+    lateinit var permissions: PermissionManager
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_STOP) return
@@ -48,7 +52,13 @@ class CleanerSweepStopReceiver : BroadcastReceiver() {
                 try {
                     cancellation.result.get()
                     if (scheduleStore.isEnabled()) {
-                        scheduler.apply()
+                        // Do not re-enroll a schedule that has no working channel left.
+                        if (permissions.hasFileAccessChannel()) {
+                            scheduler.apply()
+                        } else {
+                            scheduleStore.setEnabled(false)
+                            scheduler.apply()
+                        }
                     }
                 } catch (error: InterruptedException) {
                     Thread.currentThread().interrupt()

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.screens.spoofing.state.SpoofMethodConflict
 import com.catsmoker.app.ui.components.ScreenScaffold
+import com.catsmoker.app.screens.spoofing.components.SpoofInventoryGateCard
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import kotlinx.coroutines.delay
@@ -80,7 +81,11 @@ fun AppAssignmentScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (uiState.isLoadingApps) {
+            if (!uiState.inventoryConsent) {
+                // Nothing to assign without the app list: say so and offer the opt-in in place,
+                // rather than an empty list that looks like a phone with no apps.
+                SpoofInventoryGateCard(onGranted = { onLoadApps() })
+            } else if (uiState.isLoadingApps) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }

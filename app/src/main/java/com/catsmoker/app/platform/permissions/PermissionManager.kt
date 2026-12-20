@@ -165,10 +165,13 @@ class PermissionManager @Inject constructor(
     }
 
     /** Recheck at a protected operation and publish the result to every observer. */
-    fun check(permission: AppPermission): Boolean = synchronized(lock) {
+    fun check(permission: AppPermission): Boolean = checkStatus(permission).isGranted
+
+    /** Live probe that publishes and returns the full status, including UNSUPPORTED/VERIFYING. */
+    fun checkStatus(permission: AppPermission): AccessStatus = synchronized(lock) {
         val status = probe(permission)
         _android.value = _android.value.withStatus(permission, status)
-        status.isGranted
+        status
     }
 
     private fun withConsent(access: AndroidAccess) = access.copy(
@@ -176,6 +179,23 @@ class PermissionManager @Inject constructor(
         notificationConsent = GamingAccessConsent.allows(context, GamingAccessConsent.NOTIFICATIONS),
         inventoryConsent = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
     )
+
+    /** Live storage capability matching the tools gate: all-files on R+ where compiled, legacy before. */
+    fun hasStorageGrant(): Boolean {
+        val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && StorageAccess.modernAccessOp != null
+        val permission = if (modern) AppPermission.ALL_FILES else AppPermission.LEGACY_STORAGE
+        return checkStatus(permission).isGranted
+    }
+
+    /**
+     * Whether the cleaner has any channel it can work through: a live storage grant, or a
+     * privileged shell that can read `Android/data` directly.
+     *
+     * The two are alternatives, not a pair — the Play build has no all-files grant at all and
+     * relies on the shell, while a stock full build can work with the grant alone. Requiring the
+     * storage grant on its own would disarm a working schedule on the Play distribution.
+     */
+    fun hasFileAccessChannel(): Boolean = hasStorageGrant() || shellRunner.hasPrivilege()
 
     private fun runtime(permission: String) =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

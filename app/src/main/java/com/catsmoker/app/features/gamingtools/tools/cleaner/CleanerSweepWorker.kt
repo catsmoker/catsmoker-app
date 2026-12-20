@@ -15,6 +15,8 @@ import com.catsmoker.app.platform.notifications.CatsmokerNotifications
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.gaming.cleaning.CleanerPatternStore
 import com.catsmoker.app.screens.gaming.cleaning.CleanerScheduleStore
+import com.catsmoker.app.screens.gaming.cleaning.CleanerSweepScheduler
+import com.catsmoker.app.platform.permissions.PermissionManager
 import com.catsmoker.app.screens.gaming.cleaning.CleanerSweepStopReceiver
 import com.catsmoker.app.screens.gaming.cleaning.CleaningFeature
 import dagger.assisted.Assisted
@@ -39,13 +41,30 @@ class CleanerSweepWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val shellRunner: ShellRunner,
     private val patternStore: CleanerPatternStore,
-    private val scheduleStore: CleanerScheduleStore
+    private val scheduleStore: CleanerScheduleStore,
+    private val permissions: PermissionManager,
+    private val scheduler: CleanerSweepScheduler
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
         // The user switched the schedule off while this run was already queued. Running anyway
         // would be the opposite of listening, and it is not a failure of anything.
         if (!scheduleStore.isEnabled()) return Result.success()
+
+        // Live-check both channels before touching files. If neither is left after the schedule
+        // was enrolled, disarm it instead of waking forever to do nothing.
+        shellRunner.refreshShizukuPermission()
+        shellRunner.refreshRootPermission().await()
+        if (!permissions.hasFileAccessChannel()) {
+            scheduleStore.setEnabled(false)
+            scheduler.apply()
+            ensureChannel()
+            postResultNotification(
+                applicationContext.getString(R.string.cleaner_scheduled_title),
+                applicationContext.getString(R.string.gt_vm_action_blocked)
+            )
+            return Result.success()
+        }
 
         ensureChannel()
         CatsmokerNotifications.attachOwner(applicationContext, "CleanerSweep")

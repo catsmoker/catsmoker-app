@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.components.InfoTopics
+import com.catsmoker.app.screens.gaming.components.RequirementNoticeAction
 import com.catsmoker.app.screens.gaming.mode.GamingModeNotice
 import com.catsmoker.app.screens.gaming.mode.GamingModeRecovery
 import com.catsmoker.app.screens.gaming.mode.GamingModeReport
@@ -95,7 +96,15 @@ fun GamingModeCard(
     // sets once, while the power button, the automatic switch and the read-back stay on the card.
     /** Whether the Advanced group is open. Persisted by the caller, so it survives a restart. */
     advancedExpanded: Boolean,
-    onToggleAdvanced: () -> Unit
+    onToggleAdvanced: () -> Unit,
+    /** Opens the Root/Shizuku request from the locked banner, instead of only naming the need. */
+    onRequestPrivilege: (() -> Unit)? = null,
+    /**
+     * True when this session's report names a skipped Do Not Disturb tweak, so the summary can
+     * offer that grant next to the reason it was skipped.
+     */
+    dndNeedsGrant: Boolean = false,
+    onRequestDndAccess: (() -> Unit)? = null
 ) {
     SectionCard(
         modifier = Modifier.fillMaxWidth()
@@ -190,10 +199,16 @@ fun GamingModeCard(
             // button is never a mystery. It disappears by itself the moment either channel appears.
             if (!canActivate) {
                 Spacer(modifier = Modifier.height(16.dp))
-                NoticeBlock(
-                    text = stringResource(R.string.gt_gm_need),
-                    tint = Color(0xFFFFB300)
-                )
+                val text = stringResource(R.string.gt_gm_need)
+                if (onRequestPrivilege != null) {
+                    RequirementNoticeAction(
+                        text = text,
+                        actionLabel = stringResource(R.string.core_grant),
+                        onAction = onRequestPrivilege
+                    )
+                } else {
+                    NoticeBlock(text = text, tint = Color(0xFFFFB300))
+                }
             }
 
             // The progress indicator belongs to the action above it. It is composed only while the
@@ -340,7 +355,8 @@ fun GamingModeCard(
                     apps = keepCandidateApps,
                     canEdit = canActivate,
                     onAdd = onAddKeptApp,
-                    onRemove = onRemoveKeptApp
+                    onRemove = onRemoveKeptApp,
+                    onRequestPrivilege = onRequestPrivilege
                 )
 
                 GamingModeSuspensionSection(
@@ -351,7 +367,8 @@ fun GamingModeCard(
                     suspended = suspendedPackages,
                     canEdit = canActivate,
                     onAdd = onAddExtraSuspend,
-                    onRemove = onRemoveExtraSuspend
+                    onRemove = onRemoveExtraSuspend,
+                    onRequestPrivilege = onRequestPrivilege
                 )
 
                 CatsmokerOutlinedButton(

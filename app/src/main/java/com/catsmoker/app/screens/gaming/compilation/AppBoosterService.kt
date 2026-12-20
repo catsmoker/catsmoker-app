@@ -12,7 +12,9 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
+import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.gaming.compilation.BoosterState
 import com.catsmoker.app.screens.gaming.mode.GamingEngine
 import dagger.hilt.android.AndroidEntryPoint
@@ -41,6 +43,9 @@ class AppBoosterService : Service() {
     @Inject
     lateinit var gamingEngine: GamingEngine
 
+    @Inject
+    lateinit var shellRunner: ShellRunner
+
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
     private var workJob: Job? = null
     private var notificationJob: Job? = null
@@ -51,10 +56,26 @@ class AppBoosterService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Live requirements, before any foreground work: the sweep reads the installed-app
+        // inventory and runs `pm compile` / `pm bg-dexopt-job`, so without both the inventory
+        // opt-in and a privileged channel there is nothing it could do.
+        if (!GamingAccessConsent.allows(this, GamingAccessConsent.INVENTORY) ||
+            !shellRunner.hasPrivilege()
+        ) {
+            stopWorkAndSelf()
+            return START_NOT_STICKY
+        }
         // Foreground first, on both paths: the notification's Stop action starts this service the
         // same way the app does, and a service started that way is killed if it does not post its
         // notification straight away.
-        postForegroundNotification(gamingEngine.boosterState.value)
+        try {
+            postForegroundNotification(gamingEngine.boosterState.value)
+        } catch (_: Exception) {
+            // A refused foreground start means the service cannot stay alive at all: stop the
+            // work instead of running it with no notification and no way to cancel.
+            stopWorkAndSelf()
+            return START_NOT_STICKY
+        }
 
         if (intent?.action == ACTION_STOP) {
             stopWorkAndSelf()

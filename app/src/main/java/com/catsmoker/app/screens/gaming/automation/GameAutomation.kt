@@ -372,18 +372,40 @@ class GameAutomation @Inject constructor(
      * restore record and its pending-confirmation flag survives a restart.
      */
     fun launchDisplay(request: AutomationProtocol.Request): String {
-        scope.launch { ignoreFailure { runRequest(request) } }
+        scope.launch {
+            try {
+                runRequest(request)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // An unexpected failure must still publish a failed receipt instead of leaving the
+                // last delivery stuck at "accepted"/"running" with no outcome.
+                ignoreFailure { record("failed", request) }
+            }
+        }
         return "accepted"
     }
 
     /** "Apply this rate" from the display UI, through the same engine the automation uses. */
     fun applyDisplayFromUi(displayId: Int, hz: Float) = scope.async {
-        runCatching { displayEngine.apply(displayId, hz, interactive = true) }.getOrNull()
+        try {
+            displayEngine.apply(displayId, hz, interactive = true)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** Restore every display CatSmoker changed, from the UI's own button. */
     fun restoreDisplayFromUi() = scope.async {
-        runCatching { displayEngine.restore() }.getOrNull()
+        try {
+            displayEngine.restore()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun record(code: String, request: AutomationProtocol.Request? = null): String =
