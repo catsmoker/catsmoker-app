@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Nguồn cài đặt và nghiên cứu</string>
+    <string name="ce_root_only">Truy cập trực tiếp dữ liệu riêng cần root. Shizuku UID shell không đủ.</string>
+    <string name="ce_document_only">Chọn tài liệu cấu hình hiện có của bạn. Không giả định đường dẫn lưu trữ chung.</string>
+    <string name="ce_privileged">Truy cập trực tiếp cần quyền root hoặc Shizuku hoạt động cho tệp hiện có.</string>
+    <string name="ce_read_direct">Đọc cấu hình trò chơi trực tiếp</string>
+    <string name="ce_choose">Chọn %1$s hiện có</string>
+    <string name="ce_document_note">Chế độ tài liệu chỉ ghi tài liệu đã chọn. Nếu đó là bản sao đã xuất, hãy tự sao chép lại. Android có thể chặn chọn Android/data; trình chọn này không vượt qua hạn chế đó.</string>
+    <string name="ce_working">Đang xử lý…</string>
+    <string name="ce_verified">Đã xác minh các byte đã ghi. Chưa xác minh việc trò chơi tiêu thụ và hiệu năng.</string>
+    <string name="ce_unavailable">Không có, lặp lại trong cùng phạm vi hoặc sai kiểu — không thể chỉnh sửa</string>
+    <string name="ce_closed">Tôi đã đóng trò chơi và sẽ giữ nó đóng.</string>
+    <string name="ce_apply">Sao lưu và áp dụng thay đổi</string>
+    <string name="ce_restore">Khôi phục bản sao lưu mới nhất cho tệp này</string>
+    <string name="ce_confirm">Ghi %2$s cho %1$s? Tệp hiện tại sẽ được sao lưu trước, sau đó đọc lại các byte đã ghi. Chế độ trực tiếp cũng buộc dừng trò chơi. Chế độ tài liệu chỉ thay đổi tài liệu đã chọn.</string>
+    <string name="ce_continue">Tiếp tục</string>
+    <string name="ce_discard">Thao tác này sẽ bỏ các chỉnh sửa đang chờ của bạn.</string>
+    <string name="fe_checking_installation">Đang kiểm tra bản cài đặt…</string>
+    <string name="fe_store_unavailable">Không có cửa hàng hoặc trình duyệt nào mở được trang này. Nó có thể không khả dụng ở khu vực hoặc thiết bị của bạn.</string>
+    <string name="fe_controls">CẤU HÌNH</string>
+    <string name="fe_load_first">Tải cấu hình hiện có để chỉnh sửa cài đặt này. Chưa đọc giá trị trò chơi nào.</string>
+    <string name="fe_unlock_unsupported">Không có ánh xạ đã chứng minh cho không giới hạn hoặc chỉ tăng đối với trường này. Không cung cấp giới hạn FPS.</string>
+    <string name="fe_mapping_unconfirmed">Ánh xạ giá trị của cài đặt này chưa được xác lập cho phiên bản Android này; không thể chỉnh sửa.</string>
+    <string name="fe_pixels">Pixel. Cú pháp hợp lệ không đảm bảo trò chơi chấp nhận mọi độ phân giải.</string>
+    <string name="fe_blocks">Khối, không phải chunk. Khoảng cách lớn có thể làm cạn bộ nhớ trò chơi.</string>
+    <string name="fe_count">Số không âm. Trò chơi có thể áp dụng giới hạn riêng.</string>
+    <string name="fe_unlock">Mở khóa FPS (không giới hạn)</string>
+</resources>

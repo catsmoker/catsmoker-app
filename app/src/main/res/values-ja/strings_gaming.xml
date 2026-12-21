@@ -29,8 +29,6 @@
     <string name="gt_library_optimize">事前コンパイル</string>
     <string name="gt_library_search">ゲームを検索</string>
     <string name="gt_library_no_match">該当するゲームがありません。</string>
-    <string name="gt_library_show_all">すべて表示 (%1$d)</string>
-    <string name="gt_library_show_less">少なく表示</string>
     <!-- Pre-launch single-game compile outcomes (%1$s = package, %2$s = device detail). -->
     <string name="gt_game_opt_done">%1$s をコンパイルしました</string>
     <string name="gt_game_opt_done_detail">%1$s コンパイル完了: %2$s</string>
@@ -71,7 +69,6 @@
     <string name="gt_res_your_screen">あなたの画面: %1$s</string>
     <string name="gt_res_unknown_screen">端末が画面サイズを報告しなかったため、既製の選択肢はありません。</string>
     <string name="gt_res_changed_to">変更しました: %1$s</string>
-    <string name="gt_res_not_changed">変更なし — 端末本来のサイズを使用</string>
     <string name="gt_res_state_unverified">現在の画面サイズと画面密度を確認できませんでした</string>
     <string name="gt_res_what_1">端末に、実際より少ないドット数の画面だと信じ込ませます。ゲームが描くものが減るため、滑らかに動くようになります。</string>
     <string name="gt_res_what_2">有効の間はすべて少しぼやけます。「リセット」で元に戻ります。</string>
@@ -81,31 +78,18 @@
     <string name="gt_res_safe_2">画面がおかしくなったら「リセット」を押してください。端末再起動でも元に戻ります。</string>
     <string name="gt_res_safe_3">端末の実画面サイズは %1$s から読み取ったものなので、以下の選択肢は推測ではなく実際の画面から作られています。</string>
     <string name="gt_res_safe_source_phone">端末</string>
-    <string name="gt_res_choose_size">サイズを選択</string>
-    <string name="gt_res_preset_sets">これは %1$s を設定します</string>
     <string name="gt_res_width">幅</string>
     <string name="gt_res_height">高さ</string>
     <string name="gt_res_dpi">DPI</string>
-    <string name="gt_res_editable_hint">自分で数値を入力できます。</string>
-    <string name="gt_res_locked_hint">上のプリセットに固定。「カスタム」を選ぶと自分で入力できます。</string>
     <string name="gt_res_need">RootまたはShizukuが必要です。Androidは通常アプリによる画面リサイズを許可しません。</string>
-    <string name="gt_res_ready_root">準備完了 — Root使用中。</string>
-    <string name="gt_res_ready_shizuku">準備完了 — Shizuku使用中。</string>
     <string name="gt_res_apply">適用</string>
     <string name="gt_res_reset">リセット</string>
 
     <!-- Crosshair -->
-    <string name="gt_crosshair_style">スタイルを選択</string>
     <string name="gt_crosshair_library">クロスヘア ライブラリ</string>
     <string name="gt_crosshair_library_sub">デザインをダウンロードし、Useをタップで装備。</string>
-    <string name="gt_crosshair_number">クロスヘア %1$d</string>
-    <string name="gt_crosshair_download">ダウンロード</string>
     <string name="gt_crosshair_use">使用</string>
     <string name="gt_crosshair_selected">選択中</string>
-    <string name="gt_crosshair_catalog_error">クロスヘアを読み込めませんでした。インターネット接続を確認してください。</string>
-    <string name="gt_crosshair_download_error">ダウンロード失敗。接続を確認して再試行してください。</string>
-    <string name="gt_crosshair_retry">再試行</string>
-    <string name="gt_crosshair_position">位置</string>
     <string name="gt_crosshair_off">クロスヘアをオンにして移動してください。</string>
     <string name="gt_crosshair_move">画面上でクロスヘアをドラッグ。移動中はタップがゲームではなくクロスヘアに当たります。</string>
     <string name="gt_crosshair_recenter_hint">中央からズレています。移動をタップで再度ドラッグできます。</string>
@@ -155,9 +139,6 @@
     <string name="gt_cleaner_none_found">見つかりませんでした</string>
     <string name="gt_cleaner_not_scanned">未スキャン</string>
     <string name="gt_cleaner_scan">スキャン</string>
-    <string name="gt_cleaner_scanning">探索中…</string>
-    <string name="gt_cleaner_clean">クリーニング</string>
-    <string name="gt_cleaner_cleaning">クリーニング中…</string>
     <string name="gt_cleaner_unreadable">ストレージを読めなかったため、何も測定できませんでした。</string>
     <string name="gt_cleaner_looked_empty">隅々まで見ました — クリーニングするものはありません。</string>
     <string name="gt_cleaner_looked_partial">このアプリが見られる範囲のストレージには何も見つかりませんでした。スキップされた範囲は下に表示されます。すべてを確認したわけではありません。</string>
@@ -257,10 +238,7 @@
         <item quantity="other">オフ — だが %1$d アプリはまだ停止中</item>
     </plurals>
     <string name="gt_net_engaged">CatSmokerがオンにしました — オフにすると端末を元の状態に戻します。</string>
-    <string name="gt_net_metered">このネットワークは従量制です。バックグラウンド通信の制限を適用できます。オン・オフの状態は上の表示で確認してください。</string>
-    <string name="gt_net_unknown_net">どの種類のネットワークか判別できませんでした。</string>
     <string name="gt_net_no_perapp">この端末のバージョンではアプリごとの停止ができないため、端末全体のデータセーバー設定のみ利用可能です。</string>
-    <string name="gt_net_exempt">常に許可 (%1$d): %2$s</string>
     <string name="gt_net_ds_how_title">データセーバーの仕組み</string>
     <string name="gt_net_ds_how_1">Androidの設定にあるのと同じ設定を使い、端末に他アプリのバックグラウンド通信をオフにさせます。ゲームは最初に「常に許可」リストに入れるため、動き続けます。</string>
     <string name="gt_net_ds_how_2">すべての変更は後で端末から読み戻すため、上に見えるのは端末の回答であり、このアプリの推測ではありません。</string>
@@ -337,12 +315,7 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">適用中…</string>
     <string name="gt_dns_checking">端末が何を使っているか確認中…</string>
-    <string name="gt_dns_now_using">設定モード: %1$s</string>
     <string name="gt_dns_could_not_read">読めませんでした</string>
-    <string name="gt_dns_set_to">設定: %1$s</string>
-    <string name="gt_dns_no_servers">このネットワークの DNS アドレスは報告されていません</string>
-    <string name="gt_dns_in_use">このネットワークが報告した DNS アドレス: %1$s</string>
-    <string name="gt_dns_reported_hostname">Android が報告したプライベート DNS ホスト名: %1$s</string>
     <string name="gt_focus_status_unknown">集中モードの状態を確認できませんでした。</string>
     <string name="gt_focus_change_unconfirmed">集中モードの変更を確認できませんでした。</string>
     <string name="gt_focus_session_busy">この Android バージョンでは、集中モードを変更する前にゲームモードを停止してください。</string>
@@ -380,7 +353,6 @@
     <string name="gt_dns_guard_adb">adbで許可された権限</string>
 
     <!-- Sound boost -->
-    <string name="gt_boost_extra">追加音量: %1$d%%</string>
     <string name="gt_boost_output">出力先: %1$s</string>
     <string name="gt_boost_what_1">端末の最大音量より大きくできるため、ゲームの静かな足音が聞き取りやすくなります。</string>
     <string name="gt_boost_what_2">このアプリが動いている間だけ効きます。0%に戻すとオフになります。</string>
@@ -411,11 +383,6 @@
     <string name="gt_booster_why_3">もう1つは、決して実行されないアプリの部分まで翻訳し、ずっと長くかかり、ずっと容量を食うのに得るものがありませんでした。なので、役立つ1つだけが残りました。</string>
     <string name="gt_booster_history">履歴</string>
     <string name="gt_booster_scope_title">対象範囲</string>
-    <string name="gt_booster_scope_single">このゲーム</string>
-    <string name="gt_booster_scope_all">すべてのゲーム</string>
-    <string name="gt_booster_scope_hint_single">1ゲームを事前コンパイル (speed-profile)。</string>
-    <string name="gt_booster_scope_hint_all">すべてのアプリを事前コンパイル (speed)。数分かかります。</string>
-    <string name="gt_booster_precompile">事前コンパイル</string>
     <string name="gt_booster_no_games_scope">ライブラリにゲームを追加してから、1つだけ事前コンパイルしてください。</string>
     <string name="gt_managed_by_gaming_mode">ゲーミングモード作動中はこれで制御されます。</string>
     <string name="gt_graphics_layers">3層がスタック: システム解像度(このカード)がAndroidの表示を変更; ゲームレンダースケール(ゲーミングモードカード)がゲームごとのレンダリングを変更; グラフィックスドライバ(開発者向けオプション)がレンダリングパスを変更。それぞれ独立 — どれを下げるかはあなたの選択で、自動的な上限ではありません。</string>
@@ -535,7 +502,6 @@
     <!-- Fixed performance card -->
     <string name="gt_fp_title">固定パフォーマンスモード</string>
     <string name="gt_fp_sub">端末を一定速度で維持。</string>
-    <string name="gt_fp_old">この端末は古すぎます。Android %1$s にはこの設定がありません — Android 11で追加されました。</string>
     <string name="gt_fp_what_1">通常端末は忙しさに応じて常に速度を変えます。これを一定速度で維持するよう頼みます。</string>
     <string name="gt_fp_what_2">これでゲームが滑らかに感じられます。速度が飛び跳ねなくなるからです。端末を全体的に速くするわけではありません — 一定速度はあなたの端末のチップメーカーが選ぶもので、往々にして最速より少し下です。</string>
     <string name="gt_fp_what_3">他は何も変わりません。画面速度、タッチ、バックグラウンドアプリは別スイッチです。</string>
@@ -608,8 +574,6 @@
     <string name="gt_vm_res_set_unconfirmed">%1$s に設定 — 端末が確認してくれませんが</string>
     <string name="gt_vm_res_set_done">%1$s に設定</string>
     <string name="gt_vm_res_mismatch">%1$s を要求したが端末は %2$s を表示</string>
-    <string name="gt_vm_res_native">ネイティブ</string>
-    <string name="gt_vm_res_custom">カスタム</string>
 
     <!-- Gaming engine -->
     <string name="gt_eng_no_priv">RootまたはShizukuの許可が必要です</string>
@@ -747,8 +711,6 @@
     <string name="gt_svc_session_watching">ライブラリのゲームを監視中</string>
     <string name="gt_svc_session_active">ゲーミングモードを自動起動: %1$s</string>
     <string name="gt_svc_session_manual">手動ゲーミングモード有効 — 監視解除</string>
-    <string name="gt_svc_session_no_usage">使用履歴アクセスが必要 — タップして許可、現在は監視なし</string>
-    <string name="gt_svc_session_no_priv">RootまたはShizukuが必要 — Androidがゲーム変更を拒否、監視なし</string>
 
     <!-- Performance overlay service notifications -->
     <string name="gt_eng_fp_old">この機能にはAndroid 11以降が必要です。この端末はAndroid %1$sです。</string>
@@ -804,8 +766,6 @@
     <string name="gt_svc_cross_done">移動完了</string>
     <string name="gt_svc_cross_channel">クロスヘア オーバーレイ</string>
     <string name="gt_svc_afs_title">自動強制停止</string>
-    <string name="gt_svc_afs_no_usage">使用状況へのアクセスが必要です — タップして許可してください。現在はアプリを閉じていません。</string>
-    <string name="gt_svc_afs_no_priv">RootまたはShizukuが必要です — Androidが他のアプリの終了を許可しないため、現在はアプリを閉じていません。</string>
     <string name="gt_svc_afs_close_all">離れたアプリをすべて自動で閉じます</string>
     <string name="gt_svc_afs_none_yet">%1$s — まだアプリを閉じていません</string>
     <plurals name="gt_svc_afs_closed">
@@ -875,4 +835,79 @@
     <string name="gt_display_maximum">最大リフレッシュレート · %2$s で %1$s Hz</string>
     <string name="gt_eng_un_dnd_consent">通知の消音 — ゲームモードのサイレント設定に同意していません</string>
     <string name="gt_eng_un_suspend_consent">バックグラウンドアプリの凍結 — アプリ一覧へのアクセスがオフです</string>
+    <string name="gt_profile_caption_global">端末全体の設定</string>
+    <string name="gt_profile_caption_game">ゲーム プロファイル</string>
+    <string name="gt_profile_picker_open">プロファイルを変更</string>
+    <string name="gt_profile_info_title">ゲーム プロファイル</string>
+    <string name="gt_profile_info_what">プロファイルとは CatSmoker が適用する設定のまとまりです。グローバルは端末全体用で常に存在します。ゲーム プロファイルは、そのゲーム専用の解像度、レンダリング スケール、タッチ速度、キャッシュの選択を追加します。プロファイルを切り替えても、下のセクションが編集する対象が変わるだけで、適用を押すかゲーム モードを開始するまで何も適用されません。</string>
+    <string name="gt_profile_picker_add">ゲームを追加</string>
+    <string name="gt_res_mode_native">ネイティブ</string>
+    <string name="gt_res_mode_custom">カスタム</string>
+    <string name="gt_res_scale_label">解像度スケール</string>
+    <string name="gt_res_calculated">計算された解像度: %1$s</string>
+    <string name="gt_res_exact">正確な値</string>
+    <string name="gt_res_exact_hide">正確な値を隠す</string>
+    <string name="gt_overlay_style_section">レイアウト</string>
+    <string name="gt_overlay_style_minimal">ミニマル</string>
+    <string name="gt_overlay_style_minimal_sub">FPS、Hz、フレーム時間のみ。</string>
+    <string name="gt_overlay_style_compact">コンパクト</string>
+    <string name="gt_overlay_style_compact_sub">項目ごとに 1 行、値は色分け。</string>
+    <string name="gt_overlay_style_classic">クラシック OSD</string>
+    <string name="gt_overlay_style_classic_sub">列を揃えた等幅フォント、透明。</string>
+    <string name="gt_overlay_style_advanced">アドバンスド OSD</string>
+    <string name="gt_overlay_style_advanced_sub">ライブ グラフ付きのクラシック OSD。</string>
+    <string name="gt_overlay_customize">カスタマイズ</string>
+    <string name="gt_overlay_customize_hint">レイアウト、色、グラフ、位置</string>
+    <string name="gt_overlay_appearance">外観</string>
+    <string name="gt_overlay_font_size">文字サイズ</string>
+    <string name="gt_overlay_row_spacing">行の間隔</string>
+    <string name="gt_overlay_bg_opacity">背景の不透明度</string>
+    <string name="gt_overlay_bg_color">背景色</string>
+    <string name="gt_overlay_text_shadow">文字の縁取り</string>
+    <string name="gt_overlay_palette">色</string>
+    <string name="gt_overlay_color_labels">ラベル</string>
+    <string name="gt_overlay_color_fps">フレーム統計</string>
+    <string name="gt_overlay_color_cpu">CPU</string>
+    <string name="gt_overlay_color_gpu">GPU</string>
+    <string name="gt_overlay_color_memory">メモリ</string>
+    <string name="gt_overlay_color_thermal">温度</string>
+    <string name="gt_overlay_color_app">アプリ情報</string>
+    <string name="gt_overlay_color_unavailable">利用不可</string>
+    <string name="gt_overlay_color_graph">グラフ</string>
+    <string name="gt_overlay_reset_appearance">外観をリセット</string>
+    <string name="gt_overlay_graphs">グラフ</string>
+    <string name="gt_overlay_graph_fps">FPS グラフ</string>
+    <string name="gt_overlay_graph_frametime">フレーム時間グラフ</string>
+    <string name="gt_overlay_graph_size">グラフのサイズ</string>
+    <string name="gt_overlay_graph_seconds">履歴（%1$d 秒）</string>
+    <string name="gt_overlay_graphs_advanced_only">グラフはアドバンスド OSD レイアウトに表示されます。</string>
+    <string name="overlay_row_collecting_count">収集中 %1$d/%2$d</string>
+    <string name="gt_cleaner_busy_scanning">ストレージをスキャン中…</string>
+    <string name="gt_cleaner_busy_cleaning">クリーン中…</string>
+    <string name="gt_cleaner_gauge_scanning">スキャン中</string>
+    <string name="gt_cleaner_gauge_working">クリーン中</string>
+    <string name="gt_cleaner_free_of">%2$s 中 %1$s 空き</string>
+    <string name="gt_cleaner_clean_selected">%1$s をクリーン</string>
+    <string name="gt_scan_lim_edition">このエディションは他のアプリのプライベート フォルダーを読み取りまたは削除しないため、Android/data 配下のアプリ キャッシュは確認されていません。</string>
+    <string name="gt_dns_network_dns">ネットワーク DNS: %1$s</string>
+    <string name="gt_dns_latency">%1$d ms</string>
+    <string name="gt_dns_unreadable_mode">プライベート DNS がこのアプリで読み取れない値（%1$s）に設定されています。</string>
+    <string name="gt_dns_latency_1">プロバイダーの下に表示される ms の値は、そのプロバイダーが公開しているアドレスへの ping がこの端末から往復する時間です。リゾルバーへの往復時間であり、DNS ルックアップでもゲーム内 ping でもなく、接続しているネットワークによって変わります。</string>
+    <string name="gt_booster_scope_this_game">このゲーム</string>
+    <string name="gt_booster_scope_all_games">すべてのゲーム</string>
+    <string name="gt_booster_scope_all_apps">すべてのアプリ</string>
+    <string name="gt_booster_scope_hint_this">選択中のプロファイルから %1$s のみをコンパイルします。</string>
+    <string name="gt_booster_scope_hint_games">CatSmoker が認識した %1$d 件のゲームをコンパイルします。</string>
+    <string name="gt_booster_scope_hint_apps">ゲームを含む対象のすべてのアプリをコンパイルします。数分かかります。</string>
+    <string name="gt_booster_scope_no_game">1 つのゲームをコンパイルするには、上のゲーム プロファイルを選択してください。</string>
+    <string name="gt_downscale_full">フル解像度（オフ）</string>
+    <string name="gt_downscale_on">オン</string>
+    <string name="gt_downscale_stored">保存値: %1$s（スライダー上にありません）</string>
+    <string name="gt_pointer_slower">遅い</string>
+    <string name="gt_pointer_faster">速い</string>
+    <string name="gt_pointer_all">すべての値</string>
+    <string name="gt_pointer_fewer">値を減らす</string>
+    <string name="gt_pointer_back_to_stock">標準に戻す</string>
+    <string name="gt_pointer_stored">保存値: %1$s</string>
+    <string name="gt_eng_auto_clean">キャッシュを整理してメモリを解放中</string>
 </resources>

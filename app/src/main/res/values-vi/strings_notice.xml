@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Đọc thời gian khung hình của thiết bị này. Không thay đổi gì trong trò chơi.</string>
+    <string name="notice_crosshair">Lớp phủ hình ảnh tĩnh. Không sửa tệp trò chơi. Hãy tuân thủ quy tắc trò chơi áp dụng.</string>
+    <string name="notice_resolution">Chỉ thay đổi kích thước và mật độ màn hình của thiết bị này.</string>
+    <string name="notice_refresh_rate">Đặt tốc độ làm mới màn hình, không phải tốc độ khung hình của trò chơi.</string>
+    <string name="notice_touch_speed">Thay đổi tốc độ con trỏ, không phải độ nhạy riêng của trò chơi.</string>
+    <string name="notice_render_scale">Điều chỉnh cài đặt kết xuất được hỗ trợ ở lần kích hoạt tiếp theo.</string>
+    <string name="notice_cache_preload">Đọc tệp vào bộ nhớ đệm. Không đảm bảo tăng tốc.</string>
+    <string name="notice_app_compile">Dùng tính năng biên dịch ứng dụng của chính Android. Không thay đổi mã ứng dụng.</string>
+    <string name="notice_ram_boost">Thu hồi bộ nhớ bằng cách dừng ứng dụng chạy nền.</string>
+    <string name="notice_game_config">Sửa tệp cấu hình trò chơi. Chỉ dùng khi được cho phép và tuân theo quy tắc của từng trò chơi.</string>
+    <string name="notice_device_identity">Thay đổi thông tin ứng dụng khác đọc được về thiết bị này.</string>
+    <string name="notice_privileged">Cần quyền root hoặc Shizuku được cấp phép.</string>
+    <string name="notice_automation">Yêu cầu cục bộ, được kiểm soát bằng khóa truy cập. Quy tắc trò chơi vẫn áp dụng.</string>
+    <string name="notice_cleaner">Chỉ xóa những gì quá trình quét hiển thị và bạn xác nhận.</string>
+</resources>

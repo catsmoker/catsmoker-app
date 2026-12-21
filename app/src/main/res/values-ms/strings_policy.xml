@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">Akses permainan pilihan</string>
+    <string name="policy_access_intro">Pilih secara berasingan. Menghidupkan suis adalah permintaan: Android meminta kebenarannya sendiri di tempat ia diperlukan, dan tiada apa disimpan untuknya melainkan ia benar-benar diberikan. Pilihan ini tidak memberikan kebenaran kepada Android. Anda boleh meninggalkan semuanya dimatikan dan selesai. Akses digunakan secara tempatan, tidak dihantar ke pelayan kami. Semak atau tarik balik pilihan dalam Tetapan → Kebenaran.</string>
+    <string name="policy_inventory">Terokai aplikasi yang dipasang yang boleh dilihat oleh CatSmoker untuk perpustakaan permainan, pemilihan aplikasi, pengoptimuman, sekatan latar belakang dan semakan pembersih.</string>
+    <string name="policy_usage">Perhatikan aplikasi mana yang berada di latar hadapan semasa pengesanan sesi atau Silent Hunter diaktifkan. Pengesanan sesi mengaktifkan Mod Permainan untuk permainan anda. Silent Hunter menghentikan paksa aplikasi sebelumnya, termasuk aplikasi bukan permainan, yang mungkin mengganggu kerja atau mesej. Hentikan salah satu ciri ini melalui notifikasinya.</string>
+    <string name="policy_notifications">Gunakan Jangan Ganggu Android semasa Mod Permainan. Ini memerlukan akses Android yang berasingan dan mungkin membisukan panggilan dan penggera. CatSmoker tidak membaca atau menolak notifikasi aplikasi lain. Mod Permainan akan mengembalikan perubahan Jangan Ganggu apabila ia berakhir.</string>
+    <string name="policy_access_needed">Benarkan akses opsyen yang berkaitan dalam Tetapan sebelum menggunakan alat ini.</string>
+</resources>

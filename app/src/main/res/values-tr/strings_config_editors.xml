@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Ayar kaynakları ve araştırma</string>
+    <string name="ce_root_only">Doğrudan özel veri erişimi root gerektirir. Kabuk UID\'li Shizuku yetersizdir.</string>
+    <string name="ce_document_only">Mevcut yapılandırma belgenizi seçin. Evrensel bir depolama yolu varsayılmaz.</string>
+    <string name="ce_privileged">Doğrudan erişim, mevcut dosyaya çalışan root veya Shizuku erişimi gerektirir.</string>
+    <string name="ce_read_direct">Oyun yapılandırmasını doğrudan oku</string>
+    <string name="ce_choose">Mevcut %1$s dosyasını seç</string>
+    <string name="ce_document_note">Belge modu yalnızca seçili belgeye yazar. Dışa aktarılmış bir kopyaysa kendiniz geri kopyalayın. Android, Android/data seçimini engelleyebilir; bu seçici bu kısıtlamayı aşmaz.</string>
+    <string name="ce_working">Çalışıyor…</string>
+    <string name="ce_verified">Yazılan baytlar doğrulandı. Oyunun kullanımı ve performansı doğrulanmadı.</string>
+    <string name="ce_unavailable">Yok, aynı kapsamda yinelenmiş veya beklenmeyen tür — düzenlenemez</string>
+    <string name="ce_closed">Oyunu kapattım ve kapalı tutacağım.</string>
+    <string name="ce_apply">Yedekle ve değişiklikleri uygula</string>
+    <string name="ce_restore">Bu dosyanın en son yedeğini geri yükle</string>
+    <string name="ce_confirm">%1$s için %2$s yazılsın mı? Önce mevcut dosya yedeklenecek, sonra yazılan baytlar geri okunacak. Doğrudan mod ayrıca oyunu zorla durdurur. Belge modu yalnızca seçili belgeyi değiştirir.</string>
+    <string name="ce_continue">Devam et</string>
+    <string name="ce_discard">Bu, bekleyen düzenlemelerinizi atacak.</string>
+    <string name="fe_checking_installation">Yükleme denetleniyor…</string>
+    <string name="fe_store_unavailable">Hiçbir mağaza veya tarayıcı bu listeyi açamadı. Bölgeniz veya cihazınız için kullanılamıyor olabilir.</string>
+    <string name="fe_controls">YAPILANDIRMA</string>
+    <string name="fe_load_first">Bu ayarı düzenlemek için mevcut yapılandırmayı yükleyin. Henüz oyun değeri okunmadı.</string>
+    <string name="fe_unlock_unsupported">Bu alan için kanıtlanmış sınırsız veya yalnızca artırma eşlemesi yok. FPS sınırlayıcıları sunulmaz.</string>
+    <string name="fe_mapping_unconfirmed">Bu ayarın değer eşlemesi bu Android sürümü için belirlenmedi; düzenleme kullanılamıyor.</string>
+    <string name="fe_pixels">Piksel. Geçerli sözdizimi, oyunun her çözünürlüğü kabul ettiğini garanti etmez.</string>
+    <string name="fe_blocks">Öbek, parça değil. Büyük mesafeler oyun belleğini tüketebilir.</string>
+    <string name="fe_count">Negatif olmayan sayı. Oyun kendi sınırlarını uygulayabilir.</string>
+    <string name="fe_unlock">FPS kilidini aç (sınırsız)</string>
+</resources>

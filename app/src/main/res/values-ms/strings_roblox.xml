@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">Sasaran FPS eksperimen (bukan FPS yang diukur)</string>
+    <string name="rb_unread">Status fail tidak diketahui. Root atau Shizuku yang sah diperlukan; segarkan untuk membaca.</string>
+    <string name="rb_absent">Fail tidak wujud. Memohon akan menciptanya.</string>
+    <string name="rb_invalid">Fail bukan objek JSON UTF-8 yang jelas. Memohon disekat; tiada yang diganti.</string>
+    <string name="rb_no_target">Tiada sasaran FPS bernombor dalam fail.</string>
+    <string name="rb_current">Sasaran fail: %1$d (bukan FPS yang diukur)</string>
+    <string name="rb_not_installed">Roblox tidak dipasang. Memohon dan Tutup dinyahaktifkan; pemulihan masih tersedia.</string>
+    <string name="rb_conflict">Fail berubah di luar editor ini. Memohon dan Pulihkan disekat untuk mengelakkan menimpa perubahan orang lain. Segarkan untuk semak semula.</string>
+    <string name="rb_recovery">Pemulihan dan mulakan semula</string>
+    <string name="rb_backup_note">Sebelum penulisan pertama, bait asal atau ketidakhadiran yang disahkan disimpan secara tempatan. Kekunci JSON yang tidak berkaitan dikekalkan. Simpan data aplikasi CatSmoker sehingga pemulihan selesai.</string>
+    <string name="rb_backup_present">Rekod pemulihan asal dikekalkan sepanjang penggunaan dan pemulihan. Pemulihan dimatikan apabila sudah berada pada keadaan asal.</string>
+    <string name="rb_close_note">Penggunaan tidak menutup Roblox. Tutup secara berasingan, kemudian gunakan Mainkan permainan di atas untuk membukanya semula.</string>
+    <string name="rb_close">TUTUP ROBLOX</string>
+    <string name="rb_apply_title">Tulis fail percubaan?</string>
+    <string name="rb_apply_confirm">Ini hanya menulis dan mengesahkan fail. Roblox mungkin mengabaikannya; ini tidak membuktikan peningkatan FPS. Keadaan asal disandarkan terlebih dahulu. Roblox tidak akan ditutup.</string>
+    <string name="rb_restore_confirm">Gantikan fail eksperimen dengan bait dan kebenaran asal, atau keluarkan jika ia pada asalnya tiada? Perubahan sasaran yang belum disimpan akan dibuang. Rekod pemulihan asal disimpan. Roblox tidak akan ditutup.</string>
+    <string name="rb_close_confirm">Hentikan paksa Roblox sekarang? Sesi permainan anda sekarang akan berakhir dan kemajuan yang belum disimpan mungkin hilang. Ini tidak mengubah fail.</string>
+    <string name="rb_continue">Teruskan</string>
+    <string name="rb_file_written">Fail ditulis dan disahkan. Sama ada Roblox menggunakannya belum disahkan.</string>
+    <string name="rb_restored">Status fail asal dipulihkan dan disahkan.</string>
+    <string name="rb_closed">Perintah tutup selesai. Buka semula Roblox dengan Luncurkan permainan.</string>
+    <string name="rb_privilege">Root atau Shizuku yang dibenarkan diperlukan. Beri akses dalam Kebenaran, kemudian segarkan.</string>
+    <string name="rb_unsafe">Tidak dapat membaca fail ini dengan selamat. Hanya fail biasa boleh dibaca sehingga 16 KiB tanpa pautan tambahan yang diterima. Segarkan selepas menyelesaikan masalah fail.</string>
+    <string name="rb_backup_error">Rekod pemulihan tidak dapat dibaca atau disimpan. Tiada penulisan lanjut dibenarkan. Simpan data aplikasi CatSmoker dan selesaikan masalah storan sebelum mencuba semula.</string>
+    <string name="rb_io_error">Akses fail atau arahan gagal. Penulisan mungkin tidak lengkap. Rekod pemulihan disimpan; segarkan sebelum mencuba semula.</string>
+    <string name="rb_verify_error">Bacaan balik tidak sepadan dengan fail yang diminta. Pemulihan disimpan; segarkan untuk memeriksa keadaan semasa sebelum mencuba semula.</string>
+</resources>

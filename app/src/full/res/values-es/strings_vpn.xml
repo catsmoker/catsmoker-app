@@ -31,7 +31,7 @@
     <string name="gt_vm_vpn_unknown">Android no diría si el VPN está permitido (%1$s)</string>
     <string name="gt_vm_vpn_no">Dijiste que no, así que no se bloquea nada</string>
     <string name="gt_svc_vpn_title">Bloqueo de red de apps</string>
-    <string name="gt_svc_vpn_session">Catsmoker app block</string>
+    <string name="gt_svc_vpn_session">Bloqueo de apps de Catsmoker</string>
     <plurals name="gt_svc_vpn_blocking">
         <item quantity="one">Bloqueando %1$d app(s)</item>
         <item quantity="other">Bloqueando %1$d app(s)</item>

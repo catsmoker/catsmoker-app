@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Membaca masa bingkai peranti ini. Tidak mengubah apa-apa dalam permainan.</string>
+    <string name="notice_crosshair">Lapisan visual statik. Tidak mengubah fail permainan. Ikuti peraturan permainan yang berkenaan.</string>
+    <string name="notice_resolution">Mengubah saiz dan ketumpatan paparan peranti ini sahaja.</string>
+    <string name="notice_refresh_rate">Menetapkan kadar segar semula paparan, bukan kadar bingkai permainan.</string>
+    <string name="notice_touch_speed">Mengubah kelajuan penuding, bukan sensitiviti permainan itu sendiri.</string>
+    <string name="notice_render_scale">Melaraskan tetapan penstriman yang disokong pada pengaktifan seterusnya.</string>
+    <string name="notice_cache_preload">Membaca fail ke dalam cache memori. Peningkatan kelajuan tidak dijamin.</string>
+    <string name="notice_app_compile">Menggunakan pengkompilasian aplikasi Android sendiri. Tiada kod aplikasi yang diubah.</string>
+    <string name="notice_ram_boost">Memulihkan memori dengan menghentikan aplikasi latar belakang.</string>
+    <string name="notice_game_config">Menyunting fail konfigurasi permainan. Gunakan hanya dengan kebenaran dan mengikut peraturan setiap permainan.</string>
+    <string name="notice_device_identity">Menukar apa yang dibaca oleh aplikasi lain tentang peranti ini.</string>
+    <string name="notice_privileged">Memerlukan akses root yang sah atau akses Shizuku.</string>
+    <string name="notice_automation">Permintaan tempatan, dikawal oleh kunci akses. Peraturan permainan masih terpakai.</string>
+    <string name="notice_cleaner">Memadam hanya apa yang ditunjukkan imbasan dan yang anda sahkan.</string>
+</resources>

@@ -90,7 +90,7 @@
     <string name="gf_install_run_once">. ثبّت اللعبة وشغّلها مرة واحدة لتكتب ملف الإعدادات، ثم عد إلى هنا.</string>
     <string name="gf_open_play_store">فتح Play Store</string>
     <!-- Intentionally untranslated English (see values/strings_gamefiles.xml): exact label. -->
-    <string name="gf_show_anyway">Show anyway</string>
+    <string name="gf_show_anyway">إظهار على أي حال</string>
 
     <!-- EditGameFilesViewModel -->
     <string name="gf_profile_unlock_120">فتح 120 FPS</string>
@@ -121,7 +121,6 @@
     <string name="gf_shizuku_channel_unavailable">Shizuku يعمل لكن قناة الحفظ غير متاحة — تحقق من حصول التطبيق على إذن Shizuku (تطبيق Shizuku ← التطبيقات ← سماح)، ثم أعد المحاولة مع قراءة.</string>
     <string name="gf_shizuku_channel_unavailable_short">Shizuku يعمل لكن قناة الحفظ غير متاحة — تحقق من حصول التطبيق على إذن Shizuku ثم أعد المحاولة.</string>
     <string name="gf_no_privileged_channel">لم تستجب أي قناة مميزة (لا يوجد root وShizuku لا يعمل). شغّل Shizuku ثم أعد المحاولة.</string>
-    <string name="gf_write_refused">تم رفض الكتابة لـ %1$s (قناة Shizuku).</string>
     <string name="gf_mkdir_failed">خرج mkdir بـ %1$d لـ %2$s — تعذر إنشاء مجلد الحفظ.</string>
     <string name="gf_cp_failed">خرج cp بـ %1$d: %2$s</string>
     <string name="gf_no_output">لا مخرجات</string>
@@ -293,8 +292,8 @@
     <string name="gf_smart_recommend">توصية ذكية</string>
     <string name="gf_wuwa_score">النقاط %1$d/100 · وحدة %2$s</string>
     <string name="gf_wuwa_already_selected">محدد بالفعل</string>
-    <string name="gf_wuwa_recommended">Recommended: %1$s</string>
-    <string name="gf_wuwa_current_preset">Your preset: %1$s</string>
+    <string name="gf_wuwa_recommended">موصى به: %1$s</string>
+    <string name="gf_wuwa_current_preset">الإعداد المسبق الخاص بك: %1$s</string>
     <string name="gf_wuwa_rec_body">موصى به من حقائق هذا الجهاز المقاسة</string>
     <string name="gf_wuwa_use_recommended">استخدام الإعداد الموصى به</string>
     <string name="gf_wuwa_facts">المقاس على هذا الجهاز</string>
@@ -309,7 +308,7 @@
     </plurals>
     <string name="gf_wuwa_warnings">تحذيرات:</string>
     <string name="gf_wuwa_no_log_1">Not weighed - these axes need the game\'s gameplay log, which</string>
-    <string name="gf_wuwa_no_log_2">this screen does not analyze. They stay unscored:</string>
+    <string name="gf_wuwa_no_log_2">هذه الشاشة لا تحللها. تبقى بدون تقييم:</string>
     <string name="gf_wuwa_no_evidence_1">لغياب دليل اللعب، لا يوصي السلم أبدا بالسينمائي</string>
     <string name="gf_wuwa_no_evidence_2">(يحتاج صفر أحداث حرارية مقاسة) ولا بالتنافسي (يحتاج</string>
     <string name="gf_wuwa_no_evidence_3">فجوة مقاسة بين FPS والحد).</string>
@@ -383,9 +382,9 @@
         <item quantity="other">تم تطبيق %1$d</item>
     </plurals>
     <string name="gf_adv_gsr_c">Snapdragon Game Super Resolution.</string>
-    <string name="gf_adv_cvardb_t">CVar database hygiene</string>
-    <string name="gf_adv_cvardb_c">Comments out unknown cvars and lines matching game defaults. Smaller file, same effect.</string>
-    <string name="gf_wuwa_cvardb_needed">CVar database is still loading</string>
+    <string name="gf_adv_cvardb_t">تنظيف قاعدة بيانات CVar</string>
+    <string name="gf_adv_cvardb_c">يعلّق على متغيرات cvars غير المعروفة والأسطر المطابقة لإعدادات اللعبة الافتراضية. ملف أصغر بنفس التأثير.</string>
+    <string name="gf_wuwa_cvardb_needed">قاعدة بيانات CVar لا تزال قيد التحميل</string>
     <plurals name="gf_preview_report">
         <item quantity="zero">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
         <item quantity="one">عدد المتغيرات في الملف: %1$d، عدد المتغيرات المستبعدة لأسباب تتعلق بالسلامة: %2$d</item>
@@ -612,4 +611,88 @@
 
 
 
+    <string name="gf_render_style">نمط العرض</string>
+    <string name="gf_profile_user_settings">الصوت والماء (UserSettings.ini)</string>
+    <string name="gf_usercustom_fps_synced">تمت مزامنة سقف FPS في UserCustom.ini</string>
+    <string name="gf_usercustom_restored">تمت استعادة سقف FPS في UserCustom.ini معه</string>
+    <string name="gf_game_manager_lifted">GameManager: تجاوز %1$d إطارًا نشط</string>
+    <string name="gf_game_manager_unsupported">تجاوز GameManager غير متاح على إصدار Android هذا</string>
+    <string name="gf_pair_rolled_back">تعذّرت كتابة %1$s، لذا أُعيد %2$s إلى بايتاته السابقة.</string>
+    <string name="gf_pair_rollback_failed">تعذّرت كتابة %1$s وتعذّرت استعادة %2$s. بايتاته قبل الكتابة موجودة في قائمة النسخ الاحتياطية.</string>
+    <string name="gf_preview_changes">معاينة التغييرات</string>
+    <string name="gf_preview_title">معاينة التغيير</string>
+    <string name="gf_preview_counts">الحالي %1$d · الملف %2$d · مشترك %3$d · مُضاف %4$d · محذوف %5$d</string>
+    <string name="gf_preview_replaces">يستبدل هذا الملف الإعدادات التي يحتويها هذا الملف الآن. ولا يدمجها.</string>
+    <string name="gf_preview_keeps_backup">يُحتفَظ بقسم [BackUp DeviceProfile] الخاص باللعبة.</string>
+    <string name="gf_preview_seed">لم تكتب اللعبة هذا الملف بعد، لذا يُنشئه الملف الشخصي.</string>
+    <string name="gf_preview_patch">الحقول التي تتغير: %1$s</string>
+    <string name="gf_preview_unreadable">تعذّرت قراءة الملف على الجهاز، لذا لم تُعايَن التغييرات.</string>
+    <string name="gf_preview_destination">الملف الذي سيستبدله هذا الملف الشخصي ليس بشكل يتعرّف عليه هذا المحرر.</string>
+    <string name="gf_preview_merges">يعيد هذا الملف الشخصي كتابة قسمين مسمّيين ويترك بقية أقسام الملف كما هي.</string>
+    <string name="gf_replace_title">استبدال الإعدادات الحالية؟</string>
+    <string name="gf_replace_body">الإعدادات المُزالة: %1$d من %2$d. تُحفظ نسخة احتياطية أولًا.</string>
+    <string name="gf_replace_confirm">استبدال</string>
+    <string name="gf_export_file">تصدير كملف</string>
+    <string name="gf_export_done">تم تصدير والتحقق من %1$s.</string>
+    <string name="gf_export_unverified">تعذّر التحقق من الملف المُصدَّر، لذا لم يُبلَّغ عن تصدير. لم يُمسّ ملف اللعبة.</string>
+    <string name="gf_source_changed">هذا ليس الملف الذي قاسته المعاينة. لم تُكتب أي بيانات وأُعيد تحديث المعاينة.</string>
+    <string name="gf_export_edited">تصدير الحفظ المُعدَّل</string>
+    <string name="gf_gen_section">المولّد</string>
+    <string name="gf_gen_note">يُبنى الملف من قالب cl-gfx مفتوح المصدر، وليس من ملف مضمّن. يُحتفَظ بقسم [BackUp DeviceProfile] الخاص باللعبة.</string>
+    <string name="gf_gen_preset">إعداد مسبق</string>
+    <string name="gf_gen_resolution">الدقة</string>
+    <string name="gf_gen_fps">معدل الإطارات</string>
+    <string name="gf_gen_aa">تنعيم الحواف</string>
+    <string name="gf_gen_style">النمط</string>
+    <string name="gf_gen_rendering">العرض</string>
+    <string name="gf_gen_shadows">الظلال</string>
+    <string name="gf_gen_shadow_distance">مسافة الظل</string>
+    <string name="gf_gen_moving_shadows">الظلال المتحركة</string>
+    <string name="gf_gen_particles">الجسيمات</string>
+    <string name="gf_gen_spawn">معدل التوليد</string>
+    <string name="gf_gen_mesh">تفاصيل المجسّم</string>
+    <string name="gf_gen_foliage">النباتات</string>
+    <string name="gf_gen_color">تنسيق اللون</string>
+    <string name="gf_gen_default">افتراضي</string>
+    <string name="gf_gen_disable">تعطيل</string>
+    <string name="gf_gen_enable">تفعيل</string>
+    <string name="gf_gen_low">منخفض</string>
+    <string name="gf_gen_medium">متوسط</string>
+    <string name="gf_gen_high">عالٍ</string>
+    <string name="gf_gen_ultra">فائق</string>
+    <string name="gf_gen_extreme">أقصى</string>
+    <string name="gf_gen_smooth">سلس</string>
+    <string name="gf_gen_balanced">متوازن</string>
+    <string name="gf_gen_hd">HD</string>
+    <string name="gf_gen_hdr">HDR</string>
+    <string name="gf_gen_classic">كلاسيكي</string>
+    <string name="gf_gen_colorful">ملوّن</string>
+    <string name="gf_gen_realistic">واقعي</string>
+    <string name="gf_gen_soft">ناعم</string>
+    <string name="gf_gen_movie">سينمائي</string>
+    <string name="gf_gen_fps_30">30 FPS</string>
+    <string name="gf_gen_fps_40">40 FPS</string>
+    <string name="gf_gen_fps_60">60 FPS</string>
+    <string name="gf_gen_fps_90">90 FPS (إن كان مدعومًا)</string>
+    <string name="gf_gen_fps_120">120 FPS (إن كان مدعومًا)</string>
+    <string name="gf_gen_aa_2x">2X</string>
+    <string name="gf_gen_aa_4x">4X</string>
+    <string name="gf_gen_color_32">32 بت</string>
+    <string name="gf_gen_color_64">64 بت</string>
+    <string name="gf_gen_res_default">افتراضي</string>
+    <string name="gf_gen_res_768x432">768x432</string>
+    <string name="gf_gen_res_960x540">960x540</string>
+    <string name="gf_gen_res_1024x576">1024x576</string>
+    <string name="gf_gen_res_1152x648">1152x648</string>
+    <string name="gf_gen_res_1280">1280 (HD)</string>
+    <string name="gf_gen_res_1366x768">1366x768</string>
+    <string name="gf_gen_res_1440">1440 (HD+)</string>
+    <string name="gf_gen_res_1600x900">1600x900</string>
+    <string name="gf_gen_res_1920x1080">1920x1080</string>
+    <string name="gf_gen_res_2160x1080">2160x1080 (FHD+)</string>
+    <string name="gf_gen_res_2560x1440">2560x1440</string>
+    <string name="gf_settings_section">الصوت والماء</string>
+    <string name="gf_settings_note">تُكتب مجموعتا CVar في ملف UserSettings.ini الخاص باللعبة. تحتفظ بقية أقسام الملف بقيمها الحالية.</string>
+    <string name="gf_settings_sound">جودة الصوت</string>
+    <string name="gf_settings_water">انعكاس الماء</string>
 </resources>

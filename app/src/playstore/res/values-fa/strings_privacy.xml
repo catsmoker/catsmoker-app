@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">انتخاب‌های حریم خصوصی تبلیغات</string>
+    <string name="policy_ad_privacy_summary">انتخاب‌های تبلیغاتی ارائه‌شده برای منطقه خود را بازبینی یا لغو کنید.</string>
+</resources>

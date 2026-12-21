@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">Optionaler Spielzugriff</string>
+    <string name="policy_access_intro">Separat wählen. Ein Schalter, der eingeschaltet wird, ist die Anfrage: Android fragt dort, wo es nötig ist, nach seiner eigenen Berechtigung, und nichts wird gespeichert, solange sie nicht tatsächlich erteilt ist. Diese Auswahl erteilt keine Android-Berechtigungen. Sie können alle ausgeschaltet lassen und fertig werden. Der Zugriff wird lokal verwendet und nicht an unseren Server gesendet. Prüfen oder widerrufen Sie Auswahl in Einstellungen → Berechtigungen.</string>
+    <string name="policy_inventory">Erkennt installierte Apps, die CatSmoker sehen darf, für die Spielbibliothek, App-Auswahl, Optimierung, Hintergrundbeschränkungen und Reinigungsprüfungen.</string>
+    <string name="policy_usage">Beobachtet, welche App im Vordergrund ist, während Sitzungserkennung oder Silent Hunter aktiv sind. Die Sitzungserkennung aktiviert den Gaming-Modus für Ihre Spiele. Silent Hunter beendet die vorherige App zwangsweise, auch Nicht-Spiele-Apps, was Arbeit oder Nachrichten unterbrechen kann. Beenden Sie beide Funktionen über ihre Benachrichtigung.</string>
+    <string name="policy_notifications">Android „Nicht stören“ während des Gaming-Modus verwenden. Dies erfordert einen separaten Android-Zugriff und kann Anrufe und Alarme stummschalten. CatSmoker liest oder schließt Benachrichtigungen anderer Apps nicht. Der Gaming-Modus hebt seine „Nicht stören“-Änderung am Ende auf.</string>
+    <string name="policy_access_needed">Erlauben Sie den relevanten optionalen Zugriff in den Einstellungen, bevor Sie dieses Werkzeug verwenden.</string>
+</resources>

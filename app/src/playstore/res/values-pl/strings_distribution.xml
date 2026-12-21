@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Usuń reklamy</string>
+    <string name="sys_ads_removed_title">Reklamy zostały usunięte</string>
+    <string name="sys_ads_removed_sub">Dziękujemy za wsparcie — przeglądasz bez reklam.</string>
+    <string name="sys_billing_unavailable">Rozliczenia w Google Play są niedostępne. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="sys_remove_ads_pending">Twoje zakupy są w toku. Reklamy zostaną wyłączone po potwierdzeniu przez Google Play.</string>
+    <string name="sys_remove_ads_failed">Nie udało się zakończyć zakupu: %1$s</string>
+    <string name="sys_remove_ads_summary">Zakup jednorazowy</string>
+    <string name="sys_rate_app_title">Oceń aplikację</string>
+    <string name="sys_rate_app_summary">Oceń w Google Play</string>
+</resources>

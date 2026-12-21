@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">सेटिंग स्रोत और शोध</string>
+    <string name="ce_root_only">सीधी निजी-डेटा पहुँच के लिए root चाहिए। शेल-UID Shizuku अपर्याप्त है।</string>
+    <string name="ce_document_only">अपना मौजूदा कॉन्फ़िग दस्तावेज़ चुनें। कोई सार्वभौमिक स्टोरेज पथ नहीं माना जाता।</string>
+    <string name="ce_privileged">सीधी पहुँच के लिए मौजूदा फ़ाइल तक कार्यशील root या Shizuku एक्सेस चाहिए।</string>
+    <string name="ce_read_direct">गेम कॉन्फ़िग सीधे पढ़ें</string>
+    <string name="ce_choose">मौजूदा %1$s चुनें</string>
+    <string name="ce_document_note">दस्तावेज़ मोड केवल चयनित दस्तावेज़ लिखता है। यदि वह निर्यातित प्रति है तो उसे आप स्वयं वापस कॉपी करें। Android Android/data चुनने से रोक सकता है; यह पिकर उस प्रतिबंध को बायपास नहीं करता।</string>
+    <string name="ce_working">काम चल रहा है…</string>
+    <string name="ce_verified">लिखे गए बाइट सत्यापित। गेम में उपयोग और प्रदर्शन सत्यापित नहीं हुए हैं।</string>
+    <string name="ce_unavailable">अनुपस्थित, उसी दायरे में दोहराया गया, या अप्रत्याशित प्रकार — संपादन योग्य नहीं</string>
+    <string name="ce_closed">मैंने गेम बंद कर दिया है और उसे बंद ही रखूँगा।</string>
+    <string name="ce_apply">बैकअप लें और बदलाव लागू करें</string>
+    <string name="ce_restore">इस फ़ाइल का नवीनतम बैकअप बहाल करें</string>
+    <string name="ce_confirm">%1$s के लिए %2$s लिखें? वर्तमान फ़ाइल का पहले बैकअप लिया जाएगा, फिर लिखे गए बाइट वापस पढ़े जाएँगे। सीधा मोड गेम को ज़बरदस्ती भी बंद करता है। दस्तावेज़ मोड केवल चयनित दस्तावेज़ बदलता है।</string>
+    <string name="ce_continue">जारी रखें</string>
+    <string name="ce_discard">इससे आपके लंबित संपादन खो जाएँगे।</string>
+    <string name="fe_checking_installation">इंस्टॉलेशन जाँच रहे हैं…</string>
+    <string name="fe_store_unavailable">कोई स्टोर या ब्राउज़र यह लिस्टिंग नहीं खोल सका। यह आपके क्षेत्र या डिवाइस के लिए अनुपलब्ध हो सकती है।</string>
+    <string name="fe_controls">कॉन्फ़िगरेशन</string>
+    <string name="fe_load_first">इस सेटिंग को संपादित करने के लिए मौजूदा कॉन्फ़िगरेशन लोड करें। अभी तक कोई गेम मान नहीं पढ़ा गया।</string>
+    <string name="fe_unlock_unsupported">इस फ़ील्ड के लिए कोई प्रमाणित असीमित या केवल-बढ़ाने वाला मैपिंग नहीं। FPS लिमिटर नहीं दिए जाते।</string>
+    <string name="fe_mapping_unconfirmed">इस सेटिंग का मान मैपिंग इस Android संस्करण के लिए स्थापित नहीं है; संपादन अनुपलब्ध है।</string>
+    <string name="fe_pixels">पिक्सेल। मान्य सिंटैक्स यह गारंटी नहीं देता कि गेम हर रिज़ॉल्यूशन स्वीकार करेगा।</string>
+    <string name="fe_blocks">ब्लॉक, चंक नहीं। बड़ी दूरियाँ गेम की मेमोरी खत्म कर सकती हैं।</string>
+    <string name="fe_count">गैर-ऋणात्मक गिनती। गेम अपनी सीमाएँ लागू कर सकता है।</string>
+    <string name="fe_unlock">FPS अनलॉक करें (असीमित)</string>
+</resources>

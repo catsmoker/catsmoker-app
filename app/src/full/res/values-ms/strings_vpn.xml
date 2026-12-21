@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Terdapat dua cara untuk melakukannya. Anda boleh menggunakan satu, atau kedua-duanya pada masa yang sama. Permainan anda sentiasa dibiarkan begitu sahaja.</string>
+    <string name="gt_net_vpn_title">Sekat aplikasi (VPN)</string>
+    <string name="gt_net_vpn_sub">Berfungsi pada Wi-Fi dan data mudah alih. Tidak perlu root. Menggunakan slot VPN telefon anda.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">Hidup — menghentikan %1$d aplikasi</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Tidak dapat dihidupkan: %1$s</string>
+    <string name="gt_net_vpn_how_title">Bagaimana VPN berfungsi?</string>
+    <string name="gt_net_vpn_how_1">Android membenarkan aplikasi membuat sambungan peribadi, dipanggil VPN, dan memilih aplikasi yang melalui VPN itu. Aplikasi ini menghantar aplikasi lain ke dalamnya dan kemudian memadamkan segala yang mereka hantar. Permainan anda tidak melalui VPN ini sama sekali, jadi ia tidak disentuh.</string>
+    <string name="gt_net_vpn_how_2">Ia adalah VPN, bukan firewall. Tiada apa yang dihantar ke mana-mana dan tiada apa yang keluar dari telefon anda — ia hanya tidak ke mana-mana.</string>
+    <string name="gt_net_vpn_how_3">Dua perkara yang perlu diketahui: sebuah aplikasi yang disekat akan kelihatan seperti sedang memuat selama-lamanya dan tidak akan menunjukkan \"tiada internet\", dan telefon anda hanya membenarkan satu VPN pada satu masa, jadi ini akan mematikan mana-mana aplikasi VPN lain yang anda gunakan.</string>
+    <string name="gt_net_vpn_how_4">Android akan meminta anda sekali untuk membenarkannya. Jika anda berkata tidak, tiada apa yang disekat.</string>
+    <string name="gt_net_which_title">Yang mana patut saya gunakan?</string>
+    <string name="gt_net_which_1">Pada data mudah alih: Data Saver sahaja sudah mencukupi, dan ia tidak menggunakan bateri.</string>
+    <string name="gt_net_which_2">Pada Wi-Fi: guna suis VPN — Data Saver tidak akan berbuat apa-apa.</string>
+    <string name="gt_net_which_3">Mahu tetapan paling kuat: hidupkan kedua-duanya.</string>
+    <string name="gt_net_which_4">Tiada satu pun yang menyekat aplikasi yang sebenarnya anda lihat. Itu memang disengajakan.</string>
+    <string name="gt_vpn_consent">Anda belum berkata ya kepada VPN lagi. Ketik suis itu sekali lagi dan pilih OK.</string>
+    <string name="gt_vpn_unknown">Android tidak akan memberitahu sama ada VPN dibenarkan (%1$s). Ketik suis itu sekali lagi.</string>
+    <string name="gt_vpn_nothing">Tiada apa yang perlu disekat — setiap aplikasi di telefon anda sama ada sebahagian daripada Android sendiri atau salah satu permainan anda.</string>
+    <string name="gt_vpn_start_fail">Telefon anda tidak akan memulakannya (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Tiada aplikasi untuk disekat, jadi VPN tidak dimulakan</string>
+    <string name="gt_vpn_fail_accept">Android tidak menerima mana-mana aplikasi untuk disekat</string>
+    <string name="gt_vpn_fail_refused">Android menolak VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android tidak mencipta antara muka VPN</string>
+    <string name="gt_vpn_fail_revoke">Aplikasi VPN lain mengambil alih, atau anda menangguhkan kebenaran VPN</string>
+    <string name="gt_vm_vpn_unblocked">Aplikasi lain boleh menggunakan internet semula</string>
+    <string name="gt_vm_vpn_unknown">Android tidak akan memberitahu sama ada VPN dibenarkan (%1$s)</string>
+    <string name="gt_vm_vpn_no">Anda telah berkata tidak, jadi tiada apa yang disekat</string>
+    <string name="gt_svc_vpn_title">Sekatan rangkaian aplikasi</string>
+    <string name="gt_svc_vpn_session">Sekatan aplikasi Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">Menyekat %1$d aplikasi</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · Hanya IPv4 pada peranti ini</string>
+    <string name="gt_svc_vpn_channel">Blok rangkaian aplikasi</string>
+</resources>

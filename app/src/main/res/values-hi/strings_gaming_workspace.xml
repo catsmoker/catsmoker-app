@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">प्रोफ़ाइल</string>
+    <string name="gt_tab_display">डिस्प्ले</string>
+    <string name="gt_tab_speed">गति</string>
+    <string name="gt_tab_overlays">ओवरले</string>
+    <string name="gt_tab_network">नेटवर्क</string>
+    <string name="gt_tab_cleanup">साफ़ करें</string>
+    <string name="gt_workspace_apply">सहेजी प्रोफ़ाइल लागू करें</string>
+    <string name="gt_automation_status_awaiting">सूचनाओं में पुष्टि की प्रतीक्षा है</string>
+    <string name="gt_automation_status_game_unavailable">आपके गेम में गेम उपलब्ध नहीं</string>
+    <string name="gt_automation_last_delivery">नवीनतम डिलीवरी: %1$s</string>
+    <string name="gt_automation_details">निष्पादन विवरण देखें</string>
+    <string name="gt_automation_copied_template">टेम्पलेट कॉपी हुआ। अपनी कुंजी अलग से डालें।</string>
+    <string name="gt_automation_copy_adb">ADB लागू करने का कमांड कॉपी करें</string>
+    <string name="gt_automation_copy_intent">ब्रॉडकास्ट फ़ील्ड कॉपी करें</string>
+    <string name="gt_automation_backend_unverified">Shizuku मिला (UID: %1$d); यह कनेक्शन लेखन समर्थित नहीं करता।</string>
+    <string name="gt_view_commands">कमांड देखें</string>
+    <string name="gt_copy_commands">कॉपी करें</string>
+    <string name="gt_command_readback">वापस पढ़ें</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">कोई पुष्ट बैकएंड नहीं</string>
+    <string name="gt_command_result">%1$s · %2$s · कोड %3$d</string>
+    <string name="gt_resolution_command_detail">पसंदीदा बैकएंड: %1$s। डिस्प्ले ओवरराइड बदलने की अनुमति चाहिए। CatSmoker घनत्व से पहले आकार सेट करता है, फिर दोनों वापस पढ़ता है। रीसेट ओवरराइड हटाता है; यह पिछला कस्टम ओवरराइड बहाल नहीं करता। बाहरी डिस्प्ले जुड़ा होने पर CatSmoker बदलाव अवरुद्ध करता है।</string>
+    <string name="gt_search_title">टूल खोजें</string>
+    <string name="gt_search_placeholder">नाम या यह क्या करता है</string>
+    <string name="gt_search_no_match">उससे कोई टूल मेल नहीं खाता।</string>
+    <string name="gt_search_desc">नाम से टूल खोजें</string>
+    <string name="gt_tab_audio">ऑडियो</string>
+</resources>

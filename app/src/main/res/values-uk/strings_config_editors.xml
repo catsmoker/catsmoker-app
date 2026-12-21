@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Налаштування джерел та дослідження</string>
+    <string name="ce_root_only">Прямий доступ до приватних даних вимагає root. Shell-UID Shizuku недостатній.</string>
+    <string name="ce_document_only">Виберіть свій наявний конфігураційний документ. Жодний універсальний шлях для збереження не передбачено.</string>
+    <string name="ce_privileged">Прямий доступ вимагає робочого root або доступу Shizuku до існуючого файлу.</string>
+    <string name="ce_read_direct">Пряме читання конфігурації гри</string>
+    <string name="ce_choose">Виберіть наявний %1$s</string>
+    <string name="ce_document_note">У режимі документа записується лише вибраний документ. Якщо це експортована копія, скопіюйте її назад самостійно. Android може блокувати вибір Android/data; цей селектор не обходить це обмеження.</string>
+    <string name="ce_working">Робота…</string>
+    <string name="ce_verified">Перевірено записані байти. Споживання та продуктивність гри не перевірялися.</string>
+    <string name="ce_unavailable">Відсутній, повторюється в одному й тому ж обсязі або має непередбачуваний тип — не редагується</string>
+    <string name="ce_closed">Я закрив гру і залишу її закритою.</string>
+    <string name="ce_apply">Створити резервну копію та застосувати зміни</string>
+    <string name="ce_restore">Відновити останню резервну копію для цього файлу</string>
+    <string name="ce_confirm">Записати %2$s для %1$s? Поточний файл буде спершу збережено, потім прочитані назад записані байти. Прямий режим також примусово зупиняє гру. Режим документа змінює лише обраний документ.</string>
+    <string name="ce_continue">Продовжити</string>
+    <string name="ce_discard">Це скасує ваші незавершені зміни.</string>
+    <string name="fe_checking_installation">Перевірка встановлення…</string>
+    <string name="fe_store_unavailable">Жоден магазин або браузер не зміг відкрити цей список. Ймовірно, він недоступний для вашого регіону або пристрою.</string>
+    <string name="fe_controls">КОНФІГУРАЦІЯ</string>
+    <string name="fe_load_first">Завантажте наявну конфігурацію, щоб редагувати це налаштування. Жодні ігрові значення ще не були прочитані.</string>
+    <string name="fe_unlock_unsupported">Для цього поля немає перевіреної необмеженої або лише підвищувальної прив’язки. Лімітери FPS не пропонуються.</string>
+    <string name="fe_mapping_unconfirmed">Відповідність цього параметра для цієї версії Android не встановлена; редагування недоступне.</string>
+    <string name="fe_pixels">Пікселі. Дійсний синтаксис не гарантує, що гра приймає будь-яке роздільне рішення.</string>
+    <string name="fe_blocks">Блоки, не чанки. Великі відстані можуть вичерпати пам\'ять гри.</string>
+    <string name="fe_count">Невід’ємна кількість. Гра може встановлювати власні обмеження.</string>
+    <string name="fe_unlock">Розблокувати FPS (необмежено)</string>
+</resources>

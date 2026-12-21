@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">Firebase 使用分析是可選的。僅在確認後開始收集。</string>
+    <string name="onb_analytics_details">Google Firebase Analytics 接收自動使用事件、裝置和應用資訊、安裝識別符號以及根據 IP 推算的概略位置，以瞭解應用使用情況。不新增自定義事件。僅在選擇啟用分析並繼續後才開始收集。可在設定中停用分析。廣告選項單獨管理。</string>
+    <string name="onb_access_summary">可選，僅在本機處理。不需要的可以跳過。</string>
+    <string name="onb_enable_analytics_continue">啟用分析並繼續</string>
+    <string name="onb_without_analytics_continue">不啟用分析並繼續</string>
+    <string name="onb_inventory_title">已安裝應用</string>
+    <string name="onb_usage_title">前臺應用</string>
+    <string name="onb_notifications_title">遊戲期間開啟勿擾模式</string>
+    <string name="onb_inventory_visibility">僅限 Android 允許顯示的應用；無需請求執行時許可權。</string>
+    <string name="onb_save_access_finish">儲存所選訪問並完成</string>
+    <string name="onb_settings_unavailable">此裝置無法開啟這些設定。您可以不授予此訪問並繼續。</string>
+    <string name="onb_tab_access">訪問與必需</string>
+    <string name="onb_tab_system">系統與附加</string>
+    <string name="onb_next">下一步</string>
+    <string name="onb_finish">完成</string>
+    <string name="onb_essential_summary">解鎖最深入的系統工具。</string>
+    <string name="onb_system_summary">讓工具在後臺繼續工作的 Android 許可權。</string>
+    <string name="onb_additional_summary">用於狀態和音訊的可選附加項。</string>
+    <string name="onb_access_awaiting_android">未授予 — 請在 Android 設定中完成</string>
+    <string name="onb_access_disabled_in_app">在 CatSmoker 中已關閉 · Android 中仍允許</string>
+</resources>

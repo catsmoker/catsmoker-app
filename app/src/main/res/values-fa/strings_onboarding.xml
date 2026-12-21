@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">تحلیل استفاده اختیاری Firebase. جمع‌آوری فقط پس از تأیید شروع می‌شود.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics رویدادهای استفاده خودکار، مشخصات دستگاه و برنامه، شناسه نصب و موقعیت تقریبی برگرفته از IP را برای کمک به شناخت استفاده برنامه دریافت می‌کند. رویداد سفارشی اضافه نمی‌شود. جمع‌آوری فقط وقتی شروع می‌شود که تحلیل را فعال کرده و ادامه دهید. می‌توانید آن را در تنظیمات خاموش کنید. انتخاب‌های تبلیغاتی جدا هستند.</string>
+    <string name="onb_access_summary">اختیاری، فقط روی دستگاه. هر چیزی که لازم نیست را رد کنید.</string>
+    <string name="onb_enable_analytics_continue">تحلیل را فعال کن و ادامه بده</string>
+    <string name="onb_without_analytics_continue">بدون تحلیل ادامه بده</string>
+    <string name="onb_inventory_title">برنامه‌های نصب‌شده</string>
+    <string name="onb_usage_title">برنامه پیش‌زمینه</string>
+    <string name="onb_notifications_title">مزاحم نشوید در طول بازی</string>
+    <string name="onb_inventory_visibility">محدود به برنامه‌هایی که اندروید نشان می‌دهد؛ مجوز زمان اجرا برای درخواست وجود ندارد.</string>
+    <string name="onb_save_access_finish">دسترسی انتخاب‌شده را ذخیره کن و تمام کن</string>
+    <string name="onb_settings_unavailable">این تنظیمات در این دستگاه در دسترس نیستند. می‌توانید بدون این دسترسی ادامه دهید.</string>
+    <string name="onb_tab_access">دسترسی و ضروری</string>
+    <string name="onb_tab_system">سیستم و اضافی</string>
+    <string name="onb_next">بعدی</string>
+    <string name="onb_finish">پایان</string>
+    <string name="onb_essential_summary">عمیق‌ترین ابزارهای سیستم را باز می‌کند.</string>
+    <string name="onb_system_summary">مجوزهای اندروید که ابزارها را در پس‌زمینه فعال نگه می‌دارند.</string>
+    <string name="onb_additional_summary">موارد اضافی اختیاری برای وضعیت و صدا.</string>
+    <string name="onb_access_awaiting_android">داده نشده — در تنظیمات اندروید تکمیل کنید</string>
+    <string name="onb_access_disabled_in_app">در CatSmoker خاموش · در اندروید همچنان مجاز</string>
+</resources>

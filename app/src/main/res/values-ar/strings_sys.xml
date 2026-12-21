@@ -62,4 +62,11 @@
     <string name="sys_share_app_summary">مشاركة ملف التطبيق</string>
     <string name="sys_share_app_failed">تعذّرت مشاركة التطبيق</string>
     <string name="sys_share_app_split_note">يستخدم هذا الإصدار ملفات APK مقسّمة — قد لا يُثبَّت الملف المُشارَك بمفرده</string>
+    <string name="sys_language_search">ابحث عن اللغات</string>
+    <string name="sys_language_search_empty">لا توجد لغة تطابق هذا البحث.</string>
+    <string name="whats_new_title">ما الجديد</string>
+    <string name="whats_new_close">إغلاق</string>
+    <string name="whats_new_features">ميزات جديدة</string>
+    <string name="whats_new_improvements">تحسينات</string>
+    <string name="whats_new_bug_fixes">إصلاحات الأخطاء</string>
 </resources>

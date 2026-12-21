@@ -62,4 +62,11 @@
     <string name="sys_share_app_summary">Compartilhar o APK</string>
     <string name="sys_share_app_failed">Não foi possível compartilhar o app</string>
     <string name="sys_share_app_split_note">Esta versão usa APKs divididos — o arquivo compartilhado pode não instalar sozinho</string>
+    <string name="sys_language_search">Pesquisar idiomas</string>
+    <string name="sys_language_search_empty">Nenhum idioma corresponde a esta pesquisa.</string>
+    <string name="whats_new_title">Novidades</string>
+    <string name="whats_new_close">Fechar</string>
+    <string name="whats_new_features">Novos recursos</string>
+    <string name="whats_new_improvements">Melhorias</string>
+    <string name="whats_new_bug_fixes">Correções de erros</string>
 </resources>

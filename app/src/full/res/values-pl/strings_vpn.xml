@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Są dwa sposoby, aby to zrobić. Możesz użyć jednego lub obu jednocześnie. Twoje gry zawsze są pozostawione w spokoju.</string>
+    <string name="gt_net_vpn_title">Blokada aplikacji (VPN)</string>
+    <string name="gt_net_vpn_sub">Działa na Wi-Fi i danych mobilnych. Nie wymaga roota. Wykorzystuje slot VPN w Twoim telefonie.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">Włączone — zatrzymywanie %1$d aplikacji</item>
+        <item quantity="few">Włączone — zatrzymywanie %1$d aplikacji</item>
+        <item quantity="many">Włączone — zatrzymywanie %1$d aplikacji</item>
+        <item quantity="other">Włączone — zatrzymywanie %1$d aplikacji</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Nie udało się włączyć: %1$s</string>
+    <string name="gt_net_vpn_how_title">Jak działa VPN?</string>
+    <string name="gt_net_vpn_how_1">Android pozwala aplikacji na utworzenie prywatnego połączenia, zwanego VPN, i wybór, które aplikacje przez nie przechodzą. Ta aplikacja kieruje inne aplikacje do VPN, a następnie odrzuca wszystko, co wysyłają. Twoje gry w ogóle przez to nie przechodzą, więc pozostają nietknięte.</string>
+    <string name="gt_net_vpn_how_2">To jest VPN, a nie zapora sieciowa. Nic nie jest wysyłane nigdzie i nic nie opuszcza Twojego telefonu — po prostu nigdzie nie trafia.</string>
+    <string name="gt_net_vpn_how_3">Dwie rzeczy, które warto wiedzieć: zablokowana aplikacja będzie wyglądać jakby ładowała się w nieskończoność zamiast pokazać „brak internetu”, a twój telefon pozwala na używanie tylko jednego VPN na raz, więc wyłącza to każdą inną używaną przez ciebie aplikację VPN.</string>
+    <string name="gt_net_vpn_how_4">Android poprosi cię raz o pozwolenie. Jeśli powiesz nie, nic nie zostanie zablokowane.</string>
+    <string name="gt_net_which_title">Który powinienem użyć?</string>
+    <string name="gt_net_which_1">Na danych mobilnych: sam Data Saver wystarczy i nie zużywa baterii.</string>
+    <string name="gt_net_which_2">Na Wi-Fi: użyj przełącznika VPN — Data Saver nic nie zrobi.</string>
+    <string name="gt_net_which_3">Chcesz najsilniejszego ustawienia: włącz oba.</string>
+    <string name="gt_net_which_4">Żaden z nich nie blokuje aplikacji, którą faktycznie oglądasz. To celowe.</string>
+    <string name="gt_vpn_consent">Nie powiedziałeś jeszcze „tak” dla VPN. Stuknij ponownie w przełącznik i wybierz OK.</string>
+    <string name="gt_vpn_unknown">Android nie powiedział, czy VPN jest dozwolony (%1$s). Stuknij w przełącznik ponownie.</string>
+    <string name="gt_vpn_nothing">Nie ma nic do zablokowania — każda aplikacja na twoim telefonie jest albo częścią samego Androida, albo jedną z twoich gier.</string>
+    <string name="gt_vpn_start_fail">Twój telefon nie uruchomiłby go (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Brak aplikacji do zablokowania, więc VPN nie został uruchomiony</string>
+    <string name="gt_vpn_fail_accept">Android nie zaakceptował żadnej z aplikacji do zablokowania</string>
+    <string name="gt_vpn_fail_refused">Android odmówił VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android nie utworzył interfejsu VPN</string>
+    <string name="gt_vpn_fail_revoke">Inna aplikacja VPN przejęła kontrolę lub cofnąłeś uprawnienie VPN</string>
+    <string name="gt_vm_vpn_unblocked">Inne aplikacje mogą ponownie korzystać z internetu</string>
+    <string name="gt_vm_vpn_unknown">Android nie powiedział, czy VPN jest dozwolony (%1$s)</string>
+    <string name="gt_vm_vpn_no">Powiedziałeś nie, więc nic nie jest zablokowane</string>
+    <string name="gt_svc_vpn_title">Blokada sieci aplikacji</string>
+    <string name="gt_svc_vpn_session">Blokada aplikacji Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">Blokowanie %1$d aplikacji</item>
+        <item quantity="few">Blokowanie %1$d aplikacji</item>
+        <item quantity="many">Blokowanie %1$d aplikacji</item>
+        <item quantity="other">Blokowanie %1$d aplikacji</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · Tylko IPv4 na tym urządzeniu</string>
+    <string name="gt_svc_vpn_channel">Blokada sieciowa aplikacji</string>
+</resources>

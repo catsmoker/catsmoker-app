@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Profil</string>
+    <string name="gt_tab_display">Layar</string>
+    <string name="gt_tab_speed">Kecepatan</string>
+    <string name="gt_tab_overlays">Overlay</string>
+    <string name="gt_tab_network">Jaringan</string>
+    <string name="gt_tab_cleanup">Bersihkan</string>
+    <string name="gt_workspace_apply">Terapkan profil tersimpan</string>
+    <string name="gt_automation_status_awaiting">Menunggu konfirmasi di notifikasi</string>
+    <string name="gt_automation_status_game_unavailable">Game tidak tersedia di Game Anda</string>
+    <string name="gt_automation_last_delivery">Pengiriman terakhir: %1$s</string>
+    <string name="gt_automation_details">Lihat detail eksekusi</string>
+    <string name="gt_automation_copied_template">Templat disalin. Sisipkan kunci Anda terpisah.</string>
+    <string name="gt_automation_copy_adb">Salin perintah ADB apply</string>
+    <string name="gt_automation_copy_intent">Salin bidang broadcast</string>
+    <string name="gt_automation_backend_unverified">Shizuku terdeteksi (UID: %1$d); koneksi ini tidak mendukung penulisan.</string>
+    <string name="gt_view_commands">Lihat perintah</string>
+    <string name="gt_copy_commands">Salin</string>
+    <string name="gt_command_readback">Baca balik</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Tidak ada backend terkonfirmasi</string>
+    <string name="gt_command_result">%1$s · %2$s · keluar %3$d</string>
+    <string name="gt_resolution_command_detail">Backend pilihan: %1$s. Memerlukan izin untuk mengubah override layar. CatSmoker mengatur ukuran sebelum kepadatan, lalu membaca balik keduanya. Reset menghapus override; tidak memulihkan override kustom sebelumnya. CatSmoker memblokir perubahan saat layar eksternal terpasang.</string>
+    <string name="gt_search_title">Temukan alat</string>
+    <string name="gt_search_placeholder">Nama atau fungsinya</string>
+    <string name="gt_search_no_match">Tidak ada alat yang cocok.</string>
+    <string name="gt_search_desc">Temukan alat berdasarkan nama</string>
+    <string name="gt_tab_audio">Audio</string>
+</resources>

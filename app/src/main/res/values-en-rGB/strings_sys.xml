@@ -63,4 +63,11 @@
     <string name="sys_share_app_summary">Share the APK</string>
     <string name="sys_share_app_failed">Couldn\'t share the app</string>
     <string name="sys_share_app_split_note">This build uses split APKs — the shared file may not install on its own</string>
+    <string name="sys_language_search">Search languages</string>
+    <string name="sys_language_search_empty">No language matches this search.</string>
+    <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_close">Close</string>
+    <string name="whats_new_features">New Features</string>
+    <string name="whats_new_improvements">Improvements</string>
+    <string name="whats_new_bug_fixes">Bug Fixes</string>
 </resources>

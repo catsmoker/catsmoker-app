@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">Необязательная аналитика использования Firebase. Сбор начинается только после подтверждения.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics получает автоматические события использования, сведения об устройстве и приложении, идентификатор установки и приблизительное местоположение по IP, чтобы помочь понять использование приложения. Пользовательские события не добавляются. Сбор начинается, только если вы решите включить аналитику и продолжить. Вы можете отключить её в Настройках. Рекламные настройки задаются отдельно.</string>
+    <string name="onb_access_summary">Необязательно, только на устройстве. Пропустите всё ненужное.</string>
+    <string name="onb_enable_analytics_continue">Включить аналитику и продолжить</string>
+    <string name="onb_without_analytics_continue">Продолжить без аналитики</string>
+    <string name="onb_inventory_title">Установленные приложения</string>
+    <string name="onb_usage_title">Приложение на переднем плане</string>
+    <string name="onb_notifications_title">«Не беспокоить» во время игр</string>
+    <string name="onb_inventory_visibility">Ограничено приложениями, которые Android делает видимыми; разрешение во время работы не запрашивается.</string>
+    <string name="onb_save_access_finish">Сохранить выбранный доступ и завершить</string>
+    <string name="onb_settings_unavailable">Эти настройки недоступны на этом устройстве. Вы можете продолжить без этого доступа.</string>
+    <string name="onb_tab_access">Доступ и основное</string>
+    <string name="onb_tab_system">Система и дополнительное</string>
+    <string name="onb_next">ДАЛЕЕ</string>
+    <string name="onb_finish">ГОТОВО</string>
+    <string name="onb_essential_summary">Открывает самые глубокие системные инструменты.</string>
+    <string name="onb_system_summary">Разрешения Android, позволяющие инструментам работать в фоне.</string>
+    <string name="onb_additional_summary">Необязательные дополнения для состояния и звука.</string>
+    <string name="onb_access_awaiting_android">Не предоставлено — завершите в настройках Android</string>
+    <string name="onb_access_disabled_in_app">Выключено в CatSmoker · всё ещё разрешено в Android</string>
+</resources>

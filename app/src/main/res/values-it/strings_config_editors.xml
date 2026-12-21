@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Impostazione delle fonti e ricerca</string>
+    <string name="ce_root_only">L\'accesso diretto ai dati privati richiede i permessi di root. Lo Shell-UID Shizuku non è sufficiente.</string>
+    <string name="ce_document_only">Seleziona il documento di configurazione esistente. Non si assume un percorso di archiviazione universale.</string>
+    <string name="ce_privileged">L\'accesso diretto richiede root funzionante o accesso Shizuku al file esistente.</string>
+    <string name="ce_read_direct">Leggi direttamente la configurazione del gioco</string>
+    <string name="ce_choose">Seleziona esistente %1$s</string>
+    <string name="ce_document_note">La modalità documento scrive solo il documento selezionato. Se è una copia esportata, copialo tu stesso. Android potrebbe bloccare la selezione di Android/data; questo selettore non bypassa tale restrizione.</string>
+    <string name="ce_working">In esecuzione…</string>
+    <string name="ce_verified">Byte scritti verificati. Il consumo e le prestazioni del gioco non sono stati verificati.</string>
+    <string name="ce_unavailable">Assente, ripetuto nello stesso ambito o tipo inatteso — non modificabile</string>
+    <string name="ce_closed">Ho chiuso il gioco e lo terrò chiuso.</string>
+    <string name="ce_apply">Esegui backup e applica le modifiche</string>
+    <string name="ce_restore">Ripristina l\'ultimo backup per questo file</string>
+    <string name="ce_confirm">Scrivere %2$s invece di %1$s? Il file attuale verrà prima salvato in backup, poi i byte scritti verranno letti. La modalità diretta forza anche l\'arresto del gioco. La modalità documento modifica solo il documento selezionato.</string>
+    <string name="ce_continue">Continua</string>
+    <string name="ce_discard">Questo scarterà le modifiche in sospeso.</string>
+    <string name="fe_checking_installation">Verifica dell\'installazione…</string>
+    <string name="fe_store_unavailable">Nessuno store o browser può aprire questo elenco. Potrebbe non essere disponibile per la tua regione o dispositivo.</string>
+    <string name="fe_controls">CONFIGURAZIONE</string>
+    <string name="fe_load_first">Carica la configurazione esistente per modificare questa impostazione. Nessun valore di gioco è stato ancora letto.</string>
+    <string name="fe_unlock_unsupported">Non esiste una mappatura dimostrata illimitata o solo di aumento per questo campo. I limitatori di FPS non sono offerti.</string>
+    <string name="fe_mapping_unconfirmed">La mappatura del valore di questa impostazione non è stabilita per questa versione di Android; la modifica non è disponibile.</string>
+    <string name="fe_pixels">Pixel. La sintassi valida non garantisce che il gioco accetti ogni risoluzione.</string>
+    <string name="fe_blocks">Blocchi, non chunk. Grandi distanze possono esaurire la memoria del gioco.</string>
+    <string name="fe_count">Conteggio non negativo. Il gioco potrebbe imporre i propri limiti.</string>
+    <string name="fe_unlock">Sblocca FPS (illimitato)</string>
+</resources>

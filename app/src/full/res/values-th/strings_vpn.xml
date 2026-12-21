@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">มีสองวิธี คุณใช้อย่างเดียวหรือทั้งสองพร้อมกันก็ได้ เกมของคุณจะไม่ถูกแตะต้องเสมอ</string>
+    <string name="gt_net_vpn_title">บล็อกแอป (VPN)</string>
+    <string name="gt_net_vpn_sub">ทำงานบน Wi-Fi และข้อมูลมือถือ ไม่ต้องใช้ root ใช้ช่อง VPN ของโทรศัพท์</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">เปิด — กำลังหยุด %1$d แอป</item>
+    </plurals>
+    <string name="gt_net_vpn_error">ไม่สามารถเปิดได้: %1$s</string>
+    <string name="gt_net_vpn_how_title">VPN ทำงานอย่างไร</string>
+    <string name="gt_net_vpn_how_1">Android อนุญาตให้แอปสร้างการเชื่อมต่อส่วนตัวเรียกว่า VPN และเลือกว่าแอปใดผ่านมัน แอปนี้ส่งแอปอื่นเข้าไปแล้วทิ้งทุกสิ่งที่ส่งออกมา เกมของคุณไม่ผ่านมันเลย จึงไม่ถูกแตะต้อง</string>
+    <string name="gt_net_vpn_how_2">นี่คือ VPN ไม่ใช่ไฟร์วอลล์ ไม่มีอะไรถูกส่งไปที่ใดและไม่มีอะไรออกจากโทรศัพท์ — มันเพียงไปไม่ถึงไหน</string>
+    <string name="gt_net_vpn_how_3">สองสิ่งที่ควรรู้: แอปที่ถูกบล็อกจะดูเหมือนโหลดค้างแทนที่จะบอกว่า \"ไม่มีอินเทอร์เน็ต\" และโทรศัพท์อนุญาต VPN ได้ทีละหนึ่งเท่านั้น สิ่งนี้จึงปิดแอป VPN อื่นที่คุณใช้</string>
+    <string name="gt_net_vpn_how_4">Android จะขออนุญาตหนึ่งครั้ง หากคุณปฏิเสธ จะไม่มีอะไรถูกบล็อก</string>
+    <string name="gt_net_which_title">ควรใช้อะไร</string>
+    <string name="gt_net_which_1">บนข้อมูลมือถือ: ประหยัดข้อมูลอย่างเดียวก็พอ และไม่กินแบตเตอรี่</string>
+    <string name="gt_net_which_2">บน Wi-Fi: ใช้สวิตช์ VPN — ประหยัดข้อมูลจะไม่ทำอะไร</string>
+    <string name="gt_net_which_3">อยากได้การตั้งค่าที่แข็งแรงที่สุด: เปิดทั้งสอง</string>
+    <string name="gt_net_which_4">ทั้งสองไม่บล็อกแอปที่คุณกำลังดูอยู่ นั่นเป็นความตั้งใจ</string>
+    <string name="gt_vpn_consent">คุณยังไม่ได้ยินยอมให้ VPN แตะสวิตช์อีกครั้งแล้วเลือก ตกลง</string>
+    <string name="gt_vpn_unknown">Android ไม่บอกว่า VPN ได้รับอนุญาตหรือไม่ (%1$s) แตะสวิตช์อีกครั้ง</string>
+    <string name="gt_vpn_nothing">ไม่มีอะไรให้บล็อก — ทุกแอปบนโทรศัพท์ของคุณเป็นส่วนหนึ่งของ Android หรือเป็นเกมของคุณ</string>
+    <string name="gt_vpn_start_fail">โทรศัพท์ของคุณไม่สามารถเริ่มได้ (%1$s)</string>
+    <string name="gt_vpn_fail_empty">ไม่มีแอปให้บล็อก VPN จึงไม่ได้เริ่ม</string>
+    <string name="gt_vpn_fail_accept">Android ไม่ยอมรับแอปที่จะบล็อกแม้แต่รายการเดียว</string>
+    <string name="gt_vpn_fail_refused">Android ปฏิเสธ VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android ไม่ได้สร้างอินเทอร์เฟซ VPN</string>
+    <string name="gt_vpn_fail_revoke">แอป VPN อื่นเข้าควบคุม หรือคุณเพิกถอนสิทธิ์ VPN</string>
+    <string name="gt_vm_vpn_unblocked">แอปอื่นใช้อินเทอร์เน็ตได้อีกครั้ง</string>
+    <string name="gt_vm_vpn_unknown">Android ไม่บอกว่า VPN ได้รับอนุญาตหรือไม่ (%1$s)</string>
+    <string name="gt_vm_vpn_no">คุณปฏิเสธ จึงไม่มีอะไรถูกบล็อก</string>
+    <string name="gt_svc_vpn_title">บล็อกเครือข่ายแอป</string>
+    <string name="gt_svc_vpn_session">บล็อกแอป Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">กำลังบล็อก %1$d แอป</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · เฉพาะ IPv4 บนอุปกรณ์นี้</string>
+    <string name="gt_svc_vpn_channel">บล็อกเครือข่ายแอป</string>
+</resources>

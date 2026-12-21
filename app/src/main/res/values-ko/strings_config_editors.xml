@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">설정 출처 및 연구</string>
+    <string name="ce_root_only">비공개 데이터 직접 접근에는 root가 필요합니다. 셸 UID의 Shizuku로는 부족합니다.</string>
+    <string name="ce_document_only">기존 구성 문서를 선택하세요. 보편적인 저장 경로를 가정하지 않습니다.</string>
+    <string name="ce_privileged">직접 접근에는 기존 파일에 대한 작동하는 root 또는 Shizuku 접근이 필요합니다.</string>
+    <string name="ce_read_direct">게임 구성을 직접 읽기</string>
+    <string name="ce_choose">기존 %1$s 선택</string>
+    <string name="ce_document_note">문서 모드는 선택한 문서에만 씁니다. 내보낸 사본이라면 직접 다시 복사하세요. Android는 Android/data 선택을 차단할 수 있으며 이 선택기는 그 제한을 우회하지 않습니다.</string>
+    <string name="ce_working">처리 중…</string>
+    <string name="ce_verified">기록된 바이트가 확인되었습니다. 게임의 사용과 성능은 확인되지 않았습니다.</string>
+    <string name="ce_unavailable">없음, 같은 범위에서 중복 또는 예상치 못한 유형 — 편집할 수 없음</string>
+    <string name="ce_closed">게임을 닫았고 계속 닫아 둘 것입니다.</string>
+    <string name="ce_apply">백업하고 변경 적용</string>
+    <string name="ce_restore">이 파일의 최신 백업 복원</string>
+    <string name="ce_confirm">%1$s에 %2$s을(를) 쓸까요? 먼저 현재 파일을 백업한 다음 기록한 바이트를 다시 읽습니다. 직접 모드는 게임도 강제로 중지합니다. 문서 모드는 선택한 문서만 변경합니다.</string>
+    <string name="ce_continue">계속</string>
+    <string name="ce_discard">보류 중인 편집 내용이 버려집니다.</string>
+    <string name="fe_checking_installation">설치 확인 중…</string>
+    <string name="fe_store_unavailable">스토어나 브라우저가 이 목록을 열지 못했습니다. 지역이나 기기에서 사용할 수 없을 수 있습니다.</string>
+    <string name="fe_controls">구성</string>
+    <string name="fe_load_first">이 설정을 편집하려면 기존 구성을 불러오세요. 아직 게임 값을 읽지 않았습니다.</string>
+    <string name="fe_unlock_unsupported">이 필드에 대해 검증된 무제한 또는 증가 전용 매핑이 없습니다. FPS 제한기는 제공되지 않습니다.</string>
+    <string name="fe_mapping_unconfirmed">이 설정의 값 매핑은 이 Android 버전에서 확립되지 않았습니다. 편집할 수 없습니다.</string>
+    <string name="fe_pixels">픽셀. 유효한 구문이 게임이 모든 해상도를 허용함을 보장하지 않습니다.</string>
+    <string name="fe_blocks">블록이며 청크가 아닙니다. 큰 거리는 게임 메모리를 소진할 수 있습니다.</string>
+    <string name="fe_count">음수가 아닌 수. 게임이 자체 제한을 적용할 수 있습니다.</string>
+    <string name="fe_unlock">FPS 잠금 해제(무제한)</string>
+</resources>

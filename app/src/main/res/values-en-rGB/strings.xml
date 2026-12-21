@@ -2,10 +2,7 @@
     <!-- ========================================== -->
     <!--                 GENERAL                    -->
     <!-- ========================================== -->
-    <string name="crosshair_desc">Crosshair Overlay</string>
     <!-- Reposition mode. Shown in the overlay's own banner, so these are read over a game frame. -->
-    <string name="crosshair_move_hint">Drag the crosshair where you want it.</string>
-    <string name="crosshair_move_done">Done</string>
     <string name="crosshair_move_recenter">Centre</string>
 
     <!-- ========================================== -->
@@ -37,12 +34,6 @@
     <!-- Permission Activity Strings -->
 
     <!-- Performance overlay: shown until the first real reading arrives, then replaced by it -->
-    <string name="overlay_fps_initial">FPS: reading…</string>
-    <string name="overlay_frametime_initial">P95/P99: reading…</string>
-    <string name="overlay_cpu_initial">CPU: reading…</string>
-    <string name="overlay_power_initial">Power: reading…</string>
-    <string name="overlay_ram_initial">RAM: reading…</string>
-    <string name="overlay_temp_initial">Temp: reading…</string>
 
     <!-- Game Launcher Strings -->
 
@@ -121,7 +112,6 @@
     <string name="dash_live_performance">REAL-TIME TELEMETRY</string>
     <string name="dash_fps_label"> FPS</string>
     <!-- Frame-rate label for the vsync fallback: this app's own frames, not the game's -->
-    <string name="dash_fps_label_ui"> UI FPS</string>
     <string name="dash_quick_actions">ENGINEERING CONSOLE</string>
     <string name="dash_edit_files_title">File Engineering</string>
     <string name="dash_edit_files_subtitle">Data Optimization Tools</string>
@@ -130,9 +120,6 @@
     <!-- Links -->
 
     <!-- Mirrored from values/ (en-GB uses the same English copy). -->
-    <string name="overlay_cluster_initial">Clus: reading…</string>
-    <string name="overlay_gpu_initial">GPU: reading…</string>
-    <string name="overlay_headroom_initial">Head: reading…</string>
     <string name="gt_section_gaming_mode">GAMING MODE</string>
     <string name="gt_section_bg_apps">BACKGROUND APPS</string>
     <string name="logs_copy">Copy logs</string>
@@ -143,4 +130,76 @@
     <string name="logs_clear_title">Clear logs?</string>
     <string name="logs_clear_body">Clears the logs shown here. New lines keep arriving afterwards. This cannot be undone.</string>
     <string name="notif_summary_sub">Tap to open Catsmoker</string>
+    <string name="app_name">CatSmoker</string>
+    <string name="res_method_root">ROOT</string>
+    <string name="res_method_shizuku">SHIZUKU</string>
+    <string name="url_github">https://github.com/catsmoker/catsmoker-app</string>
+    <string name="url_legal">https://catsmoker.vercel.app/legal</string>
+    <string name="url_license">https://creativecommons.org/licenses/by-nc-sa/4.0/</string>
+    <string name="url_webpage">https://catsmoker.vercel.app/</string>
+    <string name="url_paypal">https://www.paypal.me/catsmoker</string>
+    <string name="url_discord">https://discord.gg/Wr9pXsNUeR</string>
+    <string name="url_telegram">https://t.me/CATSM0KER</string>
+    <string name="overlay_row_initial">%1$s: %2$s</string>
+    <string name="gt_overlay_metrics">Metrics shown</string>
+    <string name="overlay_label_fps">FPS</string>
+    <string name="overlay_label_low1">1% Low</string>
+    <string name="overlay_label_hz">Hz</string>
+    <string name="overlay_label_frametime">Frame Time</string>
+    <string name="overlay_label_cpu">CPU</string>
+    <string name="overlay_label_cpuclocks">CPU Clocks</string>
+    <string name="overlay_label_gpu">GPU</string>
+    <string name="overlay_label_ram">RAM</string>
+    <string name="overlay_label_temp">Temp</string>
+    <string name="overlay_label_thermal">Thermal</string>
+    <string name="overlay_label_power">Power</string>
+    <string name="gt_overlay_selected_count">%1$d of %2$d selected</string>
+    <string name="gt_overlay_group_count">%1$d / %2$d</string>
+    <string name="gt_overlay_group_performance">Performance</string>
+    <string name="gt_overlay_group_cpu">CPU</string>
+    <string name="gt_overlay_group_gpu">GPU</string>
+    <string name="gt_overlay_group_memory">Memory</string>
+    <string name="gt_overlay_group_thermal">Thermal and battery</string>
+    <string name="gt_overlay_preset_essential">Essential</string>
+    <string name="gt_overlay_preset_all">All</string>
+    <string name="gt_overlay_clear">Clear</string>
+    <string name="overlay_row_none">No metrics selected</string>
+    <string name="dash_live_paused">Paused</string>
+    <string name="dash_live_pause">Pause the live surface</string>
+    <string name="dash_live_play">Resume the live surface</string>
+    <string name="onestate_editor_title">OneState RP</string>
+    <string name="onestate_editor_subtitle">Graphics configuration editor</string>
+    <string name="onestate_current_config">Current Configuration</string>
+    <string name="onestate_reading_config">Reading config…</string>
+    <string name="onestate_config_not_found">Config not found. Launch OneState RP once to generate it.</string>
+    <string name="onestate_privilege_required">Root or Shizuku access is required to read and edit the OneState RP configuration.</string>
+    <string name="onestate_grant_shizuku">Grant Shizuku</string>
+    <string name="onestate_retry">Retry</string>
+    <string name="onestate_read_failed">Could not read the configuration file (%1$s).</string>
+    <string name="onestate_info_action">More information about OneState RP editing</string>
+    <string name="onestate_info_title">Information</string>
+    <string name="onestate_info_in_game_ui">In-game settings labels stay hardcoded to 30 / 60; your selected FPS applies directly in-engine.</string>
+    <string name="onestate_info_game_manager">Above 60 FPS, the Android GameManager 60 Hz limit is lifted automatically via Shizuku or Root (cmd game set --fps) and reset on Restore.</string>
+    <string name="onestate_info_vkquality">VkQuality may still force GLES on devices outside the OneState Vulkan allow-list.</string>
+    <string name="onestate_fps_target">FPS Target</string>
+    <string name="onestate_fps_example">e.g., 72, 100, 165</string>
+    <string name="onestate_graphics_api">Graphics API</string>
+    <string name="onestate_actions">Actions</string>
+    <string name="onestate_apply">Apply</string>
+    <string name="onestate_restore">Restore Backup</string>
+    <string name="onestate_applying">Applying…</string>
+    <string name="onestate_applied">Applied %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Applied %1$d FPS (GameManager override may not be supported on this ROM)</string>
+    <string name="onestate_restored">Restored backup from %1$s</string>
+    <string name="onestate_backup_failed">Backup failed. No changes written.</string>
+    <string name="onestate_no_backups">No backups available.</string>
+    <string name="onestate_backup_unreadable">Backup file unreadable.</string>
+    <string name="onestate_no_write_channel">No write channel available (Shizuku/Root required).</string>
+    <string name="onestate_write_unverified">Write could not be verified. Reopen the editor to check the file.</string>
+    <string name="onestate_mkdir_failed">Failed to create directory (exit %1$d).</string>
+    <string name="onestate_cp_failed">Copy failed (exit %1$d).</string>
+    <string name="onestate_invalid_fps">Invalid FPS value. Enter a number between 15 and 240.</string>
+    <string name="onestate_invalid_api">Invalid graphics API value.</string>
+    <string name="onestate_fps_custom_label">Custom FPS</string>
+    <string name="dash_live_surface">Live surface</string>
 </resources>

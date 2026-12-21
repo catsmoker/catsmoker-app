@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_unsupported_device">이 기기에서는 지원되지 않습니다</string>
+    <string name="feature_unavailable_edition">이 에디션에서는 사용할 수 없습니다</string>
+</resources>

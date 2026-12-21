@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Масштаб рендеринга для каждой игры</string>
+    <string name="gt_gm_scale_applied">Конфигурация проверена; при необходимости перезапустите игру</string>
+    <string name="gt_gm_scale_na">Требуется включённый масштаб рендеринга, выбранная игра и Android 12+. Ограничение FPS не устанавливается.</string>
+    <string name="gt_gm_explicit_only">Оставлено явным настройкам параметров разработчика</string>
+    <string name="gt_eng_un_render_scale">Применяется масштаб рендеринга игры — ваш телефон %1$s</string>
+    <string name="gt_restore_game_mode_failed">Прежний режим игры не подтверждён как восстановленный.</string>
+    <string name="gt_restore_render_scale_failed">Прежняя конфигурация масштаба рендеринга игры не подтверждена как восстановленная.</string>
+    <string name="gt_res_external_display_blocked">Обнаружен внешний дисплей. Изменения размера и плотности основного дисплея заблокированы, поскольку они не гарантированно применяются к Samsung DeX и могут нарушить сопоставление ввода. Используйте настройки дисплея DeX; масштабирование рендеринга по-прежнему задаётся для каждой игры.</string>
+    <string name="gt_cache_experiment">Экспериментальная предзагрузка кэша</string>
+    <string name="gt_cache_test_only">Только проверка предзагрузки (без Игрового режима)</string>
+    <string name="gt_cache_enable">Предзагружать при подготовке этой игры</string>
+    <string name="gt_cache_pick_assets">Выбрать читаемые файлы ресурсов</string>
+    <string name="gt_cache_document_count">Выбранные файлы ресурсов: %1$d</string>
+    <string name="gt_cache_clear_assets">Очистить выбранные файлы</string>
+    <string name="gt_cache_cancel">Отменить текущую предзагрузку</string>
+    <string name="gt_automation_battery_settings">Настройки оптимизации батареи</string>
+    <string name="gt_automation_unattended_ready">Исключение из оптимизации батареи включено.</string>
+    <string name="gt_automation_unattended_restricted">Фоновые запуски могут требовать нажатия уведомления.</string>
+    <string name="gt_library_select">Выбрать %1$s</string>
+    <string name="gt_automation">Автоматизация</string>
+    <string name="gt_automation_revoke">Отозвать доступ</string>
+    <string name="gt_automation_copy">Скопировать токен доступа</string>
+    <string name="gt_automation_shortcut">Добавить ярлык выбранной игры</string>
+    <string name="gt_automation_close">Закрыть</string>
+    <string name="gt_automation_continue">Нажмите, чтобы продолжить в CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Запрошено создание ярлыка. Подтвердите добавление в лаунчере.</string>
+    <string name="gt_automation_shortcut_unavailable">Запрос ярлыка недоступен. Проверьте поддержку лаунчера и доступ на переднем плане.</string>
+</resources>

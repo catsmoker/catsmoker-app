@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Cihaz Taklidi</string>
+    <string name="dash_spoof_subtitle">Kimlik ve özellikler</string>
+    <string name="gt_tool_net_sub">Diğer uygulamaları internetten uzak tutun.</string>
+    <string name="gt_net_what_1">Diğer uygulamaların arka planda interneti kullanmasını durdurur, böylece oyununuz tüm bağlantıyı kendisine alır.</string>
+    <string name="gt_net_unmetered">Normal Wi-Fi\'desiniz, bu yüzden Veri Tasarrufu burada hiçbir şey yapmaz. Bunun yerine VPN anahtarını kullanın.</string>
+    <string name="legal_privacy_updated">Son güncelleme: 25 Ekim 2026</string>
+    <string name="legal_p_local_body">Ayarlar ve uygulama durumu yalnızca cihaz içi depolamada tutulur: tema, dil, ilk kurulum seçimleri, başlatma sayaçları, reklam tercihleri, güncelleme denetimi tercihleri, oyun kitaplığı girişleri, taklit profilleri ve uygulama atamaları, Oyun Modu seçenekleri (DNS seçimi, yenileme hızı, temizleyici desenleri, askıya alma listeleri), katman ve nişangâh konumları, oyun yapılandırma yedekleri, tanılama günlükleri ve çökme kayıtları. Bu listedeki hiçbir şey geliştiriciye yüklenmez — yüklenecek bir arka uç yoktur. Uygulamayı kaldırmak veya verilerini temizlemek bunları siler.</string>
+    <string name="legal_p_vpn_title">7. Yerel VPN güvenlik duvarı</string>
+    <string name="legal_p_vpn_body">İsteğe bağlı uygulama ağı güvenlik duvarı, Android\'in VPN çerçevesini cihaz üzerinde yerel bir filtre olarak kullanır. Trafik kuralları telefonun kendisinde uygulanır; proje sunucularına trafik gönderilmez, çünkü sunucu yoktur.</string>
+    <string name="legal_p_consent_body">İsteğe bağlı özellikler — katmanlar, VPN filtresi, root veya Shizuku eylemleri ve paylaşım — yalnızca siz açtığınızda çalışır. Bir özelliği kapatarak veya uygulamayı kaldırarak onayınızı geri alabilirsiniz; bu, geri almadan önce yapılan işlemeyi etkilemez. Uygulamayı kaldırmak, uygulamanın cihazınızda veri toplamasını durdurur, ancak Google veya Start.io\'ya gönderilmiş verileri silmez. Geliştiricinin tuttuğu verilerin silinmesini istemek için catsmoker.lab@gmail.com adresine e-posta gönderin.</string>
+    <string name="legal_t_games_body">Cihaz kimliğini taklit etmek veya oyun dosyalarını değiştirmek tek tek oyunların hizmet şartlarını ihlal edebilir ve kısıtlı özellikler veya yasaklı hesaplar gibi yaptırımlara yol açabilir. Geliştirici hesap yasaklarından veya üçüncü taraf oyunlardaki herhangi bir kayıptan sorumlu değildir. Bu özellikleri kendi riskinizle kullanın.</string>
+    <string name="legal_t_risk_body">Uygulama birçok özellik için root olmadan çalışır. Gelişmiş özellikler (cihaz kimliği taklidi, bazı sistem ayarları ve dosya düzenlemeleri) Shizuku, root veya oluşturulmuş bir Magisk modülü gerektirir ve isteğe bağlıdır. Bir cihazı root\'lamak veya jailbreak yapmak güvenlik kısıtlamalarını kaldırır ve cihazı kötü amaçlı yazılımlara açık hale getirebilir, garantileri geçersiz kılabilir, bankacılık veya ödeme uygulamalarını bozabilir ya da uygulamanın çalışmasını durdurabilir. Bu özellikleri yalnızca bu riski anlıyor ve kabul ediyorsanız etkinleştirin. Sistem ayarlarını değiştiren özellikler (çözünürlük, yenileme hızı, animasyon ölçekleri, DNS, ses, dexopt derlemesi) sizin talimatınızla çalışır. Uygulama, yapabildiği yerde yazmadan önce oyun yapılandırmalarını yedekler, ancak istikrarsızlık, önyükleme sorunları veya veri kaybı riskini siz kabul edersiniz. Değişiklikleri dilediğiniz zaman geri alabilir veya uygulamayı kaldırabilirsiniz.</string>
+    <string name="sys_ads_sub">Start.io tarafından sağlanan banner reklamlar uygulamayı ücretsiz tutar. Devre dışı bırakmak için kapatın. Reklam sağlayıcısının ne topladığı için Gizlilik Politikasına bakın.</string>
+    <string name="sys_ads_title">Reklamları Etkinleştir</string>
+    <string name="sys_ads_guilt_title">Lütfen beni bırakma</string>
+    <string name="sys_ads_guilt_message">Reklamlar kedilerimi besleme şeklim. Onlar olmadan bana sadece üzgün üzgün bakarlar. Küçük bir bağış da olur.</string>
+    <string name="sys_ads_guilt_donate">Bağış yap</string>
+    <string name="sys_ads_guilt_keep">Reklamları tut</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Yine de reklamları kapat</string>
+    <string name="sys_ads_guilt_cat_desc">Üzgün kedi</string>
+    <string name="sys_section_updates">Güncellemeler</string>
+    <string name="sys_updating">Güncelleme indiriliyor…</string>
+    <string name="sys_check_updates">Güncellemeleri Denetle</string>
+    <string name="sys_prerelease">Ön sürümleri dahil et</string>
+    <string name="sys_auto_check">Güncellemeleri Otomatik Denetle</string>
+    <string name="sys_update_available">Güncelleme Mevcut: %1$s</string>
+    <string name="sys_update_prompt">Yeni bir sürüm mevcut. Şimdi indirilip yüklensin mi?</string>
+    <string name="sys_download">İNDİR</string>
+    <string name="sys_checking_updates">Güncellemeler denetleniyor…</string>
+    <string name="sys_no_releases">GitHub\'da sürüm bulunamadı</string>
+    <string name="sys_up_to_date">Uygulama güncel (v%1$s)</string>
+    <string name="sys_no_suitable_release">Uygun sürüm bulunamadı</string>
+    <string name="sys_update_check_failed">Güncelleme denetimi başarısız: %1$s</string>
+    <string name="sys_download_failed">İndirme başarısız: %1$s</string>
+    <string name="sys_update_cancelled">Güncelleme indirmesi iptal edildi.</string>
+    <string name="sys_update_rejected">Güncelleme paketi reddedildi: %1$s</string>
+    <string name="sys_update_install_permission">Güncellemeyi tamamlamak için CatSmoker\'ın bilinmeyen uygulamaları yüklemesine izin verin.</string>
+    <string name="sys_update_install_failed">Paket yükleyici açılamadı.</string>
+    <string name="sys_update_installed">%1$s sürümüne güncellendi.</string>
+    <string name="sys_updates_summary">Sürüm %1$s</string>
+    <string name="sys_updates_available">%1$s güncellemesi mevcut</string>
+    <string name="sys_updates_badge">Yeni</string>
+</resources>

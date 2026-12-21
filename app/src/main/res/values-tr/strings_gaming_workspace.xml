@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Profil</string>
+    <string name="gt_tab_display">Ekran</string>
+    <string name="gt_tab_speed">Hız</string>
+    <string name="gt_tab_overlays">Katmanlar</string>
+    <string name="gt_tab_network">Ağ</string>
+    <string name="gt_tab_cleanup">Temizlik</string>
+    <string name="gt_workspace_apply">Kayıtlı profili uygula</string>
+    <string name="gt_automation_status_awaiting">Bildirimlerde onay bekleniyor</string>
+    <string name="gt_automation_status_game_unavailable">Oyun Oyunlarınız bölümünde yok</string>
+    <string name="gt_automation_last_delivery">Son teslim: %1$s</string>
+    <string name="gt_automation_details">Yürütme ayrıntılarını görüntüle</string>
+    <string name="gt_automation_copied_template">Şablon kopyalandı. Anahtarınızı ayrı olarak ekleyin.</string>
+    <string name="gt_automation_copy_adb">ADB uygulama komutunu kopyala</string>
+    <string name="gt_automation_copy_intent">Yayın alanlarını kopyala</string>
+    <string name="gt_automation_backend_unverified">Shizuku algılandı (UID: %1$d); bu bağlantı yazmayı desteklemiyor.</string>
+    <string name="gt_view_commands">Komutları görüntüle</string>
+    <string name="gt_copy_commands">Kopyala</string>
+    <string name="gt_command_readback">Geri oku</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Onaylanmış arka uç yok</string>
+    <string name="gt_command_result">%1$s · %2$s · çıkış %3$d</string>
+    <string name="gt_resolution_command_detail">Tercih edilen arka uç: %1$s. Ekran geçersiz kılmalarını değiştirmek için izin gerekir. CatSmoker önce boyutu sonra yoğunluğu ayarlar ve ikisini de geri okur. Sıfırlama geçersiz kılmaları kaldırır; önceki özel geçersiz kılmayı geri yüklemez. CatSmoker harici ekran takılıyken değişiklikleri engeller.</string>
+    <string name="gt_search_title">Araç bul</string>
+    <string name="gt_search_placeholder">Ad veya ne yapar</string>
+    <string name="gt_search_no_match">Bu aramayla eşleşen araç yok.</string>
+    <string name="gt_search_desc">Ada göre araç bul</string>
+    <string name="gt_tab_audio">Ses</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Ada dua cara. Anda dapat memakai salah satu, atau keduanya sekaligus. Game Anda selalu dibiarkan.</string>
+    <string name="gt_net_vpn_title">Blokir aplikasi (VPN)</string>
+    <string name="gt_net_vpn_sub">Bekerja di Wi-Fi dan data seluler. Tidak perlu root. Memakai slot VPN ponsel Anda.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">Aktif — menghentikan %1$d aplikasi</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Tidak dapat menyalakannya: %1$s</string>
+    <string name="gt_net_vpn_how_title">Bagaimana cara VPN bekerja?</string>
+    <string name="gt_net_vpn_how_1">Android memungkinkan aplikasi membuat koneksi privat bernama VPN dan memilih aplikasi mana yang melewatinya. Aplikasi ini mengirim aplikasi lain ke dalamnya lalu membuang semua yang mereka kirim. Game Anda tidak melewatinya sama sekali, jadi tidak tersentuh.</string>
+    <string name="gt_net_vpn_how_2">Ini VPN, bukan firewall. Tidak ada yang dikirim ke mana pun dan tidak ada yang keluar dari ponsel Anda — semuanya hanya tidak ke mana-mana.</string>
+    <string name="gt_net_vpn_how_3">Dua hal penting: aplikasi yang diblokir akan tampak memuat selamanya alih-alih berkata \"tidak ada internet\", dan ponsel Anda hanya mengizinkan satu VPN sekaligus, jadi ini mematikan aplikasi VPN lain yang Anda pakai.</string>
+    <string name="gt_net_vpn_how_4">Android akan meminta izin sekali. Jika Anda menolak, tidak ada yang diblokir.</string>
+    <string name="gt_net_which_title">Sebaiknya pakai yang mana?</string>
+    <string name="gt_net_which_1">Di data seluler: Penghemat Data saja cukup, dan tidak memakan baterai.</string>
+    <string name="gt_net_which_2">Di Wi-Fi: gunakan sakelar VPN — Penghemat Data tidak akan melakukan apa pun.</string>
+    <string name="gt_net_which_3">Ingin setelan terkuat: nyalakan keduanya.</string>
+    <string name="gt_net_which_4">Keduanya tidak memblokir aplikasi yang sedang Anda lihat. Itu memang disengaja.</string>
+    <string name="gt_vpn_consent">Anda belum menyetujui VPN. Ketuk sakelar lagi dan pilih OK.</string>
+    <string name="gt_vpn_unknown">Android tidak memberi tahu apakah VPN diizinkan (%1$s). Ketuk sakelar lagi.</string>
+    <string name="gt_vpn_nothing">Tidak ada yang bisa diblokir — setiap aplikasi di ponsel Anda adalah bagian dari Android sendiri atau salah satu game Anda.</string>
+    <string name="gt_vpn_start_fail">Ponsel Anda tidak mau memulainya (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Tidak ada aplikasi untuk diblokir, jadi VPN tidak dimulai</string>
+    <string name="gt_vpn_fail_accept">Android tidak menerima satu pun aplikasi untuk diblokir</string>
+    <string name="gt_vpn_fail_refused">Android menolak VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android tidak membuat antarmuka VPN</string>
+    <string name="gt_vpn_fail_revoke">Aplikasi VPN lain mengambil alih, atau Anda menarik izin VPN</string>
+    <string name="gt_vm_vpn_unblocked">Aplikasi lain dapat memakai internet lagi</string>
+    <string name="gt_vm_vpn_unknown">Android tidak memberi tahu apakah VPN diizinkan (%1$s)</string>
+    <string name="gt_vm_vpn_no">Anda menolak, jadi tidak ada yang diblokir</string>
+    <string name="gt_svc_vpn_title">Blokir jaringan aplikasi</string>
+    <string name="gt_svc_vpn_session">Blokir aplikasi Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">Memblokir %1$d aplikasi</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · Hanya IPv4 di perangkat ini</string>
+    <string name="gt_svc_vpn_channel">Blokir jaringan aplikasi</string>
+</resources>

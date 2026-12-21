@@ -1,5 +1,5 @@
 <resources>
-    <string name="dash_spoof_title">Suplantación de dispositivo</string>
+    <string name="dash_spoof_title">Suplantación</string>
     <string name="dash_spoof_subtitle">Identidad y propiedades</string>
     <string name="gt_tool_net_sub">Mantén otras apps fuera de internet.</string>
     <string name="gt_net_what_1">Impide que otras apps usen internet en segundo plano, para que tu juego tenga toda la conexión para él.</string>

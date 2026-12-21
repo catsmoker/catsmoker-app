@@ -1,5 +1,20 @@
 # Gaming Tools: game selection and external automation
 
+For the runtime placement of the automation pipeline, see
+[ARCHITECTURE.md](ARCHITECTURE.md); for the consent and permission gates behind it,
+see [PRIVACY_AND_PERMISSIONS.md](PRIVACY_AND_PERMISSIONS.md).
+
+## Contents
+
+- [Automatic game settings](#automatic-game-settings)
+- [Authorize a caller](#authorize-a-caller)
+- [Intent contract (version 2)](#intent-contract-version-2)
+  - [Refresh rate (version 2)](#refresh-rate-version-2)
+  - [Tasker / MacroDroid](#tasker--macrodroid)
+  - [ADB](#adb)
+  - [Launcher shortcut](#launcher-shortcut)
+- [Boundaries and evidence](#boundaries-and-evidence)
+
 ## Automatic game settings
 
 Gaming Tools opens in **Global** on a new install and explicitly remembers that
@@ -278,7 +293,7 @@ An attached external display suppresses phone-wide refresh/brightness/rotation
 overrides; physical resolution Apply/reset is refused with an explanation.
 DeX owns its display configuration. CatSmoker does not alter input grants,
 inject input, enable overlays automatically, or evade game protections.
-See [cache experiment and device test protocol](VMTOUCH_REVIEW.md).
+
 
 No full-only API is imported and no spoofing, updater, VPN, ad, or purchase
 capability is exposed by this contract. Flavor capability seams are unchanged.
@@ -309,7 +324,6 @@ The existing token and battery policy were preserved. Experimental options and
 selection changed for testing were restored. No successful privileged prepare/
 restore, notification fallback, pinned-shortcut confirmation, DeX/Panda input,
 process-death/reboot recovery or game-performance benchmark was validated.
-See [community setup and feature status](COMMUNITY_GAMING_SETUP.md).
 
 ### Earlier verification (2026-11-15; before unattended/cache extensions)
 

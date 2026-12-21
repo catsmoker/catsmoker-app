@@ -9,7 +9,6 @@
     <string name="gt_restore_render_scale_failed">无法确认游戏已恢复之前的渲染比例。</string>
     <string name="gt_res_external_display_blocked">检测到外接显示器。更改默认显示器的尺寸或密度可能作用于错误的 Samsung DeX 屏幕并导致输入位置偏移，因此已阻止更改。请使用 DeX 显示设置；渲染比例仍按游戏设置。</string>
     <string name="gt_cache_experiment">实验性缓存预加载</string>
-    <string name="gt_cache_warning">按游戏启用。准备时读取选中的文件和可访问的 APK/OBB 数据，受 3 秒时限和指定字节上限约束。每次读取之间检查是否取消或内存不足。不会驱逐或锁定内存页，也不会更改温控设置或保证帧率提升。跳过无法访问的游戏私有文件。缓存数据可能立即被回收。</string>
     <string name="gt_cache_test_only">仅测试预加载（不启用游戏模式）</string>
     <string name="gt_cache_enable">准备此游戏时预加载</string>
     <string name="gt_cache_pick_assets">选择可读取的资源文件</string>

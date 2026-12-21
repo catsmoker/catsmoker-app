@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Убрать рекламу</string>
+    <string name="sys_ads_removed_title">Реклама отключена</string>
+    <string name="sys_ads_removed_sub">Спасибо за поддержку — вы пользуетесь приложением без рекламы.</string>
+    <string name="sys_billing_unavailable">Play Billing недоступен. Проверьте подключение и попробуйте снова.</string>
+    <string name="sys_remove_ads_pending">Ваша покупка обрабатывается. Реклама отключится, как только Google Play её подтвердит.</string>
+    <string name="sys_remove_ads_failed">Не удалось завершить покупку: %1$s</string>
+    <string name="sys_remove_ads_summary">Разовая покупка</string>
+    <string name="sys_rate_app_title">Оценить приложение</string>
+    <string name="sys_rate_app_summary">Оценить в Google Play</string>
+</resources>

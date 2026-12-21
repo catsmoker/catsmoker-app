@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Podszywanie</string>
+    <string name="dash_spoof_subtitle">Tożsamość i właściwości</string>
+    <string name="gt_tool_net_sub">Zatrzymaj inne aplikacje przed dostępem do internetu.</string>
+    <string name="gt_net_what_1">Powstrzymuje inne aplikacje przed korzystaniem z internetu w tle, dzięki czemu twoja gra ma cały dostęp do połączenia.</string>
+    <string name="gt_net_unmetered">Jesteś podłączony do zwykłego Wi-Fi, więc Oszczędzanie Danych tutaj nic nie daje. Zamiast tego użyj przełącznika VPN.</string>
+    <string name="legal_privacy_updated">Ostatnia aktualizacja: 25 października 2026</string>
+    <string name="legal_p_local_body">Ustawienia i stan aplikacji są przechowywane wyłącznie w pamięci urządzenia: motyw, język, wybory wprowadzające, liczniki uruchomień, preferencje reklamowe, preferencje sprawdzania aktualizacji, wpisy w bibliotece gier, profile podszywania się i przypisania do poszczególnych aplikacji, opcje Trybu Gry (wybór DNS, częstotliwość odświeżania, wzorce czyszczenia, listy wstrzymywania), pozycje nakładek i celownika, kopie zapasowe konfiguracji gier, dzienniki diagnostyczne i zapisy awarii. Nic z tej listy nie jest przesyłane do dewelopera \u2014 nie ma backendu, do którego można by to przesłać. Odinstalowanie aplikacji lub wyczyszczenie jej danych powoduje ich usunięcie.</string>
+    <string name="legal_p_vpn_title">7. Lokalny firewall VPN</string>
+    <string name="legal_p_vpn_body">Opcjonalna zapora sieciowa aplikacji korzysta z frameworku VPN systemu Android\u2019 jako lokalnego filtra na urządzeniu. Zasady ruchu są stosowane bezpośrednio na telefonie; żaden ruch nie jest wysyłany do serwerów projektu, ponieważ takich nie ma.</string>
+    <string name="legal_p_consent_body">Funkcje opcjonalne \u2014 nakładki, filtr VPN, akcje root lub Shizuku oraz udostępnianie \u2014 działają tylko wtedy, gdy je włączysz. Możesz cofnąć zgodę, wyłączając funkcję lub odinstalowując aplikację; nie wpływa to na przetwarzanie danych przeprowadzone przed cofnięciem zgody. Odinstalowanie aplikacji przestaje zbierać dane z Twojego urządzenia, ale nie usuwa danych już wysłanych do Google lub Start.io. Aby zażądać usunięcia danych przechowywanych przez dewelopera, wyślij e-mail na catsmoker.lab@gmail.com.</string>
+    <string name="legal_t_games_body">Podszywanie się pod tożsamość urządzenia lub modyfikowanie plików gry może naruszać warunki korzystania z poszczególnych gier i prowadzić do sankcji, takich jak ograniczone funkcje lub zablokowane konta. Twórca nie ponosi odpowiedzialności za blokady kont ani żadne straty w grach stron trzecich. Korzystaj z tych funkcji na własne ryzyko.</string>
+    <string name="legal_t_risk_body">Aplikacja działa bez roota w przypadku wielu funkcji. Zaawansowane funkcje (podszywanie się pod urządzenie, niektóre modyfikacje systemowe i edycje plików) wymagają Shizuku, roota lub wygenerowanego modułu Magisk i są opcjonalne. Rootowanie lub jailbreak urządzenia usuwa ograniczenia bezpieczeństwa i może narażać je na malware, unieważnić gwarancje, zepsuć aplikacje bankowe lub płatnicze, albo uniemożliwić działanie aplikacji. Włączaj te funkcje tylko, jeśli rozumiesz i akceptujesz to ryzyko. Funkcje zmieniające ustawienia systemowe (rozdzielczość, częstotliwość odświeżania, skale animacji, DNS, audio, kompilacja dexopt) działają zgodnie z Twoimi poleceniami. Aplikacja tworzy kopie zapasowe konfiguracji gier przed ich nadpisaniem tam, gdzie to możliwe, ale akceptujesz ryzyko niestabilności, problemów z uruchamianiem systemu lub utraty danych. Zmiany możesz cofnąć lub odinstalować aplikację w dowolnym momencie.</string>
+    <string name="sys_ads_sub">Reklamy banerowe Start.io utrzymują aplikację darmową. Wyłącz, aby zablokować. Zobacz Politykę Prywatności, aby dowiedzieć się, jakie dane zbiera dostawca reklam.</string>
+    <string name="sys_ads_title">Włącz reklamy</string>
+    <string name="sys_ads_guilt_title">Proszę, nie odchodź ode mnie</string>
+    <string name="sys_ads_guilt_message">Reklamy są tym, czym karmię moje koty. Bez nich patrzą na mnie smutno. Mała darowizna też wystarczy.</string>
+    <string name="sys_ads_guilt_donate">Darowizna</string>
+    <string name="sys_ads_guilt_keep">Zachowaj reklamy</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Wyłącz reklamy mimo to</string>
+    <string name="sys_ads_guilt_cat_desc">Smutny kot</string>
+    <string name="sys_section_updates">Aktualizacje</string>
+    <string name="sys_updating">Pobieranie aktualizacji…</string>
+    <string name="sys_check_updates">Sprawdź aktualizacje</string>
+    <string name="sys_prerelease">Uwzględnij wersje przedpremierowe</string>
+    <string name="sys_auto_check">Automatyczne sprawdzanie aktualizacji</string>
+    <string name="sys_update_available">Aktualizacja dostępna: %1$s</string>
+    <string name="sys_update_prompt">Nowa wersja jest dostępna. Pobrać i zainstalować teraz?</string>
+    <string name="sys_download">POBIERZ</string>
+    <string name="sys_checking_updates">Sprawdzanie aktualizacji…</string>
+    <string name="sys_no_releases">Nie znaleziono żadnych wydań na GitHub</string>
+    <string name="sys_up_to_date">Aplikacja jest aktualna (v%1$s)</string>
+    <string name="sys_no_suitable_release">Nie znaleziono odpowiedniej wersji</string>
+    <string name="sys_update_check_failed">Sprawdzenie aktualizacji nie powiodło się: %1$s</string>
+    <string name="sys_download_failed">Pobieranie nie powiodło się: %1$s</string>
+    <string name="sys_update_cancelled">Pobieranie aktualizacji anulowane.</string>
+    <string name="sys_update_rejected">Pakiet aktualizacji odrzucony: %1$s</string>
+    <string name="sys_update_install_permission">Zezwól CatSmoker na instalowanie nieznanych aplikacji, aby zakończyć aktualizację.</string>
+    <string name="sys_update_install_failed">Nie można otworzyć instalatora pakietu.</string>
+    <string name="sys_update_installed">Zaktualizowano do %1$s.</string>
+    <string name="sys_updates_summary">Wersja %1$s</string>
+    <string name="sys_updates_available">Aktualizacja %1$s dostępna</string>
+    <string name="sys_updates_badge">Nowa</string>
+</resources>

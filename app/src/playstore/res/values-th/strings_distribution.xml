@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">ลบโฆษณา</string>
+    <string name="sys_ads_removed_title">ลบโฆษณาแล้ว</string>
+    <string name="sys_ads_removed_sub">ขอบคุณที่สนับสนุน — คุณใช้งานโดยไม่มีโฆษณา</string>
+    <string name="sys_billing_unavailable">Play Billing ไม่พร้อมใช้งาน ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="sys_remove_ads_pending">การซื้อของคุณอยู่ระหว่างดำเนินการ โฆษณาจะปิดเมื่อ Google Play ยืนยัน</string>
+    <string name="sys_remove_ads_failed">ไม่สามารถทำการซื้อให้เสร็จได้: %1$s</string>
+    <string name="sys_remove_ads_summary">ซื้อครั้งเดียว</string>
+    <string name="sys_rate_app_title">ให้คะแนนแอป</string>
+    <string name="sys_rate_app_summary">ให้คะแนนบน Google Play</string>
+</resources>

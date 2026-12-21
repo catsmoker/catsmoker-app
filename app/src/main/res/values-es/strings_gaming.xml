@@ -28,8 +28,6 @@
     <string name="gt_library_optimize">PRECOMPILAR</string>
     <string name="gt_library_search">Buscar juegos</string>
     <string name="gt_library_no_match">Ningún juego coincide con esa búsqueda.</string>
-    <string name="gt_library_show_all">Mostrar todos (%1$d)</string>
-    <string name="gt_library_show_less">Mostrar menos</string>
     <!-- Pre-launch single-game compile outcomes (%1$s = package, %2$s = device detail). -->
     <string name="gt_game_opt_done">%1$s compilado</string>
     <string name="gt_game_opt_done_detail">%1$s compilado: %2$s</string>
@@ -70,7 +68,6 @@
     <string name="gt_res_your_screen">Tu pantalla: %1$s</string>
     <string name="gt_res_unknown_screen">Tu teléfono no informó su tamaño de pantalla, así que no hay opciones listas abajo.</string>
     <string name="gt_res_changed_to">Cambiado a: %1$s</string>
-    <string name="gt_res_not_changed">Sin cambios — usa el tamaño propio de tu pantalla</string>
     <string name="gt_res_state_unverified">No se pudieron verificar el tamaño y la densidad actuales de la pantalla</string>
     <string name="gt_res_what_1">Le dice a tu teléfono que finja que la pantalla tiene menos puntos de los reales. Así los juegos tienen menos que dibujar y pueden ir más fluidos.</string>
     <string name="gt_res_what_2">Todo se ve un poco menos nítido mientras está activo. \"Restablecer\" lo devuelve.</string>
@@ -80,31 +77,18 @@
     <string name="gt_res_safe_2">Si la pantalla se ve mal alguna vez, pulsa \"Restablecer\". Reiniciar tu teléfono también lo deshace.</string>
     <string name="gt_res_safe_3">El tamaño real de tu pantalla se leyó de %1$s, así que las opciones de abajo están hechas con tu pantalla real y no son un invento.</string>
     <string name="gt_res_safe_source_phone">tu teléfono</string>
-    <string name="gt_res_choose_size">Elige un tamaño</string>
-    <string name="gt_res_preset_sets">Este pone %1$s</string>
     <string name="gt_res_width">Ancho</string>
     <string name="gt_res_height">Alto</string>
     <string name="gt_res_dpi">DPI</string>
-    <string name="gt_res_editable_hint">Puedes escribir tus propios números.</string>
-    <string name="gt_res_locked_hint">Fijado al ajuste de arriba. Elige \"Personalizado\" para escribir tus propios números.</string>
     <string name="gt_res_need">Necesita root o Shizuku. Android no permite que una app normal cambie el tamaño de la pantalla.</string>
-    <string name="gt_res_ready_root">Listo — usando Root.</string>
-    <string name="gt_res_ready_shizuku">Listo — usando Shizuku.</string>
     <string name="gt_res_apply">Aplicar</string>
     <string name="gt_res_reset">Restablecer</string>
 
     <!-- Crosshair -->
-    <string name="gt_crosshair_style">Elige estilo</string>
     <string name="gt_crosshair_library">Biblioteca de miras</string>
     <string name="gt_crosshair_library_sub">Descarga un diseño y toca Usar para seleccionarlo.</string>
-    <string name="gt_crosshair_number">Mira %1$d</string>
-    <string name="gt_crosshair_download">Descargar</string>
     <string name="gt_crosshair_use">Usar</string>
     <string name="gt_crosshair_selected">Seleccionada</string>
-    <string name="gt_crosshair_catalog_error">No se pudieron cargar las miras. Comprueba tu conexión a Internet.</string>
-    <string name="gt_crosshair_download_error">La descarga falló. Comprueba la conexión e inténtalo de nuevo.</string>
-    <string name="gt_crosshair_retry">Reintentar</string>
-    <string name="gt_crosshair_position">Posición</string>
     <string name="gt_crosshair_off">Enciende el punto de mira para moverlo.</string>
     <string name="gt_crosshair_move">Arrastra el punto de mira en pantalla. Mientras lo mueves, los toques llegan al punto en vez de a tu juego.</string>
     <string name="gt_crosshair_recenter_hint">Movido del centro. Toca Mover para arrastrarlo de nuevo.</string>
@@ -154,9 +138,6 @@
     <string name="gt_cleaner_none_found">nada</string>
     <string name="gt_cleaner_not_scanned">sin analizar</string>
     <string name="gt_cleaner_scan">Analizar</string>
-    <string name="gt_cleaner_scanning">Buscando…</string>
-    <string name="gt_cleaner_clean">Limpiar</string>
-    <string name="gt_cleaner_cleaning">Limpiando…</string>
     <string name="gt_cleaner_unreadable">No se pudo leer tu almacenamiento, así que no se midió nada.</string>
     <string name="gt_cleaner_looked_empty">Se miró en todas partes — no hay nada que limpiar.</string>
     <string name="gt_cleaner_looked_partial">No se encontró nada en la parte del almacenamiento que esta aplicación puede ver. Lo que se omitió aparece abajo, así que esto no es un certificado de limpieza.</string>
@@ -269,10 +250,7 @@
         <item quantity="other">Desactivado — pero %1$d apps siguen detenidas</item>
     </plurals>
     <string name="gt_net_engaged">Activado por Catsmoker — desactivarlo devuelve tu teléfono a como estaba.</string>
-    <string name="gt_net_metered">Esta red es de uso medido. Aquí pueden aplicarse restricciones en segundo plano; consulta arriba si están activadas o desactivadas.</string>
-    <string name="gt_net_unknown_net">No pudimos saber qué tipo de red estás usando.</string>
     <string name="gt_net_no_perapp">La versión de tu teléfono no puede detener apps una por una, así que aquí solo está el ajuste de Ahorro de datos de todo el teléfono.</string>
-    <string name="gt_net_exempt">Siempre permitidas (%1$d): %2$s</string>
     <string name="gt_net_ds_how_title">¿Cómo funciona Ahorro de datos?</string>
     <string name="gt_net_ds_how_1">Usa el mismo ajuste que verías en los ajustes de Android, y le pide a tu teléfono que apague el internet en segundo plano de otras apps. Tus juegos se añaden primero a la lista de \"siempre permitidas\", así que siguen funcionando.</string>
     <string name="gt_net_ds_how_2">Cada cambio se lee de vuelta en tu teléfono, así que lo que ves arriba es la respuesta de tu teléfono, no un invento de esta app.</string>
@@ -354,12 +332,7 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">Aplicando…</string>
     <string name="gt_dns_checking">Comprobando qué está usando tu teléfono…</string>
-    <string name="gt_dns_now_using">Modo configurado: %1$s</string>
     <string name="gt_dns_could_not_read">no se pudo leer</string>
-    <string name="gt_dns_set_to">Puesto en: %1$s</string>
-    <string name="gt_dns_no_servers">Esta red no ha indicado ninguna dirección DNS</string>
-    <string name="gt_dns_in_use">Direcciones DNS indicadas por esta red: %1$s</string>
-    <string name="gt_dns_reported_hostname">Nombre de host de DNS privado indicado por Android: %1$s</string>
     <string name="gt_focus_status_unknown">No se pudo leer el estado de No molestar.</string>
     <string name="gt_focus_change_unconfirmed">No se pudo confirmar el cambio de No molestar.</string>
     <string name="gt_focus_session_busy">Detén el modo de juego antes de cambiar No molestar en esta versión de Android.</string>
@@ -397,7 +370,6 @@
     <string name="gt_dns_guard_adb">el permiso dado por adb</string>
 
     <!-- Sound boost -->
-    <string name="gt_boost_extra">Volumen extra: %1$d%%</string>
     <string name="gt_boost_output">Sonando por: %1$s</string>
     <string name="gt_boost_what_1">Hace que el sonido suene más fuerte que el máximo de tu teléfono, para oír mejor pasos silenciosos en un juego.</string>
     <string name="gt_boost_what_2">Funciona mientras esta app está abierta. Devuélvelo a 0% para apagarlo.</string>
@@ -426,11 +398,6 @@
     <string name="gt_booster_why_3">El otro también traducía partes de una app que nunca se ejecutan, lo que tardaba mucho más y usaba mucho más espacio sin provecho. Así que quedó solo el útil.</string>
     <string name="gt_booster_history">Historial</string>
     <string name="gt_booster_scope_title">Alcance</string>
-    <string name="gt_booster_scope_single">Este juego</string>
-    <string name="gt_booster_scope_all">Todas</string>
-    <string name="gt_booster_scope_hint_single">Precompila un juego (speed-profile).</string>
-    <string name="gt_booster_scope_hint_all">Precompila todas las apps (speed). Tarda minutos.</string>
-    <string name="gt_booster_precompile">Precompilar</string>
     <string name="gt_booster_no_games_scope">Añade un juego a tu biblioteca para precompilar solo uno.</string>
     <string name="gt_managed_by_gaming_mode">Controlado por el modo juego mientras está activo.</string>
     <string name="gt_graphics_layers">Tres capas que se combinan: Resolución del sistema (esta tarjeta) cambia la pantalla de Android; Escala de renderizado (tarjeta de modo juego) cambia el renderizado por juego; Controlador gráfico (opciones de desarrollador) cambia la ruta de renderizado. Cada una es independiente — bajar una es tu decisión, nunca un límite automático.</string>
@@ -555,7 +522,6 @@
     <!-- Fixed performance card -->
     <string name="gt_fp_title">Modo de rendimiento fijo</string>
     <string name="gt_fp_sub">Mantiene tu teléfono a una velocidad estable.</string>
-    <string name="gt_fp_old">Tu teléfono es muy viejo para esto. Android %1$s no tiene este ajuste — llegó en Android 11.</string>
     <string name="gt_fp_what_1">Normalmente tu teléfono acelera y frena todo el tiempo según lo ocupado que esté. Esto le pide que se quede a una velocidad estable.</string>
     <string name="gt_fp_what_2">Eso hace que los juegos se sientan más fluidos, porque la velocidad deja de saltar. No hace tu teléfono más rápido en general — la velocidad estable la elige la empresa que hizo el chip de tu teléfono, y suele estar un poco por debajo del máximo.</string>
     <string name="gt_fp_what_3">Nada más cambia. Velocidad de pantalla, tacto y apps en segundo plano son interruptores aparte.</string>
@@ -632,8 +598,6 @@
     <string name="gt_vm_res_set_unconfirmed">Puesto en %1$s — aunque tu teléfono no lo confirmaría</string>
     <string name="gt_vm_res_set_done">Puesto en %1$s</string>
     <string name="gt_vm_res_mismatch">Se pidió %1$s pero tu teléfono muestra %2$s</string>
-    <string name="gt_vm_res_native">Nativo</string>
-    <string name="gt_vm_res_custom">Personalizado</string>
 
     <!-- Gaming engine -->
     <string name="gt_eng_no_priv">Se necesita permiso de root o Shizuku</string>
@@ -747,8 +711,6 @@
     <string name="gt_svc_cross_done">Terminar de mover</string>
     <string name="gt_svc_cross_channel">Capa de punto de mira</string>
     <string name="gt_svc_afs_title">Cierre forzoso automático</string>
-    <string name="gt_svc_afs_no_usage">Necesita acceso a uso — toca para darlo, no se cierra nada</string>
-    <string name="gt_svc_afs_no_priv">Necesita root o Shizuku — Android se niega a cerrar otras apps, no se cierra nada</string>
     <string name="gt_svc_afs_close_all">Cerrando cada app que dejas</string>
     <string name="gt_svc_afs_none_yet">%1$s — nada cerrado aún</string>
     <plurals name="gt_svc_afs_closed">
@@ -824,8 +786,6 @@
     <string name="gt_svc_session_watching">Vigilando juegos de la biblioteca</string>
     <string name="gt_svc_session_active">Modo juego auto-iniciado para %1$s</string>
     <string name="gt_svc_session_manual">Modo juego manual activo — vigilancia liberada</string>
-    <string name="gt_svc_session_no_usage">Necesita acceso a uso — toca para darlo, nada se vigila</string>
-    <string name="gt_svc_session_no_priv">Necesita root o Shizuku — Android rechaza cambios de juego, nada se vigila</string>
     <string name="gt_gm_recovery_first">Deshaz primero la última sesión del Modo Gaming.</string>
     <string name="gt_gm_checking">Comprobando la última sesión…</string>
     <string name="gt_gm_interrupted">La última sesión se interrumpió</string>
@@ -906,4 +866,79 @@
     <string name="gt_display_maximum">Frecuencia máxima · %1$s Hz a %2$s</string>
     <string name="gt_eng_un_dnd_consent">Silenciar notificaciones: no has aceptado No molestar para el modo juego</string>
     <string name="gt_eng_un_suspend_consent">Congelar apps en segundo plano: el acceso a la lista de apps está desactivado</string>
+    <string name="gt_profile_caption_global">Ajustes de todo el dispositivo</string>
+    <string name="gt_profile_caption_game">Perfil del juego</string>
+    <string name="gt_profile_picker_open">Cambiar perfil</string>
+    <string name="gt_profile_info_title">Perfiles de juego</string>
+    <string name="gt_profile_info_what">Un perfil es el conjunto de ajustes que CatSmoker aplica. Global abarca todo el dispositivo y siempre existe; un perfil de juego añade su propia resolución, escala de renderizado, velocidad táctil y elección de caché. Cambiar de perfil solo cambia cuál editan las secciones de abajo: nada se aplica hasta que pulses Aplicar o inicies el modo juego.</string>
+    <string name="gt_profile_picker_add">Añadir un juego</string>
+    <string name="gt_res_mode_native">Nativo</string>
+    <string name="gt_res_mode_custom">Personalizado</string>
+    <string name="gt_res_scale_label">Escala de resolución</string>
+    <string name="gt_res_calculated">Resolución calculada: %1$s</string>
+    <string name="gt_res_exact">Valores exactos</string>
+    <string name="gt_res_exact_hide">Ocultar valores exactos</string>
+    <string name="gt_overlay_style_section">Diseño</string>
+    <string name="gt_overlay_style_minimal">Mínimo</string>
+    <string name="gt_overlay_style_minimal_sub">Solo FPS, Hz y tiempo de fotograma.</string>
+    <string name="gt_overlay_style_compact">Compacto</string>
+    <string name="gt_overlay_style_compact_sub">Una línea por métrica, valores con color.</string>
+    <string name="gt_overlay_style_classic">OSD clásico</string>
+    <string name="gt_overlay_style_classic_sub">Columnas alineadas, monoespaciada, transparente.</string>
+    <string name="gt_overlay_style_advanced">OSD avanzado</string>
+    <string name="gt_overlay_style_advanced_sub">OSD clásico con gráficas en vivo.</string>
+    <string name="gt_overlay_customize">Personalizar</string>
+    <string name="gt_overlay_customize_hint">Diseño, colores, gráficas y posición</string>
+    <string name="gt_overlay_appearance">Apariencia</string>
+    <string name="gt_overlay_font_size">Tamaño del texto</string>
+    <string name="gt_overlay_row_spacing">Espaciado entre filas</string>
+    <string name="gt_overlay_bg_opacity">Opacidad del fondo</string>
+    <string name="gt_overlay_bg_color">Color del fondo</string>
+    <string name="gt_overlay_text_shadow">Contorno del texto</string>
+    <string name="gt_overlay_palette">Colores</string>
+    <string name="gt_overlay_color_labels">Etiquetas</string>
+    <string name="gt_overlay_color_fps">Estadísticas de fotogramas</string>
+    <string name="gt_overlay_color_cpu">CPU</string>
+    <string name="gt_overlay_color_gpu">GPU</string>
+    <string name="gt_overlay_color_memory">Memoria</string>
+    <string name="gt_overlay_color_thermal">Térmico</string>
+    <string name="gt_overlay_color_app">Información de la app</string>
+    <string name="gt_overlay_color_unavailable">No disponible</string>
+    <string name="gt_overlay_color_graph">Gráficas</string>
+    <string name="gt_overlay_reset_appearance">Restablecer apariencia</string>
+    <string name="gt_overlay_graphs">Gráficas</string>
+    <string name="gt_overlay_graph_fps">Gráfica de FPS</string>
+    <string name="gt_overlay_graph_frametime">Gráfica de tiempo de fotograma</string>
+    <string name="gt_overlay_graph_size">Tamaño de la gráfica</string>
+    <string name="gt_overlay_graph_seconds">Historial (%1$d s)</string>
+    <string name="gt_overlay_graphs_advanced_only">Las gráficas aparecen en el diseño OSD avanzado.</string>
+    <string name="overlay_row_collecting_count">recopilando %1$d/%2$d</string>
+    <string name="gt_cleaner_busy_scanning">Analizando almacenamiento…</string>
+    <string name="gt_cleaner_busy_cleaning">Limpiando…</string>
+    <string name="gt_cleaner_gauge_scanning">Analizando</string>
+    <string name="gt_cleaner_gauge_working">Limpiando</string>
+    <string name="gt_cleaner_free_of">%1$s libres de %2$s</string>
+    <string name="gt_cleaner_clean_selected">Limpiar %1$s</string>
+    <string name="gt_scan_lim_edition">Esta edición no lee ni elimina las carpetas privadas de otras apps, así que no se revisaron las cachés de apps en Android/data.</string>
+    <string name="gt_dns_network_dns">DNS de la red: %1$s</string>
+    <string name="gt_dns_latency">%1$d ms</string>
+    <string name="gt_dns_unreadable_mode">Private DNS está configurado con un valor que esta app no pudo leer (%1$s).</string>
+    <string name="gt_dns_latency_1">La cifra en ms bajo un proveedor es el tiempo que tardó un ping a la dirección que publica ese proveedor desde este teléfono. Es un tiempo de ida y vuelta al resolutor, no una consulta DNS ni tu ping en el juego, y cambia según la red en la que estés.</string>
+    <string name="gt_booster_scope_this_game">Este juego</string>
+    <string name="gt_booster_scope_all_games">Todos los juegos</string>
+    <string name="gt_booster_scope_all_apps">Todas las apps</string>
+    <string name="gt_booster_scope_hint_this">Compila solo %1$s, desde tu perfil seleccionado.</string>
+    <string name="gt_booster_scope_hint_games">Compila los %1$d juegos que CatSmoker reconoce.</string>
+    <string name="gt_booster_scope_hint_apps">Compila todas las apps elegibles, incluidos los juegos. Tarda minutos.</string>
+    <string name="gt_booster_scope_no_game">Selecciona un perfil de juego arriba para compilar un solo juego.</string>
+    <string name="gt_downscale_full">Resolución completa (desactivado)</string>
+    <string name="gt_downscale_on">Activado</string>
+    <string name="gt_downscale_stored">Guardado: %1$s (no está en el deslizador)</string>
+    <string name="gt_pointer_slower">más lento</string>
+    <string name="gt_pointer_faster">más rápido</string>
+    <string name="gt_pointer_all">Todos los valores</string>
+    <string name="gt_pointer_fewer">Menos valores</string>
+    <string name="gt_pointer_back_to_stock">Volver al valor original</string>
+    <string name="gt_pointer_stored">Guardado: %1$s</string>
+    <string name="gt_eng_auto_clean">Recortando cachés y liberando memoria</string>
 </resources>

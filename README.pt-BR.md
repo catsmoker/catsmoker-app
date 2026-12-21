@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-0ea5e9?style=flat-square&logo=creativecommons)](LICENSE)
 
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/Build-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/Acesso-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
@@ -49,11 +49,13 @@
 
 | Categoria | Recursos |
 |---|---|
-| **Otimização** | Spoofing de dispositivo, configurações de FPS, controles de resolução e DPI |
-| **Ferramentas para Jogos** | Overlay de FPS em tempo real, monitoramento de CPU/RAM, telemetria de temperatura e energia |
-| **Personalização** | Overlay de crosshair, DNS para jogos, editor de configuração de jogos |
-| **Sistema** | Integração Root/Shizuku, diagnósticos, logs do sistema |
-| **Biblioteca de Jogos** | Descobrir, iniciar e gerenciar jogos instalados |
+| **Otimização** | Spoofing de dispositivo (Completa), configurações de FPS, controles de resolução/DPI, taxa de atualização, compilação de apps |
+| **Ferramentas para Jogos** | Overlay de FPS/desempenho, monitoramento de CPU/RAM, telemetria de temperatura e energia, crosshair com designer, pré-carregamento de cache |
+| **Áudio** | Reforço de volume e equalizador, mixer de áudio por app e roteamento dividido, controles de codec Bluetooth (depende do dispositivo) |
+| **Personalização** | Ajustes salvos por jogo, DNS para jogos, editor de configuração/arquivos do jogo, Economia de dados (Play) / firewall local (Completa) |
+| **Sistema** | Integração Root/Shizuku, central de permissões, diagnósticos, logs do sistema, limpeza de manutenção |
+| **Biblioteca de Jogos** | Descobrir, iniciar, compilar e gerenciar jogos instalados |
+| **Automação** | Preparação/restauração por um único broadcast para Tasker, MacroDroid e ADB |
 
 ## Download e Instalação
 
@@ -161,7 +163,7 @@ Dispositivos testados incluem:
 
 ## Compilar a partir do Código Fonte
 
-Requisitos: Android Studio, JDK 17, Android SDK e NDK configurado para o projeto.
+Requisitos: Android Studio, JDK 21 (o daemon do Gradle usa JDK 21; o bytecode tem alvo Java 17), Android SDK 37.2, NDK `28.2.13676358` e um `app/google-services.json` local.
 
 ```bash
 bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
@@ -174,7 +176,18 @@ Duas variantes Gradle são mantidas na branch `main`:
 | GitHub Completa | `:app:assembleFullRelease` |
 | Google Play | `:app:assemblePlaystoreRelease` |
 
-Consulte o [fluxo de trabalho das variantes](docs/FLAVOR_WORKFLOW.md).
+Consulte o [guia de compilação](docs/BUILD.md) para versões, assinatura, IDs de anúncios e testes, e o [fluxo de trabalho das variantes](docs/FLAVOR_WORKFLOW.md) para os limites entre variantes.
+
+## Documentação
+
+| Guia | Conteúdo |
+|---|---|
+| [Compilar a partir do Código Fonte](docs/BUILD.md) | Requisitos, versões, comandos de build, assinatura, IDs de anúncios, testes e verificações de release |
+| [Fluxo de trabalho das variantes](docs/FLAVOR_WORKFLOW.md) | Limites `full`/`playstore`, source sets e auditoria de release |
+| [Visão geral da arquitetura](docs/ARCHITECTURE.md) | Estrutura do código, inicialização, navegação, injeção de dependências, modelo de privilégios, fluxo do Gaming Mode, telemetria e localização |
+| [Privacidade e permissões](docs/PRIVACY_AND_PERMISSIONS.md) | Dados locais, consentimentos, permissões do manifesto, logs e compartilhamento, anúncios/análise/cobrança e backups |
+| [Automação de jogos](docs/GAME_AUTOMATION.md) | Token de automação, contrato de Intent, configuração Tasker/MacroDroid/ADB e controle de taxa de atualização |
+| [Workspace Gaming Tools](docs/GAMING_WORKSPACE.md) | Layout do workspace, seções de ferramentas, matriz de privilégios/capacidades e notas de laboratório |
 
 ## Privacidade
 
@@ -184,7 +197,7 @@ Consulte o [fluxo de trabalho das variantes](docs/FLAVOR_WORKFLOW.md).
 - Verificações de atualização usam a API pública do GitHub Releases.
 - Versão completa: anúncios Start.io. Versão Google Play: anúncios AdMob.
 
-Leia a Política de Privacidade e Termos completos dentro do app em **Sobre → Legal**.
+Leia a Política de Privacidade e Termos completos dentro do app em **Sobre → Legal**. Consulte [Privacidade e permissões](docs/PRIVACY_AND_PERMISSIONS.md) para os detalhes de implementação.
 
 ## Aviso Legal
 

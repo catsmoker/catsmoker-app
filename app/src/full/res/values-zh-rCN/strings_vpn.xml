@@ -30,7 +30,7 @@
     <string name="gt_vm_vpn_unknown">Android 未说明 VPN 是否被允许（%1$s）</string>
     <string name="gt_vm_vpn_no">你点了拒绝，因此没有阻止任何内容</string>
     <string name="gt_svc_vpn_title">应用断网</string>
-    <string name="gt_svc_vpn_session">Catsmoker app block</string>
+    <string name="gt_svc_vpn_session">Catsmoker 应用程式封锁</string>
     <plurals name="gt_svc_vpn_blocking">
         <item quantity="other">正在阻止 %1$d 个应用</item>
     </plurals>

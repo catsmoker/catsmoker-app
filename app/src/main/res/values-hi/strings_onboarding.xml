@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">वैकल्पिक Firebase उपयोग एनालिटिक्स। संग्रह केवल पुष्टि के बाद शुरू होता है।</string>
+    <string name="onb_analytics_details">Google Firebase Analytics ऐप उपयोग समझने में मदद के लिए स्वचालित उपयोग घटनाएँ, डिवाइस और ऐप विवरण, इंस्टॉलेशन पहचानकर्ता और IP से अनुमानित अनुमानित स्थान प्राप्त करता है। कोई कस्टम इवेंट नहीं जोड़े जाते। संग्रह तभी शुरू होता है जब आप एनालिटिक्स चालू करके आगे बढ़ना चुनते हैं। आप इसे सेटिंग्स में बंद कर सकते हैं। विज्ञापन विकल्प अलग हैं।</string>
+    <string name="onb_access_summary">वैकल्पिक, केवल डिवाइस पर। जो ज़रूरी नहीं उसे छोड़ें।</string>
+    <string name="onb_enable_analytics_continue">एनालिटिक्स चालू करें और आगे बढ़ें</string>
+    <string name="onb_without_analytics_continue">एनालिटिक्स के बिना आगे बढ़ें</string>
+    <string name="onb_inventory_title">इंस्टॉल किए गए ऐप</string>
+    <string name="onb_usage_title">फ़ोरग्राउंड ऐप</string>
+    <string name="onb_notifications_title">गेम के दौरान डू नॉट डिस्टर्ब</string>
+    <string name="onb_inventory_visibility">Android जिन ऐप को दिखाता है उन्हीं तक सीमित; माँगने के लिए कोई रनटाइम अनुमति नहीं।</string>
+    <string name="onb_save_access_finish">चयनित एक्सेस सहेजें और समाप्त करें</string>
+    <string name="onb_settings_unavailable">ये सेटिंग्स इस डिवाइस पर उपलब्ध नहीं हैं। आप इस एक्सेस के बिना आगे बढ़ सकते हैं।</string>
+    <string name="onb_tab_access">एक्सेस और आवश्यक</string>
+    <string name="onb_tab_system">सिस्टम और अतिरिक्त</string>
+    <string name="onb_next">आगे</string>
+    <string name="onb_finish">समाप्त</string>
+    <string name="onb_essential_summary">सबसे गहरे सिस्टम टूल अनलॉक करता है।</string>
+    <string name="onb_system_summary">Android की दी गई अनुमतियाँ जो टूल को पृष्ठभूमि में काम करती रहने देती हैं।</string>
+    <string name="onb_additional_summary">स्थिति और ऑडियो के लिए वैकल्पिक अतिरिक्त।</string>
+    <string name="onb_access_awaiting_android">नहीं दी गई — Android सेटिंग्स में पूरा करें</string>
+    <string name="onb_access_disabled_in_app">CatSmoker में बंद · Android में अभी भी अनुमत</string>
+</resources>

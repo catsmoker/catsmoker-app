@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">Analitik penggunaan Firebase opsional. Pengumpulan dimulai hanya setelah konfirmasi.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics menerima peristiwa penggunaan otomatis, detail perangkat dan aplikasi, ID pemasangan, serta perkiraan lokasi dari IP untuk membantu memahami penggunaan aplikasi. Tidak ada peristiwa khusus yang ditambahkan. Pengumpulan dimulai hanya jika Anda memilih mengaktifkan analitik dan melanjutkan. Anda dapat menonaktifkannya di Setelan. Pilihan iklan terpisah.</string>
+    <string name="onb_access_summary">Opsional, hanya di perangkat. Lewati apa pun yang tidak perlu.</string>
+    <string name="onb_enable_analytics_continue">Aktifkan analitik dan lanjutkan</string>
+    <string name="onb_without_analytics_continue">Lanjutkan tanpa analitik</string>
+    <string name="onb_inventory_title">Aplikasi terpasang</string>
+    <string name="onb_usage_title">Aplikasi di latar depan</string>
+    <string name="onb_notifications_title">Jangan Ganggu saat bermain game</string>
+    <string name="onb_inventory_visibility">Terbatas pada aplikasi yang ditampilkan Android; tidak ada izin runtime yang diminta.</string>
+    <string name="onb_save_access_finish">Simpan akses yang dipilih dan selesai</string>
+    <string name="onb_settings_unavailable">Setelan ini tidak tersedia di perangkat ini. Anda dapat melanjutkan tanpa akses ini.</string>
+    <string name="onb_tab_access">Akses &amp; Penting</string>
+    <string name="onb_tab_system">Sistem &amp; Tambahan</string>
+    <string name="onb_next">LANJUT</string>
+    <string name="onb_finish">SELESAI</string>
+    <string name="onb_essential_summary">Membuka alat sistem paling dalam.</string>
+    <string name="onb_system_summary">Izin Android yang membuat alat tetap bekerja di latar belakang.</string>
+    <string name="onb_additional_summary">Tambahan opsional untuk status dan audio.</string>
+    <string name="onb_access_awaiting_android">Belum diberikan — selesaikan di setelan Android</string>
+    <string name="onb_access_disabled_in_app">Mati di CatSmoker · masih diizinkan di Android</string>
+</resources>

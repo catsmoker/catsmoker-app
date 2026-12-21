@@ -103,13 +103,13 @@
     <string name="spoof_group_gpu">Identidade de GPU</string>
     <string name="spoof_field_gl_vendor">Fornecedor GL</string>
     <string name="spoof_field_gl_renderer">Renderizador GL</string>
-    <string name="spoof_field_gl_version">GL Version</string>
-    <string name="spoof_field_gl_extensions">GL Extensions</string>
-    <string name="spoof_field_vulkan_model">Vulkan Model</string>
-    <string name="spoof_field_vulkan_version">Vulkan Version</string>
-    <string name="spoof_disable_vulkan">Disable Vulkan spoof</string>
-    <string name="spoof_field_vulkan_vendor_id">Vulkan Vendor ID</string>
-    <string name="spoof_field_vulkan_device_id">Vulkan Device ID</string>
+    <string name="spoof_field_gl_version">Versão do GL</string>
+    <string name="spoof_field_gl_extensions">Extensões do GL</string>
+    <string name="spoof_field_vulkan_model">Modelo do Vulkan</string>
+    <string name="spoof_field_vulkan_version">Versão do Vulkan</string>
+    <string name="spoof_disable_vulkan">Desativar falsificação do Vulkan</string>
+    <string name="spoof_field_vulkan_vendor_id">ID do fornecedor Vulkan</string>
+    <string name="spoof_field_vulkan_device_id">ID do dispositivo Vulkan</string>
     <string name="spoof_group_facts">Fatos de hardware (seu dispositivo)</string>
     <string name="spoof_field_facts_cores">Núcleos de CPU</string>
     <string name="spoof_field_facts_ram">RAM (MB)</string>
@@ -161,7 +161,7 @@
     <string name="spoof_field_gaid">GAID</string>
     <string name="spoof_field_gsf">GSF ID</string>
     <string name="spoof_field_drm">ID do Media DRM</string>
-    <string name="spoof_field_appset">App Set ID</string>
+    <string name="spoof_field_appset">ID do conjunto de apps</string>
     <string name="spoof_field_serial">Número de série</string>
     <string name="spoof_hint_blank">Deixe em branco para desativar</string>
     <!-- App assignments -->

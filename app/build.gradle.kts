@@ -59,8 +59,11 @@ android {
         // Only locales the app actually ships (see res/xml/locales_config.xml): strips the
         // dozens of transitive locales dragged in by material/ads/splashscreen/work.
         // Shrinking alone cannot do this. Qualifiers match res/values-* dirs exactly;
-        // in-app tags are en/ar/es/ja/zh-CN/pt-BR (AppearanceStore), en-GB is a mirror.
-        localeFilters += setOf("en", "en-rGB", "ar", "es", "ja", "zh-rCN", "pt-rBR")
+        // the in-app list is Languages.SHIPPED_TAGS, en-GB is a mirror.
+        localeFilters += setOf(
+            "en", "en-rGB", "ar", "de", "es", "fa", "hi", "in", "it", "ja", "ko", "ms", "pl",
+            "pt-rBR", "ru", "th", "tr", "uk", "vi", "zh-rCN", "b+zh+Hant",
+        )
     }
 
     bundle {

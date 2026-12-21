@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Pemalsuan</string>
+    <string name="dash_spoof_subtitle">Identitas &amp; Override Properti</string>
+    <string name="gt_tool_net_sub">Jauhkan aplikasi lain dari internet.</string>
+    <string name="gt_net_what_1">Ini menghentikan aplikasi lain memakai internet di latar belakang, jadi game Anda mendapat seluruh koneksi untuk dirinya sendiri.</string>
+    <string name="gt_net_unmetered">Anda di Wi-Fi biasa, jadi Penghemat Data tidak melakukan apa pun di sini. Gunakan sakelar VPN.</string>
+    <string name="legal_privacy_updated">Terakhir diperbarui: 25 Oktober 2026</string>
+    <string name="legal_p_local_body">Setelan dan status aplikasi hanya disimpan di penyimpanan perangkat: tema, bahasa, pilihan onboarding, penghitung peluncuran, preferensi iklan, preferensi pemeriksaan pembaruan, entri pustaka game, profil pemalsuan dan penugasan per aplikasi, opsi Mode Gaming (pilihan DNS, laju segar, pola pembersih, daftar suspend), posisi overlay dan crosshair, cadangan konfigurasi game, log diagnostik, dan catatan crash. Tidak ada yang diunggah ke pengembang — tidak ada backend untuk mengunggahnya. Menghapus pemasangan aplikasi, atau menghapus datanya, akan menghapusnya.</string>
+    <string name="legal_p_vpn_title">7. Firewall VPN lokal</string>
+    <string name="legal_p_vpn_body">Firewall jaringan aplikasi opsional memakai kerangka VPN Android sebagai filter lokal di perangkat. Aturan lalu lintas diterapkan di ponsel itu sendiri; tidak ada lalu lintas yang dikirim ke server proyek, karena tidak ada.</string>
+    <string name="legal_p_consent_body">Fitur opsional — overlay, filter VPN, aksi root atau Shizuku, dan berbagi — hanya berjalan bila Anda menyalakannya. Anda dapat menarik persetujuan dengan mematikan fitur atau menghapus pemasangan aplikasi; ini tidak memengaruhi pemrosesan yang sudah dilakukan sebelum penarikan. Menghapus pemasangan menghentikan aplikasi mengumpulkan data di perangkat Anda, tetapi tidak menghapus data yang sudah dikirim ke Google atau Start.io. Untuk meminta penghapusan data yang dipegang pengembang, kirim email ke catsmoker.lab@gmail.com.</string>
+    <string name="legal_t_games_body">Memalsukan identitas perangkat atau mengubah file game dapat melanggar ketentuan layanan masing-masing game dan dapat menyebabkan sanksi seperti fitur dibatasi atau akun diblokir. Pengembang tidak bertanggung jawab atas pemblokiran akun atau kerugian apa pun di game pihak ketiga. Gunakan fitur ini dengan risiko Anda sendiri.</string>
+    <string name="legal_t_risk_body">Aplikasi berfungsi tanpa root untuk banyak fitur. Fitur lanjutan (pemalsuan perangkat, beberapa tweak sistem dan pengeditan file) memerlukan Shizuku, root, atau modul Magisk yang dihasilkan, dan bersifat opsional. Melakukan root atau jailbreak menghapus pembatasan keamanan dan dapat memaparkan perangkat pada malware, membatalkan garansi, merusak aplikasi bank atau pembayaran, atau menghentikan aplikasi. Aktifkan fitur ini hanya jika Anda memahami dan menerima risiko tersebut. Fitur yang mengubah setelan sistem (resolusi, laju segar, skala animasi, DNS, audio, kompilasi dexopt) berjalan atas instruksi Anda. Aplikasi mencadangkan konfigurasi game sebelum menulis bila memungkinkan, tetapi Anda menerima risiko ketidakstabilan, masalah boot, atau kehilangan data. Anda dapat mengembalikan perubahan atau menghapus pemasangan kapan saja.</string>
+    <string name="sys_ads_sub">Iklan banner dari Start.io membuat aplikasi tetap gratis. Matikan untuk menonaktifkan. Lihat Kebijakan Privasi untuk data yang dikumpulkan penyedia iklan.</string>
+    <string name="sys_ads_title">Aktifkan Iklan</string>
+    <string name="sys_ads_guilt_title">Tolong jangan tinggalkan aku</string>
+    <string name="sys_ads_guilt_message">Iklan adalah cara saya memberi makan kucing saya. Tanpanya, mereka hanya menatap saya dengan sedih. Donasi kecil juga membantu.</string>
+    <string name="sys_ads_guilt_donate">Donasi</string>
+    <string name="sys_ads_guilt_keep">Tetap tampilkan iklan</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Matikan iklan saja</string>
+    <string name="sys_ads_guilt_cat_desc">Kucing sedih</string>
+    <string name="sys_section_updates">Pembaruan</string>
+    <string name="sys_updating">Mengunduh pembaruan…</string>
+    <string name="sys_check_updates">Periksa Pembaruan</string>
+    <string name="sys_prerelease">Sertakan pra-rilis</string>
+    <string name="sys_auto_check">Periksa Pembaruan Otomatis</string>
+    <string name="sys_update_available">Pembaruan Tersedia: %1$s</string>
+    <string name="sys_update_prompt">Versi baru tersedia. Unduh dan pasang sekarang?</string>
+    <string name="sys_download">UNDUH</string>
+    <string name="sys_checking_updates">Memeriksa pembaruan…</string>
+    <string name="sys_no_releases">Tidak ada rilis ditemukan di GitHub</string>
+    <string name="sys_up_to_date">Aplikasi sudah terbaru (v%1$s)</string>
+    <string name="sys_no_suitable_release">Tidak ada rilis yang sesuai ditemukan</string>
+    <string name="sys_update_check_failed">Pemeriksaan pembaruan gagal: %1$s</string>
+    <string name="sys_download_failed">Unduhan gagal: %1$s</string>
+    <string name="sys_update_cancelled">Unduhan pembaruan dibatalkan.</string>
+    <string name="sys_update_rejected">Paket pembaruan ditolak: %1$s</string>
+    <string name="sys_update_install_permission">Izinkan CatSmoker memasang aplikasi tak dikenal untuk menyelesaikan pembaruan.</string>
+    <string name="sys_update_install_failed">Tidak dapat membuka pemasang paket.</string>
+    <string name="sys_update_installed">Diperbarui ke %1$s.</string>
+    <string name="sys_updates_summary">Versi %1$s</string>
+    <string name="sys_updates_available">Pembaruan %1$s tersedia</string>
+    <string name="sys_updates_badge">Baru</string>
+</resources>

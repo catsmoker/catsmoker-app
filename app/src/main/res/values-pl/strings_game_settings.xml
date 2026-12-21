@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Skala renderowania dla każdej gry</string>
+    <string name="gt_gm_scale_applied">Konfiguracja zweryfikowana; uruchom ponownie grę, jeśli to konieczne</string>
+    <string name="gt_gm_scale_na">Wymaga wybranej skali renderowania, wybranej gry i systemu Android 12+. Nie ma zainstalowanego limitu FPS.</string>
+    <string name="gt_gm_explicit_only">Pozostawione do wyraźnej kontroli w Opcjach deweloperskich</string>
+    <string name="gt_eng_un_render_scale">Zastosowanie skali renderowania gry — Twój telefon %1$s</string>
+    <string name="gt_restore_game_mode_failed">Poprzedni tryb gry nie został potwierdzony jako przywrócony.</string>
+    <string name="gt_restore_render_scale_failed">Poprzednia konfiguracja skali renderowania gry nie została potwierdzona jako przywrócona.</string>
+    <string name="gt_res_external_display_blocked">Wykryto zewnętrzny wyświetlacz. Zmiany rozmiaru/gęstości wyświetlacza domyślnego są zablokowane, ponieważ nie są niezawodnie kierowane na Samsung DeX i mogą zakłócać mapowanie wejścia. Użyj ustawień wyświetlania DeX; skala renderowania pozostaje włączona dla każdej gry.</string>
+    <string name="gt_cache_experiment">Eksperymentalne wstępne ładowanie pamięci podręcznej</string>
+    <string name="gt_cache_test_only">Testuj wstępne ładowanie tylko (bez Trybu Gry)</string>
+    <string name="gt_cache_enable">Wstępnie ładuj podczas przygotowywania tej gry</string>
+    <string name="gt_cache_pick_assets">Wybierz czytelne pliki zasobów</string>
+    <string name="gt_cache_document_count">Wybrane pliki zasobów: %1$d</string>
+    <string name="gt_cache_clear_assets">Wyczyść wybrane pliki</string>
+    <string name="gt_cache_cancel">Anuluj bieżące wstępne ładowanie</string>
+    <string name="gt_automation_battery_settings">Ustawienia optymalizacji baterii</string>
+    <string name="gt_automation_unattended_ready">Wyjątek od optymalizacji baterii jest włączony.</string>
+    <string name="gt_automation_unattended_restricted">Uruchamianie w tle może wymagać stuknięcia powiadomienia.</string>
+    <string name="gt_library_select">Wybierz %1$s</string>
+    <string name="gt_automation">Automatyzacja</string>
+    <string name="gt_automation_revoke">Cofnij dostęp</string>
+    <string name="gt_automation_copy">Kopiuj token dostępu</string>
+    <string name="gt_automation_shortcut">Dodaj wybrany skrót do gry</string>
+    <string name="gt_automation_close">Zamknij</string>
+    <string name="gt_automation_continue">Stuknij, aby kontynuować w CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Żądanie skrótu. Potwierdź w swoim launcherze, aby go dodać.</string>
+    <string name="gt_automation_shortcut_unavailable">Żądanie skrótu niedostępne. Sprawdź obsługę launchera i dostęp na pierwszym planie.</string>
+</resources>

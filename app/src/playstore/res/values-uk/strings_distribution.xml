@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Видалити рекламу</string>
+    <string name="sys_ads_removed_title">Реклама видалена</string>
+    <string name="sys_ads_removed_sub">Дякуємо за вашу підтримку — ви переглядаєте без реклами.</string>
+    <string name="sys_billing_unavailable">Платіж через Play недоступний. Перевірте підключення та спробуйте ще раз.</string>
+    <string name="sys_remove_ads_pending">Ваше придбання очікується. Реклама вимкнеться після підтвердження Google Play.</string>
+    <string name="sys_remove_ads_failed">Не вдалося завершити покупку: %1$s</string>
+    <string name="sys_remove_ads_summary">Разова покупка</string>
+    <string name="sys_rate_app_title">Оцініть додаток</string>
+    <string name="sys_rate_app_summary">Оцініть у Google Play</string>
+</resources>

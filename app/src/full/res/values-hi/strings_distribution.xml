@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">डिवाइस स्पूफ</string>
+    <string name="dash_spoof_subtitle">पहचान और प्रॉप ओवरराइड</string>
+    <string name="gt_tool_net_sub">अन्य ऐप को इंटरनेट से दूर रखें।</string>
+    <string name="gt_net_what_1">यह अन्य ऐप को पृष्ठभूमि में इंटरनेट इस्तेमाल करने से रोकता है, ताकि आपके गेम को पूरा कनेक्शन मिले।</string>
+    <string name="gt_net_unmetered">आप सामान्य Wi-Fi पर हैं, इसलिए डेटा सेवर यहाँ कुछ नहीं करता। इसके बजाय VPN स्विच इस्तेमाल करें।</string>
+    <string name="legal_privacy_updated">अंतिम अद्यतन: 25 अक्टूबर 2026</string>
+    <string name="legal_p_local_body">सेटिंग्स और ऐप स्थिति केवल डिवाइस स्टोरेज में रखी जाती है: थीम, भाषा, ऑनबोर्डिंग विकल्प, लॉन्च काउंटर, विज्ञापन प्राथमिकताएँ, अपडेट-जाँच प्राथमिकताएँ, गेम लाइब्रेरी प्रविष्टियाँ, स्पूफ़िंग प्रोफ़ाइल और प्रति-ऐप असाइनमेंट, गेमिंग मोड विकल्प (DNS चुनाव, रिफ़्रेश रेट, क्लीनर पैटर्न, सस्पेंड सूचियाँ), ओवरले और क्रॉसहेयर स्थितियाँ, गेम-कॉन्फ़िग बैकअप, निदान लॉग और क्रैश रिकॉर्ड। इस सूची में कुछ भी डेवलपर को अपलोड नहीं होता — अपलोड करने के लिए कोई बैकएंड नहीं है। ऐप अनइंस्टॉल करने या उसका डेटा साफ़ करने पर यह मिट जाता है।</string>
+    <string name="legal_p_vpn_title">7. स्थानीय VPN फ़ायरवॉल</string>
+    <string name="legal_p_vpn_body">वैकल्पिक ऐप-नेटवर्क फ़ायरवॉल Android के VPN ढाँचे को स्थानीय ऑन-डिवाइस फ़िल्टर के रूप में इस्तेमाल करता है। ट्रैफ़िक नियम फ़ोन पर ही लागू होते हैं; कोई ट्रैफ़िक प्रोजेक्ट सर्वर पर नहीं भेजा जाता, क्योंकि ऐसे सर्वर हैं ही नहीं।</string>
+    <string name="legal_p_consent_body">वैकल्पिक सुविधाएँ — ओवरले, VPN फ़िल्टर, root या Shizuku कार्य और साझाकरण — केवल तब चलती हैं जब आप उन्हें चालू करते हैं। आप सुविधा बंद करके या ऐप अनइंस्टॉल करके सहमति वापस ले सकते हैं; इससे वापस लेने से पहले की गई प्रोसेसिंग प्रभावित नहीं होती। अनइंस्टॉल करने से आपके डिवाइस पर ऐप डेटा इकट्ठा करना रुकता है, पर Google या Start.io को पहले भेजा गया डेटा नहीं मिटता। डेवलपर के पास मौजूद डेटा हटाने का अनुरोध करने के लिए catsmoker.lab@gmail.com पर ईमेल करें।</string>
+    <string name="legal_t_games_body">डिवाइस पहचान स्पूफ़ करना या गेम फ़ाइलें बदलना अलग-अलग गेम की सेवा शर्तों का उल्लंघन कर सकता है और प्रतिबंधित सुविधाओं या बैन खातों जैसी सज़ा का कारण बन सकता है। तृतीय-पक्ष गेम में खाता बैन या किसी नुकसान के लिए डेवलपर ज़िम्मेदार नहीं है। इन सुविधाओं का उपयोग अपने जोखिम पर करें।</string>
+    <string name="legal_t_risk_body">एप्लिकेशन कई सुविधाओं के लिए root के बिना काम करता है। उन्नत सुविधाएँ (डिवाइस स्पूफ़िंग, कुछ सिस्टम बदलाव और फ़ाइल संपादन) के लिए Shizuku, root या बनाया गया Magisk मॉड्यूल चाहिए, और ये वैकल्पिक हैं। डिवाइस को root या जेलब्रेक करने से सुरक्षा प्रतिबंध हटते हैं और वह मैलवेयर के प्रति असुरक्षित हो सकता है, वारंटी रद्द हो सकती है, बैंकिंग या भुगतान ऐप काम करना बंद कर सकते हैं, या ऐप काम करना बंद कर सकता है। इन सुविधाओं को केवल तब चालू करें जब आप यह जोखिम समझते और स्वीकार करते हैं। सिस्टम सेटिंग्स बदलने वाली सुविधाएँ (रिज़ॉल्यूशन, रिफ़्रेश रेट, एनिमेशन स्केल, DNS, ऑडियो, dexopt कंपाइलेशन) आपके निर्देश पर काम करती हैं। ऐप जहाँ संभव हो वहाँ लिखने से पहले गेम कॉन्फ़िग का बैकअप लेता है, पर अस्थिरता, बूट समस्याओं या डेटा हानि का जोखिम आप स्वीकारते हैं। आप कभी भी बदलाव पूर्ववत कर सकते हैं या ऐप अनइंस्टॉल कर सकते हैं।</string>
+    <string name="sys_ads_sub">Start.io के बैनर विज्ञापन ऐप को मुफ़्त रखते हैं। बंद करने के लिए टॉगल करें। विज्ञापन प्रदाता क्या इकट्ठा करता है, गोपनीयता नीति में देखें।</string>
+    <string name="sys_ads_title">विज्ञापन चालू करें</string>
+    <string name="sys_ads_guilt_title">कृपया मुझे न छोड़ें</string>
+    <string name="sys_ads_guilt_message">विज्ञापन ही मेरी बिल्लियों का भोजन हैं। उनके बिना वे उदास होकर मुझे देखती रहती हैं। छोटा दान भी काम करता है।</string>
+    <string name="sys_ads_guilt_donate">दान करें</string>
+    <string name="sys_ads_guilt_keep">विज्ञापन रखें</string>
+    <string name="sys_ads_guilt_turn_off_anyway">फिर भी विज्ञापन बंद करें</string>
+    <string name="sys_ads_guilt_cat_desc">उदास बिल्ली</string>
+    <string name="sys_section_updates">अपडेट</string>
+    <string name="sys_updating">अपडेट डाउनलोड हो रहा है…</string>
+    <string name="sys_check_updates">अपडेट जाँचें</string>
+    <string name="sys_prerelease">प्री-रिलीज़ शामिल करें</string>
+    <string name="sys_auto_check">अपडेट अपने-आप जाँचें</string>
+    <string name="sys_update_available">अपडेट उपलब्ध: %1$s</string>
+    <string name="sys_update_prompt">नया संस्करण उपलब्ध है। अभी डाउनलोड और इंस्टॉल करें?</string>
+    <string name="sys_download">डाउनलोड करें</string>
+    <string name="sys_checking_updates">अपडेट जाँचे जा रहे हैं…</string>
+    <string name="sys_no_releases">GitHub पर कोई रिलीज़ नहीं मिली</string>
+    <string name="sys_up_to_date">ऐप अद्यतित है (v%1$s)</string>
+    <string name="sys_no_suitable_release">कोई उपयुक्त रिलीज़ नहीं मिली</string>
+    <string name="sys_update_check_failed">अपडेट जाँच विफल: %1$s</string>
+    <string name="sys_download_failed">डाउनलोड विफल: %1$s</string>
+    <string name="sys_update_cancelled">अपडेट डाउनलोड रद्द किया गया।</string>
+    <string name="sys_update_rejected">अपडेट पैकेज अस्वीकृत: %1$s</string>
+    <string name="sys_update_install_permission">अपडेट पूरा करने के लिए CatSmoker को अज्ञात ऐप इंस्टॉल करने दें।</string>
+    <string name="sys_update_install_failed">पैकेज इंस्टॉलर नहीं खुल सका।</string>
+    <string name="sys_update_installed">%1$s पर अपडेट किया गया।</string>
+    <string name="sys_updates_summary">संस्करण %1$s</string>
+    <string name="sys_updates_available">अपडेट %1$s उपलब्ध</string>
+    <string name="sys_updates_badge">नया</string>
+</resources>

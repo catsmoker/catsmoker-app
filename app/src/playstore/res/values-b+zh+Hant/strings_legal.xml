@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_privacy_updated">最後更新：2026年11月10日</string>
+    <string name="legal_p_vpn_title">7. 後臺網路控制</string>
+    <string name="legal_p_vpn_body">可選的後臺流量控制使用 Android 的流量節省設定，限制按流量計費網路上的後臺通訊。它不會建立 VPN 連線，也不會向專案伺服器傳送流量。</string>
+    <string name="legal_p_consent_body">可選功能——浮窗、root 或 Shizuku 操作以及分享——僅在你開啟時執行。你可以透過關閉功能或解除安裝應用來撤回同意；這不影響撤回前已進行的處理。解除安裝會停止應用在你的裝置上收集資料，但不會刪除已傳送給 Google 的資料。如需請求刪除開發者持有的資料，請傳送郵件至 catsmoker.lab@gmail.com。</string>
+    <string name="legal_p_local_body">設定與應用狀態僅儲存在裝置儲存中：主題、語言、初始選項、啟動計數、廣告偏好、遊戲庫、遊戲模式選項（DNS 選擇、重新整理率、清理規則、凍結列表）、效能浮窗與準星位置、遊戲配置檔案備份、診斷日誌與崩潰記錄。以上內容均不會上傳給開發者——因為根本沒有可上傳的後端伺服器。解除安裝應用或清除資料即可將其刪除。</string>
+    <string name="legal_t_games_body">修改遊戲檔案可能違反各遊戲的服務條款，並導致功能受限或封號等處罰。開發者不對第三方遊戲中的封號或任何損失負責。使用這些功能風險自負。</string>
+    <string name="legal_t_risk_body">本應用的許多功能無需 root 即可使用。部分可選的系統調整和檔案編輯需要 Shizuku 或 root。對裝置進行 root 或越獄會移除安全限制，可能使其暴露於惡意軟體、失去保修、導致銀行或支付應用無法使用，或使本應用無法執行。僅在你理解並接受這些風險時才啟用相關功能。更改系統設定（解析度、重新整理率、動畫縮放、DNS、音訊、dexopt 編譯）的功能均按你的指令執行。應用會在可行時先備份遊戲配置，但你需自行承擔不穩定、啟動問題或資料丟失的風險。你可以隨時還原更改或解除安裝應用。</string>
+</resources>

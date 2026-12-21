@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Reklamları Kaldır</string>
+    <string name="sys_ads_removed_title">Reklamlar kaldırıldı</string>
+    <string name="sys_ads_removed_sub">Desteğiniz için teşekkürler — reklamsız geziyorsunuz.</string>
+    <string name="sys_billing_unavailable">Play Faturalandırma kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="sys_remove_ads_pending">Satın alımınız beklemede. Google Play onayladığında reklamlar kapanacak.</string>
+    <string name="sys_remove_ads_failed">Satın alım tamamlanamadı: %1$s</string>
+    <string name="sys_remove_ads_summary">Tek seferlik satın alma</string>
+    <string name="sys_rate_app_title">Uygulamayı değerlendir</string>
+    <string name="sys_rate_app_summary">Google Play\'de değerlendir</string>
+</resources>

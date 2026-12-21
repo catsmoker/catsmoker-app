@@ -2,8 +2,6 @@
 <resources>
     <string name="gt_context_global">Global</string>
     <string name="gt_library_deselect">Deselect %1$s and return to Global</string>
-    <string name="gt_context_global_help">Device-wide settings. Select a game to view its saved preferences.</string>
-    <string name="gt_context_game_help">Game preferences save automatically. Device controls still affect every app. Selecting does not apply changes.</string>
     <string name="gt_context_select_game">Select a game first</string>
     <string name="gt_context_device_controls">Device-wide controls · selection does not change an active session</string>
     <string name="gt_context_resolution_global">Size and density affect the device and change only after Apply. Game-specific tuning is available after selecting a game.</string>
@@ -41,7 +39,6 @@
     <string name="gt_cache_elapsed">Time reading: %1$d ms</string>
     <string name="gt_cache_skipped">Skipped or unavailable file entries: %1$d</string>
     <string name="gt_cache_other_running">Another game is preloading. Wait for it to finish.</string>
-    <string name="gt_cache_advanced">Safety details and diagnostic report</string>
     <string name="gt_status_received">Request received — check the final result</string>
     <string name="gt_status_running">In progress</string>
     <string name="gt_status_prepared">Preparation verified for supported operations</string>

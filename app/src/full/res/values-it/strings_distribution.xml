@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Spoofing</string>
+    <string name="dash_spoof_subtitle">Identità e proprietà</string>
+    <string name="gt_tool_net_sub">Mantieni le altre app fuori da Internet.</string>
+    <string name="gt_net_what_1">Impedisce alle altre app di usare Internet in background, quindi il tuo gioco ottiene tutta la connessione per sé.</string>
+    <string name="gt_net_unmetered">Sei su Wi-Fi normale, quindi il Risparmio dati qui non fa nulla. Usa invece l\'interruttore VPN.</string>
+    <string name="legal_privacy_updated">Ultimo aggiornamento: 25 ottobre 2026</string>
+    <string name="legal_p_local_body">Le impostazioni e lo stato dell\'app vengono conservati solo nella memoria del dispositivo: tema, lingua, scelte di onboarding, contatori di avvio, preferenze pubblicitarie, preferenze di controllo aggiornamenti, voci della libreria di giochi, profili di spoofing e assegnazioni per app, opzioni della Modalità Gioco (scelta DNS, frequenza di aggiornamento, schemi di pulizia, liste di sospensione), posizioni di overlay e mirino, backup della configurazione dei giochi, log diagnostici e registrazioni degli arresti anomali. Nulla in questo elenco viene caricato presso lo sviluppatore \u2014 non esiste un backend per caricarlo. Disinstallare l\'app o cancellarne i dati la elimina.</string>
+    <string name="legal_p_vpn_title">7. Firewall VPN locale</string>
+    <string name="legal_p_vpn_body">Il firewall di rete opzionale dell\'app utilizza il framework VPN di Android\u2019 come filtro locale sul dispositivo. Le regole del traffico vengono applicate direttamente sul telefono; nessun traffico viene inviato ai server del progetto, perché non ce ne sono.</string>
+    <string name="legal_p_consent_body">Le funzionalità opzionali \u2014 overlay, il filtro VPN, le azioni root o Shizuku e la condivisione \u2014 funzionano solo quando le attivi. Puoi revocare il consenso disattivando una funzionalità o disinstallando l\'app; questo non influisce sul trattamento effettuato prima della revoca. Disinstallare interrompe la raccolta dei dati sul tuo dispositivo, ma non elimina i dati già inviati a Google o Start.io. Per richiedere la cancellazione dei dati detenuti dallo sviluppatore, invia un\'email a catsmoker.lab@gmail.com.</string>
+    <string name="legal_t_games_body">Fingere l\'identità del dispositivo o modificare i file di gioco può violare i termini di servizio dei singoli giochi e può comportare sanzioni come funzionalità limitate o account bannati. Lo sviluppatore non è responsabile per i ban degli account o per qualsiasi perdita in giochi di terze parti. Utilizza queste funzionalità a tuo rischio.</string>
+    <string name="legal_t_risk_body">L\'Applicazione funziona senza root per molte funzionalità. Le funzionalità avanzate (spoofing del dispositivo, alcune modifiche di sistema e modifiche ai file) richiedono Shizuku, root o un modulo Magisk generato, e sono opzionali. Effettuare il root o il jailbreak di un dispositivo rimuove le restrizioni di sicurezza e può esporlo a malware, annullare le garanzie, rendere inutilizzabili le app bancarie o di pagamento, oppure impedire il corretto funzionamento dell\'app. Abilita queste funzionalità solo se comprendi e accetti tale rischio. Le funzionalità che cambiano le impostazioni di sistema (risoluzione, frequenza di aggiornamento, scale di animazione, DNS, audio, compilazione dexopt) agiscono su tua istruzione. L\'app esegue il backup delle configurazioni di gioco prima di scrivere dove possibile, ma accetti il rischio di instabilità, problemi di avvio o perdita di dati. Puoi annullare le modifiche o disinstallare l\'app in qualsiasi momento.</string>
+    <string name="sys_ads_sub">Gli annunci banner di Start.io mantengono l\'app gratuita. Disattiva per disabilitare. Consulta l\'Informativa sulla privacy per sapere cosa raccoglie il fornitore di annunci.</string>
+    <string name="sys_ads_title">Abilita annunci</string>
+    <string name="sys_ads_guilt_title">Per favore, non lasciarmi</string>
+    <string name="sys_ads_guilt_message">Gli annunci sono il modo in cui nutro i miei gatti. Senza di essi, mi guardano semplicemente con tristezza. Anche una piccola donazione va bene.</string>
+    <string name="sys_ads_guilt_donate">Dona</string>
+    <string name="sys_ads_guilt_keep">Mantieni annunci</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Disattiva comunque le pubblicità</string>
+    <string name="sys_ads_guilt_cat_desc">Gatto triste</string>
+    <string name="sys_section_updates">Aggiornamenti</string>
+    <string name="sys_updating">Scaricamento aggiornamento…</string>
+    <string name="sys_check_updates">Verifica aggiornamenti</string>
+    <string name="sys_prerelease">Includi le anteprime</string>
+    <string name="sys_auto_check">Controllo automatico aggiornamenti</string>
+    <string name="sys_update_available">Aggiornamento disponibile: %1$s</string>
+    <string name="sys_update_prompt">È disponibile una nuova versione. Vuoi scaricarla e installarla ora?</string>
+    <string name="sys_download">SCARICA</string>
+    <string name="sys_checking_updates">Verifica aggiornamenti…</string>
+    <string name="sys_no_releases">Nessuna versione trovata su GitHub</string>
+    <string name="sys_up_to_date">L\'app è aggiornata (v%1$s)</string>
+    <string name="sys_no_suitable_release">Nessuna versione adatta trovata</string>
+    <string name="sys_update_check_failed">Controllo aggiornamenti fallito: %1$s</string>
+    <string name="sys_download_failed">Download fallito: %1$s</string>
+    <string name="sys_update_cancelled">Download dell\'aggiornamento annullato.</string>
+    <string name="sys_update_rejected">Aggiornamento pacchetto rifiutato: %1$s</string>
+    <string name="sys_update_install_permission">Consenti a CatSmoker di installare app sconosciute per completare l\'aggiornamento.</string>
+    <string name="sys_update_install_failed">Impossibile aprire l\'installer del pacchetto.</string>
+    <string name="sys_update_installed">Aggiornato a %1$s.</string>
+    <string name="sys_updates_summary">Versione %1$s</string>
+    <string name="sys_updates_available">Aggiornamento %1$s disponibile</string>
+    <string name="sys_updates_badge">Nuovo</string>
+</resources>

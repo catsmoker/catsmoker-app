@@ -120,5 +120,9 @@ private fun licenseEntries(): List<LicenseEntry> = listOf(
     LicenseEntry(
         license = stringResource(R.string.about_license_ads),
         components = stringResource(R.string.about_license_ads_components)
+    ),
+    LicenseEntry(
+        license = stringResource(R.string.about_license_ofl),
+        components = stringResource(R.string.about_license_fonts_components)
     )
 )

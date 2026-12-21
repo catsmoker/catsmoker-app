@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">ปลอมแปลงอุปกรณ์</string>
+    <string name="dash_spoof_subtitle">การแทนที่ตัวตนและคุณสมบัติ</string>
+    <string name="gt_tool_net_sub">กันแอปอื่นออกจากอินเทอร์เน็ต</string>
+    <string name="gt_net_what_1">หยุดแอปอื่นใช้ internet ในพื้นหลัง เกมของคุณจึงได้การเชื่อมต่อทั้งหมด</string>
+    <string name="gt_net_unmetered">คุณอยู่ใน Wi-Fi ปกติ ประหยัดข้อมูลจึงไม่ทำอะไรที่นี่ ใช้สวิตช์ VPN แทน</string>
+    <string name="legal_privacy_updated">อัปเดตล่าสุด: 25 ตุลาคม 2026</string>
+    <string name="legal_p_local_body">การตั้งค่าและสถานะแอปเก็บไว้ในที่จัดเก็บบนอุปกรณ์เท่านั้น: ธีม ภาษา ตัวเลือกเริ่มต้น ตัวนับการเปิดใช้งาน ค่าโฆษณา ค่าการตรวจสอบอัปเดต รายการคลังเกม โปรไฟล์ปลอมแปลงและการกำหนดรายแอป ตัวเลือกโหมดเกม (ทางเลือก DNS อัตรารีเฟรช รูปแบบการล้าง รายการพัก) ตำแหน่งโอเวอร์เลย์และเป้าเล็ง ข้อมูลสำรองการกำหนดค่าเกม บันทึกการวินิจฉัย และบันทึกการขัดข้อง ไม่มีสิ่งใดในรายการนี้ถูกอัปโหลดให้นักพัฒนา — ไม่มีแบ็กเอนด์ให้อัปโหลด การถอนการติดตั้งแอปหรือล้างข้อมูลจะลบสิ่งเหล่านี้</string>
+    <string name="legal_p_vpn_title">7. ไฟร์วอลล์ VPN ในเครื่อง</string>
+    <string name="legal_p_vpn_body">ไฟร์วอลล์เครือข่ายแอปแบบเลือกได้ใช้เฟรมเวิร์ก VPN ของ Android เป็นตัวกรองในอุปกรณ์ กฎทราฟฟิกถูกใช้บนโทรศัพท์เอง ไม่มีทราฟฟิกใดถูกส่งไปยังเซิร์ฟเวอร์โครงการ เพราะไม่มีเซิร์ฟเวอร์</string>
+    <string name="legal_p_consent_body">ฟีเจอร์แบบเลือกได้ — โอเวอร์เลย์ ตัวกรอง VPN การทำงานผ่าน root หรือ Shizuku และการแชร์ — ทำงานเฉพาะเมื่อคุณเปิด คุณเพิกถอนความยินยอมได้โดยปิดฟีเจอร์หรือถอนการติดตั้งแอป ซึ่งไม่กระทบการประมวลผลที่ทำก่อนเพิกถอน การถอนการติดตั้งหยุดการเก็บข้อมูลบนอุปกรณ์ของคุณแต่ไม่ได้ลบข้อมูลที่ส่งไปยัง Google หรือ Start.io แล้ว หากต้องการขอลบข้อมูลที่นักพัฒนาถืออยู่ ให้อีเมล catsmoker.lab@gmail.com</string>
+    <string name="legal_t_games_body">การปลอมแปลงตัวตนอุปกรณ์หรือแก้ไขไฟล์เกมอาจละเมิดข้อกำหนดการให้บริการของแต่ละเกมและอาจนำไปสู่บทลงโทษเช่นการจำกัดฟีเจอร์หรือการแบนบัญชี นักพัฒนาไม่รับผิดชอบต่อการแบนบัญชีหรือการสูญเสียใดๆ ในเกมของบุคคลที่สาม ใช้ฟีเจอร์เหล่านี้ด้วยความเสี่ยงของคุณเอง</string>
+    <string name="legal_t_risk_body">แอปพลิเคชันทำงานได้โดยไม่ต้อง root สำหรับหลายฟีเจอร์ ฟีเจอร์ขั้นสูง (การปลอมแปลงอุปกรณ์ การปรับแต่งระบบบางอย่าง และการแก้ไขไฟล์) ต้องใช้ Shizuku, root หรือโมดูล Magisk ที่สร้างขึ้น และเป็นตัวเลือกเสริม การรูทหรือเจลเบรกอุปกรณ์เป็นการลบข้อจำกัดความปลอดภัยและอาจทำให้เสี่ยงต่อมัลแวร์ ทำให้การรับประกันสิ้นผล ทำให้แอปธนาคารหรือชำระเงินหยุดทำงาน หรือทำให้แอปไม่ทำงาน เปิดใช้ฟีเจอร์เหล่านี้เฉพาะเมื่อคุณเข้าใจและยอมรับความเสี่ยงนั้น ฟีเจอร์ที่เปลี่ยนการตั้งค่าระบบ (ความละเอียด อัตรารีเฟรช มาตราส่วนแอนิเมชัน DNS เสียง การคอมไพล์ dexopt) ทำงานตามคำสั่งของคุณ แอปสำรองการกำหนดค่าเกมก่อนเขียนเมื่อทำได้ แต่คุณยอมรับความเสี่ยงของความไม่เสถียร ปัญหาการบูต หรือข้อมูลสูญหาย คุณย้อนกลับการเปลี่ยนแปลงหรือถอนการติดตั้งแอปได้ทุกเมื่อ</string>
+    <string name="sys_ads_sub">โฆษณาแบนเนอร์จาก Start.io ทำให้แอปฟรี ปิดเพื่อปิดใช้งาน ดูนโยบายความเป็นส่วนตัวว่าผู้ให้บริการโฆษณาเก็บอะไร</string>
+    <string name="sys_ads_title">เปิดโฆษณา</string>
+    <string name="sys_ads_guilt_title">โปรดอย่าทิ้งฉันไป</string>
+    <string name="sys_ads_guilt_message">โฆษณาคือวิธีที่ฉันเลี้ยงแมว ถ้าไม่มีพวกมันก็จะมองฉันอย่างเศร้า ๆ การบริจาคเล็กน้อยก็ช่วยได้</string>
+    <string name="sys_ads_guilt_donate">บริจาค</string>
+    <string name="sys_ads_guilt_keep">เก็บโฆษณาไว้</string>
+    <string name="sys_ads_guilt_turn_off_anyway">ปิดโฆษณาอยู่ดี</string>
+    <string name="sys_ads_guilt_cat_desc">แมวเศร้า</string>
+    <string name="sys_section_updates">การอัปเดต</string>
+    <string name="sys_updating">กำลังดาวน์โหลดการอัปเดต…</string>
+    <string name="sys_check_updates">ตรวจสอบการอัปเดต</string>
+    <string name="sys_prerelease">รวมรุ่นก่อนเผยแพร่</string>
+    <string name="sys_auto_check">ตรวจสอบการอัปเดตอัตโนมัติ</string>
+    <string name="sys_update_available">มีการอัปเดต: %1$s</string>
+    <string name="sys_update_prompt">มีเวอร์ชันใหม่ ดาวน์โหลดและติดตั้งตอนนี้หรือไม่</string>
+    <string name="sys_download">ดาวน์โหลด</string>
+    <string name="sys_checking_updates">กำลังตรวจสอบการอัปเดต…</string>
+    <string name="sys_no_releases">ไม่พบรีลีสบน GitHub</string>
+    <string name="sys_up_to_date">แอปเป็นเวอร์ชันล่าสุด (v%1$s)</string>
+    <string name="sys_no_suitable_release">ไม่พบรีลีสที่เหมาะสม</string>
+    <string name="sys_update_check_failed">การตรวจสอบการอัปเดตล้มเหลว: %1$s</string>
+    <string name="sys_download_failed">ดาวน์โหลดล้มเหลว: %1$s</string>
+    <string name="sys_update_cancelled">ยกเลิกการดาวน์โหลดการอัปเดตแล้ว</string>
+    <string name="sys_update_rejected">แพ็กเกจอัปเดตถูกปฏิเสธ: %1$s</string>
+    <string name="sys_update_install_permission">อนุญาตให้ CatSmoker ติดตั้งแอปที่ไม่รู้จักเพื่อทำการอัปเดตให้เสร็จ</string>
+    <string name="sys_update_install_failed">ไม่สามารถเปิดตัวติดตั้งแพ็กเกจได้</string>
+    <string name="sys_update_installed">อัปเดตเป็น %1$s แล้ว</string>
+    <string name="sys_updates_summary">เวอร์ชัน %1$s</string>
+    <string name="sys_updates_available">มีการอัปเดต %1$s</string>
+    <string name="sys_updates_badge">ใหม่</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Проф</string>
+    <string name="gt_tab_display">Экран</string>
+    <string name="gt_tab_speed">Темп</string>
+    <string name="gt_tab_overlays">Слои</string>
+    <string name="gt_tab_network">Сеть</string>
+    <string name="gt_tab_cleanup">Чист</string>
+    <string name="gt_workspace_apply">Применить сохранённый профиль</string>
+    <string name="gt_automation_status_awaiting">Ожидание подтверждения в уведомлениях</string>
+    <string name="gt_automation_status_game_unavailable">Игра недоступна в «Ваших играх»</string>
+    <string name="gt_automation_last_delivery">Последняя доставка: %1$s</string>
+    <string name="gt_automation_details">Показать детали выполнения</string>
+    <string name="gt_automation_copied_template">Шаблон скопирован. Вставьте свой ключ отдельно.</string>
+    <string name="gt_automation_copy_adb">Скопировать команду применения ADB</string>
+    <string name="gt_automation_copy_intent">Скопировать поля broadcast</string>
+    <string name="gt_automation_backend_unverified">Обнаружен Shizuku (UID: %1$d); это соединение не поддерживает запись.</string>
+    <string name="gt_view_commands">Показать команды</string>
+    <string name="gt_copy_commands">Копировать</string>
+    <string name="gt_command_readback">Перечитать</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Подтверждённый бэкенд отсутствует</string>
+    <string name="gt_command_result">%1$s · %2$s · код выхода %3$d</string>
+    <string name="gt_resolution_command_detail">Предпочтительный бэкенд: %1$s. Требуется разрешение на изменение переопределений дисплея. CatSmoker задаёт размер перед плотностью, затем перечитывает оба значения. Сброс удаляет переопределения; он не восстанавливает предыдущее пользовательское переопределение. CatSmoker блокирует изменения при подключённом внешнем дисплее.</string>
+    <string name="gt_search_title">Найти инструмент</string>
+    <string name="gt_search_placeholder">Название или действие</string>
+    <string name="gt_search_no_match">Подходящих инструментов нет.</string>
+    <string name="gt_search_desc">Поиск инструмента по названию</string>
+    <string name="gt_tab_audio">Звук</string>
+</resources>

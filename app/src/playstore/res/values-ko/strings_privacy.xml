@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">광고 개인정보 선택</string>
+    <string name="policy_ad_privacy_summary">귀하의 지역에 제공되는 광고 선택을 검토하거나 철회하세요.</string>
+</resources>

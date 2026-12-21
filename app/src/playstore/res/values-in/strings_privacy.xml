@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">Pilihan privasi iklan</string>
+    <string name="policy_ad_privacy_summary">Tinjau atau tarik pilihan iklan yang ditawarkan untuk wilayah Anda.</string>
+</resources>

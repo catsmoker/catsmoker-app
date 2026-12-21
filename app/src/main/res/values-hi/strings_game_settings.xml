@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">प्रति-गेम रेंडर स्केल</string>
+    <string name="gt_gm_scale_applied">कॉन्फ़िगरेशन सत्यापित; ज़रूरत हो तो गेम रीस्टार्ट करें</string>
+    <string name="gt_gm_scale_na">ऑप्ट-इन रेंडर स्केल, चयनित गेम और Android 12+ चाहिए। कोई FPS कैप नहीं लगाया जाता।</string>
+    <string name="gt_gm_explicit_only">स्पष्ट डेवलपर विकल्प नियंत्रणों पर छोड़ा गया</string>
+    <string name="gt_eng_un_render_scale">गेम का रेंडर स्केल लागू किया जा रहा है — आपका फ़ोन %1$s</string>
+    <string name="gt_restore_game_mode_failed">गेम का पिछला मोड बहाल होने की पुष्टि नहीं हुई।</string>
+    <string name="gt_restore_render_scale_failed">गेम का पिछला रेंडर-स्केल कॉन्फ़िगरेशन बहाल होने की पुष्टि नहीं हुई।</string>
+    <string name="gt_res_external_display_blocked">बाहरी डिस्प्ले मिला। डिफ़ॉल्ट-डिस्प्ले आकार/घनत्व बदलाव अवरुद्ध हैं क्योंकि वे Samsung DeX को भरोसेमंद ढंग से लक्षित नहीं करते और इनपुट मैपिंग बिगाड़ सकते हैं। इसके बजाय DeX डिस्प्ले सेटिंग्स इस्तेमाल करें; रेंडर स्केलिंग प्रति गेम बनी रहती है।</string>
+    <string name="gt_cache_experiment">प्रायोगिक कैश प्रीलोडिंग</string>
+    <string name="gt_cache_test_only">केवल प्रीलोड परीक्षण (गेमिंग मोड नहीं)</string>
+    <string name="gt_cache_enable">इस गेम की तैयारी करते समय प्रीलोड करें</string>
+    <string name="gt_cache_pick_assets">पढ़ने योग्य एसेट फ़ाइलें चुनें</string>
+    <string name="gt_cache_document_count">चयनित एसेट फ़ाइलें: %1$d</string>
+    <string name="gt_cache_clear_assets">चयनित फ़ाइलें साफ़ करें</string>
+    <string name="gt_cache_cancel">वर्तमान प्रीलोड रद्द करें</string>
+    <string name="gt_automation_battery_settings">बैटरी ऑप्टिमाइज़ेशन सेटिंग्स</string>
+    <string name="gt_automation_unattended_ready">बैटरी-ऑप्टिमाइज़ेशन छूट चालू है।</string>
+    <string name="gt_automation_unattended_restricted">पृष्ठभूमि शुरुआत के लिए सूचना पर टैप की ज़रूरत हो सकती है।</string>
+    <string name="gt_library_select">%1$s चुनें</string>
+    <string name="gt_automation">ऑटोमेशन</string>
+    <string name="gt_automation_revoke">एक्सेस वापस लें</string>
+    <string name="gt_automation_copy">एक्सेस टोकन कॉपी करें</string>
+    <string name="gt_automation_shortcut">चयनित गेम शॉर्टकट जोड़ें</string>
+    <string name="gt_automation_close">बंद करें</string>
+    <string name="gt_automation_continue">CatSmoker में जारी रखने के लिए टैप करें</string>
+    <string name="gt_automation_shortcut_requested">शॉर्टकट का अनुरोध किया गया। इसे जोड़ने के लिए अपने लॉन्चर में पुष्टि करें।</string>
+    <string name="gt_automation_shortcut_unavailable">शॉर्टकट अनुरोध उपलब्ध नहीं। लॉन्चर समर्थन और फ़ोरग्राउंड एक्सेस जाँचें।</string>
+</resources>

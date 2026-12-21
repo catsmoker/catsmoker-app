@@ -187,11 +187,27 @@ object Languages {
             tag = "zh",
             endonym = "中文（简体）",
             englishName = "Chinese (Simplified)",
+            group = "Chinese",
+            variantLabel = "Simplified",
+            primaryVariant = true,
             legacyTags = listOf(
-                "zh-CN", "zh-SG", "zh-MY", "zh-Hans", "zh-Hans-CN", "zh-TW", "zh-Hant",
+                "zh-CN", "zh-SG", "zh-MY", "zh-Hans", "zh-Hans-CN", "zh-Hans-SG",
             ),
             hints = listOf(
-                "China", "Taiwan", "Singapore", "Hong Kong", "Mandarin", "Simplified",
+                "China", "Singapore", "Mandarin", "Simplified", "简体",
+            )
+        ),
+        AppLanguage(
+            tag = "zh-Hant",
+            endonym = "中文（繁體）",
+            englishName = "Chinese (Traditional)",
+            group = "Chinese",
+            variantLabel = "Traditional",
+            legacyTags = listOf(
+                "zh-TW", "zh-HK", "zh-MO", "zh-Hant-TW", "zh-Hant-HK", "zh-Hant-MO",
+            ),
+            hints = listOf(
+                "Taiwan", "Hong Kong", "Macau", "Traditional", "繁體", "繁体",
             )
         ),
         AppLanguage(
@@ -261,6 +277,17 @@ object Languages {
             )
         ),
         AppLanguage(
+            tag = "it",
+            endonym = "Italiano",
+            englishName = "Italian",
+            legacyTags = listOf(
+                "it-IT", "it-CH", "it-SM",
+            ),
+            hints = listOf(
+                "Italy",
+            )
+        ),
+        AppLanguage(
             tag = "ja",
             endonym = "日本語",
             englishName = "Japanese",
@@ -280,6 +307,17 @@ object Languages {
             ),
             hints = listOf(
                 "Kazakhstan",
+            )
+        ),
+        AppLanguage(
+            tag = "ko",
+            endonym = "한국어",
+            englishName = "Korean",
+            legacyTags = listOf(
+                "ko-KR", "ko-KP", "kor",
+            ),
+            hints = listOf(
+                "Korea", "South Korea",
             )
         ),
         AppLanguage(
@@ -320,6 +358,30 @@ object Languages {
             ),
             hints = listOf(
                 "Malaysia", "Brunei", "Singapore",
+            )
+        ),
+        AppLanguage(
+            tag = "fa",
+            endonym = "فارسی",
+            englishName = "Persian",
+            // Iranian Standard Persian in the Perso-Arabic script, read right to left. The
+            // variant an Afghan or Tajik reader types (Dari, Tajik) still resolves here.
+            legacyTags = listOf(
+                "fa-IR", "fa-AF",
+            ),
+            hints = listOf(
+                "Iran", "Farsi", "Persian",
+            )
+        ),
+        AppLanguage(
+            tag = "pl",
+            endonym = "Polski",
+            englishName = "Polish",
+            legacyTags = listOf(
+                "pl-PL",
+            ),
+            hints = listOf(
+                "Poland",
             )
         ),
         AppLanguage(
@@ -497,10 +559,24 @@ object Languages {
     private val SHIPPED_TAGS: Set<String> = setOf(
         "en", // base table
         "ar",
+        "de",
         "es",
+        "fa", // values-fa
+        "hi", // values-hi
+        "in", // Indonesian, values-in
+        "it", // values-it
         "ja",
+        "ms", // Malay, values-ms
+        "pl", // values-pl
+        "ru",
+        "th",
+        "tr",
+        "uk", // values-uk
+        "vi",
+        "ko",
         "pt", // values-pt-rBR
         "zh", // values-zh-rCN
+        "zh-Hant", // values-b+zh+Hant
     )
 
     /** The entries the picker offers, in picker order. */

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Giả lập thiết bị</string>
+    <string name="dash_spoof_subtitle">Ghi đè danh tính &amp; thuộc tính</string>
+    <string name="gt_tool_net_sub">Giữ ứng dụng khác không dùng internet.</string>
+    <string name="gt_net_what_1">Nó dừng ứng dụng khác dùng internet ở nền, để trò chơi của bạn có toàn bộ kết nối.</string>
+    <string name="gt_net_unmetered">Bạn đang dùng Wi-Fi thường, nên Trình tiết kiệm dữ liệu không làm gì ở đây. Hãy dùng công tắc VPN thay thế.</string>
+    <string name="legal_privacy_updated">Cập nhật lần cuối: 25 tháng 10, 2026</string>
+    <string name="legal_p_local_body">Cài đặt và trạng thái ứng dụng chỉ được lưu trên thiết bị: giao diện, ngôn ngữ, lựa chọn ban đầu, bộ đếm lần khởi chạy, tùy chọn quảng cáo, tùy chọn kiểm tra cập nhật, mục thư viện trò chơi, hồ sơ giả lập thiết bị và gán theo ứng dụng, tùy chọn Chế độ chơi (lựa chọn DNS, tốc độ làm mới, mẫu dọn dẹp, danh sách tạm dừng), vị trí lớp phủ và tâm ngắm, bản sao lưu cấu hình trò chơi, nhật ký chẩn đoán và bản ghi sự cố. Không có mục nào trong danh sách này được tải lên nhà phát triển — không có backend để tải lên. Gỡ cài đặt ứng dụng hoặc xóa dữ liệu của ứng dụng sẽ xóa chúng.</string>
+    <string name="legal_p_vpn_title">7. Tường lửa VPN cục bộ</string>
+    <string name="legal_p_vpn_body">Tường lửa mạng ứng dụng tùy chọn dùng khung VPN của Android như bộ lọc cục bộ trên thiết bị. Quy tắc lưu lượng được áp dụng ngay trên điện thoại; không có lưu lượng nào được gửi đến máy chủ của dự án vì không có máy chủ nào.</string>
+    <string name="legal_p_consent_body">Các tính năng tùy chọn — lớp phủ, bộ lọc VPN, hành động root hoặc Shizuku và chia sẻ — chỉ chạy khi bạn bật. Bạn có thể rút lại sự đồng ý bằng cách tắt tính năng hoặc gỡ cài đặt ứng dụng; điều này không ảnh hưởng xử lý đã thực hiện trước khi rút lại. Gỡ cài đặt ngừng ứng dụng thu thập dữ liệu trên thiết bị của bạn, nhưng không xóa dữ liệu đã gửi cho Google hoặc Start.io. Để yêu cầu xóa dữ liệu nhà phát triển đang giữ, hãy gửi email tới catsmoker.lab@gmail.com.</string>
+    <string name="legal_t_games_body">Giả lập danh tính thiết bị hoặc sửa đổi tệp trò chơi có thể vi phạm điều khoản dịch vụ của từng trò chơi và có thể dẫn đến hình phạt như hạn chế tính năng hoặc khóa tài khoản. Nhà phát triển không chịu trách nhiệm về việc khóa tài khoản hoặc bất kỳ tổn thất nào trong trò chơi của bên thứ ba. Hãy dùng các tính năng này tự chịu rủi ro.</string>
+    <string name="legal_t_risk_body">Ứng dụng hoạt động không cần root với nhiều tính năng. Các tính năng nâng cao (giả lập thiết bị, một số tinh chỉnh hệ thống và chỉnh sửa tệp) cần Shizuku, root hoặc mô-đun Magisk được tạo, và là tùy chọn. Root hoặc bẻ khóa thiết bị sẽ gỡ bỏ các hạn chế bảo mật và có thể khiến thiết bị dễ bị phần mềm độc hại, mất bảo hành, hỏng ứng dụng ngân hàng/thanh toán hoặc khiến ứng dụng ngừng hoạt động. Chỉ bật các tính năng này nếu bạn hiểu và chấp nhận rủi ro đó. Các tính năng thay đổi cài đặt hệ thống (độ phân giải, tốc độ làm mới, tỷ lệ hoạt ảnh, DNS, âm thanh, biên dịch dexopt) hành động theo chỉ dẫn của bạn. Ứng dụng sao lưu cấu hình trò chơi trước khi ghi khi có thể, nhưng bạn chấp nhận rủi ro mất ổn định, sự cố khởi động hoặc mất dữ liệu. Bạn có thể hoàn tác thay đổi hoặc gỡ cài đặt ứng dụng bất cứ lúc nào.</string>
+    <string name="sys_ads_sub">Quảng cáo biểu ngữ của Start.io giúp ứng dụng miễn phí. Tắt để vô hiệu hóa. Xem Chính sách quyền riêng tư để biết nhà cung cấp quảng cáo thu thập gì.</string>
+    <string name="sys_ads_title">Bật quảng cáo</string>
+    <string name="sys_ads_guilt_title">Xin đừng bỏ tôi</string>
+    <string name="sys_ads_guilt_message">Quảng cáo là cách tôi nuôi mấy con mèo của mình. Không có chúng, chúng chỉ ngồi nhìn tôi buồn bã. Một khoản quyên góp nhỏ cũng được.</string>
+    <string name="sys_ads_guilt_donate">Quyên góp</string>
+    <string name="sys_ads_guilt_keep">Giữ quảng cáo</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Vẫn tắt quảng cáo</string>
+    <string name="sys_ads_guilt_cat_desc">Mèo buồn</string>
+    <string name="sys_section_updates">Cập nhật</string>
+    <string name="sys_updating">Đang tải cập nhật…</string>
+    <string name="sys_check_updates">Kiểm tra cập nhật</string>
+    <string name="sys_prerelease">Gồm bản phát hành trước</string>
+    <string name="sys_auto_check">Tự động kiểm tra cập nhật</string>
+    <string name="sys_update_available">Có bản cập nhật: %1$s</string>
+    <string name="sys_update_prompt">Đã có phiên bản mới. Tải xuống và cài đặt ngay?</string>
+    <string name="sys_download">TẢI XUỐNG</string>
+    <string name="sys_checking_updates">Đang kiểm tra cập nhật…</string>
+    <string name="sys_no_releases">Không tìm thấy bản phát hành nào trên GitHub</string>
+    <string name="sys_up_to_date">Ứng dụng đã được cập nhật (v%1$s)</string>
+    <string name="sys_no_suitable_release">Không tìm thấy bản phát hành phù hợp</string>
+    <string name="sys_update_check_failed">Kiểm tra cập nhật thất bại: %1$s</string>
+    <string name="sys_download_failed">Tải xuống thất bại: %1$s</string>
+    <string name="sys_update_cancelled">Đã hủy tải cập nhật.</string>
+    <string name="sys_update_rejected">Đã từ chối gói cập nhật: %1$s</string>
+    <string name="sys_update_install_permission">Cho phép CatSmoker cài đặt ứng dụng không rõ nguồn gốc để hoàn tất cập nhật.</string>
+    <string name="sys_update_install_failed">Không thể mở trình cài đặt gói.</string>
+    <string name="sys_update_installed">Đã cập nhật lên %1$s.</string>
+    <string name="sys_updates_summary">Phiên bản %1$s</string>
+    <string name="sys_updates_available">Có cập nhật %1$s</string>
+    <string name="sys_updates_badge">Mới</string>
+</resources>

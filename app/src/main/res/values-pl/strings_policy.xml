@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">Opcjonalny dostęp do gier</string>
+    <string name="policy_access_intro">Wybierz osobno. Włączenie przełącznika to prośba: Android sam prosi o odpowiednie uprawnienie tam, gdzie jest potrzebne, i nic nie jest dla niego zapisywane, chyba że zostanie faktycznie przyznane. Te wybory nie przyznają uprawnień Androidowi. Możesz zostawić wszystkie wyłączone i zakończyć. Dostęp jest używany lokalnie, nie jest przesyłany do naszego serwera. Przejrzyj lub wycofaj wybory w Ustawieniach → Uprawnienia.</string>
+    <string name="policy_inventory">Odkrywaj zainstalowane aplikacje widoczne dla CatSmoker w celu korzystania z biblioteki gier, wyboru aplikacji, optymalizacji, ograniczeń w tle i sprawdzania czystości.</string>
+    <string name="policy_usage">Obserwuj, która aplikacja jest na pierwszym planie podczas działania wykrywania sesji lub Silent Hunter. Wykrywanie sesji włącza Tryb Gry dla Twoich gier. Silent Hunter wymusza zatrzymanie poprzedniej aplikacji, w tym aplikacji niebędących grami, co może przerwać pracę lub wiadomości. Zatrzymaj którąkolwiek funkcję z jej powiadomienia.</string>
+    <string name="policy_notifications">Używaj funkcji Nie przeszkadzać Androida podczas Trybu Gry. Wymaga to osobnego dostępu Androida i może wyciszyć połączenia i alarmy. CatSmoker nie odczytuje ani nie usuwa powiadomień innych aplikacji. Tryb Gry przywraca ustawienia Nie przeszkadzać po jego zakończeniu.</string>
+    <string name="policy_access_needed">Zezwól na odpowiedni opcjonalny dostęp w Ustawieniach przed użyciem tego narzędzia.</string>
+</resources>

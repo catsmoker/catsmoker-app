@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">منابع تنظیمات و پژوهش</string>
+    <string name="ce_root_only">دسترسی مستقیم به داده خصوصی به root نیاز دارد. Shizuku با UID پوسته کافی نیست.</string>
+    <string name="ce_document_only">سند پیکربندی موجود خود را انتخاب کنید. هیچ مسیر انبار عمومی فرض نمی‌شود.</string>
+    <string name="ce_privileged">دسترسی مستقیم به دسترسی کارآمد root یا Shizuku به فایل موجود نیاز دارد.</string>
+    <string name="ce_read_direct">خواندن مستقیم پیکربندی بازی</string>
+    <string name="ce_choose">انتخاب %1$s موجود</string>
+    <string name="ce_document_note">حالت سند فقط سند انتخاب‌شده را می‌نویسد. اگر نسخه صادرشده است، خودتان آن را برگردانید. اندروید ممکن است انتخاب Android/data را مسدود کند؛ این انتخاب‌گر آن محدودیت را دور نمی‌زند.</string>
+    <string name="ce_working">در حال کار…</string>
+    <string name="ce_verified">بایت‌های نوشته‌شده تأیید شد. استفاده بازی و عملکرد تأیید نشده‌اند.</string>
+    <string name="ce_unavailable">غایب، تکراری در همان دامنه، یا نوع غیرمنتظره — قابل ویرایش نیست</string>
+    <string name="ce_closed">بازی را بسته‌ام و بسته نگهش می‌دارم.</string>
+    <string name="ce_apply">پشتیبان بگیر و تغییرات را اعمال کن</string>
+    <string name="ce_restore">بازگردانی آخرین پشتیبان این فایل</string>
+    <string name="ce_confirm">%2$s برای %1$s نوشته شود؟ ابتدا از فایل فعلی پشتیبان گرفته می‌شود، سپس بایت‌های نوشته‌شده بازخوانی می‌شوند. حالت مستقیم بازی را به‌زور متوقف می‌کند. حالت سند فقط سند انتخاب‌شده را تغییر می‌دهد.</string>
+    <string name="ce_continue">ادامه</string>
+    <string name="ce_discard">این کار ویرایش‌های در انتظار شما را دور می‌ریزد.</string>
+    <string name="fe_checking_installation">در حال بررسی نصب…</string>
+    <string name="fe_store_unavailable">هیچ فروشگاه یا مرورگری نتوانست این فهرست را باز کند. ممکن است برای منطقه یا دستگاه شما در دسترس نباشد.</string>
+    <string name="fe_controls">پیکربندی</string>
+    <string name="fe_load_first">برای ویرایش این تنظیم، پیکربندی موجود را بارگذاری کنید. هنوز هیچ مقدار بازی خوانده نشده است.</string>
+    <string name="fe_unlock_unsupported">هیچ نگاشت اثبات‌شده نامحدود یا فقط-افزایشی برای این فیلد وجود ندارد. محدودکننده‌های FPS ارائه نمی‌شوند.</string>
+    <string name="fe_mapping_unconfirmed">نگاشت مقدار این تنظیم برای این نسخه اندروید تعیین نشده است؛ ویرایش در دسترس نیست.</string>
+    <string name="fe_pixels">پیکسل. نحو معتبر تضمین نمی‌کند بازی هر رزولوشنی را بپذیرد.</string>
+    <string name="fe_blocks">بلوک، نه تکه. فواصل بزرگ می‌توانند حافظه بازی را تمام کنند.</string>
+    <string name="fe_count">شمارش نامنفی. بازی ممکن است محدودیت‌های خود را اعمال کند.</string>
+    <string name="fe_unlock">بازکردن FPS (نامحدود)</string>
+</resources>

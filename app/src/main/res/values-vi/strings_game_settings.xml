@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Tỷ lệ kết xuất theo trò chơi</string>
+    <string name="gt_gm_scale_applied">Đã xác minh cấu hình; khởi động lại trò chơi nếu cần</string>
+    <string name="gt_gm_scale_na">Cần tỷ lệ kết xuất được bật, trò chơi được chọn và Android 12+. Không áp dụng giới hạn FPS.</string>
+    <string name="gt_gm_explicit_only">Để cho các điều khiển Tùy chọn nhà phát triển rõ ràng</string>
+    <string name="gt_eng_un_render_scale">Đang áp dụng tỷ lệ kết xuất của trò chơi — điện thoại của bạn %1$s</string>
+    <string name="gt_restore_game_mode_failed">Chưa xác nhận khôi phục chế độ trước đó của trò chơi.</string>
+    <string name="gt_restore_render_scale_failed">Chưa xác nhận khôi phục cấu hình tỷ lệ kết xuất trước đó của trò chơi.</string>
+    <string name="gt_res_external_display_blocked">Phát hiện màn hình ngoài. Thay đổi kích thước/mật độ màn hình mặc định bị chặn vì không đáng tin cậy nhắm vào Samsung DeX và có thể làm gián đoạn ánh xạ đầu vào. Hãy dùng cài đặt màn hình DeX; tỷ lệ kết xuất vẫn theo từng trò chơi.</string>
+    <string name="gt_cache_experiment">Tải sẵn bộ nhớ đệm thử nghiệm</string>
+    <string name="gt_cache_test_only">Chỉ thử tải sẵn (không Chế độ chơi)</string>
+    <string name="gt_cache_enable">Tải sẵn khi chuẩn bị trò chơi này</string>
+    <string name="gt_cache_pick_assets">Chọn tệp tài sản có thể đọc</string>
+    <string name="gt_cache_document_count">Tệp tài sản đã chọn: %1$d</string>
+    <string name="gt_cache_clear_assets">Xóa các tệp đã chọn</string>
+    <string name="gt_cache_cancel">Hủy tải sẵn hiện tại</string>
+    <string name="gt_automation_battery_settings">Cài đặt tối ưu hóa pin</string>
+    <string name="gt_automation_unattended_ready">Đã bật miễn trừ tối ưu hóa pin.</string>
+    <string name="gt_automation_unattended_restricted">Khởi chạy nền có thể cần nhấn thông báo.</string>
+    <string name="gt_library_select">Chọn %1$s</string>
+    <string name="gt_automation">Tự động hóa</string>
+    <string name="gt_automation_revoke">Thu hồi quyền truy cập</string>
+    <string name="gt_automation_copy">Sao chép mã thông báo truy cập</string>
+    <string name="gt_automation_shortcut">Thêm lối tắt trò chơi đã chọn</string>
+    <string name="gt_automation_close">Đóng</string>
+    <string name="gt_automation_continue">Nhấn để tiếp tục trong CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Đã yêu cầu lối tắt. Xác nhận trong trình khởi chạy để thêm.</string>
+    <string name="gt_automation_shortcut_unavailable">Không thể yêu cầu lối tắt. Kiểm tra hỗ trợ trình khởi chạy và quyền tiền cảnh.</string>
+</resources>

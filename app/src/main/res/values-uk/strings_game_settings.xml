@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Масштаб відтворення на гру</string>
+    <string name="gt_gm_scale_applied">Конфігурація підтверджена; перезапустіть гру за потреби</string>
+    <string name="gt_gm_scale_na">Потрібні вибраний масштаб відтворення, обрана гра та Android 12+. Жодне обмеження FPS не встановлено.</string>
+    <string name="gt_gm_explicit_only">Залишено на явне керування в Параметрах розробника</string>
+    <string name="gt_eng_un_render_scale">Застосування масштабу відтворення гри — ваш телефон %1$s</string>
+    <string name="gt_restore_game_mode_failed">Попередній режим гри не підтверджено відновленим.</string>
+    <string name="gt_restore_render_scale_failed">Попередня конфігурація масштабу відтворення гри не підтверджена відновленою.</string>
+    <string name="gt_res_external_display_blocked">Виявлено зовнішній дисплей. Зміни розміру/щільності дисплея за замовчуванням заблоковані, оскільки вони ненадійно орієнтовані на Samsung DeX і можуть порушити відображення введення. Використовуйте замість цього налаштування дисплея DeX; масштабування відтворення залишається для кожної гри.</string>
+    <string name="gt_cache_experiment">Експериментальне попереднє завантаження кешу</string>
+    <string name="gt_cache_test_only">Лише тестування попереднього завантаження (без ігрового режиму)</string>
+    <string name="gt_cache_enable">Попереднє завантаження під час підготовки цієї гри</string>
+    <string name="gt_cache_pick_assets">Вибрати читабельні файли активів</string>
+    <string name="gt_cache_document_count">Вибрані файли активів: %1$d</string>
+    <string name="gt_cache_clear_assets">Очистити вибрані файли</string>
+    <string name="gt_cache_cancel">Скасувати поточне попереднє завантаження</string>
+    <string name="gt_automation_battery_settings">Налаштування оптимізації батареї</string>
+    <string name="gt_automation_unattended_ready">Виключення з оптимізації батареї увімкнено.</string>
+    <string name="gt_automation_unattended_restricted">Фоновий запуск може вимагати натискання на повідомлення.</string>
+    <string name="gt_library_select">Вибрати %1$s</string>
+    <string name="gt_automation">Автоматизація</string>
+    <string name="gt_automation_revoke">Відкликати доступ</string>
+    <string name="gt_automation_copy">Скопіювати токен доступу</string>
+    <string name="gt_automation_shortcut">Додати вибраний ярлик гри</string>
+    <string name="gt_automation_close">Закрити</string>
+    <string name="gt_automation_continue">Натисніть, щоб продовжити в CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Запит на ярлик зроблено. Підтвердьте у вашому лаунчер для додавання.</string>
+    <string name="gt_automation_shortcut_unavailable">Запит на ярлик недоступний. Перевірте підтримку лаунчера та доступ до переднього плану.</string>
+</resources>

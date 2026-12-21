@@ -9,7 +9,6 @@
     <string name="gt_restore_render_scale_failed">The game\'s previous render-scale configuration was not confirmed restored.</string>
     <string name="gt_res_external_display_blocked">External display detected. Default-display size/density changes are blocked because they do not reliably target Samsung DeX and can disrupt input mapping. Use DeX display settings instead; render scaling remains per game.</string>
     <string name="gt_cache_experiment">Experimental cache preloading</string>
-    <string name="gt_cache_warning">Optional, per game. Reads selected files and accessible APK/OBB data during preparation with a 3-second read budget and the chosen total byte budget. Checks cancellation and memory pressure between reads. No eviction, page locking, thermal changes, or promised FPS benefit. Inaccessible game-private files are skipped. Cached data can be reclaimed immediately.</string>
     <string name="gt_cache_test_only">Test preload only (no Gaming Mode)</string>
     <string name="gt_cache_enable">Preload when preparing this game</string>
     <string name="gt_cache_pick_assets">Choose readable asset files</string>

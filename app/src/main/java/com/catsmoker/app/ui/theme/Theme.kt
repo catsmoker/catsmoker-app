@@ -111,7 +111,7 @@ fun CatsmokerTheme(
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = catsmokerTypography(),
             content = content
         )
     }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">Wybory dotyczące prywatności w reklamach</string>
+    <string name="policy_ad_privacy_summary">Przejrzyj lub wycofaj wybory dotyczące reklam oferowane dla Twojego regionu.</string>
+</resources>

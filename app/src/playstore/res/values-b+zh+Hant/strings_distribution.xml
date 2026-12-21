@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">移除廣告</string>
+    <string name="sys_ads_removed_title">已移除廣告</string>
+    <string name="sys_ads_removed_sub">感謝你的支援——你現在使用的是無廣告版本。</string>
+    <string name="sys_billing_unavailable">Google Play 結算服務不可用。請檢查網路連線後重試。</string>
+    <string name="sys_remove_ads_pending">購買正在處理中。Google Play 確認後廣告將會關閉。</string>
+    <string name="sys_remove_ads_failed">無法完成購買：%1$s</string>
+    <string name="sys_remove_ads_summary">一次性購買</string>
+    <string name="sys_rate_app_title">評分應用</string>
+    <string name="sys_rate_app_summary">在 Google Play 上評分</string>
+</resources>

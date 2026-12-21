@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tool_net_sub">Ölçümlü ağlarda diğer uygulamaların arka plan verilerini kısıtla.</string>
+    <string name="gt_net_what_1">Bu denetim, ölçümlü Wi-Fi dahil ölçümlü ağlarda diğer uygulamaların arka plan verilerini kısıtlar. Ön plandaki uygulamalar ve Veri Tasarrufu\'ndan muaf uygulamalar bağlantıyı kullanmaya devam edebilir. Bağlantının tamamını oyununuza ayırmaz.</string>
+    <string name="gt_net_unmetered">Bu ağ ölçümlü değil, bu yüzden Veri Tasarrufu burada arka plan trafiğini kısıtlamaz.</string>
+</resources>

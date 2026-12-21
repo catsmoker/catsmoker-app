@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">Необов\'язкова аналітика користування Firebase. Збір починається лише після підтвердження.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics отримує автоматичні події використання, відомості про пристрій та додаток, ідентифікатор встановлення та приблизне місцезнаходження за IP, щоб допомогти зрозуміти використання додатку. Жодні користувацькі події не додаються. Збір починається лише якщо ви оберете включення аналітики та продовжите. Ви можете вимкнути її в Налаштуваннях. Рекламні налаштування окремі.</string>
+    <string name="onb_access_summary">Необов\'язково, лише на пристрої. Пропустіть усе непотрібне.</string>
+    <string name="onb_enable_analytics_continue">Увімкнути аналітику та продовжити</string>
+    <string name="onb_without_analytics_continue">Продовжити без аналітики</string>
+    <string name="onb_inventory_title">Встановлені додатки</string>
+    <string name="onb_usage_title">Додаток на передньому плані</string>
+    <string name="onb_notifications_title">Не турбувати під час ігор</string>
+    <string name="onb_inventory_visibility">Обмежено додатками, які Android робить видимими; немає дозволу на запит у режимі виконання.</string>
+    <string name="onb_save_access_finish">Зберегти вибраний доступ і завершити</string>
+    <string name="onb_settings_unavailable">Ці налаштування недоступні на цьому пристрої. Ви можете продовжити без цього доступу.</string>
+    <string name="onb_tab_access">Доступ &amp; Основне</string>
+    <string name="onb_tab_system">Система &amp; Додаткове</string>
+    <string name="onb_next">ДАЛІ</string>
+    <string name="onb_finish">ЗАВЕРШИТИ</string>
+    <string name="onb_essential_summary">Розблоковує найглибші системні інструменти.</string>
+    <string name="onb_system_summary">Дозволи Android, що дозволяють інструментам працювати у фоновому режимі.</string>
+    <string name="onb_additional_summary">Додаткові опції для статусу та аудіо.</string>
+    <string name="onb_access_awaiting_android">Не надано — завершіть у налаштуваннях Android</string>
+    <string name="onb_access_disabled_in_app">Вимкнено в CatSmoker · все ще дозволено в Android</string>
+</resources>

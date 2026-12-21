@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Profil</string>
+    <string name="gt_tab_display">Anzeige</string>
+    <string name="gt_tab_speed">Tempo</string>
+    <string name="gt_tab_overlays">Overlays</string>
+    <string name="gt_tab_network">Netzwerk</string>
+    <string name="gt_tab_cleanup">Reinigen</string>
+    <string name="gt_workspace_apply">Gespeichertes Profil anwenden</string>
+    <string name="gt_automation_status_awaiting">Warte auf Bestätigung in Benachrichtigungen</string>
+    <string name="gt_automation_status_game_unavailable">Spiel nicht in „Deine Spiele“ verfügbar</string>
+    <string name="gt_automation_last_delivery">Letzte Auslieferung: %1$s</string>
+    <string name="gt_automation_details">Ausführungsdetails anzeigen</string>
+    <string name="gt_automation_copied_template">Vorlage kopiert. Fügen Sie Ihren Schlüssel separat ein.</string>
+    <string name="gt_automation_copy_adb">ADB-Anwendungsbefehl kopieren</string>
+    <string name="gt_automation_copy_intent">Broadcast-Felder kopieren</string>
+    <string name="gt_automation_backend_unverified">Shizuku erkannt (UID: %1$d); diese Verbindung unterstützt kein Schreiben.</string>
+    <string name="gt_view_commands">Befehle anzeigen</string>
+    <string name="gt_copy_commands">Kopieren</string>
+    <string name="gt_command_readback">Zurücklesen</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Kein bestätigtes Backend</string>
+    <string name="gt_command_result">%1$s · %2$s · Exit %3$d</string>
+    <string name="gt_resolution_command_detail">Bevorzugtes Backend: %1$s. Erfordert die Berechtigung zum Ändern von Display-Overrides. CatSmoker setzt zuerst die Größe, dann die Dichte und liest beide zurück. Zurücksetzen entfernt Overrides; es stellt keinen vorherigen benutzerdefinierten Override wieder her. CatSmoker blockiert Änderungen, wenn ein externes Display angeschlossen ist.</string>
+    <string name="gt_search_title">Werkzeug finden</string>
+    <string name="gt_search_placeholder">Name oder was es tut</string>
+    <string name="gt_search_no_match">Kein Werkzeug passt dazu.</string>
+    <string name="gt_search_desc">Werkzeug nach Name finden</string>
+    <string name="gt_tab_audio">Audio</string>
+</resources>

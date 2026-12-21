@@ -1,8 +1,19 @@
 # Distribution flavors — development workflow
 
-Catsmoker is **one application with two distribution variants**, built from a
+CatSmoker is **one application with two distribution variants**, built from a
 single codebase with Android Gradle product flavors. There is no maintained
-`playstore` copy of the code: both APKs/AABs come from this branch.
+`playstore` copy of the code: both APKs/AABs come from this branch. For the runtime
+source map see [ARCHITECTURE.md](ARCHITECTURE.md); for consents, permissions and local
+data handling see [PRIVACY_AND_PERMISSIONS.md](PRIVACY_AND_PERMISSIONS.md).
+
+## Contents
+
+- [Variants](#variants)
+- [Source sets](#source-sets)
+- [Where does new code go?](#where-does-new-code-go)
+- [Flavors versus build types](#flavors-versus-build-types)
+- [Focused verification](#focused-verification)
+- [Branches](#branches)
 
 ## Variants
 
@@ -155,10 +166,11 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 ./gradlew :app:assembleFullRelease
 ```
 
-There is no Gradle task that exports the audit inputs; the four text inputs are
-produced by the commands below. The Python audit tools and dated reports are
+There is no Gradle task that exports the audit inputs; the text inputs below are
+produced by the commands shown. The Python audit tools and dated reports are
 maintained separately from the public build tree, so their commands require a
-local copy. Treat any doc that names a `write*ReleaseAudit` task as stale.
+local copy (see [BUILD.md](BUILD.md#local-only-audit-tools)). Treat any doc that
+names a `write*ReleaseAudit` task as stale.
 
 ```powershell
 # Resolved graphs (the guard requires ads + billing and no Start.io/Xposed on Play)
@@ -221,6 +233,9 @@ Consent, sensitive access, app visibility, foreground work, power exemptions,
 gameplay changes, backup/privacy wording, and Billing reliability require
 separate review. Boundary success and earlier release hashes do not certify a
 new release.
+
+See [BUILD.md](BUILD.md#release-manifest-guard) for the Gradle release manifest
+guard that enforces the allowed permissions/components on every release build.
 
 ## Branches
 

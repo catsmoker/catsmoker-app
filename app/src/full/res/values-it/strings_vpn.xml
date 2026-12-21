@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Ci sono due modi per farlo. Puoi usarne uno, o entrambi allo stesso tempo. I tuoi giochi vengono sempre lasciati da soli.</string>
+    <string name="gt_net_vpn_title">Blocco app (VPN)</string>
+    <string name="gt_net_vpn_sub">Funziona con Wi-Fi e dati mobili. Non è necessario il root. Usa lo slot VPN del tuo telefono.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">Attivo — arresto dell\'app %1$d</item>
+        <item quantity="other">Attivo — arresto delle app %1$d</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Impossibile accenderlo: %1$s</string>
+    <string name="gt_net_vpn_how_title">Come funziona quella VPN?</string>
+    <string name="gt_net_vpn_how_1">Android permette a un\'app di creare una connessione privata, chiamata VPN, e di scegliere quali app passeranno attraverso di essa. Questa app invia le altre app al suo interno e poi elimina tutto ciò che inviano. I tuoi giochi non passano affatto attraverso di essa, quindi rimangono intatti.</string>
+    <string name="gt_net_vpn_how_2">È una VPN, non un firewall. Nulla viene inviato da nessuna parte e nulla lascia il tuo telefono — semplicemente non va da nessuna parte.</string>
+    <string name="gt_net_vpn_how_3">Due cose da sapere: un\'app bloccata sembrerà che stia caricando per sempre invece di dire \"nessuna connessione internet\", e il tuo telefono permette solo un VPN alla volta, quindi questo spegne qualsiasi altra app VPN che usi.</string>
+    <string name="gt_net_vpn_how_4">Android ti chiederà una volta di permetterlo. Se dici no, niente viene bloccato.</string>
+    <string name="gt_net_which_title">Quale dovrei usare?</string>
+    <string name="gt_net_which_1">Su dati mobili: Data Saver da solo è sufficiente, e non consuma batteria.</string>
+    <string name="gt_net_which_2">Su Wi-Fi: usa l\'interruttore VPN — Data Saver non farà nulla.</string>
+    <string name="gt_net_which_3">Vuoi l\'impostazione più potente: attiva entrambi.</string>
+    <string name="gt_net_which_4">Nessuno dei due blocca l\'app su cui stai effettivamente guardando. Questo è intenzionale.</string>
+    <string name="gt_vpn_consent">Non hai ancora detto sì al VPN. Tocca di nuovo l\'interruttore e scegli OK.</string>
+    <string name="gt_vpn_unknown">Android non direbbe se la VPN è consentita (%1$s). Tocca di nuovo l\'interruttore.</string>
+    <string name="gt_vpn_nothing">Non c\'è nulla da bloccare — ogni app sul tuo telefono fa parte di Android stesso o è uno dei tuoi giochi.</string>
+    <string name="gt_vpn_start_fail">Il tuo telefono non la avvierebbe (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Nessuna app da bloccare, quindi la VPN non è stata avviata</string>
+    <string name="gt_vpn_fail_accept">Android non accetterebbe nessuna delle app da bloccare</string>
+    <string name="gt_vpn_fail_refused">Android ha rifiutato la VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android non ha creato l\'interfaccia VPN</string>
+    <string name="gt_vpn_fail_revoke">Un\'altra app VPN ha preso il controllo, o hai revocato il permesso VPN</string>
+    <string name="gt_vm_vpn_unblocked">Altre app possono usare di nuovo Internet</string>
+    <string name="gt_vm_vpn_unknown">Android non direbbe se la VPN è consentita (%1$s)</string>
+    <string name="gt_vm_vpn_no">Hai detto no, quindi nulla è bloccato</string>
+    <string name="gt_svc_vpn_title">Blocco della rete dell\'app</string>
+    <string name="gt_svc_vpn_session">Blocco app Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">Blocco app %1$d</item>
+        <item quantity="other">Blocco app %1$d</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · Solo IPv4 su questo dispositivo</string>
+    <string name="gt_svc_vpn_channel">Blocco della rete dell\'app</string>
+</resources>

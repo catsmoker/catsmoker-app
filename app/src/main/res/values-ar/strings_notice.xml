@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">يقرأ توقيت الإطارات على هذا الجهاز. لا يغيّر شيئًا في اللعبة.</string>
+    <string name="notice_crosshair">طبقة مرئية ثابتة. لا تعدّل ملفات اللعبة. التزم بقواعد اللعبة المعمول بها.</string>
+    <string name="notice_resolution">يغيّر حجم العرض وكثافته على هذا الجهاز فقط.</string>
+    <string name="notice_refresh_rate">يضبط معدل تحديث الشاشة، وليس معدل إطارات اللعبة.</string>
+    <string name="notice_touch_speed">يغيّر سرعة المؤشر، وليس حساسية اللعبة نفسها.</string>
+    <string name="notice_render_scale">يضبط إعدادات العرض المدعومة عند التفعيل التالي.</string>
+    <string name="notice_cache_preload">يقرأ الملفات إلى ذاكرة التخزين المؤقت. التسريع غير مضمون.</string>
+    <string name="notice_app_compile">يستخدم تجميع التطبيقات الخاص بـ Android. لا يُعدَّل أي رمز للتطبيق.</string>
+    <string name="notice_ram_boost">يستعيد الذاكرة بإيقاف تطبيقات الخلفية.</string>
+    <string name="notice_game_config">يعدّل ملفات تهيئة اللعبة. استخدمه فقط بتصريح ووفق قواعد كل لعبة.</string>
+    <string name="notice_device_identity">يغيّر ما تقرأه التطبيقات الأخرى عن هذا الجهاز.</string>
+    <string name="notice_privileged">يتطلب وصول root أو Shizuku مصرّحًا به.</string>
+    <string name="notice_automation">طلبات محلية، محكومة بمفتاح الوصول. تبقى قواعد اللعبة سارية.</string>
+    <string name="notice_cleaner">يحذف فقط ما يظهره الفحص وتؤكده.</string>
+</resources>

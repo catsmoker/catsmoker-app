@@ -412,7 +412,7 @@ private fun RequirementItemCard(
                             onClick = { onOpenSettings(intent) },
                             modifier = Modifier.fillMaxWidth().height(36.dp)
                         ) {
-                            Text(stringResource(R.string.onb_allow_open_settings), fontSize = 12.sp)
+                            Text(stringResource(R.string.core_open_settings), fontSize = 12.sp)
                         }
                     }
                 }

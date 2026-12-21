@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Bunu yapmanın iki yolu var. Birini veya ikisini birlikte kullanabilirsiniz. Oyunlarınıza her zaman dokunulmaz.</string>
+    <string name="gt_net_vpn_title">Uygulama engelleme (VPN)</string>
+    <string name="gt_net_vpn_sub">Wi-Fi ve mobil veride çalışır. Root gerekmez. Telefonunuzun VPN yuvasını kullanır.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">Açık — %1$d uygulama durduruluyor</item>
+        <item quantity="other">Açık — %1$d uygulama durduruluyor</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Açılamadı: %1$s</string>
+    <string name="gt_net_vpn_how_title">VPN olanı nasıl çalışır?</string>
+    <string name="gt_net_vpn_how_1">Android, bir uygulamanın VPN adı verilen özel bir bağlantı oluşturmasına ve hangi uygulamaların bunun üzerinden geçeceğini seçmesine izin verir. Bu uygulama diğer uygulamaları içine gönderir ve sonra gönderdikleri her şeyi düşürür. Oyunlarınız bunun üzerinden hiç geçmez, bu yüzden onlara dokunulmaz.</string>
+    <string name="gt_net_vpn_how_2">Bu bir VPN\'dir, güvenlik duvarı değildir. Hiçbir şey bir yere gönderilmez ve hiçbir şey telefonunuzdan çıkmaz — sadece hiçbir yere gitmez.</string>
+    <string name="gt_net_vpn_how_3">Bilmeniz gereken iki şey: engellenen bir uygulama \"internet yok\" demek yerine sonsuza kadar yükleniyor gibi görünecek ve telefonunuz aynı anda yalnızca bir VPN\'e izin verir, bu yüzden bu kullandığınız diğer VPN uygulamalarını kapatır.</string>
+    <string name="gt_net_vpn_how_4">Android bir kez izin ister. Hayır derseniz hiçbir şey engellenmez.</string>
+    <string name="gt_net_which_title">Hangisini kullanmalıyım?</string>
+    <string name="gt_net_which_1">Mobil veride: yalnızca Veri Tasarrufu yeterlidir ve pil tüketmez.</string>
+    <string name="gt_net_which_2">Wi-Fi\'de: VPN anahtarını kullanın — Veri Tasarrufu hiçbir şey yapmaz.</string>
+    <string name="gt_net_which_3">En güçlü ayarı istiyorsanız: ikisini de açın.</string>
+    <string name="gt_net_which_4">Hiçbiri şu anda baktığınız uygulamayı engellemez. Bu bilinçlidir.</string>
+    <string name="gt_vpn_consent">VPN\'e henüz izin vermediniz. Anahtara tekrar dokunun ve Tamam\'ı seçin.</string>
+    <string name="gt_vpn_unknown">Android VPN\'in izinli olup olmadığını söylemedi (%1$s). Anahtara tekrar dokunun.</string>
+    <string name="gt_vpn_nothing">Engellenecek bir şey yok — telefonunuzdaki her uygulama ya Android\'in kendisi ya da oyunlarınızdan biridir.</string>
+    <string name="gt_vpn_start_fail">Telefonunuz başlatamadı (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Engellenecek uygulama yok, bu yüzden VPN başlatılmadı</string>
+    <string name="gt_vpn_fail_accept">Android engellenecek uygulamaların hiçbirini kabul etmedi</string>
+    <string name="gt_vpn_fail_refused">Android VPN\'i reddetti (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android VPN arayüzünü oluşturmadı</string>
+    <string name="gt_vpn_fail_revoke">Başka bir VPN uygulaması devraldı veya VPN iznini geri aldınız</string>
+    <string name="gt_vm_vpn_unblocked">Diğer uygulamalar yeniden internete çıkabilir</string>
+    <string name="gt_vm_vpn_unknown">Android VPN\'in izinli olup olmadığını söylemedi (%1$s)</string>
+    <string name="gt_vm_vpn_no">Hayır dediniz, bu yüzden hiçbir şey engellenmiyor</string>
+    <string name="gt_svc_vpn_title">Uygulama ağ engelleme</string>
+    <string name="gt_svc_vpn_session">Catsmoker uygulama engelleme</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">%1$d uygulama engelleniyor</item>
+        <item quantity="other">%1$d uygulama engelleniyor</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · bu cihazda yalnızca IPv4</string>
+    <string name="gt_svc_vpn_channel">Uygulama ağ engelleme</string>
+</resources>

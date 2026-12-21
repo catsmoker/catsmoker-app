@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Buang Iklan</string>
+    <string name="sys_ads_removed_title">Iklan dibuang</string>
+    <string name="sys_ads_removed_sub">Terima kasih atas sokongan anda — anda sedang melayari tanpa iklan.</string>
+    <string name="sys_billing_unavailable">Pengebilan Play tidak tersedia. Semak sambungan anda dan cuba lagi.</string>
+    <string name="sys_remove_ads_pending">Pembelian anda sedang menunggu. Iklan akan dimatikan setelah Google Play mengesahkannya.</string>
+    <string name="sys_remove_ads_failed">Pembelian tidak dapat diselesaikan: %1$s</string>
+    <string name="sys_remove_ads_summary">Pembelian sekali sahaja</string>
+    <string name="sys_rate_app_title">Nilai Aplikasi</string>
+    <string name="sys_rate_app_summary">Nilai di Google Play</string>
+</resources>

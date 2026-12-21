@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Профіль</string>
+    <string name="gt_tab_display">Відображення</string>
+    <string name="gt_tab_speed">Швидкість</string>
+    <string name="gt_tab_overlays">Накладки</string>
+    <string name="gt_tab_network">Мережа</string>
+    <string name="gt_tab_cleanup">Очистити</string>
+    <string name="gt_workspace_apply">Застосувати збережений профіль</string>
+    <string name="gt_automation_status_awaiting">Очікування підтвердження в сповіщеннях</string>
+    <string name="gt_automation_status_game_unavailable">Гра недоступна у Ваших іграх</string>
+    <string name="gt_automation_last_delivery">Остання доставка: %1$s</string>
+    <string name="gt_automation_details">Переглянути деталі виконання</string>
+    <string name="gt_automation_copied_template">Шаблон скопійовано. Вставте ваш ключ окремо.</string>
+    <string name="gt_automation_copy_adb">Копіювати команду застосування ADB</string>
+    <string name="gt_automation_copy_intent">Копіювати поля трансляції</string>
+    <string name="gt_automation_backend_unverified">Виявлено Shizuku (UID: %1$d); це з’єднання не підтримує запис.</string>
+    <string name="gt_view_commands">Переглянути команди</string>
+    <string name="gt_copy_commands">Копіювати</string>
+    <string name="gt_command_readback">Зчитати</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Підтверджений бекенд відсутній</string>
+    <string name="gt_command_result">%1$s · %2$s · вихід %3$d</string>
+    <string name="gt_resolution_command_detail">Бажаний бекенд: %1$s. Потрібні дозволи для зміни налаштувань відображення. CatSmoker встановлює розмір перед щільністю, потім зчитує обидва значення. Скидання прибирає перебільшення; воно не відновлює попереднє користувацьке перебільшення. CatSmoker блокує зміни при підключеному зовнішньому дисплеї.</string>
+    <string name="gt_search_title">Знайти інструмент</string>
+    <string name="gt_search_placeholder">Назва або що він робить</string>
+    <string name="gt_search_no_match">Інструментів, що відповідають цьому, немає.</string>
+    <string name="gt_search_desc">Знайти інструмент за назвою</string>
+    <string name="gt_tab_audio">Аудіо</string>
+</resources>

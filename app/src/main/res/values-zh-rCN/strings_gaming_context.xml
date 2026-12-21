@@ -2,8 +2,6 @@
 <resources>
     <string name="gt_context_global">全局</string>
     <string name="gt_library_deselect">取消选择 %1$s，返回全局设置</string>
-    <string name="gt_context_global_help">这些设置适用于整个设备。选择游戏可查看其已保存的偏好。</string>
-    <string name="gt_context_game_help">游戏偏好会自动保存。设备控制项仍影响所有应用。选择游戏不会应用更改。</string>
     <string name="gt_context_select_game">请先选择游戏</string>
     <string name="gt_context_device_controls">设备级控制 · 选择游戏不会更改当前会话</string>
     <string name="gt_context_resolution_global">尺寸和密度影响整个设备，点按应用后才会更改。选择游戏可进行单独调整。</string>
@@ -41,7 +39,6 @@
     <string name="gt_cache_elapsed">读取耗时：%1$d ms</string>
     <string name="gt_cache_skipped">跳过或不可用的文件条目：%1$d</string>
     <string name="gt_cache_other_running">正在预加载另一款游戏。请等待完成。</string>
-    <string name="gt_cache_advanced">安全详情和诊断报告</string>
     <string name="gt_status_received">已收到请求，请查看最终结果</string>
     <string name="gt_status_running">进行中</string>
     <string name="gt_status_prepared">已验证受支持操作的准备结果</string>
@@ -61,4 +58,13 @@
     <string name="gt_status_selected">已选择设置范围，尚未应用更改</string>
     <string name="gt_status_launch">启动请求已就绪或已完成</string>
     <string name="gt_status_idle">此设置范围内没有近期操作</string>
+    <string name="gt_cache_permissions_title">需要什么权限？</string>
+    <string name="gt_cache_limits_title">有哪些限制？</string>
+    <string name="gt_automation_limits_title">有哪些限制？</string>
+    <string name="gt_automation_connect_off">开启自动化以连接应用。</string>
+    <string name="gt_automation_advanced_sub">密钥、电池和详细信息</string>
+    <string name="gt_automation_info_what">自动化允许其他应用或启动器快捷方式准备所选游戏并在之后恢复你的设置，无需先打开 CatSmoker。请求会到达 CatSmoker 内的广播接收器，若未携带你的密钥则会被拒绝。</string>
+    <string name="gt_automation_info_limits">每个请求都以 CatSmoker 的身份执行，因此持有密钥的发送方可以更改设备设置并停止应用。自动化关闭时密钥会被拒绝，正在进行的操作也不会被新请求撤销。更换密钥会使所有现有集成失效。</string>
+    <string name="gt_automation_info_target">该 intent 是固定的：请发送到 CatSmoker 的广播接收器，而不是系统组件。game extra 指定一个包名；省略则作用于当前所选配置。</string>
+    <string name="gt_automation_info_delivery">当 Android 阻止后台启动时，准备和恢复可能需要点击继续通知。启动游戏始终需要 CatSmoker 在前台。</string>
 </resources>

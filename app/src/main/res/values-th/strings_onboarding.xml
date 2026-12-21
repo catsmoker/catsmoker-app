@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">การวิเคราะห์การใช้งาน Firebase แบบเลือกได้ เริ่มเก็บข้อมูลหลังยืนยันเท่านั้น</string>
+    <string name="onb_analytics_details">Google Firebase Analytics รับเหตุการณ์การใช้งานอัตโนมัติ รายละเอียดอุปกรณ์และแอป ตัวระบุการติดตั้ง และตำแหน่งโดยประมาณที่ได้จาก IP เพื่อช่วยเข้าใจการใช้งานแอป ไม่มีการเพิ่มเหตุการณ์กำหนดเอง การเก็บข้อมูลจะเริ่มเมื่อคุณเลือกเปิดการวิเคราะห์และดำเนินการต่อเท่านั้น คุณปิดได้ในการตั้งค่า ตัวเลือกโฆษณาแยกต่างหาก</string>
+    <string name="onb_access_summary">เลือกได้ ภายในอุปกรณ์เท่านั้น ข้ามสิ่งที่ไม่จำเป็น</string>
+    <string name="onb_enable_analytics_continue">เปิดการวิเคราะห์และดำเนินการต่อ</string>
+    <string name="onb_without_analytics_continue">ดำเนินการต่อโดยไม่ใช้การวิเคราะห์</string>
+    <string name="onb_inventory_title">แอปที่ติดตั้ง</string>
+    <string name="onb_usage_title">แอปเบื้องหน้า</string>
+    <string name="onb_notifications_title">ห้ามรบกวนระหว่างเล่นเกม</string>
+    <string name="onb_inventory_visibility">จำกัดเฉพาะแอปที่ Android มองเห็น ไม่มีสิทธิ์รันไทม์ให้ขอ</string>
+    <string name="onb_save_access_finish">บันทึกการเข้าถึงที่เลือกและเสร็จสิ้น</string>
+    <string name="onb_settings_unavailable">การตั้งค่าเหล่านี้ไม่พร้อมใช้งานบนอุปกรณ์นี้ คุณสามารถดำเนินการต่อโดยไม่ใช้การเข้าถึงนี้</string>
+    <string name="onb_tab_access">การเข้าถึงและจำเป็น</string>
+    <string name="onb_tab_system">ระบบและเพิ่มเติม</string>
+    <string name="onb_next">ถัดไป</string>
+    <string name="onb_finish">เสร็จสิ้น</string>
+    <string name="onb_essential_summary">ปลดล็อกเครื่องมือระบบที่ลึกที่สุด</string>
+    <string name="onb_system_summary">สิทธิ์ Android ที่ทำให้เครื่องมือทำงานเบื้องหลังได้</string>
+    <string name="onb_additional_summary">ส่วนเสริมแบบเลือกได้สำหรับสถานะและเสียง</string>
+    <string name="onb_access_awaiting_android">ยังไม่อนุญาต — เสร็จสิ้นในการตั้งค่า Android</string>
+    <string name="onb_access_disabled_in_app">ปิดใน CatSmoker · ยังอนุญาตใน Android</string>
+</resources>

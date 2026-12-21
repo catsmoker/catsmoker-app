@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">裝置偽裝</string>
+    <string name="dash_spoof_subtitle">身份與屬性覆蓋</string>
+    <string name="gt_tool_net_sub">讓其他應用無法使用網路。</string>
+    <string name="gt_net_what_1">阻止其他應用在後臺使用網際網路，讓遊戲獨享整個連線。</string>
+    <string name="gt_net_unmetered">你在使用普通 Wi-Fi，流量節省程式在此無效，請改用 VPN 開關。</string>
+    <string name="legal_privacy_updated">最後更新：2026年10月25日</string>
+    <string name="legal_p_local_body">設定與應用狀態僅儲存在裝置儲存中：主題、語言、初始選項、啟動計數、廣告偏好、更新檢查偏好、遊戲庫、機型偽裝配置與按應用分配、遊戲模式選項（DNS 選擇、重新整理率、清理規則、凍結列表）、效能浮窗與準星位置、遊戲配置檔案備份、診斷日誌與崩潰記錄。以上內容均不會上傳給開發者——因為根本沒有可上傳的後端伺服器。解除安裝應用或清除資料即可將其刪除。</string>
+    <string name="legal_p_vpn_title">7. 本地 VPN 防火牆</string>
+    <string name="legal_p_vpn_body">可選的應用聯網防火牆使用 Android VPN 框架作為裝置本地過濾器。規則在手機本機執行；不會向專案伺服器傳送任何流量，因為根本不存在這樣的伺服器。</string>
+    <string name="legal_p_consent_body">可選功能——浮窗、VPN 過濾、root 或 Shizuku 操作以及分享——僅在你開啟時執行。你可以透過關閉功能或解除安裝應用來撤回同意；這不影響撤回前已進行的處理。解除安裝會停止應用在你的裝置上收集資料，但不會刪除已傳送給 Google 或 Start.io 的資料。如需請求刪除開發者持有的資料，請傳送郵件至 catsmoker.lab@gmail.com。</string>
+    <string name="legal_t_games_body">偽裝裝置身份或修改遊戲檔案可能違反各遊戲的服務條款，並導致功能受限或封號等處罰。開發者不對第三方遊戲中的封號或任何損失負責。使用這些功能風險自負。</string>
+    <string name="legal_t_risk_body">本應用的許多功能無需 root 即可使用。高階功能（裝置偽裝、部分系統調整和檔案編輯）需要 Shizuku、root 或生成的 Magisk 模組，且均為可選。對裝置進行 root 或越獄會移除安全限制，可能使其暴露於惡意軟體、失去保修、導致銀行或支付應用無法使用，或使本應用無法執行。僅在你理解並接受這些風險時才啟用相關功能。更改系統設定（解析度、重新整理率、動畫縮放、DNS、音訊、dexopt 編譯）的功能均按你的指令執行。應用會在可行時先備份遊戲配置，但你需自行承擔不穩定、啟動問題或資料丟失的風險。你可以隨時還原更改或解除安裝應用。</string>
+    <string name="sys_ads_sub">Start.io 橫幅廣告讓本應用保持免費。關閉即可停用。廣告方收集哪些資料，請見隱私政策。</string>
+    <string name="sys_ads_title">啟用廣告</string>
+    <string name="sys_ads_guilt_title">請不要離開我</string>
+    <string name="sys_ads_guilt_message">廣告是我養活貓咪的方式。沒有廣告，它們會難過地盯著我看。一點小小的捐贈也能幫上忙。</string>
+    <string name="sys_ads_guilt_donate">捐贈</string>
+    <string name="sys_ads_guilt_keep">保留廣告</string>
+    <string name="sys_ads_guilt_turn_off_anyway">仍然關閉廣告</string>
+    <string name="sys_ads_guilt_cat_desc">悲傷的貓</string>
+    <string name="sys_section_updates">更新</string>
+    <string name="sys_updating">正在下載更新…</string>
+    <string name="sys_check_updates">檢查更新</string>
+    <string name="sys_prerelease">包含預釋出版本</string>
+    <string name="sys_auto_check">自動檢查更新</string>
+    <string name="sys_update_available">有可用更新：%1$s</string>
+    <string name="sys_update_prompt">有新版本可用。現在下載並安裝嗎？</string>
+    <string name="sys_download">下載</string>
+    <string name="sys_checking_updates">正在檢查更新…</string>
+    <string name="sys_no_releases">在 GitHub 上未找到版本</string>
+    <string name="sys_up_to_date">應用已是最新版本 (v%1$s)</string>
+    <string name="sys_no_suitable_release">未找到合適的版本</string>
+    <string name="sys_update_check_failed">檢查更新失敗：%1$s</string>
+    <string name="sys_download_failed">下載失敗：%1$s</string>
+    <string name="sys_update_cancelled">已取消更新下載。</string>
+    <string name="sys_update_rejected">更新包被拒絕：%1$s</string>
+    <string name="sys_update_install_permission">請允許 CatSmoker 安裝未知應用以完成更新。</string>
+    <string name="sys_update_install_failed">無法開啟軟體包安裝程式。</string>
+    <string name="sys_update_installed">已更新到%1$s。</string>
+    <string name="sys_updates_summary">版本 %1$s</string>
+    <string name="sys_updates_available">有可用更新 %1$s</string>
+    <string name="sys_updates_badge">新</string>
+</resources>

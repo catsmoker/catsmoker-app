@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Có hai cách để làm việc này. Bạn có thể dùng một cách hoặc cả hai cùng lúc. Trò chơi của bạn luôn được để yên.</string>
+    <string name="gt_net_vpn_title">Chặn ứng dụng (VPN)</string>
+    <string name="gt_net_vpn_sub">Hoạt động trên Wi-Fi và dữ liệu di động. Không cần root. Dùng khe VPN của điện thoại.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">Đang bật — đã dừng %1$d ứng dụng</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Không thể bật: %1$s</string>
+    <string name="gt_net_vpn_how_title">VPN hoạt động như thế nào?</string>
+    <string name="gt_net_vpn_how_1">Android cho phép ứng dụng tạo kết nối riêng gọi là VPN và chọn ứng dụng nào đi qua nó. Ứng dụng này đưa các ứng dụng khác vào đó rồi bỏ mọi thứ chúng gửi đi. Trò chơi của bạn hoàn toàn không đi qua nó, nên không bị ảnh hưởng.</string>
+    <string name="gt_net_vpn_how_2">Đây là VPN, không phải tường lửa. Không có gì được gửi đi đâu cả và không có gì rời khỏi điện thoại — nó chỉ đơn giản là không đi đến đâu.</string>
+    <string name="gt_net_vpn_how_3">Hai điều cần biết: ứng dụng bị chặn sẽ trông như đang tải mãi thay vì báo \"không có internet\", và điện thoại chỉ cho phép một VPN tại một thời điểm, nên việc này sẽ tắt bất kỳ ứng dụng VPN nào khác bạn đang dùng.</string>
+    <string name="gt_net_vpn_how_4">Android sẽ hỏi bạn một lần để cho phép. Nếu bạn nói không, sẽ không có gì bị chặn.</string>
+    <string name="gt_net_which_title">Nên dùng cái nào?</string>
+    <string name="gt_net_which_1">Trên dữ liệu di động: chỉ Trình tiết kiệm dữ liệu là đủ và không tốn pin.</string>
+    <string name="gt_net_which_2">Trên Wi-Fi: dùng công tắc VPN — Trình tiết kiệm dữ liệu sẽ không làm gì.</string>
+    <string name="gt_net_which_3">Muốn cài đặt mạnh nhất: bật cả hai.</string>
+    <string name="gt_net_which_4">Cả hai đều không chặn ứng dụng bạn đang xem. Đó là chủ ý.</string>
+    <string name="gt_vpn_consent">Bạn chưa đồng ý cho VPN. Hãy nhấn vào công tắc lần nữa và chọn OK.</string>
+    <string name="gt_vpn_unknown">Android không cho biết VPN có được phép hay không (%1$s). Hãy nhấn vào công tắc lần nữa.</string>
+    <string name="gt_vpn_nothing">Không có gì để chặn — mọi ứng dụng trên điện thoại của bạn đều là một phần của Android hoặc là một trong các trò chơi của bạn.</string>
+    <string name="gt_vpn_start_fail">Điện thoại của bạn không khởi động nó (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Không có ứng dụng để chặn nên VPN không được khởi động</string>
+    <string name="gt_vpn_fail_accept">Android không chấp nhận ứng dụng nào để chặn</string>
+    <string name="gt_vpn_fail_refused">Android đã từ chối VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android không tạo giao diện VPN</string>
+    <string name="gt_vpn_fail_revoke">Ứng dụng VPN khác đã chiếm quyền, hoặc bạn đã thu hồi quyền VPN</string>
+    <string name="gt_vm_vpn_unblocked">Ứng dụng khác có thể dùng internet trở lại</string>
+    <string name="gt_vm_vpn_unknown">Android không cho biết VPN có được phép hay không (%1$s)</string>
+    <string name="gt_vm_vpn_no">Bạn đã nói không nên không có gì bị chặn</string>
+    <string name="gt_svc_vpn_title">Chặn mạng ứng dụng</string>
+    <string name="gt_svc_vpn_session">Chặn ứng dụng CatSmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">Đang chặn %1$d ứng dụng</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · Chỉ IPv4 trên thiết bị này</string>
+    <string name="gt_svc_vpn_channel">Chặn mạng ứng dụng</string>
+</resources>

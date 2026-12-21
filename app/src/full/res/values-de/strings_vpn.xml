@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Es gibt zwei Wege. Sie können einen oder beide gleichzeitig verwenden. Ihre Spiele bleiben immer unberührt.</string>
+    <string name="gt_net_vpn_title">App-Block (VPN)</string>
+    <string name="gt_net_vpn_sub">Funktioniert mit WLAN und mobilen Daten. Kein Root nötig. Nutzt den VPN-Slot Ihres Telefons.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">An — stoppt %1$d App</item>
+        <item quantity="other">An — stoppt %1$d Apps</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Konnte nicht eingeschaltet werden: %1$s</string>
+    <string name="gt_net_vpn_how_title">Wie funktioniert die VPN-Variante?</string>
+    <string name="gt_net_vpn_how_1">Android erlaubt einer App, eine private Verbindung namens VPN aufzubauen und zu wählen, welche Apps darüber laufen. Diese App schickt die anderen Apps hinein und verwirft dann alles, was sie senden. Ihre Spiele laufen nicht darüber, daher bleiben sie unberührt.</string>
+    <string name="gt_net_vpn_how_2">Es ist ein VPN, keine Firewall. Nichts wird irgendwohin gesendet und nichts verlässt Ihr Telefon — es geht einfach nirgendwohin.</string>
+    <string name="gt_net_vpn_how_3">Zwei Dinge zu wissen: Eine blockierte App wirkt, als würde sie ewig laden, statt „kein Internet“ zu sagen, und Ihr Telefon erlaubt nur ein VPN gleichzeitig, daher schaltet dies jede andere von Ihnen genutzte VPN-App aus.</string>
+    <string name="gt_net_vpn_how_4">Android fragt einmal um Erlaubnis. Sagen Sie Nein, wird nichts blockiert.</string>
+    <string name="gt_net_which_title">Was sollte ich verwenden?</string>
+    <string name="gt_net_which_1">Bei mobilen Daten: Datensparen allein reicht, und es kostet keinen Akku.</string>
+    <string name="gt_net_which_2">Bei WLAN: Nutzen Sie den VPN-Schalter — Datensparen bewirkt nichts.</string>
+    <string name="gt_net_which_3">Für die stärkste Einstellung: beide einschalten.</string>
+    <string name="gt_net_which_4">Keines blockiert die App, die Sie gerade ansehen. Das ist Absicht.</string>
+    <string name="gt_vpn_consent">Sie haben dem VPN noch nicht zugestimmt. Tippen Sie erneut auf den Schalter und wählen Sie OK.</string>
+    <string name="gt_vpn_unknown">Android wollte nicht sagen, ob das VPN erlaubt ist (%1$s). Tippen Sie erneut auf den Schalter.</string>
+    <string name="gt_vpn_nothing">Es gibt nichts zu blockieren — jede App auf Ihrem Telefon ist Teil von Android selbst oder eines Ihrer Spiele.</string>
+    <string name="gt_vpn_start_fail">Ihr Telefon wollte es nicht starten (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Keine Apps zu blockieren, daher wurde das VPN nicht gestartet</string>
+    <string name="gt_vpn_fail_accept">Android wollte keine der zu blockierenden Apps akzeptieren</string>
+    <string name="gt_vpn_fail_refused">Android hat das VPN abgelehnt (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android hat die VPN-Schnittstelle nicht erstellt</string>
+    <string name="gt_vpn_fail_revoke">Eine andere VPN-App hat übernommen, oder Sie haben die VPN-Berechtigung widerrufen</string>
+    <string name="gt_vm_vpn_unblocked">Andere Apps können wieder das Internet nutzen</string>
+    <string name="gt_vm_vpn_unknown">Android wollte nicht sagen, ob das VPN erlaubt ist (%1$s)</string>
+    <string name="gt_vm_vpn_no">Sie haben Nein gesagt, daher wird nichts blockiert</string>
+    <string name="gt_svc_vpn_title">App-Netzwerkblock</string>
+    <string name="gt_svc_vpn_session">Catsmoker-App-Block</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">Blockiert %1$d App</item>
+        <item quantity="other">Blockiert %1$d Apps</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · nur IPv4 auf diesem Gerät</string>
+    <string name="gt_svc_vpn_channel">App-Netzwerkblock</string>
+</resources>

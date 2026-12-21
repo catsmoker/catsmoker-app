@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Profil</string>
+    <string name="gt_tab_display">Wyświetlanie</string>
+    <string name="gt_tab_speed">Prędkość</string>
+    <string name="gt_tab_overlays">Nakładki</string>
+    <string name="gt_tab_network">Sieć</string>
+    <string name="gt_tab_cleanup">Czyść</string>
+    <string name="gt_workspace_apply">Zastosuj zapisany profil</string>
+    <string name="gt_automation_status_awaiting">Oczekiwanie na potwierdzenie w powiadomieniach</string>
+    <string name="gt_automation_status_game_unavailable">Gra niedostępna w Twoich grach</string>
+    <string name="gt_automation_last_delivery">Ostatnia dostawa: %1$s</string>
+    <string name="gt_automation_details">Zobacz szczegóły wykonania</string>
+    <string name="gt_automation_copied_template">Szablon skopiowany. Wstaw swój klucz osobno.</string>
+    <string name="gt_automation_copy_adb">Skopiuj polecenie ADB apply</string>
+    <string name="gt_automation_copy_intent">Skopiuj pola transmisji</string>
+    <string name="gt_automation_backend_unverified">Wykryto Shizuku (UID: %1$d); to połączenie nie obsługuje zapisów.</string>
+    <string name="gt_view_commands">Zobacz polecenia</string>
+    <string name="gt_copy_commands">Kopiuj</string>
+    <string name="gt_command_readback">Odczytaj z powrotem</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Brak potwierdzonego zaplecza</string>
+    <string name="gt_command_result">%1$s · %2$s · wyjście %3$d</string>
+    <string name="gt_resolution_command_detail">Preferowany backend: %1$s. Wymaga uprawnień do zmiany nadpisywania wyświetlacza. CatSmoker ustawia rozmiar przed gęstością, a następnie odczytuje oba. Reset usuwa nadpisania; nie przywraca poprzedniego niestandardowego nadpisania. CatSmoker blokuje zmiany po podłączeniu zewnętrznego wyświetlacza.</string>
+    <string name="gt_search_title">Znajdź narzędzie</string>
+    <string name="gt_search_placeholder">Nazwa lub funkcja</string>
+    <string name="gt_search_no_match">Brak narzędzi spełniających te kryteria.</string>
+    <string name="gt_search_desc">Znajdź narzędzie po nazwie</string>
+    <string name="gt_tab_audio">Dźwięk</string>
+</resources>

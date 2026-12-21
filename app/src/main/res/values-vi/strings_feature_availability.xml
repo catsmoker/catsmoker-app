@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_unsupported_device">Không được hỗ trợ trên thiết bị này</string>
+    <string name="feature_unavailable_edition">Không có trong phiên bản này</string>
+</resources>

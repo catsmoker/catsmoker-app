@@ -42,13 +42,13 @@
     <string name="about_licenses_subtitle">CatSmokerの構築に使用されたソフトウェア</string>
     <string name="about_licenses_intro">CatSmokerは以下のオープンソースライブラリの上に構築されています。各項目は、そのライブラリが配布されているライセンスを示しています。</string>
     <string name="about_license_cc">ライセンス (CC BY-NC-SA 4.0)</string>
-    <string name="about_copyright">© 2026 CatSmoker. All rights reserved.</string>
+    <string name="about_copyright">© 2026 CatSmoker. 無断転載を禁じます。</string>
 
     <!-- License and library names are proper nouns: kept verbatim in every locale. -->
 
     <!-- About screen community-button titles (brand names stay verbatim). -->
     <string name="about_social_github">GitHub</string>
-    <string name="about_social_website">Website</string>
+    <string name="about_social_website">ウェブサイト</string>
     <string name="about_social_discord">Discord</string>
     <string name="about_social_telegram">Telegram</string>
 
@@ -122,26 +122,26 @@
     <string name="info_close">閉じる</string>
 
     <!-- Requirement Gate & Dialog strings -->
-    <string name="gt_write_settings_title">Write System Settings</string>
-    <string name="gt_write_settings_sub">Required to modify display refresh rate and system toggles.</string>
-    <string name="gt_write_secure_settings_title">Write Secure Settings</string>
-    <string name="gt_write_secure_settings_sub">Required for Private DNS, global animation scales and background limits.</string>
-    <string name="gt_dev_options_title">Developer Options</string>
-    <string name="gt_dev_options_sub">Required to adjust peak refresh rate and ANGLE graphics driver.</string>
-    <string name="gt_root_or_shizuku_title">Root or Shizuku Privilege</string>
-    <string name="gt_root_or_shizuku_sub">This feature requires privileged system access via Root or Shizuku.</string>
-    <string name="gt_vpn_title">VPN Service Access</string>
-    <string name="gt_vpn_sub">Required for background firewall and local network restriction.</string>
-    <string name="gt_install_unknown_title">Install Unknown Apps</string>
-    <string name="gt_install_unknown_sub">Required to update CatSmoker from downloaded APK releases.</string>
-    <string name="gt_saf_title">Storage Access (SAF)</string>
-    <string name="gt_saf_sub">Required to access and modify game configuration files.</string>
-    <string name="gt_adb_hint_title">ADB Setup Hint</string>
-    <string name="gt_adb_hint_cmd">Run via ADB on your PC:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="gt_req_dialog_title">Permission Required</string>
-    <string name="gt_req_dialog_subtitle">%1$s requires the following access to proceed:</string>
-    <string name="gt_open_shizuku">Open Shizuku</string>
-    <string name="gt_grant_consent">Opt In &amp; Grant</string>
+    <string name="gt_write_settings_title">システム設定を書き込む</string>
+    <string name="gt_write_settings_sub">画面のリフレッシュレートとシステム設定を変更するために必要です。</string>
+    <string name="gt_write_secure_settings_title">セキュア設定を書き込む</string>
+    <string name="gt_write_secure_settings_sub">プライベート DNS、全体のアニメーション倍率、バックグラウンド制限に必要です。</string>
+    <string name="gt_dev_options_title">開発者向けオプション</string>
+    <string name="gt_dev_options_sub">最大リフレッシュレートと ANGLE グラフィックスドライバーを調整するために必要です。</string>
+    <string name="gt_root_or_shizuku_title">Root または Shizuku 権限</string>
+    <string name="gt_root_or_shizuku_sub">この機能には Root または Shizuku による特権システムアクセスが必要です。</string>
+    <string name="gt_vpn_title">VPN サービスへのアクセス</string>
+    <string name="gt_vpn_sub">バックグラウンドファイアウォールとローカルネットワーク制限に必要です。</string>
+    <string name="gt_install_unknown_title">不明なアプリのインストール</string>
+    <string name="gt_install_unknown_sub">ダウンロードした APK リリースから CatSmoker を更新するために必要です。</string>
+    <string name="gt_saf_title">ストレージアクセス (SAF)</string>
+    <string name="gt_saf_sub">ゲームの設定ファイルへのアクセスと変更に必要です。</string>
+    <string name="gt_adb_hint_title">ADB 設定のヒント</string>
+    <string name="gt_adb_hint_cmd">PC で ADB 経由で実行:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="gt_req_dialog_title">権限が必要です</string>
+    <string name="gt_req_dialog_subtitle">%1$s を続行するには次のアクセスが必要です:</string>
+    <string name="gt_open_shizuku">Shizuku を開く</string>
+    <string name="gt_grant_consent">同意して許可</string>
     <string name="gt_grant_root">Rootを許可</string>
     <string name="gt_grant_shizuku">Shizukuを許可</string>
     <string name="gt_label_root">Root</string>
@@ -158,4 +158,44 @@
     <string name="gt_spoof_publish_failed">プロファイルをシステム設定に書き込めませんでした。割り当てたアプリにはまだ反映されていません。</string>
     <string name="gt_stop_refused">アプリを強制停止できませんでした。</string>
     <string name="gf_grant_lost_count">選択した %1$d 件のファイルのアクセスを保持できませんでした。</string>
+    <string name="about_license_apache">Apache ライセンス 2.0</string>
+    <string name="about_license_apache_libs">AndroidX, Jetpack Compose, Hilt/Dagger, Kotlin Coroutines, Gson, libsu, Shizuku API, Material Icons, Kyant Backdrop and Shapes</string>
+    <string name="about_license_google">Google API の利用規約</string>
+    <string name="about_license_google_libs">Firebase Analytics</string>
+    <string name="about_license_ads">広告 SDK の利用規約</string>
+    <string name="core_read_shizuku_disconnected">Shizuku が実行されていません</string>
+    <string name="core_read_shizuku_unauthorized">Shizuku のアクセスが許可されていません</string>
+    <string name="core_read_root_unauthorized">root が許可されていません</string>
+    <string name="core_read_permission">権限が必要です</string>
+    <string name="core_read_collecting">収集中…</string>
+    <string name="core_read_temporarily">利用できません</string>
+    <string name="core_read_android_unsupported">より新しい Android が必要です</string>
+    <string name="core_read_no_surface">レンダリング サーフェスがありません</string>
+    <string name="core_read_no_histogram">フレーム ヒストグラムがありません</string>
+    <string name="core_root_manager_magisk">Magisk</string>
+    <string name="core_root_manager_kernelsu">KernelSU</string>
+    <string name="core_root_manager_apatch">APatch</string>
+    <string name="core_root_provider">検出: %1$s</string>
+    <string name="core_root_state_denied">未許可 — タップして要求</string>
+    <string name="core_root_state_disconnected">切断 — タップして再接続</string>
+    <string name="core_root_state_unavailable">インストールされていません</string>
+    <string name="core_shizuku_state_denied">Shizuku で拒否 — タップして要求</string>
+    <string name="core_shizuku_state_stopped">実行されていません — Shizuku を起動</string>
+    <string name="core_shizuku_state_unavailable">インストールされていません</string>
+    <string name="core_root_dialog_title">root の要求に失敗しました</string>
+    <string name="core_root_fail_no_binary">この端末に su バイナリが見つからず、root 管理アプリもインストールされていません。root は任意です。その他はすべて動作します。</string>
+    <string name="core_root_fail_manager_no_su">%1$s はインストールされていますが、CatSmoker から su に到達できません。%1$s を開いて CatSmoker のシェル アクセスを有効にしてください。</string>
+    <string name="core_root_fail_denied">%1$s はプロンプトを表示せずに要求を拒否しました。これは通常、%1$s のスーパーユーザー リストで CatSmoker が「拒否」に設定されているか、%1$s のポップアップと通知がミュートされていることを意味します。</string>
+    <string name="core_root_fail_denied_generic">su はプロンプトを表示せずに要求を拒否しました。root 管理アプリのスーパーユーザー リストで CatSmoker の拒否ルールがないか確認し、ポップアップが有効になっていることを確かめてください。</string>
+    <string name="core_root_fail_timeout">%1$d 秒待ちましたが root のプロンプトから応答がありませんでした。プロンプトが非表示またはブロックされている可能性があります。画面のロックを解除し、root 管理アプリを開いてプロンプトが有効か確認してください。</string>
+    <string name="core_root_fail_not_root_uid">su は実行されましたが、UID 0 ではなく %1$s を返しました。root 管理アプリまたはラッパー スクリプトが root シェルを提供していません。</string>
+    <string name="core_root_fail_shell_error">CatSmoker は root シェルを起動できませんでした（%1$s）。これは root 管理アプリによる拒否ではなく、アプリ側の障害です。</string>
+    <string name="core_root_open_manager">%1$s を開く</string>
+    <string name="core_root_retry">再試行</string>
+    <string name="core_root_details">技術的な詳細</string>
+    <string name="core_root_details_format">binary=%1$s · exit=%2$s · %3$d ms · manager=%4$s · stderr=%5$s</string>
+    <string name="core_root_copy_details">詳細をコピー</string>
+    <string name="core_root_details_copied">詳細をコピーしました</string>
+    <string name="core_root_close">閉じる</string>
+    <string name="core_open_settings">設定を開く</string>
 </resources>

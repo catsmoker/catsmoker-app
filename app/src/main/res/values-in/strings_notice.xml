@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Membaca waktu frame perangkat ini. Tidak mengubah apa pun di dalam game.</string>
+    <string name="notice_crosshair">Overlay visual statis. Tidak mengubah file game. Patuhi aturan game yang berlaku.</string>
+    <string name="notice_resolution">Hanya mengubah ukuran dan kepadatan layar perangkat ini.</string>
+    <string name="notice_refresh_rate">Mengatur laju segar layar, bukan laju frame game.</string>
+    <string name="notice_touch_speed">Mengubah kecepatan penunjuk, bukan sensitivitas bawaan game.</string>
+    <string name="notice_render_scale">Menyesuaikan setelan rendering yang didukung pada aktivasi berikutnya.</string>
+    <string name="notice_cache_preload">Membaca file ke cache memori. Percepatan tidak dijamin.</string>
+    <string name="notice_app_compile">Memakai kompilasi aplikasi milik Android sendiri. Tidak ada kode aplikasi yang diubah.</string>
+    <string name="notice_ram_boost">Merebut memori dengan menghentikan aplikasi latar belakang.</string>
+    <string name="notice_game_config">Mengedit file konfigurasi game. Gunakan hanya dengan izin dan sesuai aturan setiap game.</string>
+    <string name="notice_device_identity">Mengubah apa yang dibaca aplikasi lain tentang perangkat ini.</string>
+    <string name="notice_privileged">Memerlukan akses root atau Shizuku yang diizinkan.</string>
+    <string name="notice_automation">Permintaan lokal, dibatasi kunci akses. Aturan game tetap berlaku.</string>
+    <string name="notice_cleaner">Hanya menghapus yang ditampilkan pemindaian dan Anda konfirmasi.</string>
+</resources>

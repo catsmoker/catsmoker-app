@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_unsupported_device">इस डिवाइस पर समर्थित नहीं</string>
+    <string name="feature_unavailable_edition">इस संस्करण में उपलब्ध नहीं</string>
+</resources>

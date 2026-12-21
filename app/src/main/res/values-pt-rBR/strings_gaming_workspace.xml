@@ -22,21 +22,9 @@
     <string name="gt_command_backend_unavailable">Nenhum método confirmado</string>
     <string name="gt_command_result">%1$s · %2$s · saída %3$d</string>
     <string name="gt_resolution_command_detail">Método preferido: %1$s. Requer permissão para alterar os valores de tela. O CatSmoker ajusta o tamanho antes da densidade e verifica os dois valores. Redefinir remove as substituições e não restaura valores personalizados anteriores. As alterações são bloqueadas quando uma tela externa está conectada.</string>
-    <string name="gt_cpu_policies">Políticas de frequência da CPU</string>
-    <string name="gt_cpu_policies_subtitle">Consulte os limites e governadores do kernel</string>
-    <string name="gt_cpu_readonly">Somente leitura · UID do app · sysfs do Linux. A frequência informada pode diferir do relógio do hardware.</string>
-    <string name="gt_cpu_refresh">Atualizar políticas da CPU</string>
-    <string name="gt_cpu_loading">Lendo políticas da CPU…</string>
-    <string name="gt_cpu_no_policies">Nenhum diretório legível de políticas da CPU neste dispositivo.</string>
-    <string name="gt_cpu_unreadable">Indisponível</string>
-    <string name="gt_cpu_driver_governor">Driver: %1$s · Governador: %2$s</string>
-    <string name="gt_cpu_cpus">CPUs relacionadas: %1$s · CPUs afetadas: %2$s</string>
-    <string name="gt_cpu_limits">Limites de escalonamento: %1$s – %2$s · Frequência informada: %3$s</string>
-    <string name="gt_cpu_hardware_limits">Limites de hardware: %1$s – %2$s</string>
-    <string name="gt_cpu_frequency_table">Tabela de frequências: %1$s</string>
-    <string name="gt_cpu_governors">Governadores disponíveis: %1$s</string>
     <string name="gt_search_title">Buscar ferramenta</string>
     <string name="gt_search_placeholder">Nome ou função</string>
     <string name="gt_search_no_match">Nenhuma ferramenta corresponde à busca.</string>
     <string name="gt_search_desc">Buscar ferramenta pelo nome</string>
+    <string name="gt_tab_audio">Áudio</string>
 </resources>

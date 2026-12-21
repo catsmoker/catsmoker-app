@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-0ea5e9?style=flat-square&logo=creativecommons)](LICENSE)
 
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/Build-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/Access-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
@@ -49,11 +49,13 @@
 
 | カテゴリ | 機能 |
 |---|---|
-| **最適化** | デバイススプーフィング、FPS 設定、解像度と DPI 制御 |
-| **ゲームツール** | リアルタイム FPS オーバーレイ、CPU/RAM 監視、温度と電力テレメトリ |
-| **カスタマイズ** | クロスヘアオーバーレイ、ゲーミング DNS、ゲーム設定エディタ |
-| **システム** | Root/Shizuku 統合、診断、システムログ |
-| **ゲームライブラリ** | インストール済みゲームの検出、起動、管理 |
+| **最適化** | デバイススプーフィング（完全版）、FPS 設定、解像度/DPI 制御、リフレッシュレート制御、アプリコンパイル |
+| **ゲームツール** | FPS/パフォーマンスオーバーレイ、CPU/RAM 監視、温度と電力テレメトリ、デザイナー付きクロスヘア、キャッシュ先読み |
+| **オーディオ** | 音量ブーストとバンド EQ、アプリ別オーディオミキサーと分割ルーティング、Bluetooth コーデック制御（デバイス依存） |
+| **カスタマイズ** | ゲーム別保存設定、ゲーミング DNS、ゲーム設定・ファイルエディタ、データセーバー（Play）/ ローカルファイアウォール（完全版） |
+| **システム** | Root/Shizuku 統合、権限センター、診断、システムログ、メンテナンスクリーナー |
+| **ゲームライブラリ** | インストール済みゲームの検出、起動、コンパイル、管理 |
+| **自動化** | Tasker・MacroDroid・ADB 向けのワンブロードキャスト準備/復元 |
 
 ## ダウンロードとインストール
 
@@ -160,7 +162,7 @@ CatSmoker は 50 以上のゲームに対応しています。主な対応タイ
 
 ## ソースからビルド
 
-要件: Android Studio、JDK 17、Android SDK、プロジェクト設定済みの NDK。
+要件: Android Studio、JDK 21（Gradle デーモンは JDK 21、バイトコードは Java 17 を対象）、Android SDK 37.2、NDK `28.2.13676358`、ローカルの `app/google-services.json`。
 
 ```bash
 bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
@@ -173,7 +175,18 @@ bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 | GitHub 完全版 | `:app:assembleFullRelease` |
 | Google Play 版 | `:app:assemblePlaystoreRelease` |
 
-詳細は [フレーバーワークフロー](docs/FLAVOR_WORKFLOW.md) を参照。
+バージョン・署名・広告 ID・テストについては[ビルドガイド](docs/BUILD.md)、フレーバーの境界については[フレーバーワークフロー](docs/FLAVOR_WORKFLOW.md)を参照。
+
+## ドキュメント
+
+| ガイド | 内容 |
+|---|---|
+| [ソースからビルド](docs/BUILD.md) | 前提条件、バージョン、ビルド手順、署名、広告 ID、テスト、リリース確認 |
+| [フレーバーワークフロー](docs/FLAVOR_WORKFLOW.md) | `full` と `playstore` の境界、ソースセット、リリース監査 |
+| [アーキテクチャ概要](docs/ARCHITECTURE.md) | ソース構成、起動、ナビゲーション、DI、権限モデル、Gaming Mode パイプライン、テレメトリー、ローカライズ |
+| [プライバシーと権限](docs/PRIVACY_AND_PERMISSIONS.md) | ローカルデータ、同意、マニフェスト権限、ログと共有、広告/分析/課金、バックアップ |
+| [ゲーム自動化](docs/GAME_AUTOMATION.md) | 自動化トークン、インテント契約、Tasker/MacroDroid/ADB 設定、リフレッシュレート制御 |
+| [Gaming Tools ワークスペース](docs/GAMING_WORKSPACE.md) | ワークスペース構成、ツールセクション、権限/機能マトリクス、ラボメモ |
 
 ## プライバシー
 
@@ -183,7 +196,7 @@ bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 - アップデート確認にはパブリック GitHub Releases API を使用。
 - 完全版: Start.io 広告。Google Play 版: AdMob 広告。
 
-アプリ内の **About → Legal** から完全なプライバシーポリシーと利用規約を確認できます。
+アプリ内の **About → Legal** から完全なプライバシーポリシーと利用規約を確認できます。これらの実装詳細は[プライバシーと権限](docs/PRIVACY_AND_PERMISSIONS.md)を参照。
 
 ## 免責事項
 

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">इसे करने के दो तरीके हैं। आप एक या दोनों एक साथ इस्तेमाल कर सकते हैं। आपके गेम हमेशा अछूते रहते हैं।</string>
+    <string name="gt_net_vpn_title">ऐप ब्लॉक (VPN)</string>
+    <string name="gt_net_vpn_sub">Wi-Fi और मोबाइल डेटा पर काम करता है। root की ज़रूरत नहीं। आपके फ़ोन का VPN स्लॉट इस्तेमाल करता है।</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">चालू — %1$d ऐप रोक रहा है</item>
+        <item quantity="other">चालू — %1$d ऐप रोक रहा है</item>
+    </plurals>
+    <string name="gt_net_vpn_error">इसे चालू नहीं कर सका: %1$s</string>
+    <string name="gt_net_vpn_how_title">VPN वाला कैसे काम करता है?</string>
+    <string name="gt_net_vpn_how_1">Android किसी ऐप को निजी कनेक्शन बनाने देता है, जिसे VPN कहते हैं, और चुनने देता है कि कौन से ऐप उससे गुज़रें। यह ऐप बाकी ऐप को उसमें भेजता है और फिर उनका भेजा सब कुछ गिरा देता है। आपके गेम उससे गुज़रते ही नहीं, इसलिए वे अछूते रहते हैं।</string>
+    <string name="gt_net_vpn_how_2">यह VPN है, फ़ायरवॉल नहीं। कुछ भी कहीं नहीं भेजा जाता और कुछ भी आपके फ़ोन से बाहर नहीं जाता — वह बस कहीं नहीं पहुँचता।</string>
+    <string name="gt_net_vpn_how_3">दो बातें जानें: अवरुद्ध ऐप हमेशा लोड होता दिखेगा, \\"इंटरनेट नहीं\\" नहीं कहेगा, और फ़ोन एक समय में एक ही VPN देता है, इसलिए यह आपके किसी भी अन्य VPN ऐप को बंद कर देता है।</string>
+    <string name="gt_net_vpn_how_4">Android आपसे एक बार अनुमति माँगेगा। आप मना करें तो कुछ भी अवरुद्ध नहीं होगा।</string>
+    <string name="gt_net_which_title">मुझे कौन सा इस्तेमाल करना चाहिए?</string>
+    <string name="gt_net_which_1">मोबाइल डेटा पर: अकेला डेटा सेवर पर्याप्त है, और बैटरी भी नहीं लगता।</string>
+    <string name="gt_net_which_2">Wi-Fi पर: VPN स्विच इस्तेमाल करें — डेटा सेवर कुछ नहीं करेगा।</string>
+    <string name="gt_net_which_3">सबसे मज़बूत सेटिंग चाहिए: दोनों चालू करें।</string>
+    <string name="gt_net_which_4">कोई भी उस ऐप को अवरुद्ध नहीं करता जिसे आप अभी देख रहे हैं। यह जानबूझकर है।</string>
+    <string name="gt_vpn_consent">आपने अभी VPN के लिए हाँ नहीं कही। स्विच पर दोबारा टैप करें और OK चुनें।</string>
+    <string name="gt_vpn_unknown">Android ने नहीं बताया कि VPN की अनुमति है या नहीं (%1$s)। स्विच पर दोबारा टैप करें।</string>
+    <string name="gt_vpn_nothing">अवरुद्ध करने को कुछ नहीं — आपके फ़ोन का हर ऐप या तो Android का हिस्सा है या आपके गेम में से एक।</string>
+    <string name="gt_vpn_start_fail">आपके फ़ोन ने इसे शुरू नहीं किया (%1$s)</string>
+    <string name="gt_vpn_fail_empty">अवरुद्ध करने के लिए कोई ऐप नहीं, इसलिए VPN शुरू नहीं हुआ</string>
+    <string name="gt_vpn_fail_accept">Android ने अवरुद्ध करने के लिए कोई ऐप स्वीकार नहीं किया</string>
+    <string name="gt_vpn_fail_refused">Android ने VPN अस्वीकार किया (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android ने VPN इंटरफ़ेस नहीं बनाया</string>
+    <string name="gt_vpn_fail_revoke">किसी अन्य VPN ऐप ने नियंत्रण ले लिया, या आपने VPN अनुमति वापस ली</string>
+    <string name="gt_vm_vpn_unblocked">अन्य ऐप फिर से इंटरनेट इस्तेमाल कर सकते हैं</string>
+    <string name="gt_vm_vpn_unknown">Android ने नहीं बताया कि VPN की अनुमति है या नहीं (%1$s)</string>
+    <string name="gt_vm_vpn_no">आपने मना किया, इसलिए कुछ भी अवरुद्ध नहीं है</string>
+    <string name="gt_svc_vpn_title">ऐप नेटवर्क ब्लॉक</string>
+    <string name="gt_svc_vpn_session">Catsmoker ऐप ब्लॉक</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">अवरुद्ध किया जा रहा है %1$d ऐप</item>
+        <item quantity="other">अवरुद्ध किया जा रहा है %1$d ऐप</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · इस डिवाइस पर केवल IPv4</string>
+    <string name="gt_svc_vpn_channel">ऐप नेटवर्क ब्लॉक</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Oyun başına işleme ölçeği</string>
+    <string name="gt_gm_scale_applied">Yapılandırma doğrulandı; gerekirse oyunu yeniden başlatın</string>
+    <string name="gt_gm_scale_na">Etkinleştirilmiş bir işleme ölçeği, seçili oyun ve Android 12+ gerektirir. FPS sınırı kurulmaz.</string>
+    <string name="gt_gm_explicit_only">Açık Geliştirici Seçenekleri denetimlerine bırakıldı</string>
+    <string name="gt_eng_un_render_scale">Oyunun işleme ölçeği uygulanıyor — telefonunuz %1$s</string>
+    <string name="gt_restore_game_mode_failed">Oyunun önceki modunun geri yüklendiği doğrulanamadı.</string>
+    <string name="gt_restore_render_scale_failed">Oyunun önceki işleme ölçeği yapılandırmasının geri yüklendiği doğrulanamadı.</string>
+    <string name="gt_res_external_display_blocked">Harici ekran algılandı. Varsayılan ekranın boyut/yoğunluk değişiklikleri engellendi çünkü Samsung DeX\'i güvenilir şekilde hedeflemez ve giriş eşlemesini bozabilir. Bunun yerine DeX ekran ayarlarını kullanın; işleme ölçekleme oyun başına kalır.</string>
+    <string name="gt_cache_experiment">Deneysel önbellek ön yükleme</string>
+    <string name="gt_cache_test_only">Yalnızca ön yüklemeyi dene (Oyun Modu olmadan)</string>
+    <string name="gt_cache_enable">Bu oyunu hazırlarken ön yükle</string>
+    <string name="gt_cache_pick_assets">Okunabilir varlık dosyalarını seç</string>
+    <string name="gt_cache_document_count">Seçilen varlık dosyaları: %1$d</string>
+    <string name="gt_cache_clear_assets">Seçilen dosyaları temizle</string>
+    <string name="gt_cache_cancel">Geçerli ön yüklemeyi iptal et</string>
+    <string name="gt_automation_battery_settings">Pil optimizasyonu ayarları</string>
+    <string name="gt_automation_unattended_ready">Pil optimizasyonu muafiyeti etkin.</string>
+    <string name="gt_automation_unattended_restricted">Arka planda başlatmalar bir bildirim dokunuşu gerektirebilir.</string>
+    <string name="gt_library_select">%1$s seç</string>
+    <string name="gt_automation">Otomasyon</string>
+    <string name="gt_automation_revoke">Erişimi iptal et</string>
+    <string name="gt_automation_copy">Erişim belirtecini kopyala</string>
+    <string name="gt_automation_shortcut">Seçili oyun kısayolunu ekle</string>
+    <string name="gt_automation_close">Kapat</string>
+    <string name="gt_automation_continue">CatSmoker\'da devam etmek için dokunun</string>
+    <string name="gt_automation_shortcut_requested">Kısayol istendi. Eklemek için başlatıcınızda onaylayın.</string>
+    <string name="gt_automation_shortcut_unavailable">Kısayol isteği kullanılamıyor. Başlatıcı desteğini ve ön plan erişimini kontrol edin.</string>
+</resources>

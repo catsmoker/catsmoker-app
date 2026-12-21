@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tool_net_sub">限制其他應用在按流量計費網路上的後臺流量。</string>
+    <string name="gt_net_what_1">此功能限制其他應用在按流量計費網路上的後臺流量，包括按流量計費的 Wi-Fi。前臺應用和不受流量節省限制的應用仍可使用網路連線。它不會為遊戲獨佔整個連線。</string>
+    <string name="gt_net_unmetered">此網路不按流量計費，因此流量節省程式不會限制此網路上的後臺通訊。</string>
+</resources>

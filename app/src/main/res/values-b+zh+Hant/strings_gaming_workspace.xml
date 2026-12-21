@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">配置</string>
+    <string name="gt_tab_display">顯示</string>
+    <string name="gt_tab_speed">速度</string>
+    <string name="gt_tab_overlays">懸浮窗</string>
+    <string name="gt_tab_network">網路</string>
+    <string name="gt_tab_cleanup">清理</string>
+    <string name="gt_workspace_apply">應用已儲存配置</string>
+    <string name="gt_automation_status_awaiting">正在等待通知中的確認</string>
+    <string name="gt_automation_status_game_unavailable">你的遊戲列表中沒有此遊戲</string>
+    <string name="gt_automation_last_delivery">最近一次傳送：%1$s</string>
+    <string name="gt_automation_details">檢視執行詳情</string>
+    <string name="gt_automation_copied_template">已複製模板，請另行填入金鑰。</string>
+    <string name="gt_automation_copy_adb">複製應用配置的 ADB 命令</string>
+    <string name="gt_automation_copy_intent">複製廣播欄位</string>
+    <string name="gt_automation_backend_unverified">檢測到 Shizuku UID %1$d；此連線不支援寫入</string>
+    <string name="gt_view_commands">檢視命令</string>
+    <string name="gt_copy_commands">複製</string>
+    <string name="gt_command_readback">讀回驗證</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">沒有已驗證的應用方式</string>
+    <string name="gt_command_result">%1$s · %2$s · 退出碼 %3$d</string>
+    <string name="gt_resolution_command_detail">首選應用方式：%1$s。需要更改顯示覆蓋設定的許可權。CatSmoker 先設定尺寸，再設定密度，然後讀回驗證兩項設定。重置會刪除覆蓋設定，不會恢復之前的自定義值。連線外接顯示器時禁止更改。</string>
+    <string name="gt_search_title">查詢工具</string>
+    <string name="gt_search_placeholder">名稱或用途</string>
+    <string name="gt_search_no_match">沒有匹配的工具。</string>
+    <string name="gt_search_desc">按名稱查詢工具</string>
+    <string name="gt_tab_audio">音訊</string>
+</resources>

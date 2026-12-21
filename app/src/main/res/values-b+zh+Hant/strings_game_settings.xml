@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">按遊戲設定渲染比例</string>
+    <string name="gt_gm_scale_applied">已驗證配置，必要時請重啟遊戲</string>
+    <string name="gt_gm_scale_na">需啟用渲染比例、選擇遊戲，且系統為 Android 12 或更高版本。不會設定幀率上限。</string>
+    <string name="gt_gm_explicit_only">在開發者選項中手動控制</string>
+    <string name="gt_eng_un_render_scale">要應用遊戲的渲染比例，你的手機%1$s</string>
+    <string name="gt_restore_game_mode_failed">無法確認遊戲已恢復到之前的模式。</string>
+    <string name="gt_restore_render_scale_failed">無法確認遊戲已恢復之前的渲染比例。</string>
+    <string name="gt_res_external_display_blocked">檢測到外接顯示器。更改預設顯示器的尺寸或密度可能作用於錯誤的 Samsung DeX 螢幕並導致輸入位置偏移，因此已阻止更改。請使用 DeX 顯示設定；渲染比例仍按遊戲設定。</string>
+    <string name="gt_cache_experiment">實驗性快取預載入</string>
+    <string name="gt_cache_test_only">僅測試預載入（不啟用遊戲模式）</string>
+    <string name="gt_cache_enable">準備此遊戲時預載入</string>
+    <string name="gt_cache_pick_assets">選擇可讀取的資原始檔</string>
+    <string name="gt_cache_document_count">已選擇的資原始檔：%1$d</string>
+    <string name="gt_cache_clear_assets">清除檔案選擇</string>
+    <string name="gt_cache_cancel">取消當前預載入</string>
+    <string name="gt_automation_battery_settings">電池最佳化設定</string>
+    <string name="gt_automation_unattended_ready">已允許忽略電池最佳化。</string>
+    <string name="gt_automation_unattended_restricted">後臺啟動可能需要點選通知。</string>
+    <string name="gt_library_select">選擇 %1$s</string>
+    <string name="gt_automation">自動化</string>
+    <string name="gt_automation_revoke">撤銷訪問許可權</string>
+    <string name="gt_automation_copy">複製訪問令牌</string>
+    <string name="gt_automation_shortcut">新增所選遊戲的快捷方式</string>
+    <string name="gt_automation_close">關閉</string>
+    <string name="gt_automation_continue">點按以在 CatSmoker 中繼續</string>
+    <string name="gt_automation_shortcut_requested">已申請建立快捷方式。請在桌面啟動器中確認新增。</string>
+    <string name="gt_automation_shortcut_unavailable">無法申請建立快捷方式。請檢查啟動器是否支援，並確保 CatSmoker 在前臺執行。</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">有兩種方式，可任選其一或同時使用。你的遊戲永遠不受影響。</string>
+    <string name="gt_net_vpn_title">應用攔截（VPN）</string>
+    <string name="gt_net_vpn_sub">適用於 Wi-Fi 和移動資料。無需 Root。佔用手機的 VPN 通道。</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">已開啟 — 正在阻止 %1$d 個應用</item>
+    </plurals>
+    <string name="gt_net_vpn_error">無法開啟：%1$s</string>
+    <string name="gt_net_vpn_how_title">VPN 方式如何工作？</string>
+    <string name="gt_net_vpn_how_1">Android 允許應用建立名為 VPN 的私有連線，並選擇哪些應用經過它。此應用把其他應用送入其中並丟棄它們傳送的一切。你的遊戲完全不經過它，因此不受影響。</string>
+    <string name="gt_net_vpn_how_2">它是 VPN，不是防火牆。沒有任何資料被髮送到別處，也沒有離開手機——只是無處可去。</string>
+    <string name="gt_net_vpn_how_3">兩點須知：被阻止的應用看起來像一直在載入，而不會提示“無網路”；且手機一次只允許一個 VPN，因此這會關閉你用的其他 VPN 應用。</string>
+    <string name="gt_net_vpn_how_4">Android 會請求一次授權。若你拒絕，則不會阻止任何內容。</string>
+    <string name="gt_net_which_title">該用哪一個？</string>
+    <string name="gt_net_which_1">移動資料下：僅流量節省程式就夠，且不耗電。</string>
+    <string name="gt_net_which_2">Wi-Fi 下：用 VPN 開關——流量節省程式無效。</string>
+    <string name="gt_net_which_3">想要最強設定：兩個都開。</string>
+    <string name="gt_net_which_4">兩者都不會阻止你正在看的應用，這是故意的。</string>
+    <string name="gt_vpn_consent">你尚未同意 VPN。請再次點選開關並選擇確定。</string>
+    <string name="gt_vpn_unknown">Android 未說明 VPN 是否被允許（%1$s），請再次點選開關。</string>
+    <string name="gt_vpn_nothing">沒有可阻止的內容 — 手機上的每個應用要麼是 Android 自身，要麼是你的遊戲。</string>
+    <string name="gt_vpn_start_fail">手機不願啟動它（%1$s）</string>
+    <string name="gt_vpn_fail_empty">沒有可阻止的應用，因此未啟動 VPN</string>
+    <string name="gt_vpn_fail_accept">Android 未接受任何待阻止的應用</string>
+    <string name="gt_vpn_fail_refused">Android 拒絕了 VPN（%1$s）</string>
+    <string name="gt_vpn_fail_interface">Android 未建立 VPN 介面</string>
+    <string name="gt_vpn_fail_revoke">另一個 VPN 應用接管了，或你撤銷了 VPN 許可權</string>
+    <string name="gt_vm_vpn_unblocked">其他應用可重新使用網際網路</string>
+    <string name="gt_vm_vpn_unknown">Android 未說明 VPN 是否被允許（%1$s）</string>
+    <string name="gt_vm_vpn_no">你點了拒絕，因此沒有阻止任何內容</string>
+    <string name="gt_svc_vpn_title">應用斷網</string>
+    <string name="gt_svc_vpn_session">Catsmoker 應用程式封鎖</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">正在阻止 %1$d 個應用</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · 此裝置僅 IPv4</string>
+    <string name="gt_svc_vpn_channel">應用斷網</string>
+</resources>

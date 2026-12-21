@@ -26,13 +26,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +38,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Bluetooth
@@ -52,13 +51,13 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,15 +95,17 @@ import com.catsmoker.app.ui.components.labelRes
 /**
  * The permission checklist, in the two halves this app has always grouped it by.
  *
- * Onboarding renders one half per step ([PermissionViewModel.UiState.checklistPart]) because the
- * eleven capabilities cannot fit one screen and no step may scroll. Settings re-enters the same
- * checklist as a two-page wizard: the page's name is the screen title with a "1 / 2" counter, the
- * first page offers Next, the second offers Back and Finish, and the top-left arrow leaves for
- * Settings. Switching pages slides horizontally; nothing is hidden behind a tab row or a
- * switcher, so the action at the bottom always names where the thumb is going next.
+ * Onboarding renders one half per step ([PermissionViewModel.UiState.checklistPart]); Settings
+ * re-enters the same checklist as a two-page wizard. Both entry points share the same rows, gates
+ * and live statuses; the only flavor difference lives in the Storage row
+ * (`!modernStorage || VariantCapabilities.HAS_ALL_FILES_ACCESS`).
  *
- * Both entry points share the same rows, gates and live statuses. The only flavor difference lives
- * in the Storage row (`!modernStorage || VariantCapabilities.HAS_ALL_FILES_ACCESS`).
+ * Layout: full-width rows instead of the two narrow tile columns the screen used to draw. Each row
+ * is icon badge, name, one-line effect, a colour-coded status pill and an info control, with the
+ * row itself as the grant target. Neither page scrolls: the body is measured and its rows share
+ * the height that is left, dropping the group captions and then the descriptions as the viewport
+ * tightens (see [ChecklistMetrics]). A wide window folds the rows into two columns, and the footer
+ * stays pinned in the thumb zone.
  */
 @Composable
 fun PermissionsListScreen(
@@ -116,11 +117,13 @@ fun PermissionsListScreen(
     onRequestRoot: () -> Unit,
     onRequestShizuku: () -> Unit,
     onDone: () -> Unit,
-    onAccessChange: (String, Boolean) -> Unit = { _, _ -> },
-    onConfirmAccessRequest: (String) -> Unit = {},
-    /** First permission page's Continue; the choices stay drafts until [onDone]. */
+    /** The switch is the request; the answer comes back through the live state. */
+    onGamingAccessToggle: (String, Boolean) -> Unit = { _, _ -> },
+    /** First permission page's Continue; nothing is committed before its footer. */
     onContinue: () -> Unit = {},
     onBack: () -> Unit = {},
+    /** Detected root manager (Magisk / KernelSU / APatch), when one is installed. */
+    rootManagerLabel: String? = null,
 ) {
     val context = LocalContext.current
     fun openSettings(intent: Intent) {
@@ -149,12 +152,19 @@ fun PermissionsListScreen(
 
     val modernStorage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
+    // Localised once, here: the rows are plain data from this point on.
+    val rootProvider = rootManagerLabel?.let { stringResource(R.string.core_root_provider, it) }
+    val rootStatus = stringResource(rootStatusLabelRes(root))
+    val shizukuStatus = stringResource(shizukuStatusLabelRes(shizuku))
+
     val essential = listOf(
         PermissionSpec(
             titleRes = R.string.core_perm_root_title,
             subtitleRes = R.string.core_perm_root_sub,
             status = root,
-            actionable = root == AccessStatus.DENIED || root == AccessStatus.DISCONNECTED,
+            statusLabel = rootStatus,
+            detail = rootProvider,
+            actionable = root != AccessStatus.VERIFYING && root != AccessStatus.UNSUPPORTED,
             extraRes = if (root == AccessStatus.UNAVAILABLE) R.string.core_perm_root_unavailable else null,
             icon = Icons.Default.Terminal,
             onClick = onRequestRoot
@@ -163,11 +173,8 @@ fun PermissionsListScreen(
             titleRes = R.string.core_perm_shizuku_title,
             subtitleRes = R.string.core_perm_shizuku_sub,
             status = shizuku,
-            extraRes = when (shizuku) {
-                AccessStatus.DENIED -> R.string.core_perm_shizuku_not_granted
-                AccessStatus.DISCONNECTED, AccessStatus.UNAVAILABLE -> R.string.core_perm_shizuku_not_running
-                else -> null
-            },
+            statusLabel = shizukuStatus,
+            actionable = shizuku != AccessStatus.VERIFYING && shizuku != AccessStatus.UNSUPPORTED,
             icon = Icons.Default.Security,
             onClick = onRequestShizuku
         )
@@ -201,7 +208,19 @@ fun PermissionsListScreen(
                 status = access[AppPermission.BATTERY_EXEMPTION],
                 icon = Icons.Default.BatterySaver,
                 onClick = {
-                    openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    // The general battery-optimisation list is the Play-safe entry; when an OEM
+                    // build has no such screen the app-details page is always reachable.
+                    val general = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    try {
+                        context.startActivity(general)
+                    } catch (_: Exception) {
+                        openSettings(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                "package:${context.packageName}".toUri()
+                            )
+                        )
+                    }
                 }
             )
         )
@@ -244,9 +263,7 @@ fun PermissionsListScreen(
             subtitleRes = R.string.core_perm_mic_sub,
             status = access[AppPermission.RECORD_AUDIO],
             icon = Icons.Default.Mic,
-            onClick = {
-                micLauncher.launch(Manifest.permission.RECORD_AUDIO)
-            }
+            onClick = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
         ),
         PermissionSpec(
             titleRes = R.string.core_perm_bt_title,
@@ -262,8 +279,6 @@ fun PermissionsListScreen(
         )
     )
 
-    // Settings and onboarding share both halves. Onboarding asks one half per step; a Settings
-    // revisit walks the same two halves as pages, and the page name is the screen title.
     var settingsPart by rememberSaveable { mutableStateOf(PermissionPart.ACCESS) }
     val part = if (uiState.isOnboarding) uiState.checklistPart else settingsPart
     val stepIndex = if (part == PermissionPart.ACCESS) {
@@ -272,8 +287,6 @@ fun PermissionsListScreen(
         OnboardingState.Step.PERMISSIONS_SYSTEM.ordinal
     }
 
-    // A Settings revisit treats the two halves as a wizard page stack: back on page two steps to
-    // page one, and page one hands back to Settings. Onboarding has its own ordered Back arrow.
     val pageBack: () -> Unit = {
         if (!uiState.isOnboarding && part == PermissionPart.SYSTEM) {
             settingsPart = PermissionPart.ACCESS
@@ -293,12 +306,8 @@ fun PermissionsListScreen(
         } else {
             stringResource(part.titleRes)
         },
-        // No subtitle: the rows below already say, per line, what is granted, and the section
-        // headers name the group the user is looking at.
         subtitle = "",
         showProgress = uiState.isOnboarding,
-        // Both entry points offer a way back: onboarding returns to its previous step, Settings
-        // returns to the Settings list from page one and to page one from page two.
         showBack = true,
         dense = true,
         hideSubtitleWhenCompact = true,
@@ -310,8 +319,6 @@ fun PermissionsListScreen(
         footer = {
             if (uiState.isOnboarding) {
                 if (part == PermissionPart.ACCESS) {
-                    // Optional and essential access come first; the flow finishes on the next
-                    // page, and nothing is committed before its footer.
                     OnboardingFooterButton(
                         label = stringResource(R.string.sys_continue),
                         onClick = onContinue
@@ -323,8 +330,6 @@ fun PermissionsListScreen(
                     )
                 }
             } else {
-                // Settings: one primary action per page, always in the thumb zone. Page one moves
-                // forward; page two offers the way back next to the finish, and nothing else.
                 if (part == PermissionPart.ACCESS) {
                     CatsmokerButton(
                         onClick = { settingsPart = PermissionPart.SYSTEM },
@@ -366,35 +371,28 @@ fun PermissionsListScreen(
             }
         }
     ) { _ ->
-        // Deliberately no scroll container: each page is measured to fit one screen, and the
-        // adaptive heights inside each checklist spend the spare height on the cards instead of
-        // leaving a dead band between the content and the footer.
-        Column(modifier = Modifier.fillMaxSize()) {
-            AnimatedContent(
-                targetState = part,
-                modifier = Modifier.fillMaxSize(),
-                transitionSpec = {
-                    val forward = targetState == PermissionPart.SYSTEM
-                    (slideInHorizontally(animationSpec = tween(240)) { width ->
-                        if (forward) width else -width
-                    } + fadeIn(animationSpec = tween(200))) togetherWith
-                        (slideOutHorizontally(animationSpec = tween(240)) { width ->
-                            if (forward) -width else width
-                        } + fadeOut(animationSpec = tween(160)))
-                },
-                label = "permissionPage"
-            ) { page ->
-                when (page) {
-                    PermissionPart.ACCESS -> AccessChecklist(
-                        choices = uiState.choices,
-                        access = access,
-                        essential = essential,
-                        onAccessChange = onAccessChange,
-                        onConfirmAccessRequest = onConfirmAccessRequest,
-                        openSettings = { openSettings(it) }
-                    )
-                    PermissionPart.SYSTEM -> SystemChecklist(system = system, additional = additional)
-                }
+        AnimatedContent(
+            targetState = part,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                val forward = targetState == PermissionPart.SYSTEM
+                (slideInHorizontally(animationSpec = tween(240)) { width ->
+                    if (forward) width else -width
+                } + fadeIn(animationSpec = tween(200))) togetherWith
+                    (slideOutHorizontally(animationSpec = tween(240)) { width ->
+                        if (forward) -width else width
+                    } + fadeOut(animationSpec = tween(160)))
+            },
+            label = "permissionPage"
+        ) { page ->
+            when (page) {
+                PermissionPart.ACCESS -> AccessChecklist(
+                    access = access,
+                    essential = essential,
+                    onGamingAccessToggle = onGamingAccessToggle,
+                    openSettings = { openSettings(it) }
+                )
+                PermissionPart.SYSTEM -> SystemChecklist(system = system, additional = additional)
             }
         }
     }
@@ -417,163 +415,215 @@ private fun PageCounter(page: Int, total: Int) {
 }
 
 /**
- * Page one: the three optional consents plus the two privilege doors.
+ * How one permission page fits its height — the pages never scroll.
  *
- * The consents are one card of three icon rows; each row states the access in effect now rather
- * than promising what the switch would do. Essential follows because root and Shizuku decide
- * every privileged reading the second page relies on.
- *
- * Rows and tiles take a share of the spare height on tall phones, and the block is centred in the
- * body, so the page reads as roomy instead of parking under the title. Compact phones keep the
- * base measurements, which still fit a 640 dp viewport without clipping.
+ * Rows are sized from the body height instead: fixed chrome (section headers, gaps) is subtracted
+ * and every row takes an equal share of what is left. Tiers decide what fits:
+ * - `rowHeight >= 68 dp`: title, one description line and status pill (rows with a detected root
+ *   manager show that line from `67 dp` and keep the description for `83 dp` and above);
+ * - `52..67 dp`: title and pill;
+ * - `48..51 dp`: dense — smaller badge and type, title and pill only.
+ * Text is single-line with an ellipsis in every tier, so a longer translation can never spill out
+ * of its row, and the rows keep a >= 48 dp touch target.
+ */
+internal class ChecklistMetrics(
+    val wide: Boolean,
+    val rowHeight: Dp,
+    val showSummaries: Boolean,
+    val dense: Boolean,
+    val rowGap: Dp,
+    val sectionGap: Dp,
+    val groupGap: Dp
+)
+
+/**
+ * Measures the body once and hands the page its metrics. No scroll container: the page is
+ * measured to fit the viewport, the way the other onboarding steps are.
  */
 @Composable
-private fun AccessChecklist(
-    choices: OnboardingState,
-    access: AndroidAccess,
-    essential: List<PermissionSpec>,
-    onAccessChange: (String, Boolean) -> Unit,
-    onConfirmAccessRequest: (String) -> Unit,
-    openSettings: (Intent) -> Unit,
+private fun ChecklistFit(
+    narrowRows: Int,
+    wideRows: Int,
+    body: @Composable ColumnScope.(ChecklistMetrics) -> Unit
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val slack = (maxHeight - 396.dp).coerceAtLeast(0.dp)
-        val rowMinHeight = (64.dp + slack * 0.12f).coerceIn(64.dp, 100.dp)
-        val tileHeight = (104.dp + slack * 0.12f).coerceIn(104.dp, 140.dp)
-        val sectionGap = (10.dp + slack * 0.06f).coerceIn(10.dp, 28.dp)
+        val wide = maxWidth >= 600.dp
+        val rows = (if (wide) wideRows else narrowRows).coerceAtLeast(1)
+        val groups = 2
+        val short = maxHeight < 440.dp
+        val headerHeight = 20.dp
+        val rowGap = if (short) 4.dp else 7.dp
+        val sectionGap = if (short) 3.dp else 6.dp
+        val groupGap = if (short) 8.dp else 14.dp
+        // Headers, the gap under each header, the gap between the two groups, the gaps between
+        // rows and the gaming card's own padding/dividers are fixed; rows take the rest.
+        val chrome = headerHeight * groups + sectionGap * groups +
+            groupGap * (groups - 1) + rowGap * (rows - groups) + 12.dp
+        val summaryBudget = 46.dp
+        val withoutSummaries = (maxHeight - chrome) / rows
+        val showSummaries = withoutSummaries >= 74.dp
+        val available = maxHeight - chrome - if (showSummaries) summaryBudget else 0.dp
+        val rowHeight = (available / rows).coerceIn(48.dp, 96.dp)
+        val metrics = ChecklistMetrics(
+            wide = wide,
+            rowHeight = rowHeight,
+            showSummaries = showSummaries,
+            dense = rowHeight < 52.dp,
+            rowGap = rowGap,
+            sectionGap = sectionGap,
+            groupGap = groupGap
+        )
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(sectionGap, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(groupGap)
         ) {
-            PermissionGroup(index = "01", label = stringResource(R.string.policy_access_title)) {
-                Text(
-                    text = stringResource(R.string.onb_access_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                // One card of three rows, not three cards: each consent is a state and a switch,
-                // and the Android request sits on the row instead of in a button band of its own.
-                GamingAccessCard {
-                    GamingAccessRow(
-                        icon = Icons.Default.Apps,
-                        titleRes = R.string.onb_inventory_title,
-                        explanationRes = R.string.policy_inventory,
-                        selected = choices.inventory,
-                        onChange = { onAccessChange(GamingAccessConsent.INVENTORY, it) },
-                        status = GamingAccessStatus.of(
-                            selected = choices.inventory,
-                            confirmed = access.inventoryConsent,
-                        ),
-                        minHeight = rowMinHeight,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    GamingAccessRow(
-                        icon = Icons.Default.Visibility,
-                        titleRes = R.string.onb_usage_title,
-                        explanationRes = R.string.policy_usage,
-                        selected = choices.usage,
-                        onChange = { onAccessChange(GamingAccessConsent.USAGE, it) },
-                        status = GamingAccessStatus.of(
-                            selected = choices.usage,
-                            confirmed = access.usageConsent,
-                            android = access[AppPermission.USAGE],
-                        ),
-                        onRequest = {
-                            onConfirmAccessRequest(GamingAccessConsent.USAGE)
-                            openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                        },
-                        minHeight = rowMinHeight,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    GamingAccessRow(
-                        icon = Icons.Default.DoNotDisturbOn,
-                        titleRes = R.string.onb_notifications_title,
-                        explanationRes = R.string.policy_notifications,
-                        selected = choices.notifications,
-                        onChange = { onAccessChange(GamingAccessConsent.NOTIFICATIONS, it) },
-                        status = GamingAccessStatus.of(
-                            selected = choices.notifications,
-                            confirmed = access.notificationConsent,
-                            android = access[AppPermission.DO_NOT_DISTURB],
-                        ),
-                        onRequest = {
-                            onConfirmAccessRequest(GamingAccessConsent.NOTIFICATIONS)
-                            openSettings(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                        },
-                        minHeight = rowMinHeight,
-                    )
-                }
-            }
-            PermissionGroup(index = "02", label = stringResource(R.string.onb_perm_group_essential)) {
-                Text(
-                    text = stringResource(R.string.onb_essential_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                PermissionGrid(specs = essential, tileHeight = tileHeight)
-            }
+            body(metrics)
         }
     }
 }
 
+/** The one-line group caption, shown only while the rows below still have room for it. */
+@Composable
+private fun GroupSummary(@StringRes textRes: Int) {
+    Text(
+        text = stringResource(textRes),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
 /**
- * Page two: the system grants and the optional app permissions.
+ * Page one: the three optional gaming-access switches plus the two privilege doors.
  *
- * The two groups sit side by side as single-file stacks: three card heights instead of four, and
- * the labels stay apart so "System" and "Additional" keep their meaning. The cards themselves grow
- * into the spare height (clamped at both ends) so they fill the body instead of stopping in its
- * top third; on a compact phone the 108 dp floor still fits without clipping.
+ * The three switches are the requests now: installed apps stores its opt-in on the spot, while
+ * foreground app and Do Not Disturb open their Android screen and only turn on once the OS reports
+ * the grant. Their checked state is derived from live consent AND live OS status, so a row can
+ * never read ON for a permission Android has not given.
  */
 @Composable
-private fun SystemChecklist(system: List<PermissionSpec>, additional: List<PermissionSpec>) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val slack = (maxHeight - 406.dp).coerceAtLeast(0.dp)
-        val tileGap = (8.dp + slack * 0.05f).coerceIn(8.dp, 20.dp)
-        val tileHeight = ((maxHeight - 40.dp - tileGap * 2) / 3).coerceIn(108.dp, 168.dp)
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+private fun AccessChecklist(
+    access: AndroidAccess,
+    essential: List<PermissionSpec>,
+    onGamingAccessToggle: (String, Boolean) -> Unit,
+    openSettings: (Intent) -> Unit,
+) {
+    val usageStatus = access[AppPermission.USAGE]
+    val dndStatus = access[AppPermission.DO_NOT_DISTURB]
+    val inventoryOn = GamingAccessRules.isEffectivelyEnabled(
+        GamingAccessConsent.INVENTORY, access.inventoryConsent, AccessStatus.GRANTED
+    )
+    val usageOn = GamingAccessRules.isEffectivelyEnabled(
+        GamingAccessConsent.USAGE, access.usageConsent, usageStatus
+    )
+    val dndOn = GamingAccessRules.isEffectivelyEnabled(
+        GamingAccessConsent.NOTIFICATIONS, access.notificationConsent, dndStatus
+    )
+
+    // Narrow: 3 gaming rows + 2 privilege rows = 5. Wide: the two privilege rows share one line.
+    ChecklistFit(narrowRows = 5, wideRows = 4) { metrics ->
+        ChecklistGroup(
+            index = "01",
+            label = stringResource(R.string.policy_access_title),
+            metrics = metrics
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                PermissionGroup(index = "01", label = stringResource(R.string.onb_perm_group_system)) {
-                    Text(
-                        text = stringResource(R.string.onb_system_summary),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    PermissionGrid(
-                        specs = system,
-                        tileHeight = tileHeight,
-                        columns = 1,
-                        spacing = tileGap
-                    )
-                }
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                PermissionGroup(index = "02", label = stringResource(R.string.onb_perm_group_additional)) {
-                    Text(
-                        text = stringResource(R.string.onb_additional_summary),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    PermissionGrid(
-                        specs = additional,
-                        tileHeight = tileHeight,
-                        columns = 1,
-                        spacing = tileGap
-                    )
-                }
+            if (metrics.showSummaries) GroupSummary(R.string.onb_access_summary)
+            GamingAccessCard(dense = metrics.dense) {
+                GamingAccessRow(
+                    icon = Icons.Default.Apps,
+                    titleRes = R.string.onb_inventory_title,
+                    explanationRes = R.string.policy_inventory,
+                    checked = inventoryOn,
+                    status = GamingAccessStatus.of(
+                        GamingAccessConsent.INVENTORY, access.inventoryConsent
+                    ),
+                    onToggle = { onGamingAccessToggle(GamingAccessConsent.INVENTORY, it) },
+                    metrics = metrics,
+                    consentOnly = true
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                GamingAccessRow(
+                    icon = Icons.Default.Visibility,
+                    titleRes = R.string.onb_usage_title,
+                    explanationRes = R.string.policy_usage,
+                    checked = usageOn,
+                    status = GamingAccessStatus.of(
+                        GamingAccessConsent.USAGE, access.usageConsent, usageStatus
+                    ),
+                    onToggle = { enabled ->
+                        onGamingAccessToggle(GamingAccessConsent.USAGE, enabled)
+                        // Turning the switch ON is the request: go straight to Android's screen.
+                        if (enabled && !usageStatus.isGranted) {
+                            openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        }
+                    },
+                    metrics = metrics
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                GamingAccessRow(
+                    icon = Icons.Default.DoNotDisturbOn,
+                    titleRes = R.string.onb_notifications_title,
+                    explanationRes = R.string.policy_notifications,
+                    checked = dndOn,
+                    status = GamingAccessStatus.of(
+                        GamingAccessConsent.NOTIFICATIONS, access.notificationConsent, dndStatus
+                    ),
+                    onToggle = { enabled ->
+                        onGamingAccessToggle(GamingAccessConsent.NOTIFICATIONS, enabled)
+                        if (enabled && !dndStatus.isGranted) {
+                            openSettings(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        }
+                    },
+                    metrics = metrics
+                )
             }
         }
+        ChecklistGroup(
+            index = "02",
+            label = stringResource(R.string.onb_perm_group_essential),
+            metrics = metrics
+        ) {
+            if (metrics.showSummaries) GroupSummary(R.string.onb_essential_summary)
+            PermissionRows(specs = essential, metrics = metrics)
+        }
+    }
+}
+
+/** Page two: the system grants and the optional app permissions. */
+@Composable
+private fun SystemChecklist(system: List<PermissionSpec>, additional: List<PermissionSpec>) {
+    // Narrow: 3 + 3 rows. Wide: each group collapses to two lines.
+    ChecklistFit(narrowRows = 6, wideRows = 4) { metrics ->
+        ChecklistGroup(
+            index = "01",
+            label = stringResource(R.string.onb_perm_group_system),
+            metrics = metrics
+        ) {
+            if (metrics.showSummaries) GroupSummary(R.string.onb_system_summary)
+            PermissionRows(specs = system, metrics = metrics)
+        }
+        ChecklistGroup(
+            index = "02",
+            label = stringResource(R.string.onb_perm_group_additional),
+            metrics = metrics
+        ) {
+            if (metrics.showSummaries) GroupSummary(R.string.onb_additional_summary)
+            PermissionRows(specs = additional, metrics = metrics)
+        }
+    }
+}
+
+@Composable
+private fun ChecklistGroup(
+    index: String,
+    label: String,
+    metrics: ChecklistMetrics,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(metrics.sectionGap)) {
+        OnboardingSectionHeader(index = index, label = label)
+        content()
     }
 }
 
@@ -582,96 +632,91 @@ private val PermissionPart.titleRes: Int
     get() = if (this == PermissionPart.ACCESS) R.string.onb_tab_access else R.string.onb_tab_system
 
 /**
- * The card that holds the three optional consents.
+ * The card that holds the three optional gaming-access switches.
  *
  * One bordered surface of three rows, each with its own icon badge and switch, so the choices read
  * as one decision block rather than three unrelated tiles.
  */
 @Composable
-private fun GamingAccessCard(content: @Composable ColumnScope.() -> Unit) {
+private fun GamingAccessCard(dense: Boolean, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        // The last row's request pill would otherwise sit a couple of dp above the border.
-        Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
+        Column(
+            modifier = Modifier.padding(vertical = if (dense) 0.dp else 4.dp),
+            content = content
+        )
     }
 }
 
 /**
- * One consent: the switch edits the choice, the pill states the access in effect now.
+ * One gaming-access row: the switch *is* the request, and the pill states what is in effect now.
  *
- * The Android request lives on the row rather than in a band below it. It is only offered while the
- * state is ANDROID_REQUIRED, which is exactly when the switch alone cannot deliver the feature.
+ * There is no separate Allow/Open-settings button any more — flipping the switch on does both
+ * jobs, and the status explains what is still missing. The row takes its height from the page
+ * metrics, so three of them plus the privilege rows fit one screen without scrolling.
  */
 @Composable
 private fun GamingAccessRow(
     icon: ImageVector,
     @StringRes titleRes: Int,
     @StringRes explanationRes: Int,
-    selected: Boolean,
-    onChange: (Boolean) -> Unit,
+    checked: Boolean,
     status: GamingAccessStatus,
-    onRequest: (() -> Unit)? = null,
-    /** Grows with the page's spare height so the consent card does not sit in a short band. */
-    minHeight: Dp = 64.dp,
+    onToggle: (Boolean) -> Unit,
+    metrics: ChecklistMetrics,
+    /** True for the consent-only row (installed apps), which has no Android screen behind it. */
+    consentOnly: Boolean = false,
 ) {
     val granted = status == GamingAccessStatus.GRANTED
     val statusRes = when (status) {
         GamingAccessStatus.GRANTED -> R.string.onb_perm_granted
         GamingAccessStatus.NOT_GRANTED -> R.string.onb_perm_not_granted
-        GamingAccessStatus.ANDROID_REQUIRED -> R.string.onb_android_not_granted
-        GamingAccessStatus.PENDING_SAVE -> R.string.onb_access_pending_save
-        GamingAccessStatus.VERIFYING -> AccessStatus.VERIFYING.labelRes
-        GamingAccessStatus.DISCONNECTED -> AccessStatus.DISCONNECTED.labelRes
-        GamingAccessStatus.UNAVAILABLE -> AccessStatus.UNAVAILABLE.labelRes
-        GamingAccessStatus.UNSUPPORTED -> AccessStatus.UNSUPPORTED.labelRes
+        GamingAccessStatus.AWAITING_ANDROID -> R.string.onb_access_awaiting_android
+        GamingAccessStatus.DISABLED_IN_APP -> R.string.onb_access_disabled_in_app
+        GamingAccessStatus.VERIFYING -> R.string.onb_perm_verifying
+        GamingAccessStatus.DISCONNECTED -> R.string.onb_perm_disconnected
+        GamingAccessStatus.UNAVAILABLE -> R.string.onb_perm_unavailable
+        GamingAccessStatus.UNSUPPORTED -> R.string.onb_perm_unsupported
     }
+    val dense = metrics.dense
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = minHeight)
-            .toggleable(value = selected, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .height(metrics.rowHeight)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onToggle)
+            .padding(horizontal = 12.dp, vertical = if (dense) 2.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PermissionBadge(icon = icon, granted = granted, active = selected, size = 32.dp)
-        Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        PermissionBadge(
+            icon = icon,
+            granted = granted,
+            active = checked,
+            size = if (dense) 26.dp else 32.dp
+        )
+        Spacer(Modifier.width(if (dense) 8.dp else 12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(
                 stringResource(titleRes),
-                fontSize = 13.sp,
-                lineHeight = 15.sp,
+                fontSize = if (dense) 13.sp else 14.sp,
+                lineHeight = if (dense) 15.sp else 17.sp,
                 fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(4.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StatusPill(
-                    text = stringResource(statusRes),
-                    color = gamingStatusColor(status)
-                )
-                if (status == GamingAccessStatus.ANDROID_REQUIRED && onRequest != null) {
-                    // The only control on the row that leaves the app: a filled tonal pill, so it
-                    // does not read as another status label.
-                    TextButton(
-                        onClick = onRequest,
-                        modifier = Modifier.heightIn(min = 32.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.onb_allow_open_settings),
-                            fontSize = 11.sp,
-                            lineHeight = 13.sp,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
+            Spacer(Modifier.height(if (dense) 2.dp else 4.dp))
+            StatusPill(
+                text = stringResource(statusRes),
+                color = gamingStatusColor(status),
+                spinner = status == GamingAccessStatus.VERIFYING
+            )
         }
         InfoButton(
             topic = InfoTopic(
@@ -680,82 +725,62 @@ private fun GamingAccessRow(
                     title = InfoText.Res(R.string.sys_info_what_title),
                     paragraphs = buildList {
                         add(InfoText.Res(explanationRes))
-                        if (onRequest == null) add(InfoText.Res(R.string.onb_inventory_visibility))
+                        if (consentOnly) add(InfoText.Res(R.string.onb_inventory_visibility))
                         add(InfoText.Res(R.string.policy_access_intro))
                         add(InfoText.Res(R.string.core_perm_restricted_hint))
                     },
                 )),
-            ),
-            compact = true,
+            )
         )
-        Switch(checked = selected, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
 @Composable
 private fun gamingStatusColor(status: GamingAccessStatus): Color = when (status) {
     GamingAccessStatus.GRANTED -> PermissionGrantedGreen
-    GamingAccessStatus.ANDROID_REQUIRED, GamingAccessStatus.PENDING_SAVE ->
-        MaterialTheme.colorScheme.primary
+    GamingAccessStatus.AWAITING_ANDROID -> MaterialTheme.colorScheme.primary
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /**
- * One permission as a card: icon badge, name, and a status pill; the explanation stays behind the
- * info control. The whole card is the grant/open-settings target while an action exists; once
- * granted it becomes a status card and only the info button stays interactive.
+ * One permission as a full-width row.
+ *
+ * Icon badge, name, one-line effect, colour-coded status pill and the info control. The whole row
+ * is the grant/open-settings target while an action exists; once granted it becomes a status row
+ * and only the info button stays interactive.
  */
 internal class PermissionSpec(
     @StringRes val titleRes: Int,
     @StringRes val subtitleRes: Int,
     val status: AccessStatus,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
     val actionable: Boolean = status == AccessStatus.DENIED,
     @StringRes val extraRes: Int? = null,
-    val icon: ImageVector,
-    val onClick: () -> Unit
+    /** Already-resolved status words for the rows whose status needs more than [status]. */
+    val statusLabel: String? = null,
+    /** One extra line under the status (the detected root manager, for instance). */
+    val detail: String? = null
 ) {
     val granted: Boolean get() = status.isGranted
 }
 
+/** Rows in one column, or two on a wide window; each line takes the page's row height. */
 @Composable
-internal fun PermissionGroup(
-    index: String,
-    label: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Column {
-        OnboardingSectionHeader(index = index, label = label)
-        Spacer(Modifier.height(8.dp))
-        content()
-    }
-}
-
-@Composable
-internal fun PermissionGrid(
-    specs: List<PermissionSpec>,
-    tileHeight: Dp,
-    columns: Int = 2,
-    spacing: Dp = 4.dp
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
-        specs.chunked(columns).forEach { row ->
-            if (row.size == 1) {
-                PermissionTile(
-                    spec = row.first(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(tileHeight)
-                )
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+internal fun PermissionRows(specs: List<PermissionSpec>, metrics: ChecklistMetrics) {
+    if (!metrics.wide) {
+        Column(verticalArrangement = Arrangement.spacedBy(metrics.rowGap)) {
+            specs.forEach { PermissionRow(spec = it, metrics = metrics) }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(metrics.rowGap)) {
+            specs.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { spec ->
-                        PermissionTile(
-                            spec = spec,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(tileHeight)
-                        )
+                        PermissionRow(spec = spec, metrics = metrics, modifier = Modifier.weight(1f))
                     }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -763,89 +788,136 @@ internal fun PermissionGrid(
 }
 
 @Composable
-internal fun PermissionTile(spec: PermissionSpec, modifier: Modifier = Modifier) {
+internal fun PermissionRow(
+    spec: PermissionSpec,
+    metrics: ChecklistMetrics,
+    modifier: Modifier = Modifier
+) {
     val shape = RoundedCornerShape(18.dp)
+    val dense = metrics.dense
     val container by animateColorAsState(
         targetValue = when {
-            spec.granted -> PermissionGrantedGreen.copy(alpha = 0.10f)
-            spec.actionable -> MaterialTheme.colorScheme.primary.copy(alpha = 0.07f)
-            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f)
+            spec.granted -> PermissionGrantedGreen.copy(alpha = 0.08f)
+            spec.actionable -> MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)
+            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
         },
-        label = "permissionTileContainer"
+        label = "permissionRowContainer"
     )
     val borderColor by animateColorAsState(
         targetValue = when {
             // Green, not the accent: the accent is this screen's "act on me" colour, and a
-            // granted tile wearing it read as an error while its own pill said Granted.
-            spec.granted -> PermissionGrantedGreen.copy(alpha = 0.55f)
-            spec.actionable -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+            // granted row wearing it read as an error while its own pill said Granted.
+            spec.granted -> PermissionGrantedGreen.copy(alpha = 0.45f)
+            spec.actionable -> MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
             else -> MaterialTheme.colorScheme.outlineVariant
         },
-        label = "permissionTileBorder"
+        label = "permissionRowBorder"
     )
-    Column(
-        verticalArrangement = Arrangement.Center,
+    Row(
         modifier = modifier
+            .fillMaxWidth()
+            .height(metrics.rowHeight)
             .clip(shape)
             .background(container)
             .border(width = 1.dp, color = borderColor, shape = shape)
-            .clickable(
-                enabled = spec.actionable,
-                role = Role.Button,
-                onClick = spec.onClick
-            )
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .clickable(enabled = spec.actionable, role = Role.Button, onClick = spec.onClick)
+            .padding(
+                start = 12.dp,
+                end = 4.dp,
+                top = if (dense) 2.dp else 6.dp,
+                bottom = if (dense) 2.dp else 6.dp
+            ),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PermissionBadge(
-                icon = spec.icon,
-                granted = spec.granted,
-                active = spec.actionable,
-                size = 30.dp
-            )
-            Spacer(Modifier.weight(1f))
-            PermissionInfoButton(spec)
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(spec.titleRes),
-            fontSize = 13.sp,
-            lineHeight = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            color = if (spec.granted || spec.actionable) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+        PermissionBadge(
+            icon = spec.icon,
+            granted = spec.granted,
+            active = spec.actionable,
+            size = if (dense) 26.dp else 32.dp
         )
-        Spacer(Modifier.height(5.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        Spacer(Modifier.width(if (dense) 8.dp else 12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center
         ) {
-            StatusPill(
-                text = stringResource(spec.status.labelRes),
-                color = permissionStatusColor(spec),
-                icon = if (spec.granted) Icons.Default.Check else null
+            Text(
+                text = stringResource(spec.titleRes),
+                fontSize = if (dense) 13.sp else 14.sp,
+                lineHeight = if (dense) 15.sp else 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (spec.granted || spec.actionable) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            if (spec.actionable) {
+            // The description slot, sized to the tier. A row that names the detected root manager
+            // shows that line from 67 dp (it is the more specific fact) and only reaches the
+            // generic description at 83 dp, when there is room for both.
+            val detail = spec.detail
+            val showDetail = detail != null && !dense && metrics.rowHeight >= 67.dp
+            val showSubtitle = !dense && metrics.rowHeight >= if (detail != null) 83.dp else 68.dp
+            if (showSubtitle) {
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(R.string.core_grant),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
+                    text = stringResource(spec.subtitleRes),
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    color = MaterialTheme.colorScheme.primary
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            if (showDetail) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = detail.orEmpty(),
+                    fontSize = if (showSubtitle) 10.sp else 11.sp,
+                    lineHeight = if (showSubtitle) 13.sp else 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(Modifier.height(if (dense) 2.dp else 4.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StatusPill(
+                    text = spec.statusLabel ?: stringResource(spec.status.labelRes),
+                    color = permissionStatusColor(spec),
+                    icon = if (spec.granted) Icons.Default.Check else null,
+                    spinner = spec.status == AccessStatus.VERIFYING
+                )
+                if (spec.actionable && spec.status != AccessStatus.UNSUPPORTED && !dense) {
+                    Text(
+                        text = stringResource(R.string.core_grant),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.5.sp,
+                        maxLines = 1,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+        PermissionInfoButton(spec)
+        if (spec.actionable) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
 
 /**
- * Squircle icon badge. The tint follows the card state, so a granted row is green and an actionable
+ * Squircle icon badge. The tint follows the row state, so a granted row is green and an actionable
  * one wears the accent before a single word of status is read.
  */
 @Composable
@@ -887,18 +959,29 @@ private fun PermissionBadge(
     }
 }
 
-/** Compact state badge: the words plus, where it helps, one glyph. */
+/** Compact state badge: the words plus, where it helps, one glyph or a spinner. */
 @Composable
-private fun StatusPill(text: String, color: Color, icon: ImageVector? = null) {
+private fun StatusPill(
+    text: String,
+    color: Color,
+    icon: ImageVector? = null,
+    spinner: Boolean = false
+) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.14f))
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        if (icon != null) {
+        if (spinner) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(10.dp),
+                strokeWidth = 1.5.dp,
+                color = color
+            )
+        } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -908,8 +991,8 @@ private fun StatusPill(text: String, color: Color, icon: ImageVector? = null) {
         }
         Text(
             text = text,
-            fontSize = 10.sp,
-            lineHeight = 11.sp,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = color,
             maxLines = 1,
@@ -922,10 +1005,12 @@ private fun StatusPill(text: String, color: Color, icon: ImageVector? = null) {
 internal fun permissionStatusColor(spec: PermissionSpec): Color = when {
     spec.granted -> PermissionGrantedGreen
     spec.actionable -> MaterialTheme.colorScheme.primary
-    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    spec.status == AccessStatus.DISCONNECTED || spec.status == AccessStatus.UNAVAILABLE ->
+        AccessWarnAmber
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-/** One tap opens the shared info sheet; the explanation is never printed in the card. */
+/** One tap opens the shared info sheet; the explanation is never printed in the row. */
 @Composable
 internal fun PermissionInfoButton(spec: PermissionSpec) {
     val topic = InfoTopic(
@@ -940,8 +1025,31 @@ internal fun PermissionInfoButton(spec: PermissionSpec) {
             )
         )
     )
-    InfoButton(topic = topic, compact = true)
+    InfoButton(topic = topic)
 }
 
 /** Material green that stays legible as a dot/check on both the paper and charcoal schemes. */
 internal val PermissionGrantedGreen = Color(0xFF43A047)
+
+/** Amber for the "present but not connected / unavailable" states: a warning, not an error. */
+internal val AccessWarnAmber = Color(0xFFF57C00)
+
+@StringRes
+private fun rootStatusLabelRes(status: AccessStatus): Int = when (status) {
+    AccessStatus.GRANTED -> R.string.onb_perm_granted
+    AccessStatus.DENIED -> R.string.core_root_state_denied
+    AccessStatus.DISCONNECTED -> R.string.core_root_state_disconnected
+    AccessStatus.UNAVAILABLE -> R.string.core_root_state_unavailable
+    AccessStatus.VERIFYING -> R.string.onb_perm_verifying
+    AccessStatus.UNSUPPORTED -> R.string.onb_perm_unsupported
+}
+
+@StringRes
+private fun shizukuStatusLabelRes(status: AccessStatus): Int = when (status) {
+    AccessStatus.GRANTED -> R.string.onb_perm_granted
+    AccessStatus.DENIED -> R.string.core_shizuku_state_denied
+    AccessStatus.DISCONNECTED -> R.string.core_shizuku_state_stopped
+    AccessStatus.UNAVAILABLE -> R.string.core_shizuku_state_unavailable
+    AccessStatus.VERIFYING -> R.string.onb_perm_verifying
+    AccessStatus.UNSUPPORTED -> R.string.onb_perm_unsupported
+}

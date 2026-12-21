@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Bu cihazın kare zamanlamasını okur. Oyunda hiçbir şeyi değiştirmez.</string>
+    <string name="notice_crosshair">Sabit görsel katman. Oyun dosyalarını değiştirmez. Geçerli oyun kurallarına uyun.</string>
+    <string name="notice_resolution">Yalnızca bu cihazın ekran boyutunu ve yoğunluğunu değiştirir.</string>
+    <string name="notice_refresh_rate">Ekran yenileme hızını ayarlar, oyunun kare hızını değil.</string>
+    <string name="notice_touch_speed">İşaretçi hızını değiştirir, oyunun kendi hassasiyetini değil.</string>
+    <string name="notice_render_scale">Desteklenen işleme ayarlarını bir sonraki etkinleştirmede düzenler.</string>
+    <string name="notice_cache_preload">Dosyaları bellek önbelleğine okur. Hızlanma garanti edilmez.</string>
+    <string name="notice_app_compile">Android\'in kendi uygulama derlemesini kullanır. Hiçbir uygulama kodu değiştirilmez.</string>
+    <string name="notice_ram_boost">Arka plan uygulamalarını durdurarak bellek geri kazanır.</string>
+    <string name="notice_game_config">Oyun yapılandırma dosyalarını düzenler. Yalnızca yetkiniz varsa ve her oyunun kurallarına uyarak kullanın.</string>
+    <string name="notice_device_identity">Diğer uygulamaların bu cihaz hakkında okuduğunu değiştirir.</string>
+    <string name="notice_privileged">Yetkili root veya Shizuku erişimi gerektirir.</string>
+    <string name="notice_automation">Erişim anahtarıyla korunan yerel istekler. Oyun kuralları yine geçerlidir.</string>
+    <string name="notice_cleaner">Yalnızca taramanın gösterdiği ve sizin onayladığınız şeyleri siler.</string>
+</resources>

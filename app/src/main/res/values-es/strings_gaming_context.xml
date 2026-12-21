@@ -2,8 +2,6 @@
 <resources>
     <string name="gt_context_global">Global</string>
     <string name="gt_library_deselect">Deseleccionar %1$s y volver a Global</string>
-    <string name="gt_context_global_help">Ajustes del dispositivo. Selecciona un juego para ver sus preferencias guardadas.</string>
-    <string name="gt_context_game_help">Las preferencias del juego se guardan automáticamente. Los controles del dispositivo siguen afectando a todas las apps. Seleccionar no aplica cambios.</string>
     <string name="gt_context_select_game">Selecciona primero un juego</string>
     <string name="gt_context_device_controls">Controles del dispositivo · La selección no cambia una sesión activa</string>
     <string name="gt_context_resolution_global">El tamaño y la densidad afectan al dispositivo y solo cambian al pulsar Aplicar. Selecciona un juego para ajustar sus preferencias.</string>
@@ -41,7 +39,6 @@
     <string name="gt_cache_elapsed">Tiempo de lectura: %1$d ms</string>
     <string name="gt_cache_skipped">Entradas de archivo omitidas o no disponibles: %1$d</string>
     <string name="gt_cache_other_running">Se está precargando otro juego. Espera a que termine.</string>
-    <string name="gt_cache_advanced">Detalles de seguridad e informe de diagnóstico</string>
     <string name="gt_status_received">Solicitud recibida. Consulta el resultado final.</string>
     <string name="gt_status_running">En curso</string>
     <string name="gt_status_prepared">Preparación verificada para las operaciones compatibles</string>
@@ -61,4 +58,13 @@
     <string name="gt_status_selected">Ámbito de ajustes seleccionado. No se aplicaron cambios.</string>
     <string name="gt_status_launch">Solicitud de inicio lista o completada</string>
     <string name="gt_status_idle">No hay operaciones recientes en este ámbito</string>
+    <string name="gt_cache_permissions_title">¿Qué acceso necesita?</string>
+    <string name="gt_cache_limits_title">¿Cuáles son los límites?</string>
+    <string name="gt_automation_limits_title">¿Cuáles son los límites?</string>
+    <string name="gt_automation_connect_off">Activa la automatización para conectar una app.</string>
+    <string name="gt_automation_advanced_sub">Clave, batería y detalles</string>
+    <string name="gt_automation_info_what">La automatización permite que otra app o un atajo del lanzador prepare el juego seleccionado y restablezca tus ajustes después, sin que abras CatSmoker primero. Las solicitudes llegan a un receptor de difusión en CatSmoker y se rechazan si no incluyen tu clave.</string>
+    <string name="gt_automation_info_limits">Cada solicitud se ejecuta como CatSmoker, así que quien tenga la clave puede cambiar ajustes del dispositivo y detener apps. La clave se rechaza mientras la automatización está desactivada, y una operación en curso nunca se deshace por una nueva solicitud. Cambiar la clave invalida toda integración existente.</string>
+    <string name="gt_automation_info_target">El intent es fijo: envíalo al receptor de difusión de CatSmoker, no a un componente del sistema. El extra del juego indica un paquete; si lo omites, actúa sobre el perfil seleccionado actualmente.</string>
+    <string name="gt_automation_info_delivery">Preparar y Restaurar pueden necesitar un toque en la notificación de continuación cuando Android bloquea un inicio en segundo plano. Iniciar un juego siempre requiere CatSmoker en primer plano.</string>
 </resources>

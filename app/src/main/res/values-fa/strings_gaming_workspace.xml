@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">نمایه</string>
+    <string name="gt_tab_display">نمایشگر</string>
+    <string name="gt_tab_speed">سرعت</string>
+    <string name="gt_tab_overlays">پوشش‌ها</string>
+    <string name="gt_tab_network">شبکه</string>
+    <string name="gt_tab_cleanup">پاک‌سازی</string>
+    <string name="gt_workspace_apply">اعمال نمایه ذخیره‌شده</string>
+    <string name="gt_automation_status_awaiting">در انتظار تأیید در اعلان‌ها</string>
+    <string name="gt_automation_status_game_unavailable">بازی در «بازی‌های شما» در دسترس نیست</string>
+    <string name="gt_automation_last_delivery">آخرین تحویل: %1$s</string>
+    <string name="gt_automation_details">مشاهده جزئیات اجرا</string>
+    <string name="gt_automation_copied_template">الگو کپی شد. کلید خود را جداگانه وارد کنید.</string>
+    <string name="gt_automation_copy_adb">کپی فرمان اعمال ADB</string>
+    <string name="gt_automation_copy_intent">کپی فیلدهای پخش</string>
+    <string name="gt_automation_backend_unverified">Shizuku شناسایی شد (UID: %1$d)؛ این اتصال از نوشتن پشتیبانی نمی‌کند.</string>
+    <string name="gt_view_commands">مشاهده فرمان‌ها</string>
+    <string name="gt_copy_commands">کپی</string>
+    <string name="gt_command_readback">بازخوانی</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">هیچ بک‌اند تأییدشده‌ای نیست</string>
+    <string name="gt_command_result">%1$s · %2$s · خروج %3$d</string>
+    <string name="gt_resolution_command_detail">بک‌اند ترجیحی: %1$s. به مجوز تغییر بازنویسی‌های نمایشگر نیاز دارد. CatSmoker ابتدا اندازه و سپس تراکم را تنظیم می‌کند و هر دو را بازمی‌خواند. بازنشانی بازنویسی‌ها را حذف می‌کند؛ بازنویسی سفارشی قبلی را بازنمی‌گرداند. CatSmoker تغییرات را وقتی نمایشگر خارجی وصل باشد مسدود می‌کند.</string>
+    <string name="gt_search_title">یافتن ابزار</string>
+    <string name="gt_search_placeholder">نام یا کاری که انجام می‌دهد</string>
+    <string name="gt_search_no_match">هیچ ابزاری با آن مطابقت ندارد.</string>
+    <string name="gt_search_desc">یافتن ابزار با نام</string>
+    <string name="gt_tab_audio">صدا</string>
+</resources>

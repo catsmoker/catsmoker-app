@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">프로필</string>
+    <string name="gt_tab_display">화면</string>
+    <string name="gt_tab_speed">속도</string>
+    <string name="gt_tab_overlays">오버</string>
+    <string name="gt_tab_network">네트</string>
+    <string name="gt_tab_cleanup">정리</string>
+    <string name="gt_workspace_apply">저장된 프로필 적용</string>
+    <string name="gt_automation_status_awaiting">알림에서 확인 기다리는 중</string>
+    <string name="gt_automation_status_game_unavailable">내 게임에 없는 게임</string>
+    <string name="gt_automation_last_delivery">마지막 전달: %1$s</string>
+    <string name="gt_automation_details">실행 세부 정보 보기</string>
+    <string name="gt_automation_copied_template">템플릿을 복사했습니다. 키는 따로 삽입하세요.</string>
+    <string name="gt_automation_copy_adb">ADB 적용 명령 복사</string>
+    <string name="gt_automation_copy_intent">브로드캐스트 필드 복사</string>
+    <string name="gt_automation_backend_unverified">Shizuku 감지됨(UID: %1$d), 이 연결은 쓰기를 지원하지 않습니다.</string>
+    <string name="gt_view_commands">명령 보기</string>
+    <string name="gt_copy_commands">복사</string>
+    <string name="gt_command_readback">다시 읽기</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">확인된 백엔드 없음</string>
+    <string name="gt_command_result">%1$s · %2$s · 종료 %3$d</string>
+    <string name="gt_resolution_command_detail">선호 백엔드: %1$s. 디스플레이 재정의 변경 권한이 필요합니다. CatSmoker는 밀도보다 먼저 크기를 설정한 다음 둘 다 다시 읽습니다. 초기화는 재정의를 제거하며 이전 사용자 지정 재정의를 복원하지 않습니다. CatSmoker는 외부 디스플레이가 연결되면 변경을 차단합니다.</string>
+    <string name="gt_search_title">도구 찾기</string>
+    <string name="gt_search_placeholder">이름 또는 하는 일</string>
+    <string name="gt_search_no_match">일치하는 도구가 없습니다.</string>
+    <string name="gt_search_desc">이름으로 도구 찾기</string>
+    <string name="gt_tab_audio">오디오</string>
+</resources>

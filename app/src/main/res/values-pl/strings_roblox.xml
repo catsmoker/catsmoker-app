@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">Eksperymentalny docelowy FPS (nie mierzony FPS)</string>
+    <string name="rb_unread">Stan pliku nieznany. Wymagany root lub autoryzowany Shizuku; odśwież, aby odczytać.</string>
+    <string name="rb_absent">Plik nie istnieje. Zastosowanie go go utworzy.</string>
+    <string name="rb_invalid">Plik nie jest jednoznacznym obiektem JSON w UTF-8. Zastosowanie zablokowane; nic nie zostanie zastąpione.</string>
+    <string name="rb_no_target">Brak numerycznego docelowego FPS w pliku.</string>
+    <string name="rb_current">Docelowy FPS w pliku: %1$d (nie mierzony FPS)</string>
+    <string name="rb_not_installed">Roblox nie jest zainstalowany. Zastosowanie i zamknięcie są wyłączone; odzyskiwanie pozostaje dostępne.</string>
+    <string name="rb_conflict">Plik został zmieniony poza tym edytorem. Zastosowanie i przywrócenie są zablokowane, aby nie nadpisać zmian innych osób. Odśwież, aby sprawdzić ponownie.</string>
+    <string name="rb_recovery">Odzyskiwanie i ponowne uruchomienie</string>
+    <string name="rb_backup_note">Przed pierwszym zapisem oryginalne bajty lub potwierdzona nieobecność są zapisywane lokalnie. Niezwiązane klucze JSON są zachowywane. Zachowaj dane aplikacji CatSmoker do momentu zakończenia odzyskiwania.</string>
+    <string name="rb_backup_present">Oryginalny rekord odzyskiwania jest zachowywany podczas stosowania i przywracania. Przywracanie jest wyłączone, gdy stan jest już oryginalny.</string>
+    <string name="rb_close_note">Stosowanie nie zamyka Roblox. Zamknij go osobno, a następnie użyj opcji Uruchom grę powyżej, aby go ponownie otworzyć.</string>
+    <string name="rb_close">ZAMKNIJ ROBLOX</string>
+    <string name="rb_apply_title">Zapisać plik eksperymentalny?</string>
+    <string name="rb_apply_confirm">To tylko zapisuje i weryfikuje plik. Roblox może to zignorować; nie dowodzi to zwiększenia FPS. Najpierw tworzona jest kopia zapasowa oryginalnego stanu. Roblox nie zostanie zamknięty.</string>
+    <string name="rb_restore_confirm">Zastąpić plik eksperymentalny oryginalnymi bajtami i uprawnieniami, lub usunąć go, jeśli był pierwotnie nieobecny? Niezapisane zmiany w docelowym pliku zostaną utracone. Oryginalny rekord odzyskiwania jest zachowany. Roblox nie zostanie zamknięty.</string>
+    <string name="rb_close_confirm">Wymusić natychmiastowe zatrzymanie Roblox? Twoja aktualna sesja gry się zakończy, a niezapisany postęp może zostać utracony. To nie zmienia pliku.</string>
+    <string name="rb_continue">Kontynuować</string>
+    <string name="rb_file_written">Plik zapisany i zweryfikowany. Nie jest zweryfikowane, czy Roblox go używa.</string>
+    <string name="rb_restored">Przywrócono i zweryfikowano pierwotny stan pliku.</string>
+    <string name="rb_closed">Polecenie zamknięcia wykonane. Ponownie otwórz Roblox przy użyciu Uruchom grę.</string>
+    <string name="rb_privilege">Wymagany jest dostęp administratora lub uprawniony Shizuku. Nadaj dostęp w Uprawnieniach, a następnie odśwież.</string>
+    <string name="rb_unsafe">Nie można bezpiecznie odczytać tego pliku. Akceptowany jest tylko czytelny zwykły plik do 16 KiB bez dodatkowych łączy. Odśwież po rozwiązaniu problemu z plikiem.</string>
+    <string name="rb_backup_error">Nie udało się odczytać ani zapisać rekordu odzyskiwania. Nie można wykonać dalszego zapisu. Zachowaj dane aplikacji CatSmoker i rozwiąż problem z pamięcią, zanim spróbujesz ponownie.</string>
+    <string name="rb_io_error">Niepowodzenie dostępu do pliku lub polecenia. Zapis może być niekompletny. Rekord odzyskiwania jest zachowany; odśwież przed ponowną próbą.</string>
+    <string name="rb_verify_error">Odczyt zwrotny nie zgadzał się z żądanym plikiem. Odzyskiwanie jest zachowane; odśwież, aby sprawdzić bieżący stan przed ponowną próbą.</string>
+</resources>

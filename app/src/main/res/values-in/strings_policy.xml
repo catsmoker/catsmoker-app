@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">Akses gaming opsional</string>
+    <string name="policy_access_intro">Pilih secara terpisah. Menyalakan sakelar adalah permintaannya: Android akan meminta izinnya sendiri bila perlu, dan tidak ada yang disimpan sampai izin itu benar-benar diberikan. Pilihan ini tidak memberikan izin Android. Anda boleh membiarkan semuanya mati dan selesai. Akses hanya digunakan di perangkat, tidak dikirim ke server kami. Tinjau atau tarik pilihan di Setelan → Izin.</string>
+    <string name="policy_inventory">Menemukan aplikasi terpasang yang terlihat oleh CatSmoker untuk pustaka game, pemilihan aplikasi, optimasi, pembatasan latar belakang, dan pemeriksaan pembersih.</string>
+    <string name="policy_usage">Amati aplikasi mana yang sedang di depan saat deteksi sesi atau Silent Hunter aktif. Deteksi sesi mengaktifkan Mode Gaming untuk game Anda. Silent Hunter menghentikan paksa aplikasi sebelumnya, termasuk aplikasi non-game, yang dapat mengganggu pekerjaan atau pesan. Hentikan salah satu fitur dari notifikasinya.</string>
+    <string name="policy_notifications">Gunakan Jangan Ganggu milik Android selama Mode Gaming. Ini memerlukan akses Android terpisah dan dapat membisukan panggilan serta alarm. CatSmoker tidak membaca atau menutup notifikasi aplikasi lain. Mode Gaming melepas perubahan Jangan Ganggu saat berakhir.</string>
+    <string name="policy_access_needed">Izinkan akses opsional yang relevan di Setelan sebelum memakai alat ini.</string>
+</resources>

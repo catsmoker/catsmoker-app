@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-0ea5e9?style=flat-square&logo=creativecommons)](LICENSE)
 
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/构建-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/访问-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
@@ -49,11 +49,13 @@
 
 | 类别 | 功能 |
 |---|---|
-| **核心优化** | 设备伪装、FPS 配置、分辨率与 DPI 控制 |
-| **游戏工具** | 实时 FPS 悬浮窗、CPU/内存监测、温度与功耗遥测 |
-| **个性化** | 准星悬浮窗、游戏专用 DNS、游戏配置编辑器 |
-| **系统级** | Root/Shizuku 集成、诊断工具、系统日志 |
-| **游戏库** | 发现、启动并管理已安装游戏 |
+| **核心优化** | 设备伪装（完整版）、FPS 配置、分辨率与 DPI 控制、刷新率控制、应用编译 |
+| **游戏工具** | FPS/性能悬浮窗、CPU/内存监测、温度与功耗遥测、可自定义准星、缓存预加载 |
+| **音频** | 音量增强与均衡器、按应用音频混音与分流路由、蓝牙编解码器控制（取决于设备） |
+| **个性化** | 按游戏保存设置、游戏专用 DNS、游戏配置/文件编辑器、流量节省（Play）/ 本地防火墙（完整版） |
+| **系统级** | Root/Shizuku 集成、权限中心、诊断工具、系统日志、维护清理 |
+| **游戏库** | 发现、启动、编译并管理已安装游戏 |
+| **自动化** | 面向 Tasker、MacroDroid 和 ADB 的单次广播准备/恢复 |
 
 ## 下载与安装
 
@@ -161,7 +163,7 @@ CatSmoker 支持 50+ 款游戏，包括:
 
 ## 源码构建
 
-环境要求: Android Studio、JDK 17、Android SDK 及项目配置的 NDK。
+环境要求: Android Studio、JDK 21（Gradle daemon 使用 JDK 21，字节码目标为 Java 17）、Android SDK 37.2、NDK `28.2.13676358`，以及本地 `app/google-services.json`。
 
 ```bash
 bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
@@ -174,7 +176,18 @@ bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 | GitHub 完整版 | `:app:assembleFullRelease` |
 | Google Play 版 | `:app:assemblePlaystoreRelease` |
 
-详见 [变体工作流](docs/FLAVOR_WORKFLOW.md)。
+版本、签名、广告 ID 和测试详见[构建指南](docs/BUILD.md)，变体边界详见[变体工作流](docs/FLAVOR_WORKFLOW.md)。
+
+## 文档
+
+| 指南 | 内容 |
+|---|---|
+| [源码构建](docs/BUILD.md) | 环境要求、版本、构建命令、签名、广告 ID、测试与发布检查 |
+| [变体工作流](docs/FLAVOR_WORKFLOW.md) | `full` 与 `playstore` 边界、源码集与发布审计流程 |
+| [架构概览](docs/ARCHITECTURE.md) | 源码布局、启动流程、导航、依赖注入、权限模型、Gaming Mode 管线、遥测与本地化 |
+| [隐私与权限](docs/PRIVACY_AND_PERMISSIONS.md) | 本地数据、同意选项、清单权限、日志与分享、广告/分析/结算与备份 |
+| [游戏自动化](docs/GAME_AUTOMATION.md) | 自动化令牌、Intent 契约、Tasker/MacroDroid/ADB 配置、刷新率控制 |
+| [Gaming Tools 工作区](docs/GAMING_WORKSPACE.md) | 工作区布局、工具分区、权限/能力矩阵与实验室记录 |
 
 ## 隐私
 
@@ -184,7 +197,7 @@ bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 - 更新检查使用公开的 GitHub Releases API。
 - 完整版: Start.io 广告。Google Play 版: AdMob 广告。
 
-完整隐私政策与条款可在应用内 **关于 → 法律** 中查看。
+完整隐私政策与条款可在应用内 **关于 → 法律** 中查看。这些要点的实现细节见[隐私与权限](docs/PRIVACY_AND_PERMISSIONS.md)。
 
 ## 免责声明
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">Scelte sulla privacy pubblicitaria</string>
+    <string name="policy_ad_privacy_summary">Rivedi o ritira le scelte pubblicitarie offerte per la tua regione.</string>
+</resources>

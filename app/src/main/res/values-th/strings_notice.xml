@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">อ่านเวลาของเฟรมบนอุปกรณ์นี้ ไม่เปลี่ยนอะไรในเกม</string>
+    <string name="notice_crosshair">โอเวอร์เลย์ภาพนิ่ง ไม่แก้ไขไฟล์เกม ปฏิบัติตามกฎของเกมที่ใช้บังคับ</string>
+    <string name="notice_resolution">เปลี่ยนเฉพาะขนาดและความหนาแน่นหน้าจอของอุปกรณ์นี้</string>
+    <string name="notice_refresh_rate">ตั้งค่าอัตรารีเฟรชหน้าจอ ไม่ใช่อัตราเฟรมของเกม</string>
+    <string name="notice_touch_speed">เปลี่ยนความเร็วตัวชี้ ไม่ใช่ความไวของเกมเอง</string>
+    <string name="notice_render_scale">ปรับการตั้งค่าการเรนเดอร์ที่รองรับเมื่อเปิดใช้งานครั้งถัดไป</string>
+    <string name="notice_cache_preload">อ่านไฟล์เข้าแคชหน่วยความจำ ไม่รับประกันความเร็วที่เพิ่มขึ้น</string>
+    <string name="notice_app_compile">ใช้การคอมไพล์แอปของ Android เอง ไม่มีการแก้ไขโค้ดแอป</string>
+    <string name="notice_ram_boost">คืนหน่วยความจำโดยหยุดแอปพื้นหลัง</string>
+    <string name="notice_game_config">แก้ไขไฟล์กำหนดค่าเกม ใช้เฉพาะเมื่อได้รับอนุญาตและตามกฎของแต่ละเกม</string>
+    <string name="notice_device_identity">เปลี่ยนสิ่งที่แอปอื่นอ่านเกี่ยวกับอุปกรณ์นี้</string>
+    <string name="notice_privileged">ต้องมีการเข้าถึง root หรือ Shizuku ที่ได้รับอนุญาต</string>
+    <string name="notice_automation">คำขอภายในเครื่อง ควบคุมด้วยคีย์การเข้าถึง กฎของเกมยังคงใช้บังคับ</string>
+    <string name="notice_cleaner">ลบเฉพาะสิ่งที่การสแกนแสดงและคุณยืนยัน</string>
+</resources>

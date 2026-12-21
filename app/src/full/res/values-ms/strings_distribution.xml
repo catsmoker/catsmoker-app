@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Spoof Peranti</string>
+    <string name="dash_spoof_subtitle">Identiti &amp; sifat</string>
+    <string name="gt_tool_net_sub">Kekalkan aplikasi lain dari menggunakan internet.</string>
+    <string name="gt_net_what_1">Ia menghentikan aplikasi lain menggunakan internet di latar belakang, supaya permainan anda mendapat keseluruhan sambungan untuk dirinya sendiri.</string>
+    <string name="gt_net_unmetered">Anda berada di Wi-Fi biasa, jadi Penjimat Data tidak berfungsi di sini. Gunakan suis VPN sebaliknya.</string>
+    <string name="legal_privacy_updated">Dikemas kini terakhir: 25 Oktober 2026</string>
+    <string name="legal_p_local_body">Tetapan dan keadaan aplikasi disimpan hanya dalam storan peranti: tema, bahasa, pilihan onboarding, kiraan pelancaran, keutamaan iklan, keutamaan semakan kemas kini, entri perpustakaan permainan, profil palsu dan tugasan per-aplikasi, pilihan Mod Permainan (pilihan DNS, kadar segar semula, corak pembersih, senarai tangguh), kedudukan overlay dan crosshair, sandaran konfigurasi permainan, log diagnostik dan rekod kerosakan. Tiada apa-apa dalam senarai ini dimuat naik kepada pembangun \u2014 tiada backend untuk memuat naiknya. Nyahpasang aplikasi, atau membersihkan datanya, akan memadamnya.</string>
+    <string name="legal_p_vpn_title">7. Firewall VPN tempatan</string>
+    <string name="legal_p_vpn_body">Firewall rangkaian-aplikasi pilihan menggunakan rangka kerja VPN Android\u2019 sebagai penapis tempatan di peranti. Peraturan trafik diterapkan pada telefon itu sendiri; tiada trafik dihantar ke pelayan projek, kerana tiada pelayan.</string>
+    <string name="legal_p_consent_body">Ciri pilihan \u2014 tindanan, penapis VPN, tindakan root atau Shizuku dan perkongsian \u2014 hanya berfungsi apabila anda menghidupkannya. Anda boleh menarik balik persetujuan dengan mematikan ciri atau menyahpasang aplikasi; ini tidak menjejaskan pemprosesan yang dijalankan sebelum penarikan. Menyahpasang menghentikan aplikasi daripada mengumpul data pada peranti anda, tetapi tidak memadam data yang telah dihantar ke Google atau Start.io. Untuk meminta pemadaman data yang dipegang oleh pemaju, emel catsmoker.lab@gmail.com.</string>
+    <string name="legal_t_games_body">Memalsukan identiti peranti atau mengubah fail permainan mungkin melanggar terma perkhidmatan permainan tertentu dan boleh menyebabkan penalti seperti ciri terhad atau akaun dibanned. Pembangun tidak bertanggungjawab terhadap banned akaun atau sebarang kerugian dalam permainan pihak ketiga. Gunakan ciri-ciri ini atas risiko anda sendiri.</string>
+    <string name="legal_t_risk_body">Aplikasi ini berfungsi tanpa root untuk banyak ciri. Ciri lanjutan (penyamar peranti, beberapa tetapan sistem dan suntingan fail) memerlukan Shizuku, root atau modul Magisk yang dijana, dan adalah pilihan. Melakukan root atau jailbreak pada peranti akan menghapus sekatan keselamatan dan boleh mendedahkannya kepada perisian hasad, membatalkan jaminan, merosakkan aplikasi perbankan atau pembayaran, atau menghentikan aplikasi daripada berfungsi. Aktifkan ciri-ciri ini hanya jika anda memahami dan menerima risiko itu. Ciri-ciri yang mengubah tetapan sistem (resolusi, kadar segar semula, skala animasi, DNS, audio, pengkompilasian dexopt) berfungsi mengikut arahan anda. Aplikasi ini membuat sandaran konfigurasi permainan sebelum menulis di mana ia boleh, tetapi anda menerima risiko ketidakstabilan, masalah boot atau kehilangan data. Anda boleh memulihkan perubahan atau menyahpasang aplikasi pada bila-bila masa.</string>
+    <string name="sys_ads_sub">Iklan banner oleh Start.io mengekalkan aplikasi ini percuma. Tutup untuk menyahaktifkan. Lihat Polisi Privasi untuk mengetahui apa yang dikumpul oleh penyedia iklan.</string>
+    <string name="sys_ads_title">Aktifkan Iklan</string>
+    <string name="sys_ads_guilt_title">Tolong jangan tinggalkan saya</string>
+    <string name="sys_ads_guilt_message">Iklan adalah cara saya memberi makan kucing saya. Tanpa mereka, mereka hanya menatap saya dengan sedih. Derma kecil juga boleh membantu.</string>
+    <string name="sys_ads_guilt_donate">Derma</string>
+    <string name="sys_ads_guilt_keep">Kekalkan iklan</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Tutup iklan juga</string>
+    <string name="sys_ads_guilt_cat_desc">Kucing sedih</string>
+    <string name="sys_section_updates">Kemas kini</string>
+    <string name="sys_updating">Memuat turun kemas kini…</string>
+    <string name="sys_check_updates">Semak Kemas Kini</string>
+    <string name="sys_prerelease">Sertakan pratayang awal</string>
+    <string name="sys_auto_check">Semakan Kemas Kini Automatik</string>
+    <string name="sys_update_available">Kemas kini Tersedia: %1$s</string>
+    <string name="sys_update_prompt">Versi baru tersedia. Muat turun dan pasang sekarang?</string>
+    <string name="sys_download">MUAT TURUN</string>
+    <string name="sys_checking_updates">Sedang menyemak kemas kini…</string>
+    <string name="sys_no_releases">Tiada keluaran dijumpai di GitHub</string>
+    <string name="sys_up_to_date">Aplikasi adalah terkini (v%1$s)</string>
+    <string name="sys_no_suitable_release">Tiada keluaran yang sesuai dijumpai</string>
+    <string name="sys_update_check_failed">Semakan kemas kini gagal: %1$s</string>
+    <string name="sys_download_failed">Muat turun gagal: %1$s</string>
+    <string name="sys_update_cancelled">Muat turun kemas kini dibatalkan.</string>
+    <string name="sys_update_rejected">Pakej kemas kini ditolak: %1$s</string>
+    <string name="sys_update_install_permission">Benarkan CatSmoker untuk memasang aplikasi yang tidak diketahui untuk menyelesaikan kemas kini.</string>
+    <string name="sys_update_install_failed">Tidak dapat membuka pemasang pakej.</string>
+    <string name="sys_update_installed">Dikemas kini kepada %1$s.</string>
+    <string name="sys_updates_summary">Versi %1$s</string>
+    <string name="sys_updates_available">Kemas kini %1$s tersedia</string>
+    <string name="sys_updates_badge">Baru</string>
+</resources>

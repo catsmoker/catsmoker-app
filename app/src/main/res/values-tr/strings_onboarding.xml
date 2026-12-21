@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">İsteğe bağlı Firebase kullanım analitiği. Toplama yalnızca onaydan sonra başlar.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics; uygulamanın nasıl kullanıldığını anlamaya yardımcı olmak için otomatik kullanım olaylarını, cihaz ve uygulama ayrıntılarını, bir kurulum tanımlayıcısını ve IP\'den türetilen yaklaşık konumu alır. Özel olay eklenmez. Toplama yalnızca analitiği etkinleştirmeyi seçip devam ederseniz başlar. Ayarlar\'dan kapatabilirsiniz. Reklam seçimleri ayrıdır.</string>
+    <string name="onb_access_summary">İsteğe bağlı, yalnızca cihazda. Gereksiz olanı atlayın.</string>
+    <string name="onb_enable_analytics_continue">Analitiği etkinleştir ve devam et</string>
+    <string name="onb_without_analytics_continue">Analitik olmadan devam et</string>
+    <string name="onb_inventory_title">Yüklü uygulamalar</string>
+    <string name="onb_usage_title">Ön plandaki uygulama</string>
+    <string name="onb_notifications_title">Oyunlar sırasında Rahatsız Etmeyin</string>
+    <string name="onb_inventory_visibility">Android\'in görünür kıldığı uygulamalarla sınırlıdır; istenecek çalışma zamanı izni yoktur.</string>
+    <string name="onb_save_access_finish">Seçilen erişimi kaydet ve bitir</string>
+    <string name="onb_settings_unavailable">Bu ayarlar bu cihazda kullanılamıyor. Bu erişim olmadan devam edebilirsiniz.</string>
+    <string name="onb_tab_access">Erişim ve Temel</string>
+    <string name="onb_tab_system">Sistem ve Ek</string>
+    <string name="onb_next">İLERİ</string>
+    <string name="onb_finish">BİTİR</string>
+    <string name="onb_essential_summary">En derin sistem araçlarının kilidini açar.</string>
+    <string name="onb_system_summary">Araçların arka planda çalışmasını sağlayan Android izinleri.</string>
+    <string name="onb_additional_summary">Durum ve ses için isteğe bağlı ekler.</string>
+    <string name="onb_access_awaiting_android">Verilmedi — Android ayarlarında tamamlayın</string>
+    <string name="onb_access_disabled_in_app">CatSmoker\'da kapalı · Android\'de hâlâ izinli</string>
+</resources>

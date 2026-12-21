@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">دو راه برای این کار هست. می‌توانید یکی یا هر دو را هم‌زمان استفاده کنید. بازی‌های شما همیشه دست‌نخورده می‌مانند.</string>
+    <string name="gt_net_vpn_title">مسدودسازی برنامه (VPN)</string>
+    <string name="gt_net_vpn_sub">روی Wi-Fi و داده موبایل کار می‌کند. به root نیاز ندارد. از جایگاه VPN تلفن شما استفاده می‌کند.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">روشن — متوقف کردن %1$d برنامه</item>
+        <item quantity="other">روشن — متوقف کردن %1$d برنامه</item>
+    </plurals>
+    <string name="gt_net_vpn_error">روشن نشد: %1$s</string>
+    <string name="gt_net_vpn_how_title">راه VPN چگونه کار می‌کند؟</string>
+    <string name="gt_net_vpn_how_1">اندروید به برنامه اجازه می‌دهد اتصال خصوصی‌ای به نام VPN بسازد و انتخاب کند کدام برنامه‌ها از آن عبور کنند. این برنامه سایر برنامه‌ها را وارد آن می‌کند و سپس هر چه می‌فرستند را دور می‌ریزد. بازی‌های شما اصلاً از آن عبور نمی‌کنند، بنابراین دست‌نخورده می‌مانند.</string>
+    <string name="gt_net_vpn_how_2">این VPN است، نه دیوار آتش. چیزی به جایی فرستاده نمی‌شود و چیزی از تلفن شما خارج نمی‌شود — فقط به جایی نمی‌رسد.</string>
+    <string name="gt_net_vpn_how_3">دو نکته: برنامه مسدودشده مثل همیشه در حال بارگذاری دیده می‌شود به‌جای گفتن \"اینترنت نیست\"، و تلفن شما هم‌زمان فقط یک VPN را می‌پذیرد، پس این کار هر برنامه VPN دیگری را که استفاده می‌کنید خاموش می‌کند.</string>
+    <string name="gt_net_vpn_how_4">اندروید یک‌بار از شما اجازه می‌خواهد. اگر نه بگویید، چیزی مسدود نمی‌شود.</string>
+    <string name="gt_net_which_title">کدام را استفاده کنم؟</string>
+    <string name="gt_net_which_1">روی داده موبایل: فقط صرفه‌جویی داده کافی است و باتری هم نمی‌گیرد.</string>
+    <string name="gt_net_which_2">روی Wi-Fi: از کلید VPN استفاده کنید — صرفه‌جویی داده کاری نمی‌کند.</string>
+    <string name="gt_net_which_3">می‌خواهید قوی‌ترین تنظیم: هر دو را روشن کنید.</string>
+    <string name="gt_net_which_4">هیچ‌کدام برنامه‌ای را که همین حالا می‌بینید مسدود نمی‌کنند. این عمدی است.</string>
+    <string name="gt_vpn_consent">هنوز به VPN بله نگفته‌اید. دوباره کلید را بزنید و OK را انتخاب کنید.</string>
+    <string name="gt_vpn_unknown">اندروید نگفت که VPN مجاز است یا نه (%1$s). دوباره کلید را بزنید.</string>
+    <string name="gt_vpn_nothing">چیزی برای مسدود کردن نیست — هر برنامه در تلفن شما یا بخشی از خود اندروید است یا یکی از بازی‌های شما.</string>
+    <string name="gt_vpn_start_fail">تلفن شما آن را شروع نکرد (%1$s)</string>
+    <string name="gt_vpn_fail_empty">برنامه‌ای برای مسدود کردن نبود، بنابراین VPN شروع نشد</string>
+    <string name="gt_vpn_fail_accept">اندروید هیچ‌یک از برنامه‌های مسدود کردن را نپذیرفت</string>
+    <string name="gt_vpn_fail_refused">اندروید VPN را رد کرد (%1$s)</string>
+    <string name="gt_vpn_fail_interface">اندروید رابط VPN را نساخت</string>
+    <string name="gt_vpn_fail_revoke">برنامه VPN دیگری کنترل را گرفت، یا مجوز VPN را لغو کردید</string>
+    <string name="gt_vm_vpn_unblocked">برنامه‌های دیگر می‌توانند دوباره از اینترنت استفاده کنند</string>
+    <string name="gt_vm_vpn_unknown">اندروید نگفت که VPN مجاز است یا نه (%1$s)</string>
+    <string name="gt_vm_vpn_no">نه گفتید، پس چیزی مسدود نیست</string>
+    <string name="gt_svc_vpn_title">مسدودسازی شبکه برنامه</string>
+    <string name="gt_svc_vpn_session">مسدودسازی برنامه Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">در حال مسدود کردن %1$d برنامه</item>
+        <item quantity="other">در حال مسدود کردن %1$d برنامه</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · فقط IPv4 در این دستگاه</string>
+    <string name="gt_svc_vpn_channel">مسدودسازی شبکه برنامه</string>
+</resources>

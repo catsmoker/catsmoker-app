@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Render-Skalierung pro Spiel</string>
+    <string name="gt_gm_scale_applied">Konfiguration bestätigt; Spiel bei Bedarf neu starten</string>
+    <string name="gt_gm_scale_na">Erfordert aktivierte Render-Skalierung, ausgewähltes Spiel und Android 12+. Es wird kein FPS-Limit gesetzt.</string>
+    <string name="gt_gm_explicit_only">Den ausdrücklichen Entwickleroptionen überlassen</string>
+    <string name="gt_eng_un_render_scale">Render-Skalierung des Spiels wird angewendet — Ihr Telefon %1$s</string>
+    <string name="gt_restore_game_mode_failed">Der vorherige Modus des Spiels wurde nicht als wiederhergestellt bestätigt.</string>
+    <string name="gt_restore_render_scale_failed">Die vorherige Render-Skalierung-Konfiguration des Spiels wurde nicht als wiederhergestellt bestätigt.</string>
+    <string name="gt_res_external_display_blocked">Externes Display erkannt. Änderungen an Größe/Dichte des Standarddisplays sind blockiert, da sie Samsung DeX nicht zuverlässig ansprechen und die Eingabezuordnung stören können. Verwenden Sie stattdessen die DeX-Displayeinstellungen; die Render-Skalierung bleibt pro Spiel.</string>
+    <string name="gt_cache_experiment">Experimentelles Cache-Vorladen</string>
+    <string name="gt_cache_test_only">Nur Vorladen testen (ohne Gaming-Modus)</string>
+    <string name="gt_cache_enable">Beim Vorbereiten dieses Spiels vorladen</string>
+    <string name="gt_cache_pick_assets">Lesbare Asset-Dateien wählen</string>
+    <string name="gt_cache_document_count">Ausgewählte Asset-Dateien: %1$d</string>
+    <string name="gt_cache_clear_assets">Ausgewählte Dateien leeren</string>
+    <string name="gt_cache_cancel">Aktuelles Vorladen abbrechen</string>
+    <string name="gt_automation_battery_settings">Akku-Optimierungseinstellungen</string>
+    <string name="gt_automation_unattended_ready">Ausnahme von der Akku-Optimierung ist aktiviert.</string>
+    <string name="gt_automation_unattended_restricted">Hintergrundstarts können ein Tippen auf eine Benachrichtigung erfordern.</string>
+    <string name="gt_library_select">%1$s auswählen</string>
+    <string name="gt_automation">Automatisierung</string>
+    <string name="gt_automation_revoke">Zugriff widerrufen</string>
+    <string name="gt_automation_copy">Zugriffstoken kopieren</string>
+    <string name="gt_automation_shortcut">Verknüpfung zum ausgewählten Spiel hinzufügen</string>
+    <string name="gt_automation_close">Schließen</string>
+    <string name="gt_automation_continue">Tippen, um in CatSmoker fortzufahren</string>
+    <string name="gt_automation_shortcut_requested">Verknüpfung angefordert. Bestätigen Sie in Ihrem Launcher, um sie hinzuzufügen.</string>
+    <string name="gt_automation_shortcut_unavailable">Verknüpfungsanfrage nicht verfügbar. Prüfen Sie Launcher-Unterstützung und Vordergrundzugriff.</string>
+</resources>

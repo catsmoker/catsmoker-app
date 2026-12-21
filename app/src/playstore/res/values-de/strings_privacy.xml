@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">Datenschutzoptionen für Werbung</string>
+    <string name="policy_ad_privacy_summary">Prüfen oder widerrufen Sie die für Ihre Region angebotenen Werbeoptionen.</string>
+</resources>

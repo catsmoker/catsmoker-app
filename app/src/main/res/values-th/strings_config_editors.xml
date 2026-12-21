@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">แหล่งที่มาของการตั้งค่าและการวิจัย</string>
+    <string name="ce_root_only">การเข้าถึงข้อมูลส่วนตัวโดยตรงต้องใช้ root Shizuku ที่มี UID เชลล์ไม่เพียงพอ</string>
+    <string name="ce_document_only">เลือกเอกสารการกำหนดค่าที่มีอยู่ของคุณ ไม่มีการสันนิษฐานเส้นทางเก็บข้อมูลสากล</string>
+    <string name="ce_privileged">การเข้าถึงโดยตรงต้องใช้ root ที่ทำงานได้หรือการเข้าถึง Shizuku ไปยังไฟล์ที่มีอยู่</string>
+    <string name="ce_read_direct">อ่านการกำหนดค่าเกมโดยตรง</string>
+    <string name="ce_choose">เลือก %1$s ที่มีอยู่</string>
+    <string name="ce_document_note">โหมดเอกสารเขียนเฉพาะเอกสารที่เลือก หากเป็นสำเนาที่ส่งออก ให้คัดลอกกลับเอง Android อาจบล็อกการเลือก Android/data ตัวเลือกนี้ไม่ข้ามข้อจำกัดนั้น</string>
+    <string name="ce_working">กำลังทำงาน…</string>
+    <string name="ce_verified">ยืนยันไบต์ที่เขียนแล้ว ยังไม่ได้ยืนยันการใช้งานของเกมและประสิทธิภาพ</string>
+    <string name="ce_unavailable">ไม่มี ซ้ำในช่วงเดียวกัน หรือประเภทที่ไม่คาดคิด — แก้ไขไม่ได้</string>
+    <string name="ce_closed">ฉันปิดเกมแล้วและจะปิดไว้</string>
+    <string name="ce_apply">สำรองข้อมูลและใช้การเปลี่ยนแปลง</string>
+    <string name="ce_restore">กู้คืนข้อมูลสำรองล่าสุดของไฟล์นี้</string>
+    <string name="ce_confirm">เขียน %2$s สำหรับ %1$s หรือไม่ ไฟล์ปัจจุบันจะถูกสำรองก่อน จากนั้นจะอ่านไบต์ที่เขียนกลับ โหมดโดยตรงจะบังคับหยุดเกมด้วย โหมดเอกสารเปลี่ยนเฉพาะเอกสารที่เลือก</string>
+    <string name="ce_continue">ดำเนินการต่อ</string>
+    <string name="ce_discard">การแก้ไขที่ค้างอยู่จะถูกทิ้ง</string>
+    <string name="fe_checking_installation">กำลังตรวจสอบการติดตั้ง…</string>
+    <string name="fe_store_unavailable">ไม่มีร้านค้าหรือเบราว์เซอร์ที่เปิดรายการนี้ได้ อาจไม่พร้อมใช้งานในภูมิภาคหรืออุปกรณ์ของคุณ</string>
+    <string name="fe_controls">การกำหนดค่า</string>
+    <string name="fe_load_first">โหลดการกำหนดค่าที่มีอยู่เพื่อแก้ไขการตั้งค่านี้ ยังไม่ได้อ่านค่าเกม</string>
+    <string name="fe_unlock_unsupported">ไม่มีการแมปที่พิสูจน์แล้วสำหรับไม่จำกัดหรือเพิ่มเท่านั้นสำหรับฟิลด์นี้ ไม่มีการเสนอตัวจำกัด FPS</string>
+    <string name="fe_mapping_unconfirmed">ยังไม่ได้กำหนดการแมปค่าของการตั้งค่านี้สำหรับ Android เวอร์ชันนี้ จึงแก้ไขไม่ได้</string>
+    <string name="fe_pixels">พิกเซล ไวยากรณ์ที่ถูกต้องไม่รับประกันว่าเกมจะยอมรับทุกความละเอียด</string>
+    <string name="fe_blocks">บล็อก ไม่ใช่ชังก์ ระยะทางไกลอาจทำให้หน่วยความจำเกมหมด</string>
+    <string name="fe_count">จำนวนที่ไม่เป็นลบ เกมอาจบังคับขีดจำกัดของตัวเอง</string>
+    <string name="fe_unlock">ปลดล็อก FPS (ไม่จำกัด)</string>
+</resources>

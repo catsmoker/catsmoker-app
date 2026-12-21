@@ -2,10 +2,7 @@
     <!-- ========================================== -->
     <!--                 GENERAL                    -->
     <!-- ========================================== -->
-    <string name="crosshair_desc">クロスヘア オーバーレイ</string>
     <!-- Reposition mode. Shown in the overlay's own banner, so these are read over a game frame. -->
-    <string name="crosshair_move_hint">クロスヘアを希望の位置へドラッグしてください。</string>
-    <string name="crosshair_move_done">完了</string>
     <string name="crosshair_move_recenter">中央へ</string>
 
     <!-- ========================================== -->
@@ -37,15 +34,6 @@
     <!-- Permission Activity Strings -->
 
     <!-- Performance overlay: shown until the first real reading arrives, then replaced by it -->
-    <string name="overlay_fps_initial">FPS: 測定中…</string>
-    <string name="overlay_frametime_initial">P95/P99: 測定中…</string>
-    <string name="overlay_cpu_initial">CPU: 測定中…</string>
-    <string name="overlay_cluster_initial">クラスタ: 測定中…</string>
-    <string name="overlay_gpu_initial">GPU: 測定中…</string>
-    <string name="overlay_power_initial">電力: 測定中…</string>
-    <string name="overlay_ram_initial">RAM: 測定中…</string>
-    <string name="overlay_temp_initial">温度: 測定中…</string>
-    <string name="overlay_headroom_initial">余裕: 測定中…</string>
 
     <!-- Game Launcher Strings -->
 
@@ -133,12 +121,83 @@
     <string name="dash_live_performance">リアルタイム テレメトリ</string>
     <string name="dash_fps_label"> FPS</string>
     <!-- Frame-rate label for the vsync fallback: this app's own frames, not the game's -->
-    <string name="dash_fps_label_ui"> UI FPS</string>
     <string name="dash_quick_actions">エンジニアリングコンソール</string>
-    <string name="dash_edit_files_title">ファイル エンジニアリング</string>
+    <string name="dash_edit_files_title">ファイル編集</string>
     <string name="dash_edit_files_subtitle">データ最適化ツール</string>
     <string name="dash_gaming_tools_subtitle">オーバーレイ、ネットワーク、ロジック</string>
 
     <!-- Links -->
 
+    <string name="app_name">CatSmoker</string>
+    <string name="res_method_root">ROOT</string>
+    <string name="res_method_shizuku">SHIZUKU</string>
+    <string name="url_github">https://github.com/catsmoker/catsmoker-app</string>
+    <string name="url_legal">https://catsmoker.vercel.app/legal</string>
+    <string name="url_license">https://creativecommons.org/licenses/by-nc-sa/4.0/</string>
+    <string name="url_webpage">https://catsmoker.vercel.app/</string>
+    <string name="url_paypal">https://www.paypal.me/catsmoker</string>
+    <string name="url_discord">https://discord.gg/Wr9pXsNUeR</string>
+    <string name="url_telegram">https://t.me/CATSM0KER</string>
+    <string name="overlay_row_initial">%1$s: %2$s</string>
+    <string name="gt_overlay_metrics">表示中の項目</string>
+    <string name="overlay_label_fps">FPS</string>
+    <string name="overlay_label_low1">1% Low</string>
+    <string name="overlay_label_hz">Hz</string>
+    <string name="overlay_label_frametime">フレーム時間</string>
+    <string name="overlay_label_cpu">CPU</string>
+    <string name="overlay_label_cpuclocks">CPU クロック</string>
+    <string name="overlay_label_gpu">GPU</string>
+    <string name="overlay_label_ram">RAM</string>
+    <string name="overlay_label_temp">温度</string>
+    <string name="overlay_label_thermal">温度</string>
+    <string name="overlay_label_power">電力</string>
+    <string name="gt_overlay_selected_count">%2$d 中 %1$d 件を選択</string>
+    <string name="gt_overlay_group_count">%1$d / %2$d</string>
+    <string name="gt_overlay_group_performance">パフォーマンス</string>
+    <string name="gt_overlay_group_cpu">CPU</string>
+    <string name="gt_overlay_group_gpu">GPU</string>
+    <string name="gt_overlay_group_memory">メモリ</string>
+    <string name="gt_overlay_group_thermal">温度とバッテリー</string>
+    <string name="gt_overlay_preset_essential">必須</string>
+    <string name="gt_overlay_preset_all">すべて</string>
+    <string name="gt_overlay_clear">クリア</string>
+    <string name="overlay_row_none">項目が選択されていません</string>
+    <string name="dash_live_paused">一時停止中</string>
+    <string name="dash_live_pause">ライブ サーフェスを一時停止</string>
+    <string name="dash_live_play">ライブ サーフェスを再開</string>
+    <string name="onestate_editor_title">OneState RP</string>
+    <string name="onestate_editor_subtitle">グラフィック設定エディター</string>
+    <string name="onestate_current_config">現在の構成</string>
+    <string name="onestate_reading_config">構成を読み取り中…</string>
+    <string name="onestate_config_not_found">構成が見つかりません。OneState RP を一度起動して生成してください。</string>
+    <string name="onestate_privilege_required">OneState RP の構成を読み取り編集するには root または Shizuku のアクセスが必要です。</string>
+    <string name="onestate_grant_shizuku">Shizuku を許可</string>
+    <string name="onestate_retry">再試行</string>
+    <string name="onestate_read_failed">構成ファイルを読み取れませんでした（%1$s）。</string>
+    <string name="onestate_info_action">OneState RP 編集の詳細情報</string>
+    <string name="onestate_info_title">情報</string>
+    <string name="onestate_info_in_game_ui">ゲーム内設定の表示は 30 / 60 のままで、選択した FPS がエンジンに直接適用されます。</string>
+    <string name="onestate_info_game_manager">60 FPS を超える場合、Android の GameManager の 60 Hz 制限は Shizuku または Root（cmd game set --fps）で自動的に解除され、復元時に元に戻ります。</string>
+    <string name="onestate_info_vkquality">OneState の Vulkan 許可リスト外の端末では、VkQuality が GLES を強制する場合があります。</string>
+    <string name="onestate_fps_target">FPS の目標</string>
+    <string name="onestate_fps_example">例: 72、100、165</string>
+    <string name="onestate_graphics_api">グラフィックス API</string>
+    <string name="onestate_actions">操作</string>
+    <string name="onestate_apply">適用</string>
+    <string name="onestate_restore">バックアップを復元</string>
+    <string name="onestate_applying">適用中…</string>
+    <string name="onestate_applied">%1$d FPS を適用しました</string>
+    <string name="onestate_applied_warning_game_manager">%1$d FPS を適用しました（この ROM では GameManager の上書きが未対応の場合があります）</string>
+    <string name="onestate_restored">%1$s のバックアップを復元しました</string>
+    <string name="onestate_backup_failed">バックアップに失敗しました。変更は書き込まれていません。</string>
+    <string name="onestate_no_backups">利用できるバックアップはありません。</string>
+    <string name="onestate_backup_unreadable">バックアップ ファイルを読み取れません。</string>
+    <string name="onestate_no_write_channel">書き込みチャネルがありません（Shizuku/Root が必要です）。</string>
+    <string name="onestate_write_unverified">書き込みを確認できませんでした。エディターを開き直してファイルを確認してください。</string>
+    <string name="onestate_mkdir_failed">ディレクトリを作成できませんでした（終了コード %1$d）。</string>
+    <string name="onestate_cp_failed">コピーに失敗しました（終了コード %1$d）。</string>
+    <string name="onestate_invalid_fps">FPS の値が無効です。15 ～ 240 の数値を入力してください。</string>
+    <string name="onestate_invalid_api">グラフィックス API の値が無効です。</string>
+    <string name="onestate_fps_custom_label">カスタム FPS</string>
+    <string name="dash_live_surface">ライブ サーフェス</string>
 </resources>

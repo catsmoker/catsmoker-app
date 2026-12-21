@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">读取此设备的帧时序。不会更改游戏内的任何内容。</string>
+    <string name="notice_crosshair">静态视觉叠加层。不会修改游戏文件。请遵守适用的游戏规则。</string>
+    <string name="notice_resolution">仅更改此设备的显示尺寸和密度。</string>
+    <string name="notice_refresh_rate">设置屏幕刷新率，而不是游戏帧率。</string>
+    <string name="notice_touch_speed">更改指针速度，而不是游戏自身的灵敏度。</string>
+    <string name="notice_render_scale">在下次启用时调整受支持的渲染设置。</string>
+    <string name="notice_cache_preload">将文件读入内存缓存。不保证加速。</string>
+    <string name="notice_app_compile">使用 Android 自带的应用编译。不会更改任何应用代码。</string>
+    <string name="notice_ram_boost">通过停止后台应用来回收内存。</string>
+    <string name="notice_game_config">编辑游戏配置文件。仅在获得授权并遵守各游戏规则的情况下使用。</string>
+    <string name="notice_device_identity">更改其他应用读取到的此设备信息。</string>
+    <string name="notice_privileged">需要获得授权的 root 或 Shizuku 访问权限。</string>
+    <string name="notice_automation">本地请求，受访问密钥控制。游戏规则仍然适用。</string>
+    <string name="notice_cleaner">仅删除扫描显示且经你确认的内容。</string>
+</resources>

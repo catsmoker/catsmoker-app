@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Einstellungsquellen und Recherche</string>
+    <string name="ce_root_only">Direkter Zugriff auf private Daten erfordert Root. Shizuku mit Shell-UID reicht nicht aus.</string>
+    <string name="ce_document_only">Wählen Sie Ihr vorhandenes Konfigurationsdokument. Es wird kein allgemeingültiger Speicherpfad angenommen.</string>
+    <string name="ce_privileged">Direkter Zugriff erfordert funktionierenden Root- oder Shizuku-Zugriff auf die vorhandene Datei.</string>
+    <string name="ce_read_direct">Spielkonfiguration direkt lesen</string>
+    <string name="ce_choose">Vorhandenes %1$s auswählen</string>
+    <string name="ce_document_note">Der Dokumentmodus schreibt nur in das ausgewählte Dokument. Ist es eine exportierte Kopie, kopieren Sie es selbst zurück. Android kann die Auswahl von Android/data blockieren; dieser Auswahldialog umgeht diese Einschränkung nicht.</string>
+    <string name="ce_working">Arbeitet…</string>
+    <string name="ce_verified">Geschriebene Bytes bestätigt. Spielverbrauch und Leistung wurden nicht bestätigt.</string>
+    <string name="ce_unavailable">Fehlt, doppelt im selben Bereich oder unerwarteter Typ — nicht bearbeitbar</string>
+    <string name="ce_closed">Ich habe das Spiel geschlossen und halte es geschlossen.</string>
+    <string name="ce_apply">Sichern und Änderungen anwenden</string>
+    <string name="ce_restore">Neueste Sicherung für diese Datei wiederherstellen</string>
+    <string name="ce_confirm">%2$s für %1$s schreiben? Die aktuelle Datei wird zuerst gesichert, dann werden die geschriebenen Bytes zurückgelesen. Der Direktmodus beendet das Spiel zudem zwangsweise. Der Dokumentmodus ändert nur das ausgewählte Dokument.</string>
+    <string name="ce_continue">Weiter</string>
+    <string name="ce_discard">Dadurch werden Ihre ausstehenden Änderungen verworfen.</string>
+    <string name="fe_checking_installation">Installation wird geprüft…</string>
+    <string name="fe_store_unavailable">Kein Store und kein Browser konnte diesen Eintrag öffnen. Er ist möglicherweise für Ihre Region oder Ihr Gerät nicht verfügbar.</string>
+    <string name="fe_controls">KONFIGURATION</string>
+    <string name="fe_load_first">Laden Sie die vorhandene Konfiguration, um diese Einstellung zu bearbeiten. Es wurden noch keine Spielwerte gelesen.</string>
+    <string name="fe_unlock_unsupported">Keine nachgewiesene Zuordnung für unbegrenzt oder nur-Erhöhen für dieses Feld. FPS-Begrenzer werden nicht angeboten.</string>
+    <string name="fe_mapping_unconfirmed">Die Wertzuordnung dieser Einstellung ist für diese Android-Version nicht festgelegt; Bearbeitung nicht verfügbar.</string>
+    <string name="fe_pixels">Pixel. Gültige Syntax garantiert nicht, dass das Spiel jede Auflösung annimmt.</string>
+    <string name="fe_blocks">Blöcke, keine Chunks. Große Entfernungen können den Spielspeicher erschöpfen.</string>
+    <string name="fe_count">Nicht negative Zahl. Das Spiel kann eigene Grenzen durchsetzen.</string>
+    <string name="fe_unlock">FPS entsperren (unbegrenzt)</string>
+</resources>

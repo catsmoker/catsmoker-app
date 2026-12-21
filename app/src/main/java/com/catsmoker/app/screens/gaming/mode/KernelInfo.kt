@@ -26,35 +26,6 @@ object KernelInfo {
         val maxKhz: Long?
     )
 
-    internal data class CpuPolicyDetails(
-        val scaling: CpuPolicy,
-        val relatedCpus: Set<Int>,
-        val affectedCpus: Set<Int>,
-        val hardwareMinKhz: Long?,
-        val hardwareMaxKhz: Long?,
-        val frequenciesKhz: List<Long>,
-        val governors: List<String>,
-        val driver: String?
-    )
-
-    internal fun readPolicyDetails(): List<CpuPolicyDetails> =
-        policyDirs().map { policyDetails(it, ::readTrimmed) }
-
-    internal fun policyDetails(dir: File, read: (File) -> String?): CpuPolicyDetails {
-        fun node(name: String) = read(File(dir, name))?.trim()?.takeIf(String::isNotEmpty)
-        fun frequency(name: String) = node(name)?.toLongOrNull()?.takeIf { it > 0 }
-        return CpuPolicyDetails(
-            scaling = mapPolicy(dir, read),
-            relatedCpus = node("related_cpus")?.let(::parseRelatedCpus).orEmpty(),
-            affectedCpus = node("affected_cpus")?.let(::parseRelatedCpus).orEmpty(),
-            hardwareMinKhz = frequency("cpuinfo_min_freq"),
-            hardwareMaxKhz = frequency("cpuinfo_max_freq"),
-            frequenciesKhz = node("scaling_available_frequencies")?.let(::parseFreqTable)?.distinct()?.sorted().orEmpty(),
-            governors = node("scaling_available_governors")?.split(Regex("\\s+")).orEmpty(),
-            driver = node("scaling_driver")
-        )
-    }
-
     /** One thermal zone: the kernel's own name plus Celsius, or null for a stuck sensor. */
     data class ThermalZone(val name: String, val tempC: Float?)
 

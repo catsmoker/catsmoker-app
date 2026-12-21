@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Зчитує час кадру цього пристрою. Нічого в грі не змінює.</string>
+    <string name="notice_crosshair">Статичне візуальне накладення. Не змінює файли гри. Дотримуйтесь застосовних правил гри.</string>
+    <string name="notice_resolution">Змінює лише розмір і щільність дисплея цього пристрою.</string>
+    <string name="notice_refresh_rate">Встановлює частоту оновлення дисплея, а не частоту кадрів гри.</string>
+    <string name="notice_touch_speed">Змінює швидкість вказівника, а не власну чутливість гри.</string>
+    <string name="notice_render_scale">Налаштовує підтримувані параметри рендерингу при наступній активації.</string>
+    <string name="notice_cache_preload">Зчитує файли в кеш пам’яті. Прискорення не гарантоване.</string>
+    <string name="notice_app_compile">Використовує власну компіляцію додатків Android. Код додатку не змінюється.</string>
+    <string name="notice_ram_boost">Звільняє пам’ять шляхом зупинки фонових додатків.</string>
+    <string name="notice_game_config">Редагує конфігураційні файли гри. Використовуйте лише з авторизацією і згідно з правилами кожної гри.</string>
+    <string name="notice_device_identity">Змінює те, що інші додатки читають про цей пристрій.</string>
+    <string name="notice_privileged">Потребує авторизованого root або доступу Shizuku.</string>
+    <string name="notice_automation">Локальні запити, обмежені ключем доступу. Правила гри все ще застосовуються.</string>
+    <string name="notice_cleaner">Видаляє лише те, що показує сканування і що ви підтверджуєте.</string>
+</resources>

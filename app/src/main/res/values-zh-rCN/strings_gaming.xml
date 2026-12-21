@@ -28,8 +28,6 @@
     <string name="gt_library_optimize">优化</string>
     <string name="gt_library_search">搜索游戏</string>
     <string name="gt_library_no_match">没有匹配该搜索的游戏。</string>
-    <string name="gt_library_show_all">全部显示（%1$d）</string>
-    <string name="gt_library_show_less">收起列表</string>
     <!-- Pre-launch single-game compile outcomes (%1$s = package, %2$s = device detail). -->
     <string name="gt_game_opt_done">%1$s 已编译</string>
     <string name="gt_game_opt_done_detail">%1$s 已编译：%2$s</string>
@@ -70,7 +68,6 @@
     <string name="gt_res_your_screen">你的屏幕：%1$s</string>
     <string name="gt_res_unknown_screen">手机未报告其屏幕尺寸，因此下面没有预设选项。</string>
     <string name="gt_res_changed_to">已更改为：%1$s</string>
-    <string name="gt_res_not_changed">未更改 — 使用屏幕原始尺寸</string>
     <string name="gt_res_state_unverified">无法确认当前屏幕尺寸和像素密度</string>
     <string name="gt_res_what_1">让手机假装屏幕像素比实际更少。这样游戏需要绘制的内容更少，运行更流畅。</string>
     <string name="gt_res_what_2">开启时一切看起来稍欠清晰。按“重置”即可恢复。</string>
@@ -80,31 +77,18 @@
     <string name="gt_res_safe_2">如果屏幕显示异常，按“重置”。重启手机也可撤销。</string>
     <string name="gt_res_safe_3">手机真实屏幕尺寸读取自%1$s，因此下面的选项基于你的实际屏幕而非猜测。</string>
     <string name="gt_res_safe_source_phone">你的手机</string>
-    <string name="gt_res_choose_size">选择尺寸</string>
-    <string name="gt_res_preset_sets">此项将设置为%1$s</string>
     <string name="gt_res_width">宽度</string>
     <string name="gt_res_height">高度</string>
     <string name="gt_res_dpi">DPI</string>
-    <string name="gt_res_editable_hint">你可以输入自己的数字。</string>
-    <string name="gt_res_locked_hint">已锁定为上方预设。选择“自定义”可输入自己的数字。</string>
     <string name="gt_res_need">需要 Root 或 Shizuku。Android 不允许普通应用调整屏幕尺寸。</string>
-    <string name="gt_res_ready_root">就绪 — 使用 Root。</string>
-    <string name="gt_res_ready_shizuku">就绪 — 使用 Shizuku。</string>
     <string name="gt_res_apply">应用</string>
     <string name="gt_res_reset">重置</string>
 
     <!-- Crosshair -->
-    <string name="gt_crosshair_style">选择样式</string>
     <string name="gt_crosshair_library">准星库</string>
     <string name="gt_crosshair_library_sub">下载样式后，点击“使用”即可启用。</string>
-    <string name="gt_crosshair_number">准星 %1$d</string>
-    <string name="gt_crosshair_download">下载</string>
     <string name="gt_crosshair_use">使用</string>
     <string name="gt_crosshair_selected">已选择</string>
-    <string name="gt_crosshair_catalog_error">无法加载准星。请检查网络连接。</string>
-    <string name="gt_crosshair_download_error">下载失败。请检查网络后重试。</string>
-    <string name="gt_crosshair_retry">重试</string>
-    <string name="gt_crosshair_position">位置</string>
     <string name="gt_crosshair_off">打开准星后即可移动。</string>
     <string name="gt_crosshair_move">在屏幕上拖动准星。移动时，点击会落到准星上而非游戏。</string>
     <string name="gt_crosshair_recenter_hint">已偏离中心。点击“移动”可重新拖动。</string>
@@ -154,9 +138,6 @@
     <string name="gt_cleaner_none_found">未找到</string>
     <string name="gt_cleaner_not_scanned">未扫描</string>
     <string name="gt_cleaner_scan">扫描</string>
-    <string name="gt_cleaner_scanning">查找中…</string>
-    <string name="gt_cleaner_clean">清理</string>
-    <string name="gt_cleaner_cleaning">清理中…</string>
     <string name="gt_cleaner_unreadable">存储无法读取，因此没有测得任何数据。</string>
     <string name="gt_cleaner_looked_empty">已查看所有地方 — 没有可清理的内容。</string>
     <string name="gt_cleaner_looked_partial">在本应用可访问的存储范围内没有找到任何内容。被跳过的范围列在下方，因此这不代表已全部检查。</string>
@@ -256,10 +237,7 @@
         <item quantity="other">已关闭 — 但仍有 %1$d 个应用被阻止</item>
     </plurals>
     <string name="gt_net_engaged">由 Catsmoker 开启 — 关闭将恢复手机原状。</string>
-    <string name="gt_net_metered">当前网络按流量计费，可以应用后台流量限制；是否开启请查看上方状态。</string>
-    <string name="gt_net_unknown_net">无法判断当前网络类型。</string>
     <string name="gt_net_no_perapp">你的手机版本无法逐个阻止应用，此处仅提供整机流量节省程序设置。</string>
-    <string name="gt_net_exempt">始终允许（%1$d）：%2$s</string>
     <string name="gt_net_ds_how_title">流量节省程序如何工作？</string>
     <string name="gt_net_ds_how_1">使用与 Android 设置中相同的选项，要求手机关闭其他应用的后台网络。你的游戏会先加入“始终允许”名单，因此不受影响。</string>
     <string name="gt_net_ds_how_2">每次更改都会从手机读回确认，因此上方显示的是手机的答复，而非本应用的猜测。</string>
@@ -336,12 +314,7 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">应用中…</string>
     <string name="gt_dns_checking">正在检查手机当前使用的…</string>
-    <string name="gt_dns_now_using">配置模式：%1$s</string>
     <string name="gt_dns_could_not_read">无法读取</string>
-    <string name="gt_dns_set_to">设置为：%1$s</string>
-    <string name="gt_dns_no_servers">此网络未报告 DNS 地址</string>
-    <string name="gt_dns_in_use">此网络报告的 DNS 地址：%1$s</string>
-    <string name="gt_dns_reported_hostname">Android 报告的私人 DNS 主机名：%1$s</string>
     <string name="gt_focus_status_unknown">无法读取勿扰模式状态。</string>
     <string name="gt_focus_change_unconfirmed">无法确认勿扰模式的更改。</string>
     <string name="gt_focus_session_busy">在此 Android 版本上，请先停止游戏模式，再更改勿扰模式。</string>
@@ -379,7 +352,6 @@
     <string name="gt_dns_guard_adb">经 adb 授予的权限</string>
 
     <!-- Sound boost -->
-    <string name="gt_boost_extra">额外音量：%1$d%%</string>
     <string name="gt_boost_output">播放设备：%1$s</string>
     <string name="gt_boost_what_1">让声音超过手机自身上限，便于听清游戏中安静的脚步声。</string>
     <string name="gt_boost_what_2">在本应用运行时生效。调回 0% 即可关闭。</string>
@@ -408,11 +380,6 @@
     <string name="gt_booster_why_3">另一个还会翻译应用中永不运行的部分，耗时更久、占用更多空间却无收益，所以只留下有用的。</string>
     <string name="gt_booster_history">历史</string>
     <string name="gt_booster_scope_title">范围</string>
-    <string name="gt_booster_scope_single">单个游戏</string>
-    <string name="gt_booster_scope_all">全部</string>
-    <string name="gt_booster_scope_hint_single">预编译单个游戏（speed-profile）。</string>
-    <string name="gt_booster_scope_hint_all">预编译全部应用（speed），需要几分钟。</string>
-    <string name="gt_booster_precompile">预编译</string>
     <string name="gt_booster_no_games_scope">先将游戏添加到库中，才能只预编译一个。</string>
     <string name="gt_managed_by_gaming_mode">游戏模式启用期间由其控制。</string>
     <string name="gt_graphics_layers">三个叠加的层级：系统分辨率（本卡）改变 Android 显示；游戏渲染比例（游戏模式卡）改变每个游戏的渲染；图形驱动（开发者选项）改变渲染路径。每一层都独立——降低某一层是你自己的选择，绝不是自动上限。</string>
@@ -532,7 +499,6 @@
     <!-- Fixed performance card -->
     <string name="gt_fp_title">固定性能模式</string>
     <string name="gt_fp_sub">让手机保持单一稳定速度。</string>
-    <string name="gt_fp_old">手机太旧，不支持此项。Android %1$s 没有该设置——它在 Android 11 加入。</string>
     <string name="gt_fp_what_1">通常手机会随负载不断变速。此项要求保持单一稳定速度。</string>
     <string name="gt_fp_what_2">速度不再跳动，游戏更顺滑。但不会让手机整体更快——稳定速度由芯片厂商选择，常略低于极限。</string>
     <string name="gt_fp_what_3">其他不变。屏幕速度、触控和后台应用是各自独立的开关。</string>
@@ -605,8 +571,6 @@
     <string name="gt_vm_res_set_unconfirmed">已设为 %1$s — 但手机未予确认</string>
     <string name="gt_vm_res_set_done">已设为 %1$s</string>
     <string name="gt_vm_res_mismatch">请求的是 %1$s，但手机显示 %2$s</string>
-    <string name="gt_vm_res_native">原始</string>
-    <string name="gt_vm_res_custom">自定义</string>
 
     <!-- Gaming engine -->
     <string name="gt_eng_no_priv">需要 Root 或 Shizuku 权限</string>
@@ -712,8 +676,6 @@
     <string name="gt_svc_cross_done">结束移动</string>
     <string name="gt_svc_cross_channel">准星浮层</string>
     <string name="gt_svc_afs_title">自动强制停止</string>
-    <string name="gt_svc_afs_no_usage">需要使用情况访问权限 — 点击授权，否则不关闭任何内容</string>
-    <string name="gt_svc_afs_no_priv">需要 Root 或 Shizuku — Android 拒绝关闭其他应用，未关闭任何内容</string>
     <string name="gt_svc_afs_close_all">关闭你离开的每个应用</string>
     <string name="gt_svc_afs_none_yet">%1$s — 尚未关闭</string>
     <plurals name="gt_svc_afs_closed">
@@ -784,8 +746,6 @@
     <string name="gt_svc_session_watching">正在监视游戏库游戏</string>
     <string name="gt_svc_session_active">已为 %1$s 自动启动游戏模式</string>
     <string name="gt_svc_session_manual">手动游戏模式运行中 — 已释放监视</string>
-    <string name="gt_svc_session_no_usage">需要使用情况访问权限 — 点击授权，否则不监视</string>
-    <string name="gt_svc_session_no_priv">需要 Root 或 Shizuku — Android 拒绝游戏更改，不监视</string>
     <string name="gt_gm_recovery_first">请先撤销上次游戏模式会话。</string>
     <string name="gt_gm_checking">正在检查上次会话…</string>
     <string name="gt_gm_interrupted">上次会话已中断</string>
@@ -861,4 +821,79 @@
     <string name="gt_display_maximum">最高刷新率 · %2$s 下 %1$s Hz</string>
     <string name="gt_eng_un_dnd_consent">静音通知 — 你尚未同意游戏模式的勿扰设置</string>
     <string name="gt_eng_un_suspend_consent">冻结后台应用 — 应用列表访问已关闭</string>
+    <string name="gt_profile_caption_global">设备范围设置</string>
+    <string name="gt_profile_caption_game">游戏配置</string>
+    <string name="gt_profile_picker_open">更改配置</string>
+    <string name="gt_profile_info_title">游戏配置</string>
+    <string name="gt_profile_info_what">配置是 CatSmoker 应用的一组设置。全局适用于整个设备且始终存在；游戏配置会添加自己的分辨率、渲染缩放、触控速度和缓存选择。切换配置只会改变下方各分区正在编辑的对象 — 在按下应用或启动游戏模式之前不会应用任何内容。</string>
+    <string name="gt_profile_picker_add">添加游戏</string>
+    <string name="gt_res_mode_native">原生</string>
+    <string name="gt_res_mode_custom">自定义</string>
+    <string name="gt_res_scale_label">分辨率缩放</string>
+    <string name="gt_res_calculated">计算出的分辨率：%1$s</string>
+    <string name="gt_res_exact">精确数值</string>
+    <string name="gt_res_exact_hide">隐藏精确数值</string>
+    <string name="gt_overlay_style_section">布局</string>
+    <string name="gt_overlay_style_minimal">极简</string>
+    <string name="gt_overlay_style_minimal_sub">仅 FPS、Hz 和帧时间。</string>
+    <string name="gt_overlay_style_compact">紧凑</string>
+    <string name="gt_overlay_style_compact_sub">每项一行，数值着色。</string>
+    <string name="gt_overlay_style_classic">经典 OSD</string>
+    <string name="gt_overlay_style_classic_sub">对齐列、等宽字体、透明。</string>
+    <string name="gt_overlay_style_advanced">高级 OSD</string>
+    <string name="gt_overlay_style_advanced_sub">带实时图表的经典 OSD。</string>
+    <string name="gt_overlay_customize">自定义</string>
+    <string name="gt_overlay_customize_hint">布局、颜色、图表和位置</string>
+    <string name="gt_overlay_appearance">外观</string>
+    <string name="gt_overlay_font_size">文字大小</string>
+    <string name="gt_overlay_row_spacing">行间距</string>
+    <string name="gt_overlay_bg_opacity">背景不透明度</string>
+    <string name="gt_overlay_bg_color">背景颜色</string>
+    <string name="gt_overlay_text_shadow">文字描边</string>
+    <string name="gt_overlay_palette">颜色</string>
+    <string name="gt_overlay_color_labels">标签</string>
+    <string name="gt_overlay_color_fps">帧统计</string>
+    <string name="gt_overlay_color_cpu">CPU</string>
+    <string name="gt_overlay_color_gpu">GPU</string>
+    <string name="gt_overlay_color_memory">内存</string>
+    <string name="gt_overlay_color_thermal">温度</string>
+    <string name="gt_overlay_color_app">应用信息</string>
+    <string name="gt_overlay_color_unavailable">不可用</string>
+    <string name="gt_overlay_color_graph">图表</string>
+    <string name="gt_overlay_reset_appearance">重置外观</string>
+    <string name="gt_overlay_graphs">图表</string>
+    <string name="gt_overlay_graph_fps">FPS 图表</string>
+    <string name="gt_overlay_graph_frametime">帧时间图表</string>
+    <string name="gt_overlay_graph_size">图表大小</string>
+    <string name="gt_overlay_graph_seconds">历史（%1$d 秒）</string>
+    <string name="gt_overlay_graphs_advanced_only">图表仅在高级 OSD 布局中显示。</string>
+    <string name="overlay_row_collecting_count">正在收集 %1$d/%2$d</string>
+    <string name="gt_cleaner_busy_scanning">正在扫描存储…</string>
+    <string name="gt_cleaner_busy_cleaning">正在清理…</string>
+    <string name="gt_cleaner_gauge_scanning">正在扫描</string>
+    <string name="gt_cleaner_gauge_working">正在清理</string>
+    <string name="gt_cleaner_free_of">%2$s 中有 %1$s 可用</string>
+    <string name="gt_cleaner_clean_selected">清理 %1$s</string>
+    <string name="gt_scan_lim_edition">此版本不会读取或删除其他应用的私有文件夹，因此未检查 Android/data 下的应用缓存。</string>
+    <string name="gt_dns_network_dns">网络 DNS：%1$s</string>
+    <string name="gt_dns_latency">%1$d ms</string>
+    <string name="gt_dns_unreadable_mode">私人 DNS 被设置为本应用无法读取的值（%1$s）。</string>
+    <string name="gt_dns_latency_1">提供方下方的毫秒数是本机向该提供方公布的地址发送 ping 的往返时间。它是对解析器的往返时间，不是 DNS 查询，也不是你的游戏内延迟，并且会随当前网络变化。</string>
+    <string name="gt_booster_scope_this_game">此游戏</string>
+    <string name="gt_booster_scope_all_games">所有游戏</string>
+    <string name="gt_booster_scope_all_apps">所有应用</string>
+    <string name="gt_booster_scope_hint_this">仅编译 %1$s，使用你选定的配置。</string>
+    <string name="gt_booster_scope_hint_games">编译 CatSmoker 识别到的 %1$d 个游戏。</string>
+    <string name="gt_booster_scope_hint_apps">编译所有符合条件的应用（包括游戏）。需要几分钟。</string>
+    <string name="gt_booster_scope_no_game">请在上方选择一个游戏配置以编译单个游戏。</string>
+    <string name="gt_downscale_full">完整分辨率（关闭）</string>
+    <string name="gt_downscale_on">开启</string>
+    <string name="gt_downscale_stored">已保存：%1$s（不在滑块上）</string>
+    <string name="gt_pointer_slower">更慢</string>
+    <string name="gt_pointer_faster">更快</string>
+    <string name="gt_pointer_all">所有数值</string>
+    <string name="gt_pointer_fewer">更少数值</string>
+    <string name="gt_pointer_back_to_stock">恢复默认</string>
+    <string name="gt_pointer_stored">已保存：%1$s</string>
+    <string name="gt_eng_auto_clean">正在修剪缓存并释放内存</string>
 </resources>

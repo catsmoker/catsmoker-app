@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Lê o tempo de quadros deste dispositivo. Não altera nada no jogo.</string>
+    <string name="notice_crosshair">Sobreposição visual estática. Não modifica arquivos do jogo. Siga as regras aplicáveis do jogo.</string>
+    <string name="notice_resolution">Altera apenas o tamanho e a densidade da tela deste dispositivo.</string>
+    <string name="notice_refresh_rate">Define a taxa de atualização da tela, não a taxa de quadros do jogo.</string>
+    <string name="notice_touch_speed">Altera a velocidade do ponteiro, não a sensibilidade do próprio jogo.</string>
+    <string name="notice_render_scale">Ajusta as configurações de renderização compatíveis na próxima ativação.</string>
+    <string name="notice_cache_preload">Lê arquivos para o cache de memória. A aceleração não é garantida.</string>
+    <string name="notice_app_compile">Usa a compilação de apps do próprio Android. Nenhum código de app é alterado.</string>
+    <string name="notice_ram_boost">Recupera memória interrompendo apps em segundo plano.</string>
+    <string name="notice_game_config">Edita arquivos de configuração do jogo. Use somente com autorização e conforme as regras de cada jogo.</string>
+    <string name="notice_device_identity">Altera o que outros apps leem sobre este dispositivo.</string>
+    <string name="notice_privileged">Requer acesso autorizado de root ou Shizuku.</string>
+    <string name="notice_automation">Solicitações locais, controladas pela chave de acesso. As regras do jogo continuam valendo.</string>
+    <string name="notice_cleaner">Exclui apenas o que a verificação mostra e você confirma.</string>
+</resources>

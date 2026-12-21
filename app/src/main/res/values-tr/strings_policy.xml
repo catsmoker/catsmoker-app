@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">İsteğe bağlı oyun erişimi</string>
+    <string name="policy_access_intro">Ayrı ayrı seçilir. Bir anahtarı açmak isteğin kendisidir: Android, gereken yerde kendi iznini ister ve izin gerçekten verilmedikçe hiçbir şey saklanmaz. Bu seçimler Android izinleri vermez. Hepsini kapalı bırakıp bitirebilirsiniz. Erişim yerel olarak kullanılır, sunucumuza gönderilmez. Seçimleri Ayarlar → İzinler bölümünden inceleyebilir veya geri alabilirsiniz.</string>
+    <string name="policy_inventory">Oyun kitaplığı, uygulama seçimi, optimizasyon, arka plan kısıtlamaları ve temizleyici kontrolleri için CatSmoker\'ın görebildiği yüklü uygulamaları keşfedin.</string>
+    <string name="policy_usage">Oturum algılama veya Silent Hunter açıkken hangi uygulamanın ön planda olduğunu gözlemleyin. Oturum algılama, oyunlarınız için Oyun Modunu etkinleştirir. Silent Hunter, önceki uygulamayı (oyun dışı uygulamalar dahil) zorla durdurur; bu da işinizi veya mesajlarınızı kesebilir. Her iki özelliği de bildiriminden durdurabilirsiniz.</string>
+    <string name="policy_notifications">Oyun Modu sırasında Android\'in Rahatsız Etmeyin özelliğini kullanın. Bu, ayrı bir Android erişimi gerektirir ve aramaları ve alarmları sessize alabilir. CatSmoker diğer uygulamaların bildirimlerini okumaz veya kapatmaz. Oyun Modu bittiğinde Rahatsız Etmeyin değişikliğini geri alır.</string>
+    <string name="policy_access_needed">Bu aracı kullanmadan önce ilgili isteğe bağlı erişime Ayarlar\'dan izin verin.</string>
+</resources>

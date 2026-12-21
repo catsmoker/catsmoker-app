@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">광고 제거</string>
+    <string name="sys_ads_removed_title">광고가 제거되었습니다</string>
+    <string name="sys_ads_removed_sub">후원해 주셔서 감사합니다 — 광고 없이 이용하고 있습니다.</string>
+    <string name="sys_billing_unavailable">Play 결제를 사용할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="sys_remove_ads_pending">구매가 대기 중입니다. Google Play가 확인하면 광고가 꺼집니다.</string>
+    <string name="sys_remove_ads_failed">구매를 완료할 수 없습니다: %1$s</string>
+    <string name="sys_remove_ads_summary">일회성 구매</string>
+    <string name="sys_rate_app_title">앱 평가</string>
+    <string name="sys_rate_app_summary">Google Play에서 평가</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">Есть два способа. Вы можете использовать один или оба одновременно. Ваши игры всегда остаются нетронутыми.</string>
+    <string name="gt_net_vpn_title">Блокировка приложений (VPN)</string>
+    <string name="gt_net_vpn_sub">Работает в Wi-Fi и мобильных данных. Root не нужен. Использует VPN-слот телефона.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="one">Вкл. — остановлено %1$d приложение</item>
+        <item quantity="few">Вкл. — остановлено %1$d приложения</item>
+        <item quantity="many">Вкл. — остановлено %1$d приложений</item>
+        <item quantity="other">Вкл. — остановлено %1$d приложений</item>
+    </plurals>
+    <string name="gt_net_vpn_error">Не удалось включить: %1$s</string>
+    <string name="gt_net_vpn_how_title">Как работает VPN-вариант?</string>
+    <string name="gt_net_vpn_how_1">Android позволяет приложению создать приватное соединение, называемое VPN, и выбрать, какие приложения через него проходят. Это приложение отправляет в него остальные приложения и затем отбрасывает всё, что они передают. Ваши игры через него не проходят вообще, поэтому остаются нетронутыми.</string>
+    <string name="gt_net_vpn_how_2">Это VPN, а не межсетевой экран. Ничего никуда не отправляется, и ничего не покидает ваш телефон — всё просто уходит в никуда.</string>
+    <string name="gt_net_vpn_how_3">Два момента: заблокированное приложение будет выглядеть так, будто оно бесконечно загружается, вместо сообщения «нет интернета», и телефон допускает только одно VPN одновременно, поэтому этот режим отключает любое другое используемое вами VPN-приложение.</string>
+    <string name="gt_net_vpn_how_4">Android один раз спросит разрешение. Если вы откажете, ничего не блокируется.</string>
+    <string name="gt_net_which_title">Что использовать?</string>
+    <string name="gt_net_which_1">В мобильных данных: достаточно режима экономии трафика, и он не расходует батарею.</string>
+    <string name="gt_net_which_2">В Wi-Fi: используйте переключатель VPN — режим экономии трафика ничего не сделает.</string>
+    <string name="gt_net_which_3">Для максимального эффекта включите оба.</string>
+    <string name="gt_net_which_4">Ни один из них не блокирует приложение, которое вы сейчас смотрите. Это сделано намеренно.</string>
+    <string name="gt_vpn_consent">Вы ещё не разрешили VPN. Нажмите переключатель снова и выберите «ОК».</string>
+    <string name="gt_vpn_unknown">Android не сообщил, разрешён ли VPN (%1$s). Нажмите переключатель снова.</string>
+    <string name="gt_vpn_nothing">Нечего блокировать — все приложения на телефоне либо часть Android, либо ваши игры.</string>
+    <string name="gt_vpn_start_fail">Телефон не смог его запустить (%1$s)</string>
+    <string name="gt_vpn_fail_empty">Нет приложений для блокировки, поэтому VPN не запущен</string>
+    <string name="gt_vpn_fail_accept">Android не принял ни одно из приложений для блокировки</string>
+    <string name="gt_vpn_fail_refused">Android отклонил VPN (%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android не создал интерфейс VPN</string>
+    <string name="gt_vpn_fail_revoke">Перехватило другое VPN-приложение, или вы отозвали разрешение VPN</string>
+    <string name="gt_vm_vpn_unblocked">Другие приложения снова могут выходить в интернет</string>
+    <string name="gt_vm_vpn_unknown">Android не сообщил, разрешён ли VPN (%1$s)</string>
+    <string name="gt_vm_vpn_no">Вы отказались, поэтому ничего не блокируется</string>
+    <string name="gt_svc_vpn_title">Блокировка сети приложений</string>
+    <string name="gt_svc_vpn_session">Блокировка приложений Catsmoker</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="one">Блокировка приложения: %1$d</item>
+        <item quantity="few">Блокировка приложений: %1$d</item>
+        <item quantity="many">Блокировка приложений: %1$d</item>
+        <item quantity="other">Блокировка приложений: %1$d</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · только IPv4 на этом устройстве</string>
+    <string name="gt_svc_vpn_channel">Блокировка сети приложений</string>
+</resources>

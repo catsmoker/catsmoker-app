@@ -1,5 +1,5 @@
 <resources>
-    <string name="dash_spoof_title">デバイス スプーフィング</string>
+    <string name="dash_spoof_title">デバイス偽装</string>
     <string name="dash_spoof_subtitle">アイデンティティとプロパティ上書き</string>
     <string name="gt_tool_net_sub">他アプリをインターネットから遮断。</string>
     <string name="gt_net_what_1">他アプリのバックグラウンド通信を止め、ゲームが接続を独占できるようにします。</string>

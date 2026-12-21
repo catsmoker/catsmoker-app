@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">Opcjonalna analiza użycia Firebase. Zbieranie danych rozpoczyna się dopiero po potwierdzeniu.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics otrzymuje automatyczne zdarzenia użycia, szczegóły urządzenia i aplikacji, identyfikator instalacji oraz przybliżoną lokalizację pochodzącą z adresu IP, aby pomóc w zrozumieniu korzystania z aplikacji. Nie dodaje się zdarzeń niestandardowych. Zbieranie danych rozpoczyna się tylko wtedy, gdy zdecydujesz się włączyć analizę i kontynuujesz. Możesz ją wyłączyć w Ustawieniach. Wybory dotyczące reklam są oddzielne.</string>
+    <string name="onb_access_summary">Opcjonalnie, tylko na urządzeniu. Pomiń wszystko, co zbędne.</string>
+    <string name="onb_enable_analytics_continue">Włącz analizę i kontynuuj</string>
+    <string name="onb_without_analytics_continue">Kontynuuj bez analizy</string>
+    <string name="onb_inventory_title">Zainstalowane aplikacje</string>
+    <string name="onb_usage_title">Aplikacja na pierwszym planie</string>
+    <string name="onb_notifications_title">Nie przeszkadzać podczas gier</string>
+    <string name="onb_inventory_visibility">Ograniczone do aplikacji widocznych przez Androida; brak uprawnienia do żądania w czasie działania.</string>
+    <string name="onb_save_access_finish">Zapisz wybrany dostęp i zakończ</string>
+    <string name="onb_settings_unavailable">Te ustawienia są niedostępne na tym urządzeniu. Możesz kontynuować bez tego dostępu.</string>
+    <string name="onb_tab_access">Dostęp i niezbędne</string>
+    <string name="onb_tab_system">System i dodatkowe</string>
+    <string name="onb_next">DALEJ</string>
+    <string name="onb_finish">ZAKOŃCZ</string>
+    <string name="onb_essential_summary">Odblokowuje najgłębsze narzędzia systemowe.</string>
+    <string name="onb_system_summary">Uprawnienia Androida, które utrzymują działanie narzędzi w tle.</string>
+    <string name="onb_additional_summary">Opcjonalne dodatki do statusu i dźwięku.</string>
+    <string name="onb_access_awaiting_android">Nie przyznano — zakończ w ustawieniach Androida</string>
+    <string name="onb_access_disabled_in_app">Wyłączone w CatSmoker · nadal dozwolone w Androidzie</string>
+</resources>

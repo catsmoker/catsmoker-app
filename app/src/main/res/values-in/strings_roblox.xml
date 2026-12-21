@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">Target FPS eksperimental (bukan FPS terukur)</string>
+    <string name="rb_unread">Status file tidak diketahui. Root atau Shizuku yang diizinkan diperlukan; segarkan untuk membaca.</string>
+    <string name="rb_absent">File tidak ada. Terapkan akan membuatnya.</string>
+    <string name="rb_invalid">File ini bukan objek JSON UTF-8 yang jelas. Terapkan diblokir; tidak ada yang diganti.</string>
+    <string name="rb_no_target">Tidak ada target FPS numerik di file.</string>
+    <string name="rb_current">Target file: %1$d (bukan FPS terukur)</string>
+    <string name="rb_not_installed">Roblox tidak terpasang. Terapkan dan Tutup dinonaktifkan; pemulihan tetap tersedia.</string>
+    <string name="rb_conflict">File berubah di luar editor ini. Terapkan dan Pulihkan diblokir untuk menghindari menimpa perubahan orang lain. Segarkan untuk memeriksa lagi.</string>
+    <string name="rb_recovery">Pemulihan dan mulai ulang</string>
+    <string name="rb_backup_note">Sebelum penulisan pertama, byte asli atau ketiadaan yang terkonfirmasi disimpan secara lokal. Kunci JSON yang tidak terkait dipertahankan. Simpan data aplikasi CatSmoker sampai pemulihan selesai.</string>
+    <string name="rb_backup_present">Catatan pemulihan asli dipertahankan melewati penerapan dan pemulihan. Pulihkan dinonaktifkan saat sudah berada di keadaan asli.</string>
+    <string name="rb_close_note">Terapkan tidak menutup Roblox. Tutup terpisah, lalu gunakan Buka game di atas untuk membukanya kembali.</string>
+    <string name="rb_close">TUTUP ROBLOX</string>
+    <string name="rb_apply_title">Tulis file eksperimental?</string>
+    <string name="rb_apply_confirm">Ini hanya menulis dan memverifikasi file. Roblox mungkin mengabaikannya; ini tidak membuktikan kenaikan FPS. Keadaan asli dicadangkan dulu. Roblox tidak akan ditutup.</string>
+    <string name="rb_restore_confirm">Ganti file eksperimental dengan byte dan izin asli, atau hapus jika awalnya tidak ada? Perubahan target yang belum disimpan akan dibuang. Catatan pemulihan asli dipertahankan. Roblox tidak akan ditutup.</string>
+    <string name="rb_close_confirm">Hentikan paksa Roblox sekarang? Sesi game Anda saat ini akan berakhir dan kemajuan yang belum disimpan dapat hilang. Ini tidak mengubah file.</string>
+    <string name="rb_continue">Lanjutkan</string>
+    <string name="rb_file_written">File ditulis dan diverifikasi. Apakah Roblox memakainya belum terverifikasi.</string>
+    <string name="rb_restored">Keadaan file asli dipulihkan dan diverifikasi.</string>
+    <string name="rb_closed">Perintah tutup selesai. Buka lagi Roblox dengan Buka game.</string>
+    <string name="rb_privilege">Root atau Shizuku yang diizinkan diperlukan. Berikan akses di Izin, lalu segarkan.</string>
+    <string name="rb_unsafe">Tidak dapat membaca file ini dengan aman. Hanya file reguler yang dapat dibaca hingga 16 KiB tanpa tautan tambahan yang diterima. Segarkan setelah masalah file diatasi.</string>
+    <string name="rb_backup_error">Catatan pemulihan tidak dapat dibaca atau disimpan. Penulisan lebih lanjut tidak diizinkan. Simpan data aplikasi CatSmoker dan atasi masalah penyimpanan sebelum mencoba lagi.</string>
+    <string name="rb_io_error">Akses file atau perintah gagal. Penulisan mungkin tidak lengkap. Catatan pemulihan dipertahankan; segarkan sebelum mencoba lagi.</string>
+    <string name="rb_verify_error">Pembacaan balik tidak cocok dengan file yang diminta. Pemulihan dipertahankan; segarkan untuk memeriksa keadaan saat ini sebelum mencoba lagi.</string>
+</resources>

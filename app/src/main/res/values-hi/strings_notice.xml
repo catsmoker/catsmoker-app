@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">इस डिवाइस की फ़्रेम टाइमिंग पढ़ता है। गेम में कुछ नहीं बदलता।</string>
+    <string name="notice_crosshair">स्थिर दृश्य ओवरले। गेम फ़ाइलें संशोधित नहीं करता। लागू गेम नियमों का पालन करें।</string>
+    <string name="notice_resolution">केवल इस डिवाइस का डिस्प्ले आकार और घनत्व बदलता है।</string>
+    <string name="notice_refresh_rate">डिस्प्ले रिफ़्रेश रेट सेट करता है, गेम का फ़्रेम रेट नहीं।</string>
+    <string name="notice_touch_speed">पॉइंटर गति बदलता है, गेम की अपनी संवेदनशीलता नहीं।</string>
+    <string name="notice_render_scale">अगली सक्रियण पर समर्थित रेंडरिंग सेटिंग्स समायोजित करता है।</string>
+    <string name="notice_cache_preload">फ़ाइलों को मेमोरी कैश में पढ़ता है। तेज़ी की गारंटी नहीं है।</string>
+    <string name="notice_app_compile">Android की अपनी ऐप कंपाइलेशन का उपयोग करता है। ऐप कोड नहीं बदलता।</string>
+    <string name="notice_ram_boost">पृष्ठभूमि ऐप रोककर मेमोरी पुनः प्राप्त करता है।</string>
+    <string name="notice_game_config">गेम कॉन्फ़िगरेशन फ़ाइलें संपादित करता है। केवल अनुमति और हर गेम के नियमों के साथ उपयोग करें।</string>
+    <string name="notice_device_identity">अन्य ऐप इस डिवाइस के बारे में जो पढ़ते हैं, वह बदलता है।</string>
+    <string name="notice_privileged">अधिकृत root या Shizuku एक्सेस चाहिए।</string>
+    <string name="notice_automation">एक्सेस कुंजी से नियंत्रित स्थानीय अनुरोध। गेम के नियम फिर भी लागू हैं।</string>
+    <string name="notice_cleaner">केवल वही हटाता है जो स्कैन दिखाता है और आप पुष्टि करते हैं।</string>
+</resources>

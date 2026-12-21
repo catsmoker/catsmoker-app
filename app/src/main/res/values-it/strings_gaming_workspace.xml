@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Profilo</string>
+    <string name="gt_tab_display">Schermo</string>
+    <string name="gt_tab_speed">Velocità</string>
+    <string name="gt_tab_overlays">Sovrapposizioni</string>
+    <string name="gt_tab_network">Rete</string>
+    <string name="gt_tab_cleanup">Pulisci</string>
+    <string name="gt_workspace_apply">Applica profilo salvato</string>
+    <string name="gt_automation_status_awaiting">In attesa di conferma nelle notifiche</string>
+    <string name="gt_automation_status_game_unavailable">Gioco non disponibile in I Tuoi Giochi</string>
+    <string name="gt_automation_last_delivery">Ultima consegna: %1$s</string>
+    <string name="gt_automation_details">Visualizza dettagli esecuzione</string>
+    <string name="gt_automation_copied_template">Modello copiato. Inserisci la tua chiave separatamente.</string>
+    <string name="gt_automation_copy_adb">Copia comando applica ADB</string>
+    <string name="gt_automation_copy_intent">Copia campi broadcast</string>
+    <string name="gt_automation_backend_unverified">Shizuku rilevato (UID: %1$d); questa connessione non supporta scritture.</string>
+    <string name="gt_view_commands">Visualizza comandi</string>
+    <string name="gt_copy_commands">Copia</string>
+    <string name="gt_command_readback">Leggi indietro</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Nessun backend confermato</string>
+    <string name="gt_command_result">%1$s · %2$s · esci %3$d</string>
+    <string name="gt_resolution_command_detail">Backend preferito: %1$s. Richiede il permesso per modificare le sovrascritture di visualizzazione. CatSmoker imposta la dimensione prima della densità, poi legge entrambe. Reimposta rimuove le sovrascritture; non ripristina una sovrascrittura personalizzata precedente. CatSmoker blocca le modifiche con un display esterno collegato.</string>
+    <string name="gt_search_title">Trova uno strumento</string>
+    <string name="gt_search_placeholder">Nome o cosa fa</string>
+    <string name="gt_search_no_match">Nessuno strumento corrisponde a quello.</string>
+    <string name="gt_search_desc">Trova uno strumento per nome</string>
+    <string name="gt_tab_audio">Audio</string>
+</resources>

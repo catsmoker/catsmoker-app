@@ -35,7 +35,7 @@
     <string name="gt_vm_vpn_unknown">لم يقل أندرويد إن كان VPN مسموحاً (%1$s)</string>
     <string name="gt_vm_vpn_no">قلت لا، لذا لا يُحظر شيء</string>
     <string name="gt_svc_vpn_title">حظر شبكة التطبيقات</string>
-    <string name="gt_svc_vpn_session">Catsmoker app block</string>
+    <string name="gt_svc_vpn_session">حظر تطبيقات Catsmoker</string>
     <plurals name="gt_svc_vpn_blocking">
         <item quantity="zero">يحظر %1$d من التطبيقات</item>
         <item quantity="one">يحظر %1$d من التطبيقات</item>

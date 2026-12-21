@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">Accesso opzionale ai giochi</string>
+    <string name="policy_access_intro">Scegli separatamente. Accendere un interruttore è la richiesta: Android chiede il proprio permesso dove necessario, e nulla viene memorizzato per esso a meno che non venga effettivamente concesso. Queste scelte non concedono permessi ad Android. Puoi lasciare tutto disattivato e procedere. L’accesso viene utilizzato localmente, non inviato al nostro server. Rivedi o ritira le scelte in Impostazioni → Permessi.</string>
+    <string name="policy_inventory">Scopri le app installate visibili a CatSmoker per la libreria di giochi, la selezione delle app, l’ottimizzazione, le restrizioni in background e i controlli di pulizia.</string>
+    <string name="policy_usage">Osserva quale app è in primo piano mentre la rilevazione della sessione o Silent Hunter è attivo. La rilevazione della sessione attiva la Modalità Gioco per i tuoi giochi. Silent Hunter interrompe forzatamente l\'app precedente, comprese le app non di gioco, il che può interrompere il lavoro o i messaggi. Interrompi una delle due funzioni dalla sua notifica.</string>
+    <string name="policy_notifications">Usa la modalità Non disturbare di Android durante la Modalità Gioco. Questo richiede un accesso separato ad Android e può silenziare chiamate e sveglie. CatSmoker non legge né elimina le notifiche delle altre app. La Modalità Gioco ripristina la modifica di Non disturbare quando termina.</string>
+    <string name="policy_access_needed">Consenti l\'accesso opzionale rilevante nelle Impostazioni prima di usare questo strumento.</string>
+</resources>

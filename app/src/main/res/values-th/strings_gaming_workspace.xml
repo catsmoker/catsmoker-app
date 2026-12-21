@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">โปรไฟล์</string>
+    <string name="gt_tab_display">การแสดงผล</string>
+    <string name="gt_tab_speed">ความเร็ว</string>
+    <string name="gt_tab_overlays">โอเวอร์เลย์</string>
+    <string name="gt_tab_network">เครือข่าย</string>
+    <string name="gt_tab_cleanup">ล้าง</string>
+    <string name="gt_workspace_apply">ใช้โปรไฟล์ที่บันทึกไว้</string>
+    <string name="gt_automation_status_awaiting">รอการยืนยันในการแจ้งเตือน</string>
+    <string name="gt_automation_status_game_unavailable">เกมไม่พร้อมใช้งานในเกมของคุณ</string>
+    <string name="gt_automation_last_delivery">การส่งล่าสุด: %1$s</string>
+    <string name="gt_automation_details">ดูรายละเอียดการทำงาน</string>
+    <string name="gt_automation_copied_template">คัดลอกเทมเพลตแล้ว ใส่คีย์ของคุณแยกต่างหาก</string>
+    <string name="gt_automation_copy_adb">คัดลอกคำสั่ง ADB ที่ใช้</string>
+    <string name="gt_automation_copy_intent">คัดลอกฟิลด์ broadcast</string>
+    <string name="gt_automation_backend_unverified">ตรวจพบ Shizuku (UID: %1$d) การเชื่อมต่อนี้ไม่รองรับการเขียน</string>
+    <string name="gt_view_commands">ดูคำสั่ง</string>
+    <string name="gt_copy_commands">คัดลอก</string>
+    <string name="gt_command_readback">อ่านกลับ</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">ไม่มีแบ็กเอนด์ที่ยืนยันแล้ว</string>
+    <string name="gt_command_result">%1$s · %2$s · ออก %3$d</string>
+    <string name="gt_resolution_command_detail">แบ็กเอนด์ที่ต้องการ: %1$s ต้องมีสิทธิ์เปลี่ยนการแทนที่การแสดงผล CatSmoker ตั้งขนาดก่อนความหนาแน่น แล้วอ่านทั้งสองกลับ การรีเซ็ตลบการแทนที่ ไม่ได้กู้คืนการแทนที่กำหนดเองก่อนหน้า CatSmoker บล็อกการเปลี่ยนแปลงเมื่อมีจอภายนอกเชื่อมต่ออยู่</string>
+    <string name="gt_search_title">ค้นหาเครื่องมือ</string>
+    <string name="gt_search_placeholder">ชื่อหรือสิ่งที่มันทำ</string>
+    <string name="gt_search_no_match">ไม่มีเครื่องมือที่ตรงกัน</string>
+    <string name="gt_search_desc">ค้นหาเครื่องมือตามชื่อ</string>
+    <string name="gt_tab_audio">เสียง</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">Считывает тайминги кадров этого устройства. Ничего не меняет в игре.</string>
+    <string name="notice_crosshair">Статичный визуальный оверлей. Не изменяет файлы игры. Соблюдайте применимые правила игры.</string>
+    <string name="notice_resolution">Меняет только размер и плотность экрана этого устройства.</string>
+    <string name="notice_refresh_rate">Задаёт частоту обновления экрана, а не частоту кадров игры.</string>
+    <string name="notice_touch_speed">Меняет скорость указателя, а не собственную чувствительность игры.</string>
+    <string name="notice_render_scale">Настраивает поддерживаемые параметры рендеринга при следующей активации.</string>
+    <string name="notice_cache_preload">Считывает файлы в кэш памяти. Ускорение не гарантируется.</string>
+    <string name="notice_app_compile">Использует собственную компиляцию приложений Android. Код приложений не изменяется.</string>
+    <string name="notice_ram_boost">Освобождает память, останавливая фоновые приложения.</string>
+    <string name="notice_game_config">Редактирует файлы конфигурации игры. Используйте только при наличии разрешения и с соблюдением правил каждой игры.</string>
+    <string name="notice_device_identity">Меняет то, что другие приложения считывают об этом устройстве.</string>
+    <string name="notice_privileged">Требуется разрешённый доступ root или Shizuku.</string>
+    <string name="notice_automation">Локальные запросы, защищённые ключом доступа. Правила игры по-прежнему действуют.</string>
+    <string name="notice_cleaner">Удаляет только то, что показала проверка и вы подтвердили.</string>
+</resources>

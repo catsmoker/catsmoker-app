@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">विज्ञापन हटाएँ</string>
+    <string name="sys_ads_removed_title">विज्ञापन हटा दिए गए</string>
+    <string name="sys_ads_removed_sub">समर्थन के लिए धन्यवाद — आप बिना विज्ञापन के ब्राउज़ कर रहे हैं।</string>
+    <string name="sys_billing_unavailable">Play Billing उपलब्ध नहीं है। कनेक्शन जाँचें और फिर प्रयास करें।</string>
+    <string name="sys_remove_ads_pending">आपकी खरीद लंबित है। Google Play की पुष्टि होते ही विज्ञापन बंद हो जाएँगे।</string>
+    <string name="sys_remove_ads_failed">खरीद पूरी नहीं हो सकी: %1$s</string>
+    <string name="sys_remove_ads_summary">एक बार की खरीद</string>
+    <string name="sys_rate_app_title">ऐप को रेट करें</string>
+    <string name="sys_rate_app_summary">Google Play पर रेट करें</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">Quyền truy cập trò chơi tùy chọn</string>
+    <string name="policy_access_intro">Chọn riêng từng mục. Bật công tắc là gửi yêu cầu: Android sẽ hỏi quyền của hệ thống khi cần, và không có gì được lưu cho mục đó trừ khi quyền thực sự được cấp. Các lựa chọn này không cấp quyền Android. Bạn có thể để tắt tất cả và hoàn tất. Quyền truy cập được dùng cục bộ, không gửi lên máy chủ của chúng tôi. Xem lại hoặc rút lại lựa chọn trong Cài đặt → Quyền.</string>
+    <string name="policy_inventory">Tìm các ứng dụng đã cài đặt mà CatSmoker nhìn thấy để xây dựng thư viện trò chơi, chọn ứng dụng, tối ưu hóa, hạn chế chạy nền và kiểm tra dọn dẹp.</string>
+    <string name="policy_usage">Quan sát ứng dụng nào đang ở tiền cảnh khi phát hiện phiên chơi hoặc Silent Hunter đang bật. Phát hiện phiên chơi sẽ kích hoạt Chế độ chơi cho trò chơi của bạn. Silent Hunter buộc dừng ứng dụng trước đó, kể cả ứng dụng không phải trò chơi, có thể làm gián đoạn công việc hoặc tin nhắn. Dừng một trong hai tính năng từ thông báo của nó.</string>
+    <string name="policy_notifications">Dùng chế độ Không làm phiền của Android trong Chế độ chơi. Việc này cần quyền Android riêng và có thể làm im lặng cuộc gọi và báo thức. CatSmoker không đọc hay bỏ qua thông báo của ứng dụng khác. Chế độ chơi sẽ gỡ thay đổi Không làm phiền khi kết thúc.</string>
+    <string name="policy_access_needed">Hãy cho phép quyền truy cập tùy chọn liên quan trong Cài đặt trước khi dùng công cụ này.</string>
+</resources>

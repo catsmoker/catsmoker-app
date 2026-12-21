@@ -28,8 +28,6 @@
     <string name="gt_library_optimize">ترجمة مسبقة</string>
     <string name="gt_library_search">بحث عن الألعاب</string>
     <string name="gt_library_no_match">لا توجد لعبة تطابق هذا البحث.</string>
-    <string name="gt_library_show_all">عرض الكل (%1$d)</string>
-    <string name="gt_library_show_less">عرض أقل</string>
     <!-- Pre-launch single-game compile outcomes (%1$s = package, %2$s = device detail). -->
     <string name="gt_game_opt_done">تم تجميع %1$s</string>
     <string name="gt_game_opt_done_detail">تم تجميع %1$s: %2$s</string>
@@ -70,7 +68,6 @@
     <string name="gt_res_your_screen">شاشتك: %1$s</string>
     <string name="gt_res_unknown_screen">لم يبلغ هاتفك عن حجم شاشته، لذا لا توجد خيارات جاهزة أدناه.</string>
     <string name="gt_res_changed_to">تم التغيير إلى: %1$s</string>
-    <string name="gt_res_not_changed">لم يتغير — يستخدم حجم شاشتك الأصلي</string>
     <string name="gt_res_state_unverified">تعذّر التحقق من حجم الشاشة وكثافتها الحاليين</string>
     <string name="gt_res_what_1">يطلب من هاتفك التظاهر بأن الشاشة فيها نقاط أقل مما فيها فعلاً. عندها يكون على الألعاب رسم أقل، فتعمل بسلاسة أكبر.</string>
     <string name="gt_res_what_2">كل شيء يبدو أقل حدة قليلاً أثناء تفعيله. زر \"إعادة الضبط\" يعيده كما كان.</string>
@@ -80,31 +77,18 @@
     <string name="gt_res_safe_2">إذا بدت الشاشة خاطئة يوماً، اضغط \"إعادة الضبط\". إعادة تشغيل هاتفك تزيله أيضاً.</string>
     <string name="gt_res_safe_3">تمت قراءة حجم شاشة هاتفك الحقيقي من %1$s، لذا فالخيارات أدناه مبنية على شاشتك الفعلية وليست تخميناً.</string>
     <string name="gt_res_safe_source_phone">هاتفك</string>
-    <string name="gt_res_choose_size">اختر حجماً</string>
-    <string name="gt_res_preset_sets">هذا يضبط %1$s</string>
     <string name="gt_res_width">العرض</string>
     <string name="gt_res_height">الارتفاع</string>
     <string name="gt_res_dpi">DPI</string>
-    <string name="gt_res_editable_hint">يمكنك كتابة أرقامك الخاصة.</string>
-    <string name="gt_res_locked_hint">مقفل على الإعداد المسبق أعلاه. اختر \"مخصص\" لكتابة أرقامك الخاصة.</string>
     <string name="gt_res_need">يتطلب روت أو Shizuku. لا يسمح أندرويد لتطبيق عادي بتغيير حجم الشاشة.</string>
-    <string name="gt_res_ready_root">جاهز — يستخدم Root.</string>
-    <string name="gt_res_ready_shizuku">جاهز — يستخدم Shizuku.</string>
     <string name="gt_res_apply">تطبيق</string>
     <string name="gt_res_reset">إعادة ضبط</string>
 
     <!-- Crosshair -->
-    <string name="gt_crosshair_style">اختر الشكل</string>
     <string name="gt_crosshair_library">مكتبة علامات التصويب</string>
     <string name="gt_crosshair_library_sub">نزّل شكلاً ثم اختر «استخدام» لتفعيله.</string>
-    <string name="gt_crosshair_number">علامة التصويب %1$d</string>
-    <string name="gt_crosshair_download">تنزيل</string>
     <string name="gt_crosshair_use">استخدام</string>
     <string name="gt_crosshair_selected">محددة</string>
-    <string name="gt_crosshair_catalog_error">تعذر تحميل علامات التصويب. تحقق من اتصال الإنترنت.</string>
-    <string name="gt_crosshair_download_error">فشل التنزيل. تحقق من الاتصال وحاول مجدداً.</string>
-    <string name="gt_crosshair_retry">إعادة المحاولة</string>
-    <string name="gt_crosshair_position">الموضع</string>
     <string name="gt_crosshair_off">شغّل علامة التصويب لتحريكها.</string>
     <string name="gt_crosshair_move">اسحب علامة التصويب على الشاشة. أثناء التحريك، تصل النقرات إلى العلامة بدل لعبتك.</string>
     <string name="gt_crosshair_recenter_hint">تحركت عن المنتصف. انقر \"تحريك\" لسحبها مجدداً.</string>
@@ -154,9 +138,6 @@
     <string name="gt_cleaner_none_found">لا يوجد</string>
     <string name="gt_cleaner_not_scanned">لم يُفحص</string>
     <string name="gt_cleaner_scan">فحص</string>
-    <string name="gt_cleaner_scanning">جارٍ البحث…</string>
-    <string name="gt_cleaner_clean">تنظيف</string>
-    <string name="gt_cleaner_cleaning">جارٍ التنظيف…</string>
     <string name="gt_cleaner_unreadable">تعذر قراءة مساحة التخزين، لذا لم يُقس شيء.</string>
     <string name="gt_cleaner_looked_empty">بحثنا في كل مكان — لا يوجد ما يُنظف.</string>
     <string name="gt_cleaner_looked_partial">لم يُعثر على شيء في الجزء من التخزين الذي يستطيع هذا التطبيق رؤيته. ما تم تخطيه مذكور أدناه، لذا هذه ليست شهادة نظافة كاملة.</string>
@@ -321,10 +302,7 @@
         <item quantity="other">متوقف — لكن %1$d من التطبيقات ما زالت متوقفة</item>
     </plurals>
     <string name="gt_net_engaged">شغّله Catsmoker — إيقافه يعيد هاتفك كما كان.</string>
-    <string name="gt_net_metered">هذه الشبكة محدودة. يمكن تطبيق قيود بيانات الخلفية هنا؛ راجع حالة التشغيل أو الإيقاف أعلاه.</string>
-    <string name="gt_net_unknown_net">تعذر معرفة نوع الشبكة التي أنت عليها.</string>
     <string name="gt_net_no_perapp">نسخة هاتفك لا تستطيع إيقاف التطبيقات واحداً واحداً، لذا يتوفر هنا إعداد توفير البيانات للهاتف كله فقط.</string>
-    <string name="gt_net_exempt">مسموح دائماً (%1$d): %2$s</string>
     <string name="gt_net_ds_how_title">كيف يعمل توفير البيانات؟</string>
     <string name="gt_net_ds_how_1">يستخدم نفس الإعداد الذي تجده في إعدادات أندرويد، ويطلب من هاتفك إيقاف إنترنت الخلفية للتطبيقات الأخرى. تُضاف ألعابك أولاً إلى قائمة \"المسموح دائماً\"، فتستمر في العمل.</string>
     <string name="gt_net_ds_how_2">كل تغيير يُقرأ من هاتفك بعد ذلك، فما تراه أعلاه هو إجابة هاتفك وليس تخميناً من هذا التطبيق.</string>
@@ -426,12 +404,7 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">جارٍ التطبيق…</string>
     <string name="gt_dns_checking">جارٍ التحقق مما يستخدمه هاتفك…</string>
-    <string name="gt_dns_now_using">الوضع المضبوط: %1$s</string>
     <string name="gt_dns_could_not_read">تعذرت القراءة</string>
-    <string name="gt_dns_set_to">مضبوط على: %1$s</string>
-    <string name="gt_dns_no_servers">لم تُبلّغ هذه الشبكة عن أي عناوين DNS</string>
-    <string name="gt_dns_in_use">عناوين DNS التي أبلغت عنها الشبكة: %1$s</string>
-    <string name="gt_dns_reported_hostname">اسم مضيف DNS الخاص الذي أبلغ عنه Android: %1$s</string>
     <string name="gt_focus_status_unknown">تعذّرت قراءة حالة عدم الإزعاج.</string>
     <string name="gt_focus_change_unconfirmed">تعذّر تأكيد تغيير وضع عدم الإزعاج.</string>
     <string name="gt_focus_session_busy">أوقف وضع الألعاب قبل تغيير وضع عدم الإزعاج على هذا الإصدار من Android.</string>
@@ -469,7 +442,6 @@
     <string name="gt_dns_guard_adb">الإذن الممنوح عبر adb</string>
 
     <!-- Sound boost -->
-    <string name="gt_boost_extra">صوت إضافي: %1$d%%</string>
     <string name="gt_boost_output">يُشغَّل عبر: %1$s</string>
     <string name="gt_boost_what_1">يجعل الصوت أعلى من الحد الأقصى لهاتفك، فتصبح خطوات الأقدام الهادئة في اللعبة أسهل سماعاً.</string>
     <string name="gt_boost_what_2">يعمل أثناء تشغيل هذا التطبيق. أعده إلى 0% لإيقافه.</string>
@@ -498,11 +470,6 @@
     <string name="gt_booster_why_3">الآخر يترجم أيضاً أجزاء من التطبيق لا تعمل أبداً، وهو ما استغرق وقتاً أطول ومساحة أكبر بكثير بلا فائدة. لذا بقي المفيد وحده.</string>
     <string name="gt_booster_history">السجل</string>
     <string name="gt_booster_scope_title">النطاق</string>
-    <string name="gt_booster_scope_single">هذه اللعبة</string>
-    <string name="gt_booster_scope_all">الكل</string>
-    <string name="gt_booster_scope_hint_single">ترجمة مسبقة للعبة واحدة (speed-profile).</string>
-    <string name="gt_booster_scope_hint_all">ترجمة مسبقة لجميع التطبيقات (speed). تستغرق دقائق.</string>
-    <string name="gt_booster_precompile">ترجمة مسبقة</string>
     <string name="gt_booster_no_games_scope">أضف لعبة إلى مكتبتك أولًا لترجمة لعبة واحدة فقط.</string>
     <string name="gt_managed_by_gaming_mode">يتحكم به وضع الألعاب أثناء تفعيله.</string>
     <string name="gt_graphics_layers">ثلاث طبقات متراكمة: دقة النظام (هذه البطاقة) تغيّر شاشة أندرويد؛ مقياس الرسم (بطاقة وضع الألعاب) يغيّر عرض كل لعبة؛ مشغّل الرسوميات (خيارات المطور) يغيّر مسار العرض. كل واحدة مستقلة — خفض أي منها خيارك أنت، وليس حدًا تلقائيًا أبدًا.</string>
@@ -647,7 +614,6 @@
     <!-- Fixed performance card -->
     <string name="gt_fp_title">وضع الأداء الثابت</string>
     <string name="gt_fp_sub">يُبقي هاتفك على سرعة ثابتة واحدة.</string>
-    <string name="gt_fp_old">هاتفك قديم جداً لهذا. أندرويد %1$s لا يملك هذا الإعداد — وصل في أندرويد 11.</string>
     <string name="gt_fp_what_1">عادة يسرع هاتفك ويبطئ طوال الوقت حسب انشغاله. هذا يطلب منه البقاء على سرعة ثابتة واحدة بدلاً من ذلك.</string>
     <string name="gt_fp_what_2">يجعل الألعاب أكثر سلاسة لأن السرعة تتوقف عن القفز. لا يجعل هاتفك أسرع عموماً — السرعة الثابتة تختارها الشركة التي صنعت شريحة هاتفك، وغالباً ما تكون أقل قليلاً من أقصى ما يمكنه.</string>
     <string name="gt_fp_what_3">لا يتغير شيء آخر. سرعة الشاشة واللمس وتطبيقات الخلفية مفاتيح منفصلة.</string>
@@ -740,8 +706,6 @@
     <string name="gt_vm_res_set_unconfirmed">تم الضبط على %1$s — لكن هاتفك لم يؤكد ذلك</string>
     <string name="gt_vm_res_set_done">تم الضبط على %1$s</string>
     <string name="gt_vm_res_mismatch">طُلب %1$s لكن هاتفك يعرض %2$s</string>
-    <string name="gt_vm_res_native">الأصلي</string>
-    <string name="gt_vm_res_custom">مخصص</string>
 
     <!-- Gaming engine -->
     <string name="gt_eng_no_priv">يتطلب إذن الروت أو Shizuku</string>
@@ -887,8 +851,6 @@
     <string name="gt_svc_cross_done">انتهى التحريك</string>
     <string name="gt_svc_cross_channel">طبقة علامة التصويب</string>
     <string name="gt_svc_afs_title">إيقاف تلقائي قسري</string>
-    <string name="gt_svc_afs_no_usage">يتطلب الوصول إلى الاستخدام — انقر للمنح، لا يُغلق شيء</string>
-    <string name="gt_svc_afs_no_priv">يتطلب روت أو Shizuku — يرفض أندرويد إغلاق التطبيقات الأخرى، لا يُغلق شيء</string>
     <string name="gt_svc_afs_close_all">إغلاق كل تطبيق تغادره</string>
     <string name="gt_svc_afs_none_yet">%1$s — لم يُغلق شيء بعد</string>
     <plurals name="gt_svc_afs_closed">
@@ -984,8 +946,6 @@
     <string name="gt_svc_session_watching">يراقب ألعاب المكتبة</string>
     <string name="gt_svc_session_active">بدأ وضع الألعاب تلقائيًا لـ %1$s</string>
     <string name="gt_svc_session_manual">وضع الألعاب اليدوي نشط — المراقبة متوقفة</string>
-    <string name="gt_svc_session_no_usage">يتطلب إذن الوصول إلى الاستخدام — انقر للمنح، لا شيء يُراقب</string>
-    <string name="gt_svc_session_no_priv">يتطلب روت أو Shizuku — أندرويد يرفض تغييرات الألعاب، لا شيء يُراقب</string>
     <string name="gt_gm_recovery_first">تراجع عن جلسة وضع الألعاب الأخيرة أولًا.</string>
     <string name="gt_gm_checking">جارٍ فحص الجلسة الأخيرة…</string>
     <string name="gt_gm_interrupted">قُوطعت الجلسة الأخيرة</string>
@@ -1121,4 +1081,79 @@
 
     <string name="gt_eng_un_dnd_consent">كتم الإشعارات — لم توافق على وضع عدم الإزعاج لوضع الألعاب</string>
     <string name="gt_eng_un_suspend_consent">تجميد تطبيقات الخلفية — الوصول إلى قائمة التطبيقات متوقف</string>
+    <string name="gt_profile_caption_global">إعدادات الجهاز بالكامل</string>
+    <string name="gt_profile_caption_game">ملف اللعبة</string>
+    <string name="gt_profile_picker_open">تغيير الملف</string>
+    <string name="gt_profile_info_title">ملفات الألعاب</string>
+    <string name="gt_profile_info_what">الملف هو مجموعة الإعدادات التي يطبّقها CatSmoker. «عام» يشمل الجهاز بالكامل وموجود دائمًا؛ ملف اللعبة يضيف دقته ومقياس العرض وسرعة اللمس واختيار التخزين المؤقت. تبديل الملفات يغيّر فقط ما تعدّله الأقسام أدناه - لا يُطبَّق شيء حتى تضغط تطبيق أو تبدأ وضع الألعاب.</string>
+    <string name="gt_profile_picker_add">إضافة لعبة</string>
+    <string name="gt_res_mode_native">أصلي</string>
+    <string name="gt_res_mode_custom">مخصص</string>
+    <string name="gt_res_scale_label">مقياس الدقة</string>
+    <string name="gt_res_calculated">الدقة المحسوبة: %1$s</string>
+    <string name="gt_res_exact">القيم الدقيقة</string>
+    <string name="gt_res_exact_hide">إخفاء القيم الدقيقة</string>
+    <string name="gt_overlay_style_section">التخطيط</string>
+    <string name="gt_overlay_style_minimal">بسيط</string>
+    <string name="gt_overlay_style_minimal_sub">FPS و Hz ووقت الإطار فقط.</string>
+    <string name="gt_overlay_style_compact">مضغوط</string>
+    <string name="gt_overlay_style_compact_sub">سطر لكل مقياس، قيم ملوّنة.</string>
+    <string name="gt_overlay_style_classic">OSD كلاسيكي</string>
+    <string name="gt_overlay_style_classic_sub">أعمدة محاذاة، خط ثابت العرض، شفاف.</string>
+    <string name="gt_overlay_style_advanced">OSD متقدم</string>
+    <string name="gt_overlay_style_advanced_sub">OSD كلاسيكي مع رسوم بيانية حيّة.</string>
+    <string name="gt_overlay_customize">تخصيص</string>
+    <string name="gt_overlay_customize_hint">التخطيط والألوان والرسوم والموضع</string>
+    <string name="gt_overlay_appearance">المظهر</string>
+    <string name="gt_overlay_font_size">حجم النص</string>
+    <string name="gt_overlay_row_spacing">تباعد الصفوف</string>
+    <string name="gt_overlay_bg_opacity">عتامة الخلفية</string>
+    <string name="gt_overlay_bg_color">لون الخلفية</string>
+    <string name="gt_overlay_text_shadow">إطار النص</string>
+    <string name="gt_overlay_palette">الألوان</string>
+    <string name="gt_overlay_color_labels">التسميات</string>
+    <string name="gt_overlay_color_fps">إحصاءات الإطارات</string>
+    <string name="gt_overlay_color_cpu">CPU</string>
+    <string name="gt_overlay_color_gpu">GPU</string>
+    <string name="gt_overlay_color_memory">الذاكرة</string>
+    <string name="gt_overlay_color_thermal">الحرارة</string>
+    <string name="gt_overlay_color_app">معلومات التطبيق</string>
+    <string name="gt_overlay_color_unavailable">غير متاح</string>
+    <string name="gt_overlay_color_graph">الرسوم البيانية</string>
+    <string name="gt_overlay_reset_appearance">إعادة تعيين المظهر</string>
+    <string name="gt_overlay_graphs">الرسوم البيانية</string>
+    <string name="gt_overlay_graph_fps">رسم FPS البياني</string>
+    <string name="gt_overlay_graph_frametime">رسم وقت الإطار البياني</string>
+    <string name="gt_overlay_graph_size">حجم الرسم</string>
+    <string name="gt_overlay_graph_seconds">السجل (%1$d ث)</string>
+    <string name="gt_overlay_graphs_advanced_only">تظهر الرسوم البيانية في تخطيط OSD المتقدم.</string>
+    <string name="overlay_row_collecting_count">جارٍ الجمع %1$d/%2$d</string>
+    <string name="gt_cleaner_busy_scanning">جارٍ فحص التخزين…</string>
+    <string name="gt_cleaner_busy_cleaning">جارٍ التنظيف…</string>
+    <string name="gt_cleaner_gauge_scanning">الفحص</string>
+    <string name="gt_cleaner_gauge_working">التنظيف</string>
+    <string name="gt_cleaner_free_of">%1$s متاح من %2$s</string>
+    <string name="gt_cleaner_clean_selected">تنظيف %1$s</string>
+    <string name="gt_scan_lim_edition">هذا الإصدار لا يقرأ أو يحذف المجلدات الخاصة للتطبيقات الأخرى، لذا لم تُفحص ذاكرات التطبيقات تحت Android/data.</string>
+    <string name="gt_dns_network_dns">DNS الشبكة: %1$s</string>
+    <string name="gt_dns_latency">%1$d ms</string>
+    <string name="gt_dns_unreadable_mode">تم تعيين Private DNS على قيمة تعذّر على هذا التطبيق قراءتها (%1$s).</string>
+    <string name="gt_dns_latency_1">الرقم بالمللي ثانية تحت المزوّد هو زمن استجابة بينغ إلى العنوان الذي ينشره ذلك المزوّد من هذا الهاتف. إنه زمن الذهاب والعودة إلى المُحلِّل، وليس استعلام DNS ولا بينغ اللعبة، ويتغيّر حسب الشبكة التي تستخدمها.</string>
+    <string name="gt_booster_scope_this_game">هذه اللعبة</string>
+    <string name="gt_booster_scope_all_games">كل الألعاب</string>
+    <string name="gt_booster_scope_all_apps">كل التطبيقات</string>
+    <string name="gt_booster_scope_hint_this">يجمّع %1$s فقط، من ملفك المحدد.</string>
+    <string name="gt_booster_scope_hint_games">يجمّع الألعاب الـ %1$d التي يتعرّف عليها CatSmoker.</string>
+    <string name="gt_booster_scope_hint_apps">يجمّع كل تطبيق مؤهل، بما في ذلك الألعاب. يستغرق دقائق.</string>
+    <string name="gt_booster_scope_no_game">اختر ملف لعبة أعلاه لتجميع لعبة واحدة.</string>
+    <string name="gt_downscale_full">الدقة الكاملة (متوقف)</string>
+    <string name="gt_downscale_on">مفعّل</string>
+    <string name="gt_downscale_stored">المحفوظ: %1$s (ليس على المنزلق)</string>
+    <string name="gt_pointer_slower">أبطأ</string>
+    <string name="gt_pointer_faster">أسرع</string>
+    <string name="gt_pointer_all">كل القيم</string>
+    <string name="gt_pointer_fewer">قيم أقل</string>
+    <string name="gt_pointer_back_to_stock">العودة إلى الافتراضي</string>
+    <string name="gt_pointer_stored">المحفوظ: %1$s</string>
+    <string name="gt_eng_auto_clean">تقليم الذاكرة المؤقتة وتحرير الذاكرة</string>
 </resources>

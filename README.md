@@ -1,4 +1,4 @@
- <p align="center">
+<p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:050505,50:ef233c,100:ff6b35&height=240&section=header&text=CATSMOKER&fontSize=64&fontColor=ffffff&fontAlignY=35&desc=Android%20Gaming%20Toolkit&descAlignY=58&animation=twinkling&stroke=ff6b35&strokeWidth=2" alt="CatSmoker banner" width="100%" />
 </p>
 
@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-0ea5e9?style=flat-square&logo=creativecommons)](LICENSE)
 
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/Build-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/Access-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
@@ -49,15 +49,24 @@
 
 | Category | Features |
 |---|---|
-| **Optimization** | Device spoofing, FPS configurations, resolution and DPI controls |
-| **Game Tools** | Real-time FPS overlay, CPU/RAM monitoring, temperature and power telemetry |
-| **Customization** | Crosshair overlay, gaming DNS, game configuration editor |
-| **System** | Root/Shizuku integration, diagnostics, system logs |
-| **Game Library** | Discover, launch, and manage installed games |
+| **Optimization** | Device spoofing (Full), FPS configurations, resolution/DPI controls, refresh-rate control, app compilation |
+| **Game Tools** | Real-time FPS/performance overlay, CPU/RAM monitoring, temperature and power telemetry, crosshair overlay with designer, cache preloading |
+| **Audio** | Volume boost and band EQ, per-app audio mixer and split routing, Bluetooth codec controls (device-dependent) |
+| **Customization** | Per-game saved settings, gaming DNS, game configuration/file editor, Data Saver (Play) / local firewall (Full) |
+| **System** | Root/Shizuku integration, permission center, diagnostics, system logs, maintenance cleaner |
+| **Game Library** | Discover, launch, compile and manage installed games |
+| **Automation** | One-broadcast game preparation/restore for Tasker, MacroDroid and ADB |
 
-For Tasker, MacroDroid or ADB, see the [single-broadcast automation guide](docs/GAME_AUTOMATION.md).
-The [Gaming Tools workspace guide](docs/GAMING_WORKSPACE.md) explains command inspection,
-desktop window behavior and privilege limits.
+## Documentation
+
+| Guide | What it covers |
+|---|---|
+| [Build From Source](docs/BUILD.md) | Prerequisites, versions, build commands, signing, ad IDs, tests and release checks |
+| [Flavor Workflow](docs/FLAVOR_WORKFLOW.md) | `full` vs `playstore` boundaries, source sets and release audit workflow |
+| [Architecture Overview](docs/ARCHITECTURE.md) | Source layout, startup, navigation, DI, privilege model, gaming pipeline, telemetry and localization |
+| [Privacy & Permissions](docs/PRIVACY_AND_PERMISSIONS.md) | Local data, consents, manifest permissions, logs/sharing, ads/analytics/billing and backups |
+| [Game Automation](docs/GAME_AUTOMATION.md) | Automation token, intent contract, Tasker/MacroDroid/ADB setup, display-rate control |
+| [Gaming Tools Workspace](docs/GAMING_WORKSPACE.md) | Workspace layout, tool sections, privilege/capability matrix and lab notes |
 
 ## Download & Installation
 
@@ -165,20 +174,20 @@ Tested devices include:
 
 ## Build From Source
 
-Requirements: Android Studio, JDK 17, Android SDK, and the project's configured NDK.
+Requirements: Android Studio, **JDK 21** (Gradle daemon toolchain; bytecode targets Java 17), Android SDK 37.2, NDK `28.2.13676358`, and a local `app/google-services.json`.
 
 ```bash
-bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
+./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 ```
 
-Two Gradle flavors are maintained on the `main` branch:
+On Windows use `.\gradlew.bat` (set `JAVA_HOME` to Android Studio's bundled JBR if the default JVM is rejected). Two Gradle flavors are maintained on the `main` branch:
 
-| Variant | Build task |
-|---|---|
-| GitHub Full | `:app:assembleFullRelease` |
-| Google Play | `:app:assemblePlaystoreRelease` |
+| Variant | Debug | Release |
+|---|---|---|
+| GitHub Full | `:app:assembleFullDebug` | `:app:assembleFullRelease` |
+| Google Play | `:app:assemblePlaystoreDebug` | `:app:assemblePlaystoreRelease` |
 
-See [Flavor Workflow](docs/FLAVOR_WORKFLOW.md).
+See [Build From Source](docs/BUILD.md) for versions, signing, ad IDs and tests, and [Flavor Workflow](docs/FLAVOR_WORKFLOW.md) for the flavor boundaries.
 
 ## Privacy
 
@@ -188,7 +197,7 @@ See [Flavor Workflow](docs/FLAVOR_WORKFLOW.md).
 - Update checks use the public GitHub Releases API.
 - Full version: Start.io ads. Google Play version: AdMob ads.
 
-Read the full Privacy Policy and Terms inside the app under **About → Legal**.
+Read the full Privacy Policy and Terms inside the app under **About → Legal**. See [Privacy & Permissions](docs/PRIVACY_AND_PERMISSIONS.md) for the implementation details behind these points.
 
 ## Disclaimer
 

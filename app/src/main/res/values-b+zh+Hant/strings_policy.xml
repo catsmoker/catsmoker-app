@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_access_title">可選遊戲訪問許可權</string>
+    <string name="policy_access_intro">請分別選擇。開啟開關即為請求：Android 會在需要時請求自己的許可權，未真正授予前不會儲存任何內容。這些選擇不會授予 Android 許可權。你可以全部保持關閉並完成。訪問僅在本機使用，不會傳送到我們的伺服器。可在 設定 → 許可權 中檢視或撤銷這些選擇。</string>
+    <string name="policy_inventory">發現 CatSmoker 可見的已安裝應用，用於遊戲庫、應用選擇、最佳化、後臺限制和清理檢查。</string>
+    <string name="policy_usage">啟用會話檢測或 Silent Hunter 時，觀察哪個應用處於前臺。會話檢測會為遊戲啟用遊戲模式。Silent Hunter 會強行停止上一個應用，包括非遊戲應用，可能中斷任務或訊息。可從各自的通知中停止。</string>
+    <string name="policy_notifications">遊戲模式使用 Android 的勿擾模式。此功能需要單獨的 Android 授權，可能會將來電和鬧鐘靜音。CatSmoker 不讀取或移除其他應用的通知。遊戲模式結束時會撤銷它對勿擾模式的更改。</string>
+    <string name="policy_access_needed">使用此工具前，請在設定中允許相應的可選訪問。</string>
+</resources>

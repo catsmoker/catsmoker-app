@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_unsupported_device">غير مدعوم على هذا الجهاز</string>
+    <string name="feature_unavailable_edition">غير متوفر في هذا الإصدار</string>
+</resources>

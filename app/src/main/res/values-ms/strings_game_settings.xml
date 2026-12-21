@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">Skala render setiap permainan</string>
+    <string name="gt_gm_scale_applied">Konfigurasi disahkan; mulakan semula permainan jika perlu</string>
+    <string name="gt_gm_scale_na">Memerlukan skala render yang dipilih, permainan yang dipilih, dan Android 12+. Tiada had FPS dipasang.</string>
+    <string name="gt_gm_explicit_only">Bergantung pada kawalan Pilihan Pembangun secara eksplisit</string>
+    <string name="gt_eng_un_render_scale">Menerapkan skala render permainan — telefon anda %1$s</string>
+    <string name="gt_restore_game_mode_failed">Mod sebelumnya permainan tidak disahkan dipulihkan.</string>
+    <string name="gt_restore_render_scale_failed">Konfigurasi skala-render sebelumnya permainan tidak disahkan dipulihkan.</string>
+    <string name="gt_res_external_display_blocked">Paparan luaran dikesan. Perubahan saiz/kepadatan paparan lalai diblok kerana ia tidak secara konsisten menyasarkan Samsung DeX dan boleh mengganggu pemetaan input. Gunakan tetapan paparan DeX sebaliknya; penalaan render kekal setiap permainan.</string>
+    <string name="gt_cache_experiment">Pra-muatkan cache eksperimen</string>
+    <string name="gt_cache_test_only">Uji muat awal sahaja (tiada Mod Permainan)</string>
+    <string name="gt_cache_enable">Muat awal semasa menyediakan permainan ini</string>
+    <string name="gt_cache_pick_assets">Pilih fail aset yang boleh dibaca</string>
+    <string name="gt_cache_document_count">Fail aset terpilih: %1$d</string>
+    <string name="gt_cache_clear_assets">Kosongkan fail yang dipilih</string>
+    <string name="gt_cache_cancel">Batal muat awal semasa ini</string>
+    <string name="gt_automation_battery_settings">Tetapan pengoptimuman bateri</string>
+    <string name="gt_automation_unattended_ready">Pengecualian pengoptimuman bateri dihidupkan.</string>
+    <string name="gt_automation_unattended_restricted">Permulaan latar belakang mungkin memerlukan ketikan pemberitahuan.</string>
+    <string name="gt_library_select">Pilih %1$s</string>
+    <string name="gt_automation">Automasi</string>
+    <string name="gt_automation_revoke">Batalkan akses</string>
+    <string name="gt_automation_copy">Salin token akses</string>
+    <string name="gt_automation_shortcut">Tambah pintasan permainan yang dipilih</string>
+    <string name="gt_automation_close">Tutup</string>
+    <string name="gt_automation_continue">Ketik untuk teruskan dalam CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">Pintasan diminta. Sahkan dalam pelancar anda untuk menambahnya.</string>
+    <string name="gt_automation_shortcut_unavailable">Permintaan pintasan tidak tersedia. Semak sokongan pelancar dan akses di hadapan.</string>
+</resources>

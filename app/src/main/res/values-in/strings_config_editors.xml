@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Sumber setelan dan riset</string>
+    <string name="ce_root_only">Akses langsung ke data privat memerlukan root. Shizuku dengan UID shell tidak cukup.</string>
+    <string name="ce_document_only">Pilih dokumen konfigurasi yang sudah ada. Tidak ada jalur penyimpanan universal yang diasumsikan.</string>
+    <string name="ce_privileged">Akses langsung memerlukan akses root atau Shizuku yang berfungsi ke file yang ada.</string>
+    <string name="ce_read_direct">Baca konfigurasi game secara langsung</string>
+    <string name="ce_choose">Pilih %1$s yang ada</string>
+    <string name="ce_document_note">Mode dokumen hanya menulis ke dokumen terpilih. Jika itu salinan ekspor, salin kembali sendiri. Android dapat memblokir pemilihan Android/data; pemilih ini tidak melewati batasan itu.</string>
+    <string name="ce_working">Bekerja…</string>
+    <string name="ce_verified">Byte tertulis terverifikasi. Konsumsi game dan performa belum diverifikasi.</string>
+    <string name="ce_unavailable">Tidak ada, berulang dalam cakupan yang sama, atau tipe tak terduga — tidak dapat diedit</string>
+    <string name="ce_closed">Saya sudah menutup game dan akan membiarkannya tertutup.</string>
+    <string name="ce_apply">Cadangkan dan terapkan perubahan</string>
+    <string name="ce_restore">Pulihkan cadangan terbaru untuk file ini</string>
+    <string name="ce_confirm">Tulis %2$s untuk %1$s? File saat ini akan dicadangkan dulu, lalu byte yang ditulis dibaca kembali. Mode langsung juga menghentikan paksa game. Mode dokumen hanya mengubah dokumen terpilih.</string>
+    <string name="ce_continue">Lanjutkan</string>
+    <string name="ce_discard">Ini akan membuang editan tertunda Anda.</string>
+    <string name="fe_checking_installation">Memeriksa pemasangan…</string>
+    <string name="fe_store_unavailable">Tidak ada toko atau peramban yang dapat membuka daftar ini. Mungkin tidak tersedia untuk wilayah atau perangkat Anda.</string>
+    <string name="fe_controls">KONFIGURASI</string>
+    <string name="fe_load_first">Muat konfigurasi yang ada untuk mengedit setelan ini. Belum ada nilai game yang dibaca.</string>
+    <string name="fe_unlock_unsupported">Tidak ada pemetaan tanpa batas atau hanya-naik yang terbukti untuk bidang ini. Pembatas FPS tidak ditawarkan.</string>
+    <string name="fe_mapping_unconfirmed">Pemetaan nilai setelan ini belum ditetapkan untuk versi Android ini; pengeditan tidak tersedia.</string>
+    <string name="fe_pixels">Piksel. Sintaks yang valid tidak menjamin game menerima setiap resolusi.</string>
+    <string name="fe_blocks">Blok, bukan chunk. Jarak besar dapat menghabiskan memori game.</string>
+    <string name="fe_count">Hitungan non-negatif. Game dapat menegakkan batasnya sendiri.</string>
+    <string name="fe_unlock">Buka kunci FPS (tanpa batas)</string>
+</resources>

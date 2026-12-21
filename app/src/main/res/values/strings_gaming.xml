@@ -29,8 +29,6 @@
     <string name="gt_library_optimize">PRE-COMPILE</string>
     <string name="gt_library_search">Search games</string>
     <string name="gt_library_no_match">No game matches that search.</string>
-    <string name="gt_library_show_all">Show all (%1$d)</string>
-    <string name="gt_library_show_less">Show fewer</string>
     <!-- Pre-launch single-game compile outcomes (%1$s = package, %2$s = device detail). -->
     <string name="gt_game_opt_done">%1$s compiled</string>
     <string name="gt_game_opt_done_detail">%1$s compiled: %2$s</string>
@@ -71,7 +69,6 @@
     <string name="gt_res_your_screen">Your screen: %1$s</string>
     <string name="gt_res_unknown_screen">Your phone did not report its screen size, so there are no ready-made choices below.</string>
     <string name="gt_res_changed_to">Changed to: %1$s</string>
-    <string name="gt_res_not_changed">Not changed — using your screen\'s own size</string>
     <string name="gt_res_state_unverified">Could not verify the current screen size and density</string>
     <string name="gt_res_what_1">It tells your phone to pretend the screen has fewer dots than it really has. Games then have less to draw, so they can run smoother.</string>
     <string name="gt_res_what_2">Everything looks a little less sharp while it is on. \"Reset\" puts it back.</string>
@@ -81,31 +78,18 @@
     <string name="gt_res_safe_2">If the screen ever looks wrong, press \"Reset\". Restarting your phone also undoes it.</string>
     <string name="gt_res_safe_3">Your phone\'s real screen size was read from %1$s, so the choices below are made from your actual screen and not guessed.</string>
     <string name="gt_res_safe_source_phone">your phone</string>
-    <string name="gt_res_choose_size">Choose a size</string>
-    <string name="gt_res_preset_sets">This one sets %1$s</string>
     <string name="gt_res_width">Width</string>
     <string name="gt_res_height">Height</string>
     <string name="gt_res_dpi">DPI</string>
-    <string name="gt_res_editable_hint">You can type your own numbers.</string>
-    <string name="gt_res_locked_hint">Locked to the preset above. Pick \"Custom\" to type your own numbers.</string>
     <string name="gt_res_need">Needs root or Shizuku. Android does not let a normal app resize the screen.</string>
-    <string name="gt_res_ready_root">Ready — using Root.</string>
-    <string name="gt_res_ready_shizuku">Ready — using Shizuku.</string>
     <string name="gt_res_apply">Apply</string>
     <string name="gt_res_reset">Reset</string>
 
     <!-- Crosshair -->
-    <string name="gt_crosshair_style">Select Style</string>
     <string name="gt_crosshair_library">Crosshair Library</string>
     <string name="gt_crosshair_library_sub">Bundled designs, your own images and saved designs. Tap one to equip it.</string>
-    <string name="gt_crosshair_number">Crosshair %1$d</string>
-    <string name="gt_crosshair_download">Download</string>
     <string name="gt_crosshair_use">Use</string>
     <string name="gt_crosshair_selected">Selected</string>
-    <string name="gt_crosshair_catalog_error">Couldn’t load crosshairs. Check your internet connection.</string>
-    <string name="gt_crosshair_download_error">Download failed. Check your connection and try again.</string>
-    <string name="gt_crosshair_retry">Retry</string>
-    <string name="gt_crosshair_position">Position</string>
     <string name="gt_crosshair_off">Turn the crosshair on to move it.</string>
     <string name="gt_crosshair_move">Drag the crosshair on screen. While moving, taps hit the crosshair instead of your game.</string>
     <string name="gt_crosshair_recenter_hint">Moved off center. Tap Move to drag it again.</string>
@@ -155,9 +139,6 @@
     <string name="gt_cleaner_none_found">none found</string>
     <string name="gt_cleaner_not_scanned">not scanned</string>
     <string name="gt_cleaner_scan">Scan</string>
-    <string name="gt_cleaner_scanning">Looking…</string>
-    <string name="gt_cleaner_clean">Clean</string>
-    <string name="gt_cleaner_cleaning">Cleaning…</string>
     <string name="gt_cleaner_unreadable">Your storage could not be read, so nothing was measured.</string>
     <string name="gt_cleaner_looked_empty">Looked everywhere - there is nothing to clean.</string>
     <string name="gt_cleaner_looked_partial">Nothing found in the part of storage this app can see. What was skipped is listed below, so this is not a clean bill of health.</string>
@@ -270,10 +251,7 @@
         <item quantity="other">Off — but %1$d apps are still stopped</item>
     </plurals>
     <string name="gt_net_engaged">Turned on by Catsmoker — turning it off puts your phone back how it was.</string>
-    <string name="gt_net_metered">This network is metered. Background restrictions can apply here; see the on/off status above.</string>
-    <string name="gt_net_unknown_net">We could not tell what kind of network you are on.</string>
     <string name="gt_net_no_perapp">Your phone\'s version cannot stop apps one by one, so only the whole-phone Data Saver setting is available here.</string>
-    <string name="gt_net_exempt">Always allowed (%1$d): %2$s</string>
     <string name="gt_net_ds_how_title">How does Data Saver work?</string>
     <string name="gt_net_ds_how_1">It uses the same setting you would find in Android\'s own settings, and asks your phone to turn off background internet for other apps. Your games are added to the \"always allowed\" list first, so they keep working.</string>
     <string name="gt_net_ds_how_2">Every change is read back from your phone afterwards, so what you see above is your phone\'s answer, not a guess by this app.</string>
@@ -355,12 +333,7 @@
     <!-- DNS card -->
     <string name="gt_dns_applying">Applying…</string>
     <string name="gt_dns_checking">Checking what your phone is using…</string>
-    <string name="gt_dns_now_using">Configured mode: %1$s</string>
     <string name="gt_dns_could_not_read">could not be read</string>
-    <string name="gt_dns_set_to">Set to: %1$s</string>
-    <string name="gt_dns_no_servers">No DNS addresses reported for this network</string>
-    <string name="gt_dns_in_use">DNS addresses reported by this network: %1$s</string>
-    <string name="gt_dns_reported_hostname">Private DNS hostname reported by Android: %1$s</string>
     <string name="gt_focus_status_unknown">Could not read Focus Mode status.</string>
     <string name="gt_focus_change_unconfirmed">Could not confirm the Focus Mode change.</string>
     <string name="gt_focus_session_busy">Stop Gaming Mode before changing Focus Mode on this Android version.</string>
@@ -398,7 +371,6 @@
     <string name="gt_dns_guard_adb">the permission granted over adb</string>
 
     <!-- Sound boost -->
-    <string name="gt_boost_extra">Extra volume: %1$d%%</string>
     <string name="gt_boost_output">Playing through: %1$s</string>
     <string name="gt_boost_what_1">It makes sound louder than your phone\'s own maximum, so quiet footsteps in a game are easier to hear.</string>
     <string name="gt_boost_what_2">It works while this app is running. Set it back to 0% to turn it off.</string>
@@ -427,11 +399,6 @@
     <string name="gt_booster_why_3">The other also translated parts of an app that never run, which took much longer and used much more space for no gain. So the useful one is the only one left.</string>
     <string name="gt_booster_history">History</string>
     <string name="gt_booster_scope_title">Scope</string>
-    <string name="gt_booster_scope_single">This game</string>
-    <string name="gt_booster_scope_all">All games</string>
-    <string name="gt_booster_scope_hint_single">Pre-compiles one game (speed-profile).</string>
-    <string name="gt_booster_scope_hint_all">Pre-compiles all apps (speed). Takes minutes.</string>
-    <string name="gt_booster_precompile">Pre-compile</string>
     <string name="gt_booster_no_games_scope">No game is installed or added to your library yet.</string>
     <string name="gt_managed_by_gaming_mode">Controlled by Gaming Mode while active.</string>
     <string name="gt_graphics_layers">Three layers that stack: System Resolution (this card) changes Android\'s display; Game Render Scale (Gaming Mode card) changes per-game rendering; Graphics Driver (Developer Options) changes the rendering path. Each is independent — lowering one is your choice, never an automatic cap.</string>
@@ -556,7 +523,6 @@
     <!-- Fixed performance card -->
     <string name="gt_fp_title">Fixed Performance Mode</string>
     <string name="gt_fp_sub">Keeps your phone at one steady speed.</string>
-    <string name="gt_fp_old">Your phone is too old for this. Android %1$s does not have the setting — it arrived in Android 11.</string>
     <string name="gt_fp_what_1">Normally your phone speeds up and slows down all the time depending on how busy it is. This asks it to stay at one steady speed instead.</string>
     <string name="gt_fp_what_2">That makes games feel smoother, because the speed stops jumping around. It does not make your phone faster overall — the steady speed is chosen by the company that made your phone\'s chip, and it is often a little below the fastest it can go.</string>
     <string name="gt_fp_what_3">Nothing else changes. Screen speed, touch and background apps are separate switches.</string>
@@ -633,8 +599,6 @@
     <string name="gt_vm_res_set_unconfirmed">Set to %1$s — your phone would not confirm it, though</string>
     <string name="gt_vm_res_set_done">Set to %1$s</string>
     <string name="gt_vm_res_mismatch">Asked for %1$s but your phone is showing %2$s</string>
-    <string name="gt_vm_res_native">Native</string>
-    <string name="gt_vm_res_custom">Custom</string>
 
     <!-- Gaming engine -->
     <string name="gt_eng_no_priv">Root or Shizuku permission required</string>
@@ -748,8 +712,6 @@
     <string name="gt_svc_cross_done">Done moving</string>
     <string name="gt_svc_cross_channel">Crosshair Overlay</string>
     <string name="gt_svc_afs_title">Auto Force Stop</string>
-    <string name="gt_svc_afs_no_usage">Needs usage access — tap to grant, nothing is being closed</string>
-    <string name="gt_svc_afs_no_priv">Needs root or Shizuku — Android refuses to close other apps, nothing is closed</string>
     <string name="gt_svc_afs_close_all">Closing every app you leave</string>
     <string name="gt_svc_afs_none_yet">%1$s — none closed yet</string>
     <plurals name="gt_svc_afs_closed">
@@ -825,8 +787,6 @@
     <string name="gt_svc_session_watching">Watching for library games</string>
     <string name="gt_svc_session_active">Gaming Mode auto-started for %1$s</string>
     <string name="gt_svc_session_manual">Manual Gaming Mode active — watch released</string>
-    <string name="gt_svc_session_no_usage">Needs usage access — tap to grant, nothing is watched</string>
-    <string name="gt_svc_session_no_priv">Needs root or Shizuku — Android refuses gaming changes, nothing is watched</string>
     <string name="gt_gm_recovery_first">Undo the last Gaming Mode session first.</string>
     <string name="gt_gm_checking">Checking the last session…</string>
     <string name="gt_gm_interrupted">Last session was interrupted</string>

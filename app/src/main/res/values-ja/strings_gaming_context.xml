@@ -2,8 +2,6 @@
 <resources>
     <string name="gt_context_global">全体</string>
     <string name="gt_library_deselect">%1$s の選択を解除して全体設定に戻る</string>
-    <string name="gt_context_global_help">端末全体の設定です。ゲームを選ぶと、そのゲームの保存済み設定を表示します。</string>
-    <string name="gt_context_game_help">ゲームの設定は自動保存されます。端末の設定はすべてのアプリに影響します。選択するだけでは変更は適用されません。</string>
     <string name="gt_context_select_game">先にゲームを選択してください</string>
     <string name="gt_context_device_controls">端末全体の設定 · ゲームを選択しても実行中のセッションは変わりません</string>
     <string name="gt_context_resolution_global">画面サイズと密度は端末全体に影響し、「適用」を押したときだけ変更されます。ゲーム別の調整にはゲームを選択してください。</string>
@@ -41,7 +39,6 @@
     <string name="gt_cache_elapsed">読み込み時間: %1$d ms</string>
     <string name="gt_cache_skipped">スキップした項目または利用できない項目: %1$d</string>
     <string name="gt_cache_other_running">別のゲームを先読みしています。完了までお待ちください。</string>
-    <string name="gt_cache_advanced">安全性の詳細と診断レポート</string>
     <string name="gt_status_received">リクエストを受け付けました。最終結果を確認してください。</string>
     <string name="gt_status_running">実行中</string>
     <string name="gt_status_prepared">対応している操作の準備を確認しました</string>
@@ -61,4 +58,13 @@
     <string name="gt_status_selected">設定対象を選択しました。変更は適用されていません。</string>
     <string name="gt_status_launch">起動リクエストの準備が完了したか、処理済みです</string>
     <string name="gt_status_idle">この設定対象に最近の操作はありません</string>
+    <string name="gt_cache_permissions_title">どのアクセスが必要ですか？</string>
+    <string name="gt_cache_limits_title">制限は何ですか？</string>
+    <string name="gt_automation_limits_title">制限は何ですか？</string>
+    <string name="gt_automation_connect_off">アプリを接続するには自動化をオンにしてください。</string>
+    <string name="gt_automation_advanced_sub">キー、バッテリー、詳細</string>
+    <string name="gt_automation_info_what">自動化を使うと、CatSmoker を先に開かずに、別のアプリやランチャーのショートカットから選択したゲームを準備し、後で設定を元に戻せます。リクエストは CatSmoker 内のブロードキャスト レシーバーに届き、キーが含まれていない場合は拒否されます。</string>
+    <string name="gt_automation_info_limits">すべてのリクエストは CatSmoker として実行されるため、キーを持つ送信者は端末設定を変更し、アプリを停止できます。自動化がオフの間はキーが拒否され、実行中の処理が新しいリクエストによって取り消されることはありません。キーを交換すると既存の連携はすべて無効になります。</string>
+    <string name="gt_automation_info_target">インテントは固定です。システム コンポーネントではなく CatSmoker のブロードキャスト レシーバーに送ってください。ゲームの extra は 1 つのパッケージを指定します。省略すると現在選択中のプロファイルに適用されます。</string>
+    <string name="gt_automation_info_delivery">Android がバックグラウンドでの起動をブロックした場合、準備と復元には継続通知のタップが必要になることがあります。ゲームの起動には常に CatSmoker が前面にある必要があります。</string>
 </resources>

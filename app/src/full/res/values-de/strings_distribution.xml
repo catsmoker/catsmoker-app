@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">Geräte-Spoofing</string>
+    <string name="dash_spoof_subtitle">Identitäts- &amp; Eigenschafts-Overrides</string>
+    <string name="gt_tool_net_sub">Halten Sie andere Apps vom Internet fern.</string>
+    <string name="gt_net_what_1">Es stoppt andere Apps, das Internet im Hintergrund zu nutzen, damit Ihr Spiel die gesamte Verbindung für sich hat.</string>
+    <string name="gt_net_unmetered">Sie sind in normalem WLAN, daher bewirkt Datensparen hier nichts. Nutzen Sie stattdessen den VPN-Schalter.</string>
+    <string name="legal_privacy_updated">Zuletzt aktualisiert: 25. Oktober 2026</string>
+    <string name="legal_p_local_body">Einstellungen und App-Zustand werden nur im Gerätespeicher gehalten: Design, Sprache, Onboarding-Auswahl, Startzähler, Werbevoreinstellungen, Update-Prüf-Voreinstellungen, Spielebibliothek-Einträge, Spoofing-Profile und Pro-App-Zuweisungen, Gaming-Modus-Optionen (DNS-Wahl, Bildwiederholrate, Reinigungsmuster, Suspendierungslisten), Overlay- und Fadenkreuzpositionen, Spielkonfigurations-Sicherungen, Diagnoseprotokolle und Absturzaufzeichnungen. Nichts in dieser Liste wird an den Entwickler hochgeladen — es gibt kein Backend, an das hochgeladen werden könnte. Deinstallieren der App oder Löschen ihrer Daten entfernt dies.</string>
+    <string name="legal_p_vpn_title">7. Lokale VPN-Firewall</string>
+    <string name="legal_p_vpn_body">Die optionale App-Netzwerk-Firewall nutzt Androids VPN-Framework als lokalen Filter auf dem Gerät. Verkehrsregeln werden auf dem Telefon selbst angewendet; kein Verkehr wird an Projektserver gesendet, da es keine gibt.</string>
+    <string name="legal_p_consent_body">Optionale Funktionen — Overlays, der VPN-Filter, Root- oder Shizuku-Aktionen und Teilen — laufen nur, wenn Sie sie einschalten. Sie können die Einwilligung durch Ausschalten einer Funktion oder Deinstallieren der App widerrufen; dies beeinflusst keine Verarbeitung, die vor dem Widerruf erfolgt ist. Das Deinstallieren stoppt die Datenerfassung auf Ihrem Gerät, löscht aber keine Daten, die bereits an Google oder Start.io gesendet wurden. Um die Löschung von Daten zu verlangen, die der Entwickler speichert, schreiben Sie an catsmoker.lab@gmail.com.</string>
+    <string name="legal_t_games_body">Das Spoofing der Geräteidentität oder das Ändern von Spieldateien kann gegen die Nutzungsbedingungen einzelner Spiele verstoßen und zu Sanktionen wie eingeschränkten Funktionen oder gesperrten Konten führen. Der Entwickler ist nicht verantwortlich für Kontosperrungen oder Verluste in Spielen Dritter. Nutzen Sie diese Funktionen auf eigenes Risiko.</string>
+    <string name="legal_t_risk_body">Die Anwendung funktioniert für viele Funktionen ohne Root. Erweiterte Funktionen (Geräte-Spoofing, einige Systemanpassungen und Dateibearbeitungen) erfordern Shizuku, Root oder ein erzeugtes Magisk-Modul und sind optional. Rooten oder Jailbreaken eines Geräts entfernt Sicherheitsbeschränkungen und kann es Malware aussetzen, Garantien ungültig machen, Banking- oder Zahlungs-Apps lahmlegen oder die App am Laufen hindern. Aktivieren Sie diese Funktionen nur, wenn Sie dieses Risiko verstehen und akzeptieren. Funktionen, die Systemeinstellungen ändern (Auflösung, Bildwiederholrate, Animationsskalen, DNS, Audio, dexopt-Kompilierung), wirken auf Ihre Anweisung. Die App sichert Spielkonfigurationen vor dem Schreiben, wo sie kann, aber Sie akzeptieren das Risiko von Instabilität, Bootproblemen oder Datenverlust. Sie können Änderungen jederzeit zurücknehmen oder die App deinstallieren.</string>
+    <string name="sys_ads_sub">Bannerwerbung von Start.io hält die App kostenlos. Ausschalten zum Deaktivieren. Was der Werbeanbieter erhebt, steht in der Datenschutzerklärung.</string>
+    <string name="sys_ads_title">Werbung aktivieren</string>
+    <string name="sys_ads_guilt_title">Bitte verlassen Sie mich nicht</string>
+    <string name="sys_ads_guilt_message">Werbung ist, wie ich meine Katzen füttere. Ohne sie starren sie mich nur traurig an. Eine kleine Spende hilft auch.</string>
+    <string name="sys_ads_guilt_donate">Spenden</string>
+    <string name="sys_ads_guilt_keep">Werbung behalten</string>
+    <string name="sys_ads_guilt_turn_off_anyway">Werbung trotzdem ausschalten</string>
+    <string name="sys_ads_guilt_cat_desc">Traurige Katze</string>
+    <string name="sys_section_updates">Aktualisierungen</string>
+    <string name="sys_updating">Update wird heruntergeladen…</string>
+    <string name="sys_check_updates">Nach Updates suchen</string>
+    <string name="sys_prerelease">Vorabversionen einbeziehen</string>
+    <string name="sys_auto_check">Updates automatisch prüfen</string>
+    <string name="sys_update_available">Update verfügbar: %1$s</string>
+    <string name="sys_update_prompt">Eine neue Version ist verfügbar. Jetzt herunterladen und installieren?</string>
+    <string name="sys_download">HERUNTERLADEN</string>
+    <string name="sys_checking_updates">Suche nach Updates…</string>
+    <string name="sys_no_releases">Keine Releases auf GitHub gefunden</string>
+    <string name="sys_up_to_date">App ist aktuell (v%1$s)</string>
+    <string name="sys_no_suitable_release">Kein passendes Release gefunden</string>
+    <string name="sys_update_check_failed">Update-Prüfung fehlgeschlagen: %1$s</string>
+    <string name="sys_download_failed">Download fehlgeschlagen: %1$s</string>
+    <string name="sys_update_cancelled">Update-Download abgebrochen.</string>
+    <string name="sys_update_rejected">Update-Paket abgelehnt: %1$s</string>
+    <string name="sys_update_install_permission">Erlauben Sie CatSmoker, unbekannte Apps zu installieren, um das Update abzuschließen.</string>
+    <string name="sys_update_install_failed">Der Paketinstaller konnte nicht geöffnet werden.</string>
+    <string name="sys_update_installed">Auf %1$s aktualisiert.</string>
+    <string name="sys_updates_summary">Version %1$s</string>
+    <string name="sys_updates_available">Update %1$s verfügbar</string>
+    <string name="sys_updates_badge">Neu</string>
+</resources>

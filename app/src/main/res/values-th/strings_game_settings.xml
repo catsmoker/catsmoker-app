@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">มาตราส่วนการเรนเดอร์รายเกม</string>
+    <string name="gt_gm_scale_applied">ยืนยันการกำหนดค่าแล้ว รีสตาร์ทเกมหากจำเป็น</string>
+    <string name="gt_gm_scale_na">ต้องเปิดใช้มาตราส่วนการเรนเดอร์ เลือกเกม และ Android 12+ ไม่มีการกำหนดขีดจำกัด FPS</string>
+    <string name="gt_gm_explicit_only">ปล่อยให้เป็นการควบคุมในตัวเลือกนักพัฒนาที่ระบุชัดเจน</string>
+    <string name="gt_eng_un_render_scale">กำลังใช้มาตราส่วนการเรนเดอร์ของเกม — โทรศัพท์ของคุณ %1$s</string>
+    <string name="gt_restore_game_mode_failed">ไม่ได้ยืนยันว่าโหมดก่อนหน้าของเกมถูกกู้คืนแล้ว</string>
+    <string name="gt_restore_render_scale_failed">ไม่ได้ยืนยันว่าการกำหนดค่ามาตราส่วนการเรนเดอร์ก่อนหน้าของเกมถูกกู้คืนแล้ว</string>
+    <string name="gt_res_external_display_blocked">ตรวจพบจอภาพภายนอก การเปลี่ยนขนาด/ความหนาแน่นของจอเริ่มต้นถูกบล็อกเนื่องจากไม่สามารถกำหนดเป้าหมาย Samsung DeX ได้อย่างน่าเชื่อถือและอาจรบกวนการแมปอินพุต ให้ใช้การตั้งค่าจอ DeX แทน การปรับมาตราส่วนการเรนเดอร์ยังคงเป็นรายเกม</string>
+    <string name="gt_cache_experiment">การโหลดแคชล่วงหน้าแบบทดลอง</string>
+    <string name="gt_cache_test_only">ทดสอบการโหลดล่วงหน้าเท่านั้น (ไม่มีโหมดเกม)</string>
+    <string name="gt_cache_enable">โหลดล่วงหน้าเมื่อเตรียมเกมนี้</string>
+    <string name="gt_cache_pick_assets">เลือกไฟล์แอสเซทที่อ่านได้</string>
+    <string name="gt_cache_document_count">ไฟล์แอสเซทที่เลือก: %1$d</string>
+    <string name="gt_cache_clear_assets">ล้างไฟล์ที่เลือก</string>
+    <string name="gt_cache_cancel">ยกเลิกการโหลดล่วงหน้าปัจจุบัน</string>
+    <string name="gt_automation_battery_settings">การตั้งค่าการปรับแบตเตอรี่ให้เหมาะสม</string>
+    <string name="gt_automation_unattended_ready">เปิดใช้งานการยกเว้นการปรับแบตเตอรี่ให้เหมาะสมแล้ว</string>
+    <string name="gt_automation_unattended_restricted">การเริ่มต้นพื้นหลังอาจต้องแตะ notification</string>
+    <string name="gt_library_select">เลือก %1$s</string>
+    <string name="gt_automation">ระบบอัตโนมัติ</string>
+    <string name="gt_automation_revoke">เพิกถอนการเข้าถึง</string>
+    <string name="gt_automation_copy">คัดลอกโทเค็นการเข้าถึง</string>
+    <string name="gt_automation_shortcut">เพิ่มทางลัดของเกมที่เลือก</string>
+    <string name="gt_automation_close">ปิด</string>
+    <string name="gt_automation_continue">แตะเพื่อดำเนินการต่อใน CatSmoker</string>
+    <string name="gt_automation_shortcut_requested">ขอทางลัดแล้ว ยืนยันในตัวเปิดแอปเพื่อเพิ่ม</string>
+    <string name="gt_automation_shortcut_unavailable">ไม่สามารถขอทางลัดได้ ตรวจสอบการรองรับตัวเปิดแอปและการเข้าถึงเบื้องหน้า</string>
+</resources>

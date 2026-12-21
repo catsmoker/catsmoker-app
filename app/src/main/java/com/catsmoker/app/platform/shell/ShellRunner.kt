@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import com.catsmoker.app.format.ignoreFailure
 
@@ -88,10 +89,19 @@ class ShellRunner @Inject constructor(
      */
     fun refreshRootPermission(): Deferred<Unit> = rootAccess.refresh()
 
-    suspend fun requestRootPermission(): Boolean {
-        rootAccess.refresh(request = true).await()
-        return isRootAvailable()
-    }
+    /**
+     * The user's explicit root request, with the exact reason it failed when it did.
+     *
+     * [requestRootPermission] stays as the boolean form for callers that only branch on success;
+     * the permissions screen uses this one to name the failing side (no `su`, refused by the
+     * manager, prompt timed out, CatSmoker shell error).
+     */
+    suspend fun requestRootResult(): RootRequestResult = rootAccess.request().await()
+
+    /** Outcome of the most recent root request or verification, for the diagnostics dialog. */
+    val rootRequestResult: StateFlow<RootRequestResult?> get() = rootAccess.lastResult
+
+    suspend fun requestRootPermission(): Boolean = requestRootResult().isGranted
 
     fun isRootAvailable(): Boolean = rootAccess.currentShell() != null
     fun hasPrivilege(): Boolean = isRootAvailable() || shizukuAccessState.value.canExecute

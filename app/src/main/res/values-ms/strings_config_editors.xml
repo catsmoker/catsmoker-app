@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">Menetapkan sumber dan penyelidikan</string>
+    <string name="ce_root_only">Akses data peribadi secara langsung memerlukan root. Shell-UID Shizuku tidak mencukupi.</string>
+    <string name="ce_document_only">Pilih dokumen konfigurasi sedia ada anda. Tiada laluan storan sejagat yang diandaikan.</string>
+    <string name="ce_privileged">Akses langsung memerlukan root yang berfungsi atau akses Shizuku ke fail sedia ada.</string>
+    <string name="ce_read_direct">Baca konfigurasi permainan secara langsung</string>
+    <string name="ce_choose">Pilih %1$s sedia ada</string>
+    <string name="ce_document_note">Mod dokumen menulis hanya dokumen yang dipilih. Jika ia adalah salinan dieksport, salin kembali sendiri. Android mungkin menghalang pemilihan Android/data; pemilih ini tidak memintas sekatan itu.</string>
+    <string name="ce_working">Sedang berfungsi…</string>
+    <string name="ce_verified">Byte yang ditulis telah disahkan. Penggunaan dan prestasi permainan belum disahkan.</string>
+    <string name="ce_unavailable">Tiada, diulang dalam skop yang sama, atau jenis yang tidak dijangka — tidak boleh disunting</string>
+    <string name="ce_closed">Saya telah menutup permainan dan akan terus menutupnya.</string>
+    <string name="ce_apply">Sandarkan dan terapkan perubahan</string>
+    <string name="ce_restore">Pulihkan sandaran terbaru untuk fail ini</string>
+    <string name="ce_confirm">Tulis %2$s untuk %1$s? Fail semasa akan disandarkan terlebih dahulu, kemudian bait yang ditulis akan dibaca semula. Mod langsung juga menghentikan permainan secara paksa. Mod dokumen hanya mengubah dokumen yang dipilih.</string>
+    <string name="ce_continue">Teruskan</string>
+    <string name="ce_discard">Ini akan membuang suntingan yang belum diselesaikan.</string>
+    <string name="fe_checking_installation">Memeriksa pemasangan…</string>
+    <string name="fe_store_unavailable">Tiada kedai atau pelayar yang boleh membuka senarai ini. Ia mungkin tidak tersedia bagi rantau atau peranti anda.</string>
+    <string name="fe_controls">KONFIGURASI</string>
+    <string name="fe_load_first">Muatkan konfigurasi sedia ada untuk mengedit tetapan ini. Tiada nilai permainan yang telah dibaca lagi.</string>
+    <string name="fe_unlock_unsupported">Tiada pemetaan tanpa had atau hanya naik yang terbukti untuk medan ini. Pengehad FPS tidak ditawarkan.</string>
+    <string name="fe_mapping_unconfirmed">Pemadanan nilai tetapan ini tidak ditetapkan untuk versi Android ini; penyuntingan tidak tersedia.</string>
+    <string name="fe_pixels">Piksel. Sintaks yang sah tidak menjamin permainan menerima setiap resolusi.</string>
+    <string name="fe_blocks">Blok, bukan kiub. Jarak jauh boleh menghabiskan memori permainan.</string>
+    <string name="fe_count">Bilangan tidak negatif. Permainan mungkin menguatkuasakan hadnya sendiri.</string>
+    <string name="fe_unlock">Buka kunci FPS (tanpa had)</string>
+</resources>

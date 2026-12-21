@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">Phân tích sử dụng Firebase tùy chọn. Việc thu thập chỉ bắt đầu sau khi bạn xác nhận.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics nhận các sự kiện sử dụng tự động, thông tin thiết bị và ứng dụng, mã định danh bản cài đặt và vị trí gần đúng suy ra từ IP để giúp hiểu cách ứng dụng được sử dụng. Không thêm sự kiện tùy chỉnh. Việc thu thập chỉ bắt đầu nếu bạn chọn bật phân tích và tiếp tục. Bạn có thể tắt trong Cài đặt. Lựa chọn quảng cáo là riêng biệt.</string>
+    <string name="onb_access_summary">Tùy chọn, chỉ trên thiết bị. Bỏ qua bất cứ thứ gì không cần thiết.</string>
+    <string name="onb_enable_analytics_continue">Bật phân tích và tiếp tục</string>
+    <string name="onb_without_analytics_continue">Tiếp tục không phân tích</string>
+    <string name="onb_inventory_title">Ứng dụng đã cài đặt</string>
+    <string name="onb_usage_title">Ứng dụng tiền cảnh</string>
+    <string name="onb_notifications_title">Không làm phiền khi chơi</string>
+    <string name="onb_inventory_visibility">Giới hạn ở các ứng dụng Android cho hiển thị; không cần hỏi quyền lúc chạy.</string>
+    <string name="onb_save_access_finish">Lưu quyền đã chọn và hoàn tất</string>
+    <string name="onb_settings_unavailable">Các cài đặt này không khả dụng trên thiết bị này. Bạn có thể tiếp tục mà không cần quyền này.</string>
+    <string name="onb_tab_access">Quyền &amp; Thiết yếu</string>
+    <string name="onb_tab_system">Hệ thống &amp; Bổ sung</string>
+    <string name="onb_next">TIẾP</string>
+    <string name="onb_finish">HOÀN TẤT</string>
+    <string name="onb_essential_summary">Mở khóa các công cụ hệ thống sâu nhất.</string>
+    <string name="onb_system_summary">Các quyền Android giúp công cụ hoạt động nền.</string>
+    <string name="onb_additional_summary">Tùy chọn bổ sung cho trạng thái và âm thanh.</string>
+    <string name="onb_access_awaiting_android">Chưa được cấp — hoàn tất trong cài đặt Android</string>
+    <string name="onb_access_disabled_in_app">Tắt trong CatSmoker · vẫn được phép trong Android</string>
+</resources>

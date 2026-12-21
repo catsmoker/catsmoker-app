@@ -160,7 +160,7 @@
     <string name="spoof_field_gaid">GAID</string>
     <string name="spoof_field_gsf">GSF ID</string>
     <string name="spoof_field_drm">メディアDRM ID</string>
-    <string name="spoof_field_appset">App Set ID</string>
+    <string name="spoof_field_appset">アプリセット ID</string>
     <string name="spoof_field_serial">シリアル番号</string>
     <string name="spoof_hint_blank">空欄で無効化</string>
     <!-- App assignments -->

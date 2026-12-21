@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">Mục tiêu FPS thử nghiệm (không phải FPS đo được)</string>
+    <string name="rb_unread">Không rõ trạng thái tệp. Cần root hoặc Shizuku được cấp phép; làm mới để đọc.</string>
+    <string name="rb_absent">Không có tệp. Áp dụng sẽ tạo nó.</string>
+    <string name="rb_invalid">Tệp không phải đối tượng JSON UTF-8 rõ ràng. Chặn áp dụng; không thay thế gì.</string>
+    <string name="rb_no_target">Không có mục tiêu FPS dạng số trong tệp.</string>
+    <string name="rb_current">Mục tiêu tệp: %1$d (không phải FPS đo được)</string>
+    <string name="rb_not_installed">Chưa cài Roblox. Áp dụng và Đóng bị tắt; vẫn có thể khôi phục.</string>
+    <string name="rb_conflict">Tệp đã thay đổi bên ngoài trình chỉnh sửa này. Chặn Áp dụng và Khôi phục để tránh ghi đè thay đổi của người khác. Làm mới để kiểm tra lại.</string>
+    <string name="rb_recovery">Khôi phục và khởi động lại</string>
+    <string name="rb_backup_note">Trước lần ghi đầu tiên, các byte gốc hoặc xác nhận không có tệp được lưu cục bộ. Các khóa JSON không liên quan được giữ nguyên. Giữ dữ liệu ứng dụng của CatSmoker cho đến khi khôi phục hoàn tất.</string>
+    <string name="rb_backup_present">Bản ghi khôi phục gốc được giữ qua các lần áp dụng và khôi phục. Khôi phục bị tắt khi đã ở trạng thái gốc.</string>
+    <string name="rb_close_note">Áp dụng không đóng Roblox. Hãy đóng nó riêng, rồi dùng Khởi chạy trò chơi ở trên để mở lại.</string>
+    <string name="rb_close">ĐÓNG ROBLOX</string>
+    <string name="rb_apply_title">Ghi tệp thử nghiệm?</string>
+    <string name="rb_apply_confirm">Thao tác này chỉ ghi và xác minh tệp. Roblox có thể bỏ qua nó; không chứng minh tăng FPS. Trạng thái gốc được sao lưu trước. Roblox sẽ không bị đóng.</string>
+    <string name="rb_restore_confirm">Thay tệp thử nghiệm bằng các byte và quyền gốc, hoặc xóa nếu ban đầu không có? Các thay đổi mục tiêu chưa lưu sẽ bị bỏ. Bản ghi khôi phục gốc được giữ. Roblox sẽ không bị đóng.</string>
+    <string name="rb_close_confirm">Buộc dừng Roblox ngay? Phiên chơi hiện tại sẽ kết thúc và tiến trình chưa lưu có thể mất. Thao tác này không đổi tệp.</string>
+    <string name="rb_continue">Tiếp tục</string>
+    <string name="rb_file_written">Đã ghi và xác minh tệp. Chưa xác minh Roblox có dùng nó hay không.</string>
+    <string name="rb_restored">Đã khôi phục và xác minh trạng thái tệp gốc.</string>
+    <string name="rb_closed">Lệnh đóng đã hoàn tất. Mở lại Roblox bằng Khởi chạy trò chơi.</string>
+    <string name="rb_privilege">Cần root hoặc Shizuku được cấp phép. Cấp quyền trong Quyền, rồi làm mới.</string>
+    <string name="rb_unsafe">Không thể đọc tệp này an toàn. Chỉ chấp nhận tệp thường đọc được tối đa 16 KiB không có liên kết phụ. Làm mới sau khi giải quyết sự cố tệp.</string>
+    <string name="rb_backup_error">Không thể đọc hoặc lưu bản ghi khôi phục. Không cho phép ghi thêm. Giữ dữ liệu ứng dụng của CatSmoker và giải quyết sự cố lưu trữ trước khi thử lại.</string>
+    <string name="rb_io_error">Truy cập tệp hoặc lệnh thất bại. Việc ghi có thể chưa hoàn tất. Bản ghi khôi phục được giữ; làm mới trước khi thử lại.</string>
+    <string name="rb_verify_error">Đọc lại không khớp với tệp yêu cầu. Bản khôi phục được giữ; làm mới để kiểm tra trạng thái hiện tại trước khi thử lại.</string>
+</resources>

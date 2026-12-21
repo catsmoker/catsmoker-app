@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_spoof_title">جعل هویت دستگاه</string>
+    <string name="dash_spoof_subtitle">بازنویسی هویت و ویژگی‌ها</string>
+    <string name="gt_tool_net_sub">برنامه‌های دیگر را از اینترنت دور نگه دارید.</string>
+    <string name="gt_net_what_1">این کار برنامه‌های دیگر را از استفاده از اینترنت در پس‌زمینه متوقف می‌کند تا بازی شما کل اتصال را داشته باشد.</string>
+    <string name="gt_net_unmetered">شما روی Wi-Fi معمولی هستید، پس صرفه‌جویی داده اینجا کاری نمی‌کند. به‌جای آن از کلید VPN استفاده کنید.</string>
+    <string name="legal_privacy_updated">آخرین به‌روزرسانی: 25 اکتبر 2026</string>
+    <string name="legal_p_local_body">تنظیمات و وضعیت برنامه فقط در انبار روی دستگاه نگه داشته می‌شود: پوسته، زبان، انتخاب‌های آغازین، شمارنده‌های اجرا، ترجیحات تبلیغات، ترجیحات بررسی به‌روزرسانی، مدخل‌های کتابخانه بازی، نمایه‌های جعل هویت و تخصیص‌های هر برنامه، گزینه‌های حالت بازی (انتخاب DNS، نرخ تازه‌سازی، الگوهای پاک‌ساز، فهرست‌های توقف)، موقعیت پوشش‌ها و نشانه‌گیر، پشتیبان‌های پیکربندی بازی، گزارش‌های عیب‌یابی و رکوردهای خرابی. هیچ‌چیز در این فهرست به توسعه‌دهنده بارگذاری نمی‌شود — هیچ بک‌اندی برای بارگذاری وجود ندارد. حذف برنامه یا پاک کردن داده‌های آن این‌ها را پاک می‌کند.</string>
+    <string name="legal_p_vpn_title">۷. دیوار آتش VPN محلی</string>
+    <string name="legal_p_vpn_body">دیوار آتش شبکه برنامه اختیاری از چارچوب VPN اندروید به‌عنوان پالایه محلی روی دستگاه استفاده می‌کند. قوانین ترافیک روی خود تلفن اعمال می‌شود؛ هیچ ترافیکی به سرورهای پروژه فرستاده نمی‌شود، چون سروری وجود ندارد.</string>
+    <string name="legal_p_consent_body">قابلیت‌های اختیاری — پوشش‌ها، پالایه VPN، کنش‌های root یا Shizuku و اشتراک‌گذاری — فقط وقتی روشن کنید اجرا می‌شوند. می‌توانید با خاموش کردن یک قابلیت یا حذف برنامه رضایت را پس بگیرید؛ این بر پردازش انجام‌شده پیش از پس‌گیری اثری ندارد. حذف برنامه جمع‌آوری داده روی دستگاه شما را متوقف می‌کند، اما داده‌ای را که پیش‌تر به Google یا Start.io فرستاده شده پاک نمی‌کند. برای درخواست حذف داده‌ای که توسعه‌دهنده دارد، به catsmoker.lab@gmail.com ایمیل بزنید.</string>
+    <string name="legal_t_games_body">جعل هویت دستگاه یا تغییر فایل‌های بازی ممکن است شرایط خدمات هر بازی را نقض کند و به مجازات‌هایی مثل محدود شدن قابلیت‌ها یا مسدود شدن حساب بینجامد. توسعه‌دهنده مسئول مسدود شدن حساب یا هر زیان در بازی‌های شخص ثالث نیست. این قابلیت‌ها را با ریسک خودتان استفاده کنید.</string>
+    <string name="legal_t_risk_body">برنامه برای بسیاری از قابلیت‌ها بدون root کار می‌کند. قابلیت‌های پیشرفته (جعل هویت دستگاه، برخی تنظیمات سیستم و ویرایش فایل) به Shizuku، root یا ماژول Magisk ساخته‌شده نیاز دارند و اختیاری هستند. رووت یا جیلبریک دستگاه محدودیت‌های امنیتی را برمی‌دارد و می‌تواند آن را در برابر بدافزار آسیب‌پذیر کند، ضمانت را باطل کند، برنامه‌های بانکی یا پرداخت را از کار بیندازد، یا برنامه را متوقف کند. این قابلیت‌ها را فقط وقتی فعال کنید که این ریسک را درک می‌کنید و می‌پذیرید. قابلیت‌هایی که تنظیمات سیستم را تغییر می‌دهند (رزولوشن، نرخ تازه‌سازی، مقیاس انیمیشن، DNS، صدا، کامپایل dexopt) به دستور شما عمل می‌کنند. برنامه تا جایی که بتواند پیش از نوشتن از پیکربندی بازی پشتیبان می‌گیرد، اما شما ریسک ناپایداری، مشکلات بوت یا از دست رفتن داده را می‌پذیرید. هر زمان می‌توانید تغییرات را برگردانید یا برنامه را حذف کنید.</string>
+    <string name="sys_ads_sub">تبلیغات بنری Start.io برنامه را رایگان نگه می‌دارد. برای غیرفعال کردن خاموش کنید. ببینید ارائه‌دهنده تبلیغات چه جمع می‌کند در سیاست حریم خصوصی.</string>
+    <string name="sys_ads_title">فعال کردن تبلیغات</string>
+    <string name="sys_ads_guilt_title">لطفاً من را ترک نکن</string>
+    <string name="sys_ads_guilt_message">تبلیغات راهی است که گربه‌هایم را غذا می‌دهم. بدون آن‌ها فقط با غم به من نگاه می‌کنند. کمک کوچک هم کار می‌کند.</string>
+    <string name="sys_ads_guilt_donate">کمک مالی</string>
+    <string name="sys_ads_guilt_keep">نگه داشتن تبلیغات</string>
+    <string name="sys_ads_guilt_turn_off_anyway">با این حال تبلیغات را خاموش کن</string>
+    <string name="sys_ads_guilt_cat_desc">گربه غمگین</string>
+    <string name="sys_section_updates">به‌روزرسانی‌ها</string>
+    <string name="sys_updating">در حال دانلود به‌روزرسانی…</string>
+    <string name="sys_check_updates">بررسی به‌روزرسانی</string>
+    <string name="sys_prerelease">شامل پیش‌انتشارها</string>
+    <string name="sys_auto_check">بررسی خودکار به‌روزرسانی</string>
+    <string name="sys_update_available">به‌روزرسانی موجود: %1$s</string>
+    <string name="sys_update_prompt">نسخه جدیدی موجود است. اکنون دانلود و نصب شود؟</string>
+    <string name="sys_download">دانلود</string>
+    <string name="sys_checking_updates">در حال بررسی به‌روزرسانی…</string>
+    <string name="sys_no_releases">هیچ انتشاری در GitHub یافت نشد</string>
+    <string name="sys_up_to_date">برنامه به‌روز است (v%1$s)</string>
+    <string name="sys_no_suitable_release">انتشار مناسبی یافت نشد</string>
+    <string name="sys_update_check_failed">بررسی به‌روزرسانی ناموفق: %1$s</string>
+    <string name="sys_download_failed">دانلود ناموفق: %1$s</string>
+    <string name="sys_update_cancelled">دانلود به‌روزرسانی لغو شد.</string>
+    <string name="sys_update_rejected">بسته به‌روزرسانی رد شد: %1$s</string>
+    <string name="sys_update_install_permission">به CatSmoker اجازه دهید برای تکمیل به‌روزرسانی برنامه‌های ناشناس را نصب کند.</string>
+    <string name="sys_update_install_failed">نصب‌کننده بسته باز نشد.</string>
+    <string name="sys_update_installed">به %1$s به‌روزرسانی شد.</string>
+    <string name="sys_updates_summary">نسخه %1$s</string>
+    <string name="sys_updates_available">به‌روزرسانی %1$s موجود است</string>
+    <string name="sys_updates_badge">جدید</string>
+</resources>

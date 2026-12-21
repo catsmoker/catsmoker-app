@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-0ea5e9?style=flat-square&logo=creativecommons)](LICENSE)
 
 [![Android](https://img.shields.io/badge/أندرويد-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/كوتلن-2.2%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/كوتلن-2.5%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/الواجهة-Compose-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Gradle](https://img.shields.io/badge/البناء-Gradle-02303A?style=flat-square&logo=gradle)](https://gradle.org/)
 [![Shizuku](https://img.shields.io/badge/الصلاحيات-Shizuku-2E7D32?style=flat-square)](https://shizuku.rikka.app/)
@@ -47,11 +47,13 @@
 
 ## المزايا
 
-- **تحسين الأداء:** تغيير هوية الجهاز الظاهرة للألعاب، وضبط معدل الإطارات، والتحكم في الدقة وكثافة العرض.
-- **أدوات الألعاب:** عرض معدل الإطارات مباشرة، ومراقبة المعالج والذاكرة، وقياس الحرارة واستهلاك الطاقة.
-- **التخصيص:** مؤشر تصويب عائم، وإعدادات DNS للألعاب، ومحرر لإعدادات الألعاب.
-- **النظام:** التكامل مع صلاحيات النظام، وأدوات التشخيص، وسجلات النظام.
-- **مكتبة الألعاب:** استعراض الألعاب المثبتة وتشغيلها وإدارتها.
+- **تحسين الأداء:** تغيير هوية الجهاز الظاهرة للألعاب (النسخة الكاملة)، وإعدادات معدل الإطارات، والتحكم في الدقة وكثافة العرض ومعدل التحديث، وتجميع التطبيقات.
+- **أدوات الألعاب:** عرض معدل الإطارات والأداء، ومراقبة المعالج والذاكرة، وقياس الحرارة واستهلاك الطاقة، ومؤشر تصويب قابل للتخصيص، والتحميل المسبق للتخزين المؤقت.
+- **الصوت:** تعزيز الصوت ومعادل النطاقات، وخلاط صوت لكل تطبيق وتوجيه صوتي منفصل، والتحكم بترميز Bluetooth (حسب الجهاز).
+- **التخصيص:** إعدادات محفوظة لكل لعبة، وDNS للألعاب، ومحرر إعدادات وملفات اللعبة، وتوفير البيانات (Play) / جدار حماية محلي (الكاملة).
+- **النظام:** التكامل مع Root وShizuku، ومركز الأذونات، وأدوات التشخيص، وسجلات النظام، وتنظيف الصيانة.
+- **مكتبة الألعاب:** استعراض الألعاب المثبتة وتشغيلها وتجميعها وإدارتها.
+- **الأتمتة:** تجهيز واستعادة ببث واحد لتطبيقات Tasker وMacroDroid وADB.
 
 ## التنزيل والتثبيت
 
@@ -159,7 +161,7 @@
 
 ## البناء من المصدر
 
-المتطلبات: Android Studio وJDK 17 وحزمة تطوير أندرويد والأدوات المخصصة للمشروع.
+المتطلبات: Android Studio وJDK 21 (يستخدم Gradle daemon الإصدار 21 بينما يستهدف bytecode الإصدار Java 17) وAndroid SDK 37.2 وNDK `28.2.13676358` وملف `app/google-services.json` محلي.
 
 ```bash
 bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
@@ -172,7 +174,18 @@ bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 | نسخة GitHub الكاملة | `:app:assembleFullRelease` |
 | نسخة Google Play | `:app:assemblePlaystoreRelease` |
 
-راجع [دليل بناء النسخ](docs/FLAVOR_WORKFLOW.md).
+راجع [دليل البناء](docs/BUILD.md) للإصدارات والتوقيع ومعرّفات الإعلانات والاختبارات، و[دليل بناء النسخ](docs/FLAVOR_WORKFLOW.md) لحدود النسخ.
+
+## التوثيق
+
+| الدليل | المحتوى |
+|---|---|
+| [البناء من المصدر](docs/BUILD.md) | المتطلبات والإصدارات وأوامر البناء والتوقيع ومعرّفات الإعلانات والاختبارات وفحوص الإصدار |
+| [سير عمل النسخ](docs/FLAVOR_WORKFLOW.md) | حدود `full` و`playstore` ومجموعات المصدر وتدقيق الإصدار |
+| [نظرة عامة على البنية](docs/ARCHITECTURE.md) | بنية المصدر، بدء التشغيل، التنقل، حقن التبعيات، نموذج الصلاحيات، مسار Gaming Mode، القياسات عن بُعد والتعريب |
+| [الخصوصية والصلاحيات](docs/PRIVACY_AND_PERMISSIONS.md) | البيانات المحلية، الموافقات، صلاحيات البيان، السجلات والمشاركة، الإعلانات/التحليلات/الفوترة والنسخ الاحتياطي |
+| [أتمتة الألعاب](docs/GAME_AUTOMATION.md) | رمز الأتمتة وعقد Intent وإعداد Tasker/MacroDroid/ADB والتحكم بمعدل التحديث |
+| [مساحة عمل Gaming Tools](docs/GAMING_WORKSPACE.md) | تخطيط مساحة العمل وأقسام الأدوات ومصفوفة الصلاحيات/الإمكانات وملاحظات المختبر |
 
 ## الخصوصية
 
@@ -182,7 +195,7 @@ bash ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug
 - تستخدم عملية التحقق من التحديثات واجهة إصدارات GitHub العامة.
 - تستخدم النسخة الكاملة إعلانات Start.io، بينما تستخدم نسخة Google Play إعلانات AdMob.
 
-يمكنك قراءة سياسة الخصوصية وشروط الاستخدام كاملة من داخل التطبيق عبر **حول ← الشؤون القانونية**.
+يمكنك قراءة سياسة الخصوصية وشروط الاستخدام كاملة من داخل التطبيق عبر **حول ← الشؤون القانونية**. راجع [الخصوصية والصلاحيات](docs/PRIVACY_AND_PERMISSIONS.md) لتفاصيل التنفيذ خلف هذه النقاط.
 
 ## إخلاء المسؤولية
 

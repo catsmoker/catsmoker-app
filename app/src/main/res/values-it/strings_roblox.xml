@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">FPS sperimentale target (FPS non misurati)</string>
+    <string name="rb_unread">Stato del file sconosciuto. Root o Shizuku autorizzato sono richiesti; aggiorna per leggere.</string>
+    <string name="rb_absent">Il file è assente. Applicare lo creerà.</string>
+    <string name="rb_invalid">Il file non è un oggetto JSON UTF-8 univoco. Applicare è bloccato; nulla viene sostituito.</string>
+    <string name="rb_no_target">Nessun target FPS numerico nel file.</string>
+    <string name="rb_current">Target del file: %1$d (FPS non misurati)</string>
+    <string name="rb_not_installed">Roblox non è installato. Applicare e Chiudi sono disabilitati; il recupero rimane disponibile.</string>
+    <string name="rb_conflict">Il file è stato modificato al di fuori di questo editor. Applicare e Ripristina sono bloccati per evitare di sovrascrivere le modifiche di qualcun altro. Aggiorna per controllare di nuovo.</string>
+    <string name="rb_recovery">Recupero e riavvio</string>
+    <string name="rb_backup_note">Prima della prima scrittura, i byte originali o l\'assenza confermata vengono salvati localmente. Le chiavi JSON non correlate sono preservate. Mantieni i dati dell\'app di CatSmoker fino al completamento del recupero.</string>
+    <string name="rb_backup_present">Il record di recupero originale viene mantenuto durante le applicazioni e i ripristini. Il ripristino è disabilitato quando ci si trova già nello stato originale.</string>
+    <string name="rb_close_note">L\'applicazione non chiude Roblox. Chiudilo separatamente, quindi usa Avvia gioco sopra per riaprirlo.</string>
+    <string name="rb_close">CHIUDI ROBLOX</string>
+    <string name="rb_apply_title">Scrivere il file sperimentale?</string>
+    <string name="rb_apply_confirm">Questo scrive e verifica solo il file. Roblox potrebbe ignorarlo; non dimostra un aumento degli FPS. Lo stato originale viene prima eseguito il backup. Roblox non verrà chiuso.</string>
+    <string name="rb_restore_confirm">Sostituire il file sperimentale con i byte e i permessi originali, o rimuoverlo se era originariamente assente? Le modifiche non salvate della destinazione saranno scartate. Il record di recupero originale viene mantenuto. Roblox non sarà chiuso.</string>
+    <string name="rb_close_confirm">Chiudere forzatamente Roblox adesso? La tua sessione di gioco corrente terminerà e i progressi non salvati potrebbero andare persi. Questo non modifica il file.</string>
+    <string name="rb_continue">Continua</string>
+    <string name="rb_file_written">File scritto e verificato. Non è verificato se Roblox lo utilizza.</string>
+    <string name="rb_restored">Stato originale del file ripristinato e verificato.</string>
+    <string name="rb_closed">Comando di chiusura completato. Riapri Roblox con Avvia gioco.</string>
+    <string name="rb_privilege">È richiesto l\'accesso root o un Shizuku autorizzato. Concedi l\'accesso nelle Autorizzazioni, quindi aggiorna.</string>
+    <string name="rb_unsafe">Impossibile leggere questo file in sicurezza. È accettato solo un file regolare leggibile fino a 16 KiB senza link aggiuntivi. Aggiorna dopo aver risolto il problema del file.</string>
+    <string name="rb_backup_error">Il record di recupero non può essere letto o salvato. Non è consentita alcuna ulteriore scrittura. Mantieni i dati dell\'app di CatSmoker e risolvi il problema di archiviazione prima di riprovare.</string>
+    <string name="rb_io_error">Accesso al file o comando non riuscito. Una scrittura potrebbe non essere completa. Il record di recupero viene conservato; aggiorna prima di riprovare.</string>
+    <string name="rb_verify_error">La lettura non corrisponde al file richiesto. Il recupero è conservato; aggiorna per ispezionare lo stato attuale prima di riprovare.</string>
+</resources>

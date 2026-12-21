@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_unsupported_device">Not supported on this device</string>
+    <string name="feature_unavailable_edition">Not available in this edition</string>
+</resources>

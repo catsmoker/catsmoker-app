@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">Lựa chọn quyền riêng tư quảng cáo</string>
+    <string name="policy_ad_privacy_summary">Xem lại hoặc rút lại các lựa chọn quảng cáo được cung cấp cho khu vực của bạn.</string>
+</resources>

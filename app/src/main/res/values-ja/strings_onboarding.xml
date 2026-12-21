@@ -3,15 +3,21 @@
     <string name="onb_analytics_explanation">Firebase の利用分析は任意です。確認後にのみ収集を開始します。</string>
     <string name="onb_analytics_details">アプリの利用状況を把握するため、Google Firebase Analytics に自動利用イベント、端末とアプリの情報、インストール識別子、IP に基づく概略位置が送信されます。独自イベントは追加しません。分析を有効にして続行した場合にのみ収集を開始します。設定で無効にできます。広告の選択は別です。</string>
     <string name="onb_access_summary">任意です。端末内のみで処理。不要なものはスキップできます。</string>
-    <string name="onb_access_pending_save">選択済み · 保存してアクセスを許可</string>
     <string name="onb_enable_analytics_continue">分析を有効にして続行</string>
     <string name="onb_without_analytics_continue">分析なしで続行</string>
     <string name="onb_inventory_title">インストール済みアプリ</string>
     <string name="onb_usage_title">前面のアプリ</string>
     <string name="onb_notifications_title">ゲーム中のサイレント モード</string>
     <string name="onb_inventory_visibility">Android が表示を許可するアプリに限ります。実行時権限の要求はありません。</string>
-    <string name="onb_android_not_granted">Android のアクセス：未許可</string>
-    <string name="onb_allow_open_settings">許可して設定を開く</string>
     <string name="onb_save_access_finish">選択したアクセスを保存して完了</string>
     <string name="onb_settings_unavailable">この端末では設定を開けません。このアクセスなしで続行できます。</string>
+    <string name="onb_tab_access">アクセスと必須</string>
+    <string name="onb_tab_system">システムと追加</string>
+    <string name="onb_next">次へ</string>
+    <string name="onb_finish">完了</string>
+    <string name="onb_essential_summary">最も深いシステム ツールを解放します。</string>
+    <string name="onb_system_summary">ツールをバックグラウンドで動作させ続けるための Android の許可です。</string>
+    <string name="onb_additional_summary">ステータスとオーディオ用の任意の追加機能。</string>
+    <string name="onb_access_awaiting_android">未許可 — Android の設定で完了してください</string>
+    <string name="onb_access_disabled_in_app">CatSmoker ではオフ · Android では許可されたままです</string>
 </resources>

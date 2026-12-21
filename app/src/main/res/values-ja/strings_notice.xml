@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">この端末のフレームタイミングを読み取ります。ゲーム内では何も変更しません。</string>
+    <string name="notice_crosshair">静的な表示オーバーレイです。ゲームファイルは変更しません。適用されるゲームのルールに従ってください。</string>
+    <string name="notice_resolution">この端末の画面サイズと密度のみを変更します。</string>
+    <string name="notice_refresh_rate">画面のリフレッシュレートを設定します。ゲームのフレームレートではありません。</string>
+    <string name="notice_touch_speed">ポインターの速度を変更します。ゲーム自体の感度ではありません。</string>
+    <string name="notice_render_scale">次回の有効化時に、対応するレンダリング設定を調整します。</string>
+    <string name="notice_cache_preload">ファイルをメモリキャッシュに読み込みます。高速化は保証されません。</string>
+    <string name="notice_app_compile">Android 自体のアプリ コンパイルを使用します。アプリのコードは変更されません。</string>
+    <string name="notice_ram_boost">バックグラウンド アプリを停止してメモリを解放します。</string>
+    <string name="notice_game_config">ゲームの設定ファイルを編集します。許可を得て、各ゲームのルールに従って使用してください。</string>
+    <string name="notice_device_identity">他のアプリがこの端末について読み取る情報を変更します。</string>
+    <string name="notice_privileged">許可された root または Shizuku のアクセスが必要です。</string>
+    <string name="notice_automation">ローカル リクエストで、アクセスキーで制限されます。ゲームのルールは引き続き適用されます。</string>
+    <string name="notice_cleaner">スキャンで表示され、あなたが確認したものだけを削除します。</string>
+</resources>

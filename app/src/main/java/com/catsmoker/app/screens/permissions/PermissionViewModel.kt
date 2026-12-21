@@ -4,12 +4,15 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.catsmoker.app.R
 import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.application.appearance.LocaleHelper
 import com.catsmoker.app.application.privacy.AnalyticsConsent
 import com.catsmoker.app.application.privacy.GamingAccessConsent
+import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.platform.permissions.AppPermission
 import com.catsmoker.app.platform.permissions.PermissionManager
+import com.catsmoker.app.platform.shell.RootRequestResult
 import com.catsmoker.app.platform.shell.ShellRunner
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -67,8 +70,11 @@ class PermissionViewModel @Inject constructor(
     /** One-shot UI actions the screen itself must perform (process restart for locale). */
     sealed interface UiEvent {
         data object RestartApp : UiEvent
-        /** The root request did not produce a grant; the row must not silently stay off. */
-        data object RootRequestFailed : UiEvent
+        /**
+         * The root request finished. A grant needs no dialog — the tile turns green — while every
+         * refusal opens the diagnostics dialog naming which side failed.
+         */
+        data class RootRequestFinished(val result: RootRequestResult) : UiEvent
     }
 
     private val _uiState = MutableStateFlow(UiState())
@@ -81,6 +87,15 @@ class PermissionViewModel @Inject constructor(
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     private val draftStore = OnboardingDraftStore(context)
+
+    /**
+     * The gaming-access row whose Android settings screen is currently open, if any.
+     *
+     * Set when the user flips the switch ON for usage access or Do Not Disturb, and resolved on
+     * the next resume: the opt-in is stored only when Android reports the grant, so backing out
+     * of Settings leaves the switch off and the consent untouched.
+     */
+    private var pendingSystemKey: String? = null
 
     init {
         val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
@@ -117,36 +132,74 @@ class PermissionViewModel @Inject constructor(
 
     fun onAnalyticsChange(enabled: Boolean) = updateChoices { copy(analytics = enabled) }
 
-    fun onAccessChange(key: String, selected: Boolean) {
+    /**
+     * The switch IS the request — there is no separate "Allow" button any more.
+     *
+     * - **Installed apps** is consent-only, so flipping it ON stores the opt-in immediately.
+     * - **Foreground app** and **Do Not Disturb during games** need an Android grant as well.
+     *   Their consent is *not* stored here: the screen opens the matching Android settings screen
+     *   and [onResume] stores the opt-in once the OS actually reports the grant. Backing out
+     *   leaves the switch off and the consent refused.
+     * - Flipping any row OFF revokes the opt-in at once, including while a tool is running.
+     */
+    fun onGamingAccessToggle(key: String, enabled: Boolean) {
+        val status = liveStatus(key)
         updateChoices {
             when (key) {
-                GamingAccessConsent.INVENTORY -> copy(inventory = selected)
-                GamingAccessConsent.USAGE -> copy(usage = selected)
-                GamingAccessConsent.NOTIFICATIONS -> copy(notifications = selected)
+                GamingAccessConsent.INVENTORY -> copy(inventory = enabled)
+                GamingAccessConsent.USAGE -> copy(usage = enabled)
+                GamingAccessConsent.NOTIFICATIONS -> copy(notifications = enabled)
                 else -> this
             }
         }
-        // Revocation is immediate, including while a previously enabled tool is running.
-        if (!selected) setAccessAllowed(key, false)
+        if (!enabled) {
+            if (pendingSystemKey == key) pendingSystemKey = null
+            setAccessAllowed(key, GamingAccessRules.consentAfterToggleOff())
+            return
+        }
+        val persistNow = GamingAccessRules.consentAfterToggleOn(key, status)
+        setAccessAllowed(key, persistNow)
+        pendingSystemKey = when {
+            persistNow -> null
+            GamingAccessRules.requiresAndroidGrant(key) -> key
+            else -> null
+        }
     }
 
-    /** A dedicated request button consents only to this capability when access is verified. */
-    fun confirmAccessRequest(key: String) {
-        val choices = _uiState.value.choices
-        val selected = when (key) {
-            GamingAccessConsent.USAGE -> choices.usage
-            GamingAccessConsent.NOTIFICATIONS -> choices.notifications
-            GamingAccessConsent.INVENTORY -> choices.inventory
-            else -> false
-        }
-        if (selected) {
-            val isGranted = when (key) {
-                GamingAccessConsent.USAGE -> permissions.checkStatus(AppPermission.USAGE).isGranted
-                GamingAccessConsent.NOTIFICATIONS -> permissions.checkStatus(AppPermission.DO_NOT_DISTURB).isGranted
-                else -> true
+    /** The row whose Android settings screen the toggle ON still has to open, if any. */
+    fun systemAccessKeyPending(): String? = pendingSystemKey
+
+    /**
+     * Called when the permissions screen returns to the foreground.
+     *
+     * Resolves a pending toggle against the live OS state: granted stores the opt-in and turns the
+     * switch on, still-denied stores nothing and leaves the switch off.
+     */
+    fun onResume() {
+        permissions.refresh()
+        val pending = pendingSystemKey ?: return
+        val status = permissions.checkStatus(pendingPermission(pending))
+        val allowed = GamingAccessRules.consentAfterSystemReturn(pending, status)
+        setAccessAllowed(pending, allowed)
+        updateChoices {
+            when (pending) {
+                GamingAccessConsent.USAGE -> copy(usage = allowed)
+                GamingAccessConsent.NOTIFICATIONS -> copy(notifications = allowed)
+                else -> this
             }
-            if (isGranted) setAccessAllowed(key, true)
         }
+        pendingSystemKey = null
+    }
+
+    private fun liveStatus(key: String): AccessStatus = when (key) {
+        GamingAccessConsent.USAGE -> permissions.checkStatus(AppPermission.USAGE)
+        GamingAccessConsent.NOTIFICATIONS -> permissions.checkStatus(AppPermission.DO_NOT_DISTURB)
+        else -> AccessStatus.GRANTED
+    }
+
+    private fun pendingPermission(key: String): AppPermission = when (key) {
+        GamingAccessConsent.USAGE -> AppPermission.USAGE
+        else -> AppPermission.DO_NOT_DISTURB
     }
 
     private fun setAccessAllowed(key: String, allowed: Boolean) {
@@ -239,7 +292,19 @@ class PermissionViewModel @Inject constructor(
     fun onDone(onDone: () -> Unit) {
         val state = _uiState.value
         if (state.isOnboarding && !state.choices.canFinish()) return
-        GamingAccessConsent.save(context, state.choices.inventory, state.choices.usage, state.choices.notifications)
+        // Only what is actually allowed is saved: a usage or DND row that was ticked but never
+        // granted by Android is written as false, never as a consent the OS will refuse.
+        val inventory = GamingAccessRules.consentOnFinish(
+            GamingAccessConsent.INVENTORY, state.choices.inventory, AccessStatus.GRANTED
+        )
+        val usage = GamingAccessRules.consentOnFinish(
+            GamingAccessConsent.USAGE, state.choices.usage, permissions.checkStatus(AppPermission.USAGE)
+        )
+        val dnd = GamingAccessRules.consentOnFinish(
+            GamingAccessConsent.NOTIFICATIONS, state.choices.notifications,
+            permissions.checkStatus(AppPermission.DO_NOT_DISTURB)
+        )
+        GamingAccessConsent.save(context, inventory, usage, dnd)
         if (state.isOnboarding) {
             context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).edit(commit = true) {
                 putBoolean("is_first_run", false)
@@ -251,15 +316,42 @@ class PermissionViewModel @Inject constructor(
 
     fun onPermissionResult(permission: AppPermission) = permissions.refresh(permission)
 
+    /**
+     * Asks the root manager for root and reports the classified outcome.
+     *
+     * A grant only updates the status; every refusal carries the exact cause (no `su` binary,
+     * refused by the manager, prompt timed out, not UID 0, app-side shell error) so the screen can
+     * name the failing side instead of one vague sentence.
+     */
     fun requestRootPermission() {
         viewModelScope.launch {
-            if (!shellRunner.requestRootPermission()) {
-                _events.tryEmit(UiEvent.RootRequestFailed)
+            val result = shellRunner.requestRootResult()
+            if (result !is RootRequestResult.Granted) {
+                _events.emit(UiEvent.RootRequestFinished(result))
             }
         }
+    }
+
+    /**
+     * The installed root manager's name (Magisk / KernelSU / APatch), or null when none is there.
+     *
+     * Only the three packages the manifest already declares in `<queries>` are probed, so the
+     * answer is a fact about this device rather than a guess from what `su` did or did not say.
+     */
+    fun detectedRootManager(): String? {
+        val pm = context.packageManager
+        return ROOT_MANAGER_PACKAGES.firstOrNull { (pkg, _) ->
+            runCatching { pm.getPackageInfo(pkg, 0) }.isSuccess
+        }?.let { (_, labelRes) -> context.getString(labelRes) }
     }
 
     fun requestShizukuPermission() {
         viewModelScope.launch { shellRunner.requestShizukuPermission() }
     }
 }
+
+private val ROOT_MANAGER_PACKAGES = listOf(
+    "com.topjohnwu.magisk" to R.string.core_root_manager_magisk,
+    "me.weishu.kernelsu" to R.string.core_root_manager_kernelsu,
+    "me.bmax.apatch" to R.string.core_root_manager_apatch
+)

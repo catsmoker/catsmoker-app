@@ -62,4 +62,11 @@
     <string name="sys_share_app_summary">APKを共有</string>
     <string name="sys_share_app_failed">アプリを共有できませんでした</string>
     <string name="sys_share_app_split_note">このビルドは分割APKを使用しています — 共有ファイルだけではインストールできない場合があります</string>
+    <string name="sys_language_search">言語を検索</string>
+    <string name="sys_language_search_empty">この検索に一致する言語はありません。</string>
+    <string name="whats_new_title">新着情報</string>
+    <string name="whats_new_close">閉じる</string>
+    <string name="whats_new_features">新機能</string>
+    <string name="whats_new_improvements">改善</string>
+    <string name="whats_new_bug_fixes">不具合の修正</string>
 </resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">이 기기의 프레임 타이밍을 읽습니다. 게임 안에서는 아무것도 변경하지 않습니다.</string>
+    <string name="notice_crosshair">정적 시각적 오버레이. 게임 파일을 수정하지 않습니다. 적용되는 게임 규칙을 따르세요.</string>
+    <string name="notice_resolution">이 기기의 화면 크기와 밀도만 변경합니다.</string>
+    <string name="notice_refresh_rate">화면 재생 빈도를 설정하며 게임의 프레임 속도가 아닙니다.</string>
+    <string name="notice_touch_speed">포인터 속도를 변경하며 게임 자체의 감도가 아닙니다.</string>
+    <string name="notice_render_scale">지원되는 렌더링 설정을 다음 활성화 시 조정합니다.</string>
+    <string name="notice_cache_preload">파일을 메모리 캐시로 읽습니다. 속도 향상은 보장되지 않습니다.</string>
+    <string name="notice_app_compile">Android 자체 앱 컴파일을 사용합니다. 앱 코드는 변경되지 않습니다.</string>
+    <string name="notice_ram_boost">백그라운드 앱을 중지하여 메모리를 확보합니다.</string>
+    <string name="notice_game_config">게임 설정 파일을 편집합니다. 권한이 있을 때 각 게임 규칙을 지켜 사용하세요.</string>
+    <string name="notice_device_identity">다른 앱이 이 기기에 대해 읽는 내용을 변경합니다.</string>
+    <string name="notice_privileged">권한이 허용된 root 또는 Shizuku 접근이 필요합니다.</string>
+    <string name="notice_automation">접근 키로 제어되는 로컬 요청입니다. 게임 규칙은 여전히 적용됩니다.</string>
+    <string name="notice_cleaner">검사가 보여 주고 사용자가 확인한 것만 삭제합니다.</string>
+</resources>

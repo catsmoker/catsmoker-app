@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">Deneysel FPS hedefi (ölçülen FPS değil)</string>
+    <string name="rb_unread">Dosya durumu bilinmiyor. Root veya yetkili Shizuku gerekir; okumak için yenileyin.</string>
+    <string name="rb_absent">Dosya yok. Uygula onu oluşturacak.</string>
+    <string name="rb_invalid">Dosya kesin bir UTF-8 JSON nesnesi değil. Uygulama engellendi; hiçbir şey değiştirilmedi.</string>
+    <string name="rb_no_target">Dosyada sayısal FPS hedefi yok.</string>
+    <string name="rb_current">Dosya hedefi: %1$d (ölçülen FPS değil)</string>
+    <string name="rb_not_installed">Roblox yüklü değil. Uygula ve Kapat devre dışı; kurtarma kullanılabilir.</string>
+    <string name="rb_conflict">Dosya bu düzenleyicinin dışında değişti. Başkasının değişikliklerini ezmemek için Uygula ve Geri Yükle engellendi. Yeniden denetlemek için yenileyin.</string>
+    <string name="rb_recovery">Kurtarma ve yeniden başlatma</string>
+    <string name="rb_backup_note">İlk yazmadan önce orijinal baytlar veya yokluğu onaylanır ve yerel olarak kaydedilir. İlgisiz JSON anahtarları korunur. Kurtarma tamamlanana kadar CatSmoker\'ın uygulama verilerini koruyun.</string>
+    <string name="rb_backup_present">Orijinal kurtarma kaydı uygulamalar ve geri yüklemeler boyunca korunur. Zaten orijinal durumdayken geri yükleme devre dışıdır.</string>
+    <string name="rb_close_note">Uygula Roblox\'u kapatmaz. Ayrı olarak kapatın, sonra yeniden açmak için yukarıdaki Oyunu başlat\'ı kullanın.</string>
+    <string name="rb_close">ROBLOX\'U KAPAT</string>
+    <string name="rb_apply_title">Deneysel dosya yazılsın mı?</string>
+    <string name="rb_apply_confirm">Bu yalnızca dosyayı yazar ve doğrular. Roblox bunu yok sayabilir; FPS artışını kanıtlamaz. Önce orijinal durum yedeklenir. Roblox kapatılmaz.</string>
+    <string name="rb_restore_confirm">Deneysel dosya orijinal baytlarla ve izinlerle değiştirilsin mi, yoksa başlangıçta yoksa kaldırılsın mı? Kaydedilmemiş hedef değişiklikleri atılacak. Orijinal kurtarma kaydı korunur. Roblox kapatılmaz.</string>
+    <string name="rb_close_confirm">Roblox şimdi zorla durdurulsun mu? Geçerli oyun oturumunuz sona erecek ve kaydedilmemiş ilerleme kaybolabilir. Bu dosyayı değiştirmez.</string>
+    <string name="rb_continue">Devam et</string>
+    <string name="rb_file_written">Dosya yazıldı ve doğrulandı. Roblox\'un bunu kullanıp kullanmadığı doğrulanmadı.</string>
+    <string name="rb_restored">Orijinal dosya durumu geri yüklendi ve doğrulandı.</string>
+    <string name="rb_closed">Kapatma komutu tamamlandı. Roblox\'u Oyunu başlat ile yeniden açın.</string>
+    <string name="rb_privilege">Root veya yetkili Shizuku gerekir. İzinler bölümünde erişim verin, sonra yenileyin.</string>
+    <string name="rb_unsafe">Bu dosya güvenle okunamıyor. Yalnızca en fazla 16 KiB boyutunda, ek bağlantısı olmayan okunabilir normal bir dosya kabul edilir. Dosya sorununu giderdikten sonra yenileyin.</string>
+    <string name="rb_backup_error">Kurtarma kaydı okunamadı veya kaydedilemedi. Daha fazla yazmaya izin verilmiyor. CatSmoker\'ın uygulama verilerini koruyun ve yeniden denemeden önce depolama sorununu çözün.</string>
+    <string name="rb_io_error">Dosya erişimi veya komut başarısız oldu. Yazma eksik olabilir. Kurtarma kaydı korunuyor; yeniden denemeden önce yenileyin.</string>
+    <string name="rb_verify_error">Geri okuma istenen dosyayla eşleşmedi. Kurtarma korunuyor; yeniden denemeden önce mevcut durumu görmek için yenileyin.</string>
+</resources>

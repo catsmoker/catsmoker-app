@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_analytics_explanation">선택적 Firebase 사용 분석. 수집은 확인 후에만 시작됩니다.</string>
+    <string name="onb_analytics_details">Google Firebase Analytics는 앱 사용을 이해하는 데 도움이 되도록 자동 사용 이벤트, 기기 및 앱 정보, 설치 식별자, IP에서 추정한 대략적 위치를 수신합니다. 사용자 지정 이벤트는 추가되지 않습니다. 분석을 활성화하고 계속하기로 선택한 경우에만 수집이 시작됩니다. 설정에서 비활성화할 수 있습니다. 광고 선택은 별개입니다.</string>
+    <string name="onb_access_summary">선택 사항이며 기기 내에서만 처리됩니다. 불필요한 것은 건너뛰세요.</string>
+    <string name="onb_enable_analytics_continue">분석 활성화하고 계속</string>
+    <string name="onb_without_analytics_continue">분석 없이 계속</string>
+    <string name="onb_inventory_title">설치된 앱</string>
+    <string name="onb_usage_title">포그라운드 앱</string>
+    <string name="onb_notifications_title">게임 중 방해 금지</string>
+    <string name="onb_inventory_visibility">Android가 보여 주는 앱으로 제한됩니다. 요청할 런타임 권한은 없습니다.</string>
+    <string name="onb_save_access_finish">선택한 접근을 저장하고 완료</string>
+    <string name="onb_settings_unavailable">이 설정은 이 기기에서 사용할 수 없습니다. 이 접근 없이 계속할 수 있습니다.</string>
+    <string name="onb_tab_access">접근 및 필수</string>
+    <string name="onb_tab_system">시스템 및 추가</string>
+    <string name="onb_next">다음</string>
+    <string name="onb_finish">완료</string>
+    <string name="onb_essential_summary">가장 깊은 시스템 도구를 잠금 해제합니다.</string>
+    <string name="onb_system_summary">도구가 백그라운드에서 작동하도록 하는 Android 권한.</string>
+    <string name="onb_additional_summary">상태 및 오디오를 위한 선택적 추가 기능.</string>
+    <string name="onb_access_awaiting_android">부여되지 않음 — Android 설정에서 완료</string>
+    <string name="onb_access_disabled_in_app">CatSmoker에서 꺼짐 · Android에서는 여전히 허용됨</string>
+</resources>

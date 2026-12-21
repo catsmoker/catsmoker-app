@@ -2,8 +2,6 @@
 <resources>
     <string name="gt_context_global">عام</string>
     <string name="gt_library_deselect">إلغاء تحديد %1$s والعودة إلى الإعدادات العامة</string>
-    <string name="gt_context_global_help">إعدادات للجهاز بأكمله. اختر لعبة لعرض تفضيلاتها المحفوظة.</string>
-    <string name="gt_context_game_help">تُحفظ تفضيلات اللعبة تلقائيًا. تؤثر عناصر التحكم بالجهاز في كل التطبيقات. الاختيار وحده لا يطبّق التغييرات.</string>
     <string name="gt_context_select_game">اختر لعبة أولًا</string>
     <string name="gt_context_device_controls">عناصر تحكم على مستوى الجهاز · اختيار لعبة لا يغيّر الجلسة النشطة</string>
     <string name="gt_context_resolution_global">يؤثر الحجم والكثافة في الجهاز بأكمله ولا يتغيّران إلا بعد النقر على تطبيق. اختر لعبة لضبط تفضيلاتها.</string>
@@ -41,7 +39,6 @@
     <string name="gt_cache_elapsed">مدة القراءة: %1$d مللي ثانية</string>
     <string name="gt_cache_skipped">عناصر الملفات المتخطاة أو غير المتاحة: %1$d</string>
     <string name="gt_cache_other_running">يجري التحميل المسبق للعبة أخرى. انتظر حتى ينتهي.</string>
-    <string name="gt_cache_advanced">تفاصيل السلامة وتقرير التشخيص</string>
     <string name="gt_status_received">تم استلام الطلب. تحقّق من النتيجة النهائية.</string>
     <string name="gt_status_running">قيد التنفيذ</string>
     <string name="gt_status_prepared">تم التحقق من التحضير للعمليات المدعومة</string>
@@ -61,4 +58,13 @@
     <string name="gt_status_selected">تم تحديد نطاق الإعدادات دون تطبيق تغييرات</string>
     <string name="gt_status_launch">طلب التشغيل جاهز أو مكتمل</string>
     <string name="gt_status_idle">لا توجد عملية حديثة في نطاق الإعدادات هذا</string>
+    <string name="gt_cache_permissions_title">ما الوصول الذي يحتاجه؟</string>
+    <string name="gt_cache_limits_title">ما الحدود؟</string>
+    <string name="gt_automation_limits_title">ما الحدود؟</string>
+    <string name="gt_automation_connect_off">شغّل الأتمتة لتوصيل تطبيق.</string>
+    <string name="gt_automation_advanced_sub">المفتاح والبطارية والتفاصيل</string>
+    <string name="gt_automation_info_what">تتيح الأتمتة لتطبيق آخر أو اختصار في المشغّل تجهيز اللعبة المحددة واستعادة إعداداتك بعد ذلك، دون أن تفتح CatSmoker أولًا. تصل الطلبات إلى مستقبِل بث في CatSmoker وتُرفض ما لم تحمل مفتاحك.</string>
+    <string name="gt_automation_info_limits">كل طلب يُنفَّذ بصلاحيات CatSmoker، لذا يمكن للمُرسِل الذي يملك المفتاح تغيير إعدادات الجهاز وإيقاف التطبيقات. يُرفض المفتاح أثناء إيقاف الأتمتة، ولا يُلغى أي إجراء قيد التنفيذ بطلب جديد. استبدال المفتاح يُبطل كل تكامل قائم.</string>
+    <string name="gt_automation_info_target">الـ intent ثابت: أرسله إلى مستقبِل البث الخاص بـ CatSmoker، لا إلى مكوّن نظام. الحقل الإضافي للعبة يحدد حزمة واحدة؛ تركه فارغًا يعمل على الملف الشخصي المحدد حاليًا.</string>
+    <string name="gt_automation_info_delivery">قد يحتاج التجهيز والاستعادة إلى لمسة على إشعار المتابعة عندما يمنع Android بدء التشغيل في الخلفية. تشغيل اللعبة يتطلب دائمًا أن يكون CatSmoker في المقدمة.</string>
 </resources>

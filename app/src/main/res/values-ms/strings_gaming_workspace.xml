@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Profil</string>
+    <string name="gt_tab_display">Paparan</string>
+    <string name="gt_tab_speed">Kelajuan</string>
+    <string name="gt_tab_overlays">Timpa</string>
+    <string name="gt_tab_network">Rangkaian</string>
+    <string name="gt_tab_cleanup">Bersih</string>
+    <string name="gt_workspace_apply">Guna profil yang disimpan</string>
+    <string name="gt_automation_status_awaiting">Menunggu pengesahan dalam pemberitahuan</string>
+    <string name="gt_automation_status_game_unavailable">Permainan tidak tersedia dalam Permainan Anda</string>
+    <string name="gt_automation_last_delivery">Penghantaran terkini: %1$s</string>
+    <string name="gt_automation_details">Lihat butiran pelaksanaan</string>
+    <string name="gt_automation_copied_template">Templat disalin. Masukkan kunci anda secara berasingan.</string>
+    <string name="gt_automation_copy_adb">Salin arahan guna ADB</string>
+    <string name="gt_automation_copy_intent">Salin medan siaran</string>
+    <string name="gt_automation_backend_unverified">Shizuku dikesan (UID: %1$d); sambungan ini tidak menyokong penulisan.</string>
+    <string name="gt_view_commands">Lihat arahan</string>
+    <string name="gt_copy_commands">Salin</string>
+    <string name="gt_command_readback">Baca semula</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Tiada backend yang disahkan</string>
+    <string name="gt_command_result">%1$s · %2$s · keluar %3$d</string>
+    <string name="gt_resolution_command_detail">Backend pilihan: %1$s. Memerlukan kebenaran untuk menukar tetapan paparan. CatSmoker menetapkan saiz sebelum kepadatan, kemudian membaca kembali kedua-duanya. Tetapan semula menghapuskan tetapan; ia tidak memulihkan tetapan tersuai sebelumnya. CatSmoker menghalang perubahan dengan paparan luaran yang disambungkan.</string>
+    <string name="gt_search_title">Cari alat</string>
+    <string name="gt_search_placeholder">Nama atau fungsinya</string>
+    <string name="gt_search_no_match">Tiada alat sepadan.</string>
+    <string name="gt_search_desc">Cari alat mengikut nama</string>
+    <string name="gt_tab_audio">Audio</string>
+</resources>

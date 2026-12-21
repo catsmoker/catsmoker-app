@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_net_what_2">두 가지 방법이 있습니다. 하나 또는 둘 다 동시에 사용할 수 있습니다. 게임은 항상 건드리지 않습니다.</string>
+    <string name="gt_net_vpn_title">앱 차단(VPN)</string>
+    <string name="gt_net_vpn_sub">Wi-Fi와 모바일 데이터에서 작동합니다. root가 필요 없습니다. 휴대폰의 VPN 슬롯을 사용합니다.</string>
+    <plurals name="gt_net_vpn_on_count">
+        <item quantity="other">켜짐 — %1$d개 앱 중지 중</item>
+    </plurals>
+    <string name="gt_net_vpn_error">켤 수 없습니다: %1$s</string>
+    <string name="gt_net_vpn_how_title">VPN 방식은 어떻게 작동합니까?</string>
+    <string name="gt_net_vpn_how_1">Android는 앱이 VPN이라는 비공개 연결을 만들고 어떤 앱이 통과할지 선택하도록 허용합니다. 이 앱은 다른 앱들을 그 안으로 보낸 다음 그들이 보내는 모든 것을 버립니다. 게임은 전혀 통과하지 않으므로 영향을 받지 않습니다.</string>
+    <string name="gt_net_vpn_how_2">이것은 방화벽이 아니라 VPN입니다. 아무것도 어디로도 전송되지 않고 아무것도 휴대폰을 떠나지 않습니다 — 그냥 아무 데도 가지 않습니다.</string>
+    <string name="gt_net_vpn_how_3">두 가지: 차단된 앱은 \"인터넷 없음\"이라고 말하는 대신 영원히 로드 중인 것처럼 보이며, 휴대폰은 한 번에 하나의 VPN만 허용하므로 이 기능은 사용 중인 다른 VPN 앱을 끕니다.</string>
+    <string name="gt_net_vpn_how_4">Android가 한 번 허용을 요청합니다. 거부하면 아무것도 차단되지 않습니다.</string>
+    <string name="gt_net_which_title">무엇을 사용해야 합니까?</string>
+    <string name="gt_net_which_1">모바일 데이터에서는 데이터 절약만으로 충분하며 배터리를 소모하지 않습니다.</string>
+    <string name="gt_net_which_2">Wi-Fi에서는 VPN 스위치를 사용하세요 — 데이터 절약은 아무 일도 하지 않습니다.</string>
+    <string name="gt_net_which_3">가장 강력한 설정을 원하면 둘 다 켜세요.</string>
+    <string name="gt_net_which_4">어느 것도 현재 보고 있는 앱을 차단하지 않습니다. 의도된 것입니다.</string>
+    <string name="gt_vpn_consent">아직 VPN을 허용하지 않았습니다. 스위치를 다시 누르고 확인을 선택하세요.</string>
+    <string name="gt_vpn_unknown">Android가 VPN 허용 여부를 알려 주지 않았습니다(%1$s). 스위치를 다시 누르세요.</string>
+    <string name="gt_vpn_nothing">차단할 것이 없습니다 — 휴대폰의 모든 앱은 Android 자체의 일부이거나 게임 중 하나입니다.</string>
+    <string name="gt_vpn_start_fail">휴대폰이 시작하지 못했습니다(%1$s)</string>
+    <string name="gt_vpn_fail_empty">차단할 앱이 없어 VPN이 시작되지 않았습니다</string>
+    <string name="gt_vpn_fail_accept">Android가 차단할 앱을 하나도 수락하지 않았습니다</string>
+    <string name="gt_vpn_fail_refused">Android가 VPN을 거부했습니다(%1$s)</string>
+    <string name="gt_vpn_fail_interface">Android가 VPN 인터페이스를 만들지 않았습니다</string>
+    <string name="gt_vpn_fail_revoke">다른 VPN 앱이 인계했거나 VPN 권한을 철회했습니다</string>
+    <string name="gt_vm_vpn_unblocked">다른 앱이 다시 인터넷을 사용할 수 있습니다</string>
+    <string name="gt_vm_vpn_unknown">Android가 VPN 허용 여부를 알려 주지 않았습니다(%1$s)</string>
+    <string name="gt_vm_vpn_no">거부했으므로 아무것도 차단되지 않습니다</string>
+    <string name="gt_svc_vpn_title">앱 네트워크 차단</string>
+    <string name="gt_svc_vpn_session">Catsmoker 앱 차단</string>
+    <plurals name="gt_svc_vpn_blocking">
+        <item quantity="other">차단 중 — %1$d개 앱</item>
+    </plurals>
+    <string name="gt_svc_vpn_ipv4"> · 이 기기에서는 IPv4만</string>
+    <string name="gt_svc_vpn_channel">앱 네트워크 차단</string>
+</resources>

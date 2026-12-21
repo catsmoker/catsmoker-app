@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_gm_label_render_scale">مقیاس رندر هر بازی</string>
+    <string name="gt_gm_scale_applied">پیکربندی تأیید شد؛ در صورت نیاز بازی را دوباره راه‌اندازی کنید</string>
+    <string name="gt_gm_scale_na">به مقیاس رندر پذیرفته‌شده، بازی انتخاب‌شده و Android 12+ نیاز دارد. هیچ محدودیت FPS اعمال نمی‌شود.</string>
+    <string name="gt_gm_explicit_only">به کنترل‌های صریح گزینه‌های توسعه‌دهنده واگذار شد</string>
+    <string name="gt_eng_un_render_scale">در حال اعمال مقیاس رندر بازی — تلفن شما %1$s</string>
+    <string name="gt_restore_game_mode_failed">تأیید نشد که حالت قبلی بازی بازگردانده شد.</string>
+    <string name="gt_restore_render_scale_failed">تأیید نشد که پیکربندی مقیاس رندر قبلی بازی بازگردانده شد.</string>
+    <string name="gt_res_external_display_blocked">نمایشگر خارجی شناسایی شد. تغییر اندازه/تراکم نمایشگر پیش‌فرض مسدود است چون Samsung DeX را به‌طور قابل‌اعتماد هدف نمی‌گیرد و می‌تواند نگاشت ورودی را خراب کند. به‌جای آن از تنظیمات نمایشگر DeX استفاده کنید؛ مقیاس رندر برای هر بازی باقی می‌ماند.</string>
+    <string name="gt_cache_experiment">پیش‌بارگذاری آزمایشی حافظه نهان</string>
+    <string name="gt_cache_test_only">فقط آزمایش پیش‌بارگذاری (بدون حالت بازی)</string>
+    <string name="gt_cache_enable">هنگام آماده‌سازی این بازی پیش‌بارگذاری کن</string>
+    <string name="gt_cache_pick_assets">فایل‌های دارایی خواندنی را انتخاب کنید</string>
+    <string name="gt_cache_document_count">فایل‌های دارایی انتخاب‌شده: %1$d</string>
+    <string name="gt_cache_clear_assets">پاک‌کردن فایل‌های انتخاب‌شده</string>
+    <string name="gt_cache_cancel">لغو پیش‌بارگذاری فعلی</string>
+    <string name="gt_automation_battery_settings">تنظیمات بهینه‌سازی باتری</string>
+    <string name="gt_automation_unattended_ready">معافیت بهینه‌سازی باتری فعال است.</string>
+    <string name="gt_automation_unattended_restricted">شروع‌های پس‌زمینه ممکن است به لمس اعلان نیاز داشته باشند.</string>
+    <string name="gt_library_select">%1$s را انتخاب کنید</string>
+    <string name="gt_automation">اتوماسیون</string>
+    <string name="gt_automation_revoke">لغو دسترسی</string>
+    <string name="gt_automation_copy">کپی توکن دسترسی</string>
+    <string name="gt_automation_shortcut">افزودن میانبر بازی انتخاب‌شده</string>
+    <string name="gt_automation_close">بستن</string>
+    <string name="gt_automation_continue">برای ادامه در CatSmoker لمس کنید</string>
+    <string name="gt_automation_shortcut_requested">میانبر درخواست شد. برای افزودن آن در راه‌انداز خود تأیید کنید.</string>
+    <string name="gt_automation_shortcut_unavailable">درخواست میانبر در دسترس نیست. پشتیبانی راه‌انداز و دسترسی پیش‌زمینه را بررسی کنید.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tool_net_sub">Ogranicz dane w tle innych aplikacji w sieciach taryfowych.</string>
+    <string name="gt_net_what_1">Ta kontrola ogranicza dane w tle innych aplikacji w sieciach taryfowych, w tym w sieciach Wi-Fi taryfowych. Aplikacje działające na pierwszym planie i aplikacje zwolnione z oszczędzania danych nadal mogą korzystać z połączenia. Nie rezerwuje całego połączenia dla Twojej gry.</string>
+    <string name="gt_net_unmetered">Ta sieć nie jest taryfowa, więc Oszczędzanie danych nie ogranicza tutaj ruchu w tle.</string>
+</resources>

@@ -130,7 +130,6 @@
     <string name="gf_shizuku_channel_unavailable">Shizuku is running but the save channel is unavailable — check the app has Shizuku permission (Shizuku app → Apps → allow), then retry READ.</string>
     <string name="gf_shizuku_channel_unavailable_short">Shizuku is running but the save channel is unavailable — check the app has Shizuku permission, then retry.</string>
     <string name="gf_no_privileged_channel">No privileged channel answered (root is absent and Shizuku is not running). Start Shizuku, then retry.</string>
-    <string name="gf_write_refused">The write was refused for %1$s (Shizuku channel).</string>
     <string name="gf_mkdir_failed">Could not create the save directory %2$s (mkdir exit code: %1$d).</string>
     <string name="gf_cp_failed">cp exit %1$d: %2$s</string>
     <string name="gf_no_output">no output</string>

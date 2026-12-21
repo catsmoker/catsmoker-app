@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Rimuovi Annunci</string>
+    <string name="sys_ads_removed_title">Annunci rimossi</string>
+    <string name="sys_ads_removed_sub">Grazie per il tuo supporto — stai navigando senza annunci.</string>
+    <string name="sys_billing_unavailable">La fatturazione di Play non è disponibile. Controlla la tua connessione e riprova.</string>
+    <string name="sys_remove_ads_pending">Il tuo acquisto è in sospeso. Gli annunci verranno disattivati una volta che Google Play lo confermerà.</string>
+    <string name="sys_remove_ads_failed">L\'acquisto non può essere completato: %1$s</string>
+    <string name="sys_remove_ads_summary">Acquisto una tantum</string>
+    <string name="sys_rate_app_title">Valuta l\'App</string>
+    <string name="sys_rate_app_summary">Valuta su Google Play</string>
+</resources>

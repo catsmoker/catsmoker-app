@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tool_net_sub">Hadkan data latar belakang aplikasi lain pada rangkaian berukur.</string>
+    <string name="gt_net_what_1">Kawalan ini menghadkan data latar belakang aplikasi lain pada rangkaian berukur, termasuk Wi-Fi berukur. Aplikasi yang berada di latar hadapan dan aplikasi yang dikecualikan daripada Penjimat Data masih boleh menggunakan sambungan. Ia tidak menempah keseluruhan sambungan untuk permainan anda.</string>
+    <string name="gt_net_unmetered">Rangkaian ini tidak berukur, jadi Penjimat Data tidak menghadkan trafik latar belakang di sini.</string>
+</resources>

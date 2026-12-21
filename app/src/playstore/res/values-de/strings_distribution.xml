@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_remove_ads_title">Werbung entfernen</string>
+    <string name="sys_ads_removed_title">Werbung entfernt</string>
+    <string name="sys_ads_removed_sub">Danke für Ihre Unterstützung — Sie surfen werbefrei.</string>
+    <string name="sys_billing_unavailable">Play Billing ist nicht verfügbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="sys_remove_ads_pending">Ihr Kauf steht aus. Werbung wird ausgeschaltet, sobald Google Play ihn bestätigt.</string>
+    <string name="sys_remove_ads_failed">Der Kauf konnte nicht abgeschlossen werden: %1$s</string>
+    <string name="sys_remove_ads_summary">Einmaliger Kauf</string>
+    <string name="sys_rate_app_title">App bewerten</string>
+    <string name="sys_rate_app_summary">Auf Google Play bewerten</string>
+</resources>

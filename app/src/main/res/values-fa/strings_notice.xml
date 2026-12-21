@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_fps_overlay">زمان‌بندی فریم این دستگاه را می‌خواند. چیزی در بازی تغییر نمی‌دهد.</string>
+    <string name="notice_crosshair">پوشش تصویری ثابت. فایل‌های بازی را تغییر نمی‌دهد. قوانین بازی را رعایت کنید.</string>
+    <string name="notice_resolution">فقط اندازه و تراکم نمایشگر این دستگاه را تغییر می‌دهد.</string>
+    <string name="notice_refresh_rate">نرخ تازه‌سازی نمایشگر را تنظیم می‌کند، نه نرخ فریم بازی را.</string>
+    <string name="notice_touch_speed">سرعت اشاره‌گر را تغییر می‌دهد، نه حساسیت خود بازی را.</string>
+    <string name="notice_render_scale">تنظیمات رندر پشتیبانی‌شده را در فعال‌سازی بعدی تنظیم می‌کند.</string>
+    <string name="notice_cache_preload">فایل‌ها را در حافظه نهان می‌خواند. افزایش سرعت تضمین‌شده نیست.</string>
+    <string name="notice_app_compile">از کامپایل برنامه خود اندروید استفاده می‌کند. کد برنامه تغییر نمی‌کند.</string>
+    <string name="notice_ram_boost">با توقف برنامه‌های پس‌زمینه حافظه را آزاد می‌کند.</string>
+    <string name="notice_game_config">فایل‌های پیکربندی بازی را ویرایش می‌کند. فقط با اجازه و طبق قوانین هر بازی استفاده کنید.</string>
+    <string name="notice_device_identity">چیزی را که برنامه‌های دیگر درباره این دستگاه می‌خوانند تغییر می‌دهد.</string>
+    <string name="notice_privileged">به دسترسی مجاز root یا Shizuku نیاز دارد.</string>
+    <string name="notice_automation">درخواست‌های محلی، مشروط به کلید دسترسی. قوانین بازی همچنان برقرار است.</string>
+    <string name="notice_cleaner">فقط آنچه پویش نشان می‌دهد و شما تأیید می‌کنید حذف می‌کند.</string>
+</resources>

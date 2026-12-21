@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">Налаштування конфіденційності реклами</string>
+    <string name="policy_ad_privacy_summary">Перегляньте або відкличте рекламні налаштування, запропоновані для вашого регіону.</string>
+</resources>

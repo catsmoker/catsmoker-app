@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ce_evidence">設定來源與研究</string>
+    <string name="ce_root_only">直接訪問私有資料需要root許可權。shell UID的Shizuku許可權不足。</string>
+    <string name="ce_document_only">請選擇現有的配置文件。本編輯器不假設存在通用儲存路徑。</string>
+    <string name="ce_privileged">直接訪問需要可讀取現有檔案的root或Shizuku許可權。</string>
+    <string name="ce_read_direct">直接讀取遊戲配置</string>
+    <string name="ce_choose">選擇現有的%1$s</string>
+    <string name="ce_document_note">文件模式僅寫入所選文件。如果這是匯出的副本，請自行復制回原處。Android可能禁止選擇Android/data；此選擇器無法繞過該限制。</string>
+    <string name="ce_working">處理中…</string>
+    <string name="ce_verified">已驗證寫入的位元組。尚未驗證遊戲是否使用這些設定或其效能表現。</string>
+    <string name="ce_unavailable">不存在、在同一作用域內重複或型別異常 — 無法編輯</string>
+    <string name="ce_closed">我已關閉遊戲，並會保持關閉。</string>
+    <string name="ce_apply">備份並應用更改</string>
+    <string name="ce_restore">恢復此檔案的最新備份</string>
+    <string name="ce_confirm">要寫入%1$s的%2$s嗎？將先備份當前檔案，再回讀寫入的位元組。直接模式還會強制停止遊戲。文件模式僅修改所選文件。</string>
+    <string name="ce_continue">繼續</string>
+    <string name="ce_discard">這將放棄尚未應用的編輯。</string>
+    <string name="fe_checking_installation">正在檢查安裝…</string>
+    <string name="fe_store_unavailable">沒有商店或瀏覽器可以開啟此頁面。該遊戲可能不適用於你的地區或裝置。</string>
+    <string name="fe_controls">配置</string>
+    <string name="fe_load_first">載入現有配置後才能編輯此設定。目前尚未讀取遊戲數值。</string>
+    <string name="fe_unlock_unsupported">此欄位尚無已證實的無限制或僅提高上限的對映。不提供幀率限制器。</string>
+    <string name="fe_mapping_unconfirmed">尚未確認此 Android 版本中該設定的值含義，無法編輯。</string>
+    <string name="fe_pixels">畫素。格式有效不代表遊戲接受所有解析度。</string>
+    <string name="fe_blocks">單位為方塊而非區塊。較大距離可能耗盡記憶體。</string>
+    <string name="fe_count">非負數量。遊戲可能有自己的限制。</string>
+    <string name="fe_unlock">解鎖幀率（無限制）</string>
+</resources>

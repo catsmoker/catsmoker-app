@@ -62,4 +62,11 @@
     <string name="sys_share_app_summary">分享 APK 文件</string>
     <string name="sys_share_app_failed">无法分享应用</string>
     <string name="sys_share_app_split_note">此版本使用拆分 APK，分享的文件可能无法单独安装</string>
+    <string name="sys_language_search">搜索语言</string>
+    <string name="sys_language_search_empty">没有与此搜索匹配的语言。</string>
+    <string name="whats_new_title">新功能</string>
+    <string name="whats_new_close">关闭</string>
+    <string name="whats_new_features">新功能</string>
+    <string name="whats_new_improvements">改进</string>
+    <string name="whats_new_bug_fixes">错误修复</string>
 </resources>

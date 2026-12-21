@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tool_net_sub">Limita i dati in background di altre app sulle reti a consumo.</string>
+    <string name="gt_net_what_1">Questo controllo limita i dati in background di altre app su reti a consumo, incluso il Wi-Fi a consumo. Le app in primo piano e le app esentate dal Risparmio dati possono comunque utilizzare la connessione. Non riserva l\'intera connessione per il tuo gioco.</string>
+    <string name="gt_net_unmetered">Questa rete non è a consumo, quindi Risparmia Dati non limita il traffico in background qui.</string>
+</resources>

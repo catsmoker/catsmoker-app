@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">Experimentelles FPS-Ziel (nicht gemessene FPS)</string>
+    <string name="rb_unread">Dateizustand unbekannt. Root oder autorisiertes Shizuku erforderlich; zum Lesen aktualisieren.</string>
+    <string name="rb_absent">Datei fehlt. Anwenden wird sie erstellen.</string>
+    <string name="rb_invalid">Die Datei ist kein eindeutiges UTF-8-JSON-Objekt. Anwenden blockiert; nichts wird ersetzt.</string>
+    <string name="rb_no_target">Kein numerisches FPS-Ziel in der Datei.</string>
+    <string name="rb_current">Dateiziel: %1$d (nicht gemessene FPS)</string>
+    <string name="rb_not_installed">Roblox ist nicht installiert. Anwenden und Schließen sind deaktiviert; Wiederherstellung bleibt verfügbar.</string>
+    <string name="rb_conflict">Die Datei wurde außerhalb dieses Editors geändert. Anwenden und Wiederherstellen sind blockiert, um fremde Änderungen nicht zu überschreiben. Zum erneuten Prüfen aktualisieren.</string>
+    <string name="rb_recovery">Wiederherstellung und Neustart</string>
+    <string name="rb_backup_note">Vor dem ersten Schreiben werden die Originalbytes oder die bestätigte Abwesenheit lokal gespeichert. Unabhängige JSON-Schlüssel bleiben erhalten. Behalten Sie die App-Daten von CatSmoker, bis die Wiederherstellung abgeschlossen ist.</string>
+    <string name="rb_backup_present">Der ursprüngliche Wiederherstellungsdatensatz bleibt über Anwendungen und Wiederherstellungen hinweg erhalten. Wiederherstellen ist deaktiviert, wenn bereits der Originalzustand gilt.</string>
+    <string name="rb_close_note">Anwenden schließt Roblox nicht. Schließen Sie es separat und öffnen Sie es dann mit Spiel starten oben erneut.</string>
+    <string name="rb_close">ROBLOX SCHLIESSEN</string>
+    <string name="rb_apply_title">Experimentelle Datei schreiben?</string>
+    <string name="rb_apply_confirm">Dies schreibt und prüft nur die Datei. Roblox kann sie ignorieren; es beweist keine FPS-Erhöhung. Der Originalzustand wird zuerst gesichert. Roblox wird nicht geschlossen.</string>
+    <string name="rb_restore_confirm">Die experimentelle Datei durch die Originalbytes und -berechtigungen ersetzen oder entfernen, wenn sie ursprünglich fehlte? Ungespeicherte Zieländerungen werden verworfen. Der ursprüngliche Wiederherstellungsdatensatz bleibt erhalten. Roblox wird nicht geschlossen.</string>
+    <string name="rb_close_confirm">Roblox jetzt zwangsweise beenden? Ihre aktuelle Spielsitzung endet und ungespeicherter Fortschritt kann verloren gehen. Dies ändert die Datei nicht.</string>
+    <string name="rb_continue">Weiter</string>
+    <string name="rb_file_written">Datei geschrieben und bestätigt. Ob Roblox sie nutzt, ist nicht bestätigt.</string>
+    <string name="rb_restored">Ursprünglicher Dateizustand wiederhergestellt und bestätigt.</string>
+    <string name="rb_closed">Schließbefehl abgeschlossen. Öffnen Sie Roblox mit Spiel starten erneut.</string>
+    <string name="rb_privilege">Root oder autorisiertes Shizuku erforderlich. Erteilen Sie den Zugriff unter Berechtigungen und aktualisieren Sie dann.</string>
+    <string name="rb_unsafe">Diese Datei kann nicht sicher gelesen werden. Akzeptiert wird nur eine lesbare reguläre Datei bis 16 KiB ohne zusätzliche Links. Aktualisieren Sie nach Behebung des Dateiproblems.</string>
+    <string name="rb_backup_error">Wiederherstellungsdatensatz konnte nicht gelesen oder gespeichert werden. Kein weiteres Schreiben erlaubt. Behalten Sie die App-Daten von CatSmoker und beheben Sie das Speicherproblem, bevor Sie es erneut versuchen.</string>
+    <string name="rb_io_error">Dateizugriff oder Befehl fehlgeschlagen. Ein Schreibvorgang kann unvollständig sein. Der Wiederherstellungsdatensatz bleibt erhalten; vor einem erneuten Versuch aktualisieren.</string>
+    <string name="rb_verify_error">Das Zurücklesen stimmte nicht mit der angeforderten Datei überein. Die Wiederherstellung bleibt erhalten; vor einem erneuten Versuch aktualisieren, um den aktuellen Zustand zu prüfen.</string>
+</resources>

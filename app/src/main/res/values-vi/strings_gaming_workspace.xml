@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_tab_profile">Hồ sơ</string>
+    <string name="gt_tab_display">Màn hình</string>
+    <string name="gt_tab_speed">Tốc độ</string>
+    <string name="gt_tab_overlays">Lớp phủ</string>
+    <string name="gt_tab_network">Mạng</string>
+    <string name="gt_tab_cleanup">Dọn dẹp</string>
+    <string name="gt_workspace_apply">Áp dụng hồ sơ đã lưu</string>
+    <string name="gt_automation_status_awaiting">Đang chờ xác nhận trong thông báo</string>
+    <string name="gt_automation_status_game_unavailable">Trò chơi không có trong Trò chơi của bạn</string>
+    <string name="gt_automation_last_delivery">Lần gửi gần nhất: %1$s</string>
+    <string name="gt_automation_details">Xem chi tiết thực thi</string>
+    <string name="gt_automation_copied_template">Đã sao chép mẫu. Hãy chèn khóa của bạn riêng.</string>
+    <string name="gt_automation_copy_adb">Sao chép lệnh áp dụng ADB</string>
+    <string name="gt_automation_copy_intent">Sao chép trường broadcast</string>
+    <string name="gt_automation_backend_unverified">Đã phát hiện Shizuku (UID: %1$d); kết nối này không hỗ trợ ghi.</string>
+    <string name="gt_view_commands">Xem lệnh</string>
+    <string name="gt_copy_commands">Sao chép</string>
+    <string name="gt_command_readback">Đọc lại</string>
+    <string name="gt_command_backend_uid">%1$s · UID %2$d</string>
+    <string name="gt_command_backend_unavailable">Không có backend được xác nhận</string>
+    <string name="gt_command_result">%1$s · %2$s · mã thoát %3$d</string>
+    <string name="gt_resolution_command_detail">Backend ưu tiên: %1$s. Cần quyền thay đổi ghi đè màn hình. CatSmoker đặt kích thước trước mật độ, rồi đọc lại cả hai. Đặt lại sẽ xóa ghi đè; nó không khôi phục ghi đè tùy chỉnh trước đó. CatSmoker chặn thay đổi khi có màn hình ngoài gắn vào.</string>
+    <string name="gt_search_title">Tìm công cụ</string>
+    <string name="gt_search_placeholder">Tên hoặc chức năng</string>
+    <string name="gt_search_no_match">Không có công cụ nào khớp.</string>
+    <string name="gt_search_desc">Tìm công cụ theo tên</string>
+    <string name="gt_tab_audio">Âm thanh</string>
+</resources>

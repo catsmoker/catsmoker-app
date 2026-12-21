@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_ad_privacy">ตัวเลือกความเป็นส่วนตัวด้านโฆษณา</string>
+    <string name="policy_ad_privacy_summary">ตรวจสอบหรือเพิกถอนตัวเลือกโฆษณาที่เสนอสำหรับภูมิภาคของคุณ</string>
+</resources>

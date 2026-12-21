@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rb_target">實驗性目標幀率（並非實測幀率）</string>
+    <string name="rb_unread">檔案狀態未知。需要 root 或已授權的 Shizuku；請重新整理以讀取。</string>
+    <string name="rb_absent">檔案不存在。應用將建立此檔案。</string>
+    <string name="rb_invalid">檔案不是無歧義的 UTF-8 JSON 物件。已禁止應用；不會替換任何內容。</string>
+    <string name="rb_no_target">檔案中沒有數值型別的目標幀率。</string>
+    <string name="rb_current">檔案中的目標值：%1$d（並非實測幀率）</string>
+    <string name="rb_not_installed">未安裝 Roblox。應用和關閉已禁用；仍可恢復。</string>
+    <string name="rb_conflict">檔案已在編輯器外更改。為避免覆蓋外部更改，已禁止應用和恢復。請重新整理以重新檢查。</string>
+    <string name="rb_recovery">恢復與重啟</string>
+    <string name="rb_backup_note">首次寫入前，會在本地儲存原始位元組或已確認的不存在狀態。其他 JSON 鍵會保留。恢復完成前，請保留 CatSmoker 的應用資料。</string>
+    <string name="rb_backup_present">應用和恢復後仍保留原始恢復記錄。檔案已處於原始狀態時，恢復按鈕將禁用。</string>
+    <string name="rb_close_note">應用不會關閉 Roblox。請單獨關閉，然後使用上方的啟動遊戲重新開啟。</string>
+    <string name="rb_close">關閉 ROBLOX</string>
+    <string name="rb_apply_title">寫入實驗檔案？</string>
+    <string name="rb_apply_confirm">這隻會寫入並驗證檔案。Roblox 可能會忽略它；這不能證明幀率提升。會先備份原始狀態。不會關閉 Roblox。</string>
+    <string name="rb_restore_confirm">恢復原始位元組和許可權，或在原本不存在時刪除檔案？未儲存的目標值更改將丟棄。原始恢復記錄會保留。不會關閉 Roblox。</string>
+    <string name="rb_close_confirm">立即強行停止 Roblox？當前遊戲會話將結束，未儲存的進度可能丟失。這不會更改檔案。</string>
+    <string name="rb_continue">繼續</string>
+    <string name="rb_file_written">檔案已寫入並驗證。尚未驗證 Roblox 是否使用它。</string>
+    <string name="rb_restored">原始檔案狀態已恢復並驗證。</string>
+    <string name="rb_closed">關閉命令已完成。請使用啟動遊戲重新開啟 Roblox。</string>
+    <string name="rb_privilege">需要 root 或已授權的 Shizuku。請在許可權頁面授予訪問許可權，然後重新整理。</string>
+    <string name="rb_unsafe">無法安全讀取。僅接受不超過 16 KiB、可讀取且無額外連結的普通檔案。請解決檔案問題後重新整理。</string>
+    <string name="rb_backup_error">無法讀取或儲存恢復記錄。已禁止進一步寫入。請保留 CatSmoker 的應用資料，解決儲存問題後重試。</string>
+    <string name="rb_io_error">檔案訪問或命令失敗。寫入可能不完整。恢復記錄已保留；請重新整理後重試。</string>
+    <string name="rb_verify_error">回讀結果與請求的檔案不符。恢復記錄已保留；請重新整理檢查當前狀態後重試。</string>
+</resources>

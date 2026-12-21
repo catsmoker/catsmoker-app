@@ -9,7 +9,6 @@
     <string name="gt_restore_render_scale_failed">No se pudo verificar que se restaurara la escala de renderizado anterior del juego.</string>
     <string name="gt_res_external_display_blocked">Se detectó una pantalla externa. Se bloquean los cambios de tamaño y densidad de la pantalla predeterminada porque podrían afectar a la pantalla equivocada en Samsung DeX y alterar la asignación de entradas. Usa los ajustes de pantalla de DeX. La escala de renderizado sigue siendo por juego.</string>
     <string name="gt_cache_experiment">Precarga de caché experimental</string>
-    <string name="gt_cache_warning">Opcional, por juego. Durante la preparación se leen los archivos seleccionados y los datos APK/OBB accesibles, con un límite de 3 segundos y el límite de datos elegido. Entre lecturas se comprueba si se ha cancelado la operación o falta memoria. No expulsa ni bloquea páginas, no cambia ajustes térmicos y no garantiza más FPS. Se omiten los archivos privados inaccesibles. La memoria caché puede liberarse de inmediato.</string>
     <string name="gt_cache_test_only">Solo probar la precarga (sin modo Juego)</string>
     <string name="gt_cache_enable">Precargar al preparar este juego</string>
     <string name="gt_cache_pick_assets">Elegir archivos de recursos legibles</string>
