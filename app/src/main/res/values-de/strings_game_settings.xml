@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Render-Skalierung pro Spiel</string>
-    <string name="gt_gm_scale_applied">Konfiguration bestätigt; Spiel bei Bedarf neu starten</string>
-    <string name="gt_gm_scale_na">Erfordert aktivierte Render-Skalierung, ausgewähltes Spiel und Android 12+. Es wird kein FPS-Limit gesetzt.</string>
+    <string name="gt_gm_label_render_scale">Höhere Bildwiederholraten-Taktung</string>
+    <string name="gt_gm_scale_applied">Android-Spielmodus · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">Verringert Bildtakt-Ruckler auf 90/120-Hz-Displays; hebt kein spielinternes FPS-Limit auf.</string>
+    <string name="gt_gm_scale_na">Erfordert ein gewähltes Spiel, Android 12+, ein 90/120-Hz-Display und Root oder Shizuku. Es wird kein FPS-Limit gesetzt.</string>
     <string name="gt_gm_explicit_only">Den ausdrücklichen Entwickleroptionen überlassen</string>
-    <string name="gt_eng_un_render_scale">Render-Skalierung des Spiels wird angewendet — Ihr Telefon %1$s</string>
+    <string name="gt_eng_un_render_scale">Bildwiederholraten-Taktung des Spiels wird erhöht — dein Handy %1$s</string>
     <string name="gt_restore_game_mode_failed">Der vorherige Modus des Spiels wurde nicht als wiederhergestellt bestätigt.</string>
     <string name="gt_restore_render_scale_failed">Die vorherige Render-Skalierung-Konfiguration des Spiels wurde nicht als wiederhergestellt bestätigt.</string>
     <string name="gt_res_external_display_blocked">Externes Display erkannt. Änderungen an Größe/Dichte des Standarddisplays sind blockiert, da sie Samsung DeX nicht zuverlässig ansprechen und die Eingabezuordnung stören können. Verwenden Sie stattdessen die DeX-Displayeinstellungen; die Render-Skalierung bleibt pro Spiel.</string>

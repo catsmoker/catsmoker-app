@@ -433,7 +433,7 @@
     <string name="gt_gm_net_no">未加白</string>
     <string name="gt_gm_cap_no">未提升</string>
     <string name="gt_downscale_title">渲染縮放</string>
-    <string name="gt_downscale_sub">以低於全解析度渲染遊戲以提高 FPS。需重啟遊戲生效。</string>
+    <string name="gt_downscale_sub">以低於完整解析度渲染遊戲以減輕 GPU 負載。並非所有遊戲都遵循；需要重新啟動。</string>
     <string name="gt_downscale_off">關閉</string>
     <string name="gt_downscale_off_set">渲染縮放已關閉 — 全解析度</string>
     <string name="gt_downscale_set">下個遊戲使用縮放 %1$s</string>

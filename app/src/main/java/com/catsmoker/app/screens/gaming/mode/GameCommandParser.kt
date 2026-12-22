@@ -47,6 +47,25 @@ object GameCommandParser {
     /** `custom` is GameManager's mode 4 — the row `cmd game set` writes. */
     const val CUSTOM_MODE = 4
 
+    /** What the pacing activation must send next; see [planPacingActivation]. */
+    enum class PacingStep {
+        /** The game is already in a mode whose overlay row applies: nothing to switch. */
+        OVERLAY_READY,
+
+        /** Move the game into `performance` and confirm it — leaving `standard` would ignore the table. */
+        SWITCH_TO_PERFORMANCE
+    }
+
+    /** The ordered commands that put the game-manager state back; see [planGameManagerRestore]. */
+    data class RestoreCommands(
+        /** Sent first: clears our custom entry, or re-issues the user's own one. */
+        val clear: List<String>,
+        /** Sent last: puts the mode the package had before activation back. */
+        val mode: List<String>,
+        /** True when [clear] re-issues a prior custom entry rather than resetting. */
+        val restoresPriorCustom: Boolean
+    )
+
     private val CURRENT = Regex("""current mode:\s*([A-Za-z0-9_]+)""", RegexOption.IGNORE_CASE)
     private val AVAILABLE = Regex("""available game modes:\s*\[([^]]*)]""", RegexOption.IGNORE_CASE)
     private val MODE_BLOCK = Regex("""\[Game Mode:(\d+)([^]]*)]""")
@@ -98,9 +117,77 @@ object GameCommandParser {
             ?: interventions.firstOrNull()
     }
 
+    /**
+     * Which modes the `game_overlay` table written by
+     * [com.catsmoker.app.screens.gaming.graphics.GameInterventions] actually carries rows for:
+     * PERFORMANCE (2) and BATTERY (3).
+     *
+     * `standard` is deliberately absent. Measured on a POCO X3 NFC (Android 15, Genshin Impact
+     * 7.3.0): the table stored with `fps=120` for modes 2 and 3 changes nothing while the game sits
+     * in `standard` — `frameRateOverride` stayed 60 Hz and the open world delivered 40.5 fps — and
+     * took effect only once the game was moved into `performance`.
+     */
+    private val OVERLAY_MODES = setOf("performance", "battery")
+
+    /** Whether the overlay table's rows cover [mode]. */
+    fun modeAppliesOverlay(mode: String?): Boolean =
+        mode != null && mode.lowercase() in OVERLAY_MODES
+
+    /** `cmd game mode <mode> <pkg>` — the mode subcommand, never `set --mode`. */
+    fun modeArgs(pkg: String, mode: String): List<String> = listOf("cmd", "game", "mode", mode, pkg)
+
     /** `cmd game mode performance <pkg>` — the mode subcommand, never `set --mode`. */
-    fun performanceModeArgs(pkg: String): List<String> =
-        listOf("cmd", "game", "mode", "performance", pkg)
+    fun performanceModeArgs(pkg: String): List<String> = modeArgs(pkg, "performance")
+
+    /** `cmd game reset <pkg>` — clears a custom (`cmd game set`) entry and the mode override. */
+    fun resetArgs(pkg: String): List<String> = listOf("cmd", "game", "reset", pkg)
+
+    /**
+     * What the pacing activation must do next, from the device's own `cmd game list-modes`
+     * answer.
+     *
+     * Pure so the decision is unit-tested rather than only observable on a device:
+     * - a game already in a mode the table covers needs no mode command at all;
+     * - `standard` (or anything else outside the table) must be switched to `performance` —
+     *   writing the table and leaving the game in `standard` is the exact no-op this avoids;
+     * - an unreadable answer still tries the mode command: there is no reading to contradict it,
+     *   and its own read-back decides afterwards.
+     *
+     * `available game modes` is deliberately **not** a gate. A POCO X3 NFC reports
+     * `[standard, custom]` before any intervention and still accepts `cmd game mode 2`, only then
+     * listing performance/battery/custom. Refusing to try because `performance` was not listed yet
+     * would have sent every such ROM down the `cmd game set` path for no reason.
+     */
+    fun planPacingActivation(modes: Modes?): PacingStep =
+        if (modes != null && modeAppliesOverlay(modes.current)) {
+            PacingStep.OVERLAY_READY
+        } else {
+            PacingStep.SWITCH_TO_PERFORMANCE
+        }
+
+    /**
+     * The commands that undo what activation did to the game-manager state, in order.
+     *
+     * The custom entry comes first because a mode switch does not undo `cmd game set`: measured
+     * on a POCO X3 NFC (Android 15), `cmd game reset <pkg>` clears the custom mode-4 row and
+     * returns the mode to `standard`. When the package carried its own custom entry before
+     * activation that entry is re-issued instead of wiped, and the prior mode is restored last so
+     * the reset cannot overwrite it.
+     */
+    fun planGameManagerRestore(
+        pkg: String,
+        previousMode: String,
+        priorCustomFps: Int?,
+        priorCustomScaling: Float? = null,
+    ): RestoreCommands = RestoreCommands(
+        clear = if (priorCustomFps != null) {
+            customInterventionArgs(pkg, priorCustomFps, priorCustomScaling)
+        } else {
+            resetArgs(pkg)
+        },
+        mode = modeArgs(pkg, previousMode),
+        restoresPriorCustom = priorCustomFps != null,
+    )
 
     /**
      * The `cmd game set` fallback used only when the `device_config game_overlay`

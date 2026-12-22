@@ -560,7 +560,7 @@ class GamingEngine(
             // `settings put` below — so deactivation restores their configuration and not ours.
             val restrictedBefore = runCatching { backgroundDataRestrictor.isEngaged() }
                 .getOrDefault(false)
-            if (!captureAndSaveSnapshot(packageName, downscaleChoice != null, pointerChoice != null)) {
+            if (!captureAndSaveSnapshot(packageName, pointerChoice != null)) {
                 _state.value = GamingModeState.Error(context.getString(R.string.gt_eng_snapshot_fail))
                 return
             }
@@ -756,29 +756,54 @@ class GamingEngine(
 
             var networkWhitelisted: Boolean? = null
             var gameInterventionApplied: Boolean? = null
+            var gameInterventionHz: Int? = null
             var gameInterventionDownscale: Float? = null
             if (packageName != null) {
                 networkWhitelisted = applyPerGameOptimizations(packageName)
 
-                // Opt-in render scaling only. Preparation must not install an FPS limiter.
-                if (deviceCapabilities.supportsGameInterventions && downscaleChoice != null) {
-                    val downscale = downscaleChoice
-                    val previous = readLastSnapshot()?.gameOverlay
-                    val outcome = if (previous != null)
-                        gameInterventions.applyScale(packageName, downscale, previous)
-                    else GameInterventions.Outcome(false, "Prior render-scale state could not be captured")
-                    gameInterventionApplied = outcome.applied
-                    gameInterventionDownscale = if (outcome.applied) downscale else null
-                    if (!outcome.applied) {
-                        unavailable += GamingModeNotice.Res(
-                            R.string.gt_eng_un_render_scale,
-                            listOf(
-                                outcome.refusal?.let {
-                                    GamingModeNotice.Res(R.string.gt_eng_un_framecap_no, listOf(it))
-                                }
-                                    ?: GamingModeNotice.Res(R.string.gt_eng_un_framecap_kept)
+                // The platform's own per-game intervention (Android 12+): the panel's measured peak
+                // is handed to GameManager so the compositor paces frames at that rate instead of
+                // quantising them to the game's own 60 Hz request. It is a pacing hint, never an
+                // in-game FPS unlock, so it is applied only when the panel really is faster than
+                // 60 Hz and only where a privileged shell can reach `cmd game` at all.
+                //
+                // The prior state is required, not optional: `apply` switches the game into the
+                // mode that reads the intervention, and undoing that needs the mode and the
+                // custom entry the package carried before.
+                val previous = readLastSnapshot()
+                val canPace = deviceCapabilities.supportsGameInterventions &&
+                    previous?.gameOverlay != null &&
+                    previous.previousGameMode != null &&
+                    shellRunner.hasPrivilege()
+                val peakHz = if (canPace) refreshController.peakHzInt() else 0
+                if (canPace) {
+                    val outcome = when {
+                        // Faster-than-60 panel: raise the pacing to the measured peak (and fold in
+                        // the optional render scale). `apply` also makes sure the game is NOT left
+                        // in `standard`, the mode that ignores the intervention.
+                        peakHz > 60 -> gameInterventions.apply(packageName, peakHz, downscaleChoice)
+                        // 60 Hz panel with an opted-in scale: the scale alone is still legitimate,
+                        // and promising a pacing boost here would be a lie.
+                        downscaleChoice != null ->
+                            gameInterventions.applyScale(packageName, downscaleChoice, previous.gameOverlay)
+                        else -> null
+                    }
+                    if (outcome != null) {
+                        gameInterventionApplied = outcome.applied
+                        gameInterventionHz = if (outcome.applied && peakHz > 60) peakHz else null
+                        gameInterventionDownscale =
+                            if (outcome.applied) downscaleChoice else null
+                        if (!outcome.applied) {
+                            unavailable += GamingModeNotice.Res(
+                                R.string.gt_eng_un_render_scale,
+                                listOf(
+                                    outcome.refusal?.let {
+                                        GamingModeNotice.Res(R.string.gt_eng_un_framecap_no, listOf(it))
+                                    }
+                                        ?: GamingModeNotice.Res(R.string.gt_eng_un_framecap_kept)
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -826,8 +851,11 @@ class GamingEngine(
                 processLimit = processLimitOk,
                 backgroundDataRestricted = backgroundDataRestricted,
                 gameInterventionApplied = gameInterventionApplied,
+                // The panel peak the confirmed pacing hint carries (null when the row is not about
+                // pacing: a 60 Hz panel, or no intervention at all).
+                gameInterventionHz = gameInterventionHz,
                 // The scale the read-back confirmed, or null when the intervention landed
-                // without one (or did not land at all) — the row shows "raised" plus this.
+                // without one (or did not land at all) — the row shows it beside the pacing.
                 gameInterventionDownscale = gameInterventionDownscale,
                 ramReclaimFreedMb = autoClean.ramFreedMb,
                 ramReclaimStopped = autoClean.ramStopped,
@@ -1426,7 +1454,7 @@ class GamingEngine(
      * this app had already changed. A second activation over an active one would otherwise capture
      * the optimized values as if they were the originals, and deactivation would "restore" those.
      */
-    private suspend fun captureAndSaveSnapshot(packageName: String?, captureOverlay: Boolean, capturePointer: Boolean): Boolean {
+    private suspend fun captureAndSaveSnapshot(packageName: String?, capturePointer: Boolean): Boolean {
         val minRefresh = readSettingOrNull("system", "min_refresh_rate") ?: return false
         val peakRefresh = readSettingOrNull("system", "peak_refresh_rate") ?: return false
         val touchSpeed = readSettingOrNull("system", "touch_response_speed") ?: return false
@@ -1481,12 +1509,20 @@ class GamingEngine(
         // revert can put back what was there or delete ours if nothing was. Game interventions
         // exist from Android 12 only; an unreadable answer is stored as null, which the revert
         // reads as "leave the flag alone" rather than guessing at its prior shape.
-        val gameOverlay = if (packageName != null && captureOverlay && deviceCapabilities.supportsGameInterventions) {
+        // Captured whenever a game is targeted on Android 12+, not only when the user opted into a
+        // render scale: preparation itself now raises the per-game pacing, and the revert needs
+        // the prior entry to be able to put it back (or delete ours when there was none).
+        val gameOverlay = if (packageName != null && deviceCapabilities.supportsGameInterventions) {
             when (val overlay = gameInterventions.readOverlay(packageName)) {
                 is GameInterventions.OverlayValue.Set -> SettingValue(overlay.value, existed = true)
                 is GameInterventions.OverlayValue.Unset -> SettingValue("", existed = false)
                 is GameInterventions.OverlayValue.Unreadable -> null
             }
+        } else null
+        // The custom `cmd game set` entry the package already carried, if any. `cmd game reset`
+        // clears ours, but a user's own custom entry has to be re-issued instead of wiped.
+        val priorCustom = if (packageName != null && deviceCapabilities.supportsGameInterventions) {
+            gameInterventions.readGameIntervention(packageName)
         } else null
 
         // Qualcomm's vendor GPU properties, as the vendor booted with them. A blank property (the
@@ -1529,6 +1565,8 @@ class GamingEngine(
                 GameCommandParser.parseModes(answer.stdout)?.current
                     ?.takeIf { mode -> mode in setOf("standard", "performance", "battery", "custom", "1", "2", "3", "4") }
             },
+            previousGameCustomFps = priorCustom?.fps,
+            previousGameCustomScaling = priorCustom?.scaling,
             activeGamePackage = packageName,
             activeGameUid = uid,
             timestamp = System.currentTimeMillis(),
@@ -1801,9 +1839,29 @@ class GamingEngine(
                 execute(PrivilegeCommands.deviceIdleWhitelistRemove(pkg))
                 execute("cmd game reset --user 0 $pkg")
             } else snapshot.previousGameMode?.let { previous ->
-                shellRunner.execSafeResult("cmd", "game", "mode", previous, pkg)
+                // A custom `cmd game set` entry is not undone by a mode switch: `cmd game reset`
+                // clears it (measured on a POCO X3 NFC / Android 15: mode back to `standard`,
+                // `list-configs` empty, `game_overlay` null) — or the user's own custom entry is
+                // re-issued when the package carried one before activation. The prior mode is
+                // restored last, so it cannot be overwritten by the reset.
+                val restore = GameCommandParser.planGameManagerRestore(
+                    pkg = pkg,
+                    previousMode = previous,
+                    priorCustomFps = snapshot.previousGameCustomFps,
+                    priorCustomScaling = snapshot.previousGameCustomScaling,
+                )
+                val cleared = shellRunner.execSafeResult(*restore.clear.toTypedArray()).isSuccess
+                shellRunner.execSafeResult(*restore.mode.toTypedArray())
                 val answer = shellRunner.execSafeResult("cmd", "game", "list-modes", pkg)
-                if (GameCommandParser.parseModes(answer.stdout)?.current != previous) {
+                val modeOk = GameCommandParser.parseModes(answer.stdout)?.current == previous
+                // Nothing of ours may be left in the table either: a custom entry this session
+                // wrote is only gone when the device says so.
+                val leftover = !restore.restoresPriorCustom && cleared &&
+                    shellRunner.execSafeResult("cmd", "game", "list-configs", pkg).let { configs ->
+                        GameCommandParser.parseInterventions(configs.stdout)
+                            .any { it.gameMode == GameCommandParser.CUSTOM_MODE }
+                    }
+                if (!modeOk || leftover) {
                     problems += GamingModeNotice.Raw(context.getString(R.string.gt_restore_game_mode_failed))
                 }
             }
@@ -2762,17 +2820,16 @@ class GamingEngine(
         val canWrite = shellRunner.isRootAvailable()
         val refused = mutableListOf<String>()
         for ((node, prior) in priors) {
-            // A node that still holds its prior was never changed by this session (or the
-            // apply's write was refused) — writing it back is a no-op that can fail on a
-            // read-only node and turn a clean recovery into an "Interrupted" session.
+            // Unchanged priors are a no-op; and without root nothing here was written by this
+            // session (every kernel-node apply path is root-gated), so a value the phone itself
+            // moved — MIUI's perf service raises `scaling_max_freq` while a game runs — is not a
+            // leftover of ours. Reporting it as one kept the session open forever on a
+            // Shizuku-only POCO X3 NFC; see [KernelNodeRestore].
             val current = readSysfsNode(node)?.trim()
-            if (current != null && current == prior.trim()) continue
-            // Only root can have changed these nodes: every apply path that touches a
-            // kernel node is root-gated. Without root the prior already above is clean;
-            // anything else is a value this channel cannot put back.
-            if (!canWrite) {
-                refused += node
-                continue
+            when (KernelNodeRestore.decide(current, prior, canWrite)) {
+                KernelNodeRestore.Action.SKIP_UNCHANGED,
+                KernelNodeRestore.Action.SKIP_NOT_OURS -> continue
+                KernelNodeRestore.Action.WRITE -> Unit
             }
             // Comma- and colon-aware gate (not the shared one: cpuset priors like `0-5,7` need
             // commas and per-CPU boost priors like `0:0 4:1804800` need colons).

@@ -504,7 +504,7 @@
     <string name="gt_gm_net_no">Not whitelisted</string>
     <string name="gt_gm_cap_no">Not raised</string>
     <string name="gt_downscale_title">Render scale</string>
-    <string name="gt_downscale_sub">Renders the game below full resolution for more FPS. Needs a game restart to take effect.</string>
+    <string name="gt_downscale_sub">Renders the game below full resolution to lighten GPU load. Not every game honours it; needs a restart.</string>
     <string name="gt_downscale_off">Off</string>
     <string name="gt_downscale_off_set">Render scale off — full resolution</string>
     <string name="gt_downscale_set">Render scale %1$s for the next game</string>

@@ -22,6 +22,9 @@ import com.catsmoker.app.ui.theme.NdotFontFamily
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
+/** Shortest time the logo stays up before the dashboard takes over (two frames + one beat). */
+private const val STARTUP_MIN_VISIBLE_MILLIS = 120L
+
 @Composable
 fun StartupScreen(onFinished: () -> Unit) {
     // Warm up the Ndot font in background to prevent Dashboard transition lag
@@ -31,8 +34,13 @@ fun StartupScreen(onFinished: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
-        // Simulate initial loading/setup
-        delay(1200.milliseconds) 
+        // Two frames so the favicon and the dot row are actually on screen, plus a short beat:
+        // the hand-off to the dashboard reads as a transition instead of a blank flash. A cold
+        // start should reach an interactive dashboard immediately — the old 1200 ms "simulated
+        // loading" was pure latency on top of the platform splash screen.
+        withFrameNanos { }
+        withFrameNanos { }
+        delay(STARTUP_MIN_VISIBLE_MILLIS.milliseconds)
         onFinished()
     }
 

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">مقیاس رندر هر بازی</string>
-    <string name="gt_gm_scale_applied">پیکربندی تأیید شد؛ در صورت نیاز بازی را دوباره راه‌اندازی کنید</string>
-    <string name="gt_gm_scale_na">به مقیاس رندر پذیرفته‌شده، بازی انتخاب‌شده و Android 12+ نیاز دارد. هیچ محدودیت FPS اعمال نمی‌شود.</string>
+    <string name="gt_gm_label_render_scale">آهنگ تازه‌سازی بالاتر</string>
+    <string name="gt_gm_scale_applied">حالت بازی اندروید · %1$d هرتز</string>
+    <string name="gt_gm_pacing_note">لرزش همگام‌سازی فریم را در نمایشگرهای 90/120 هرتز کم می‌کند؛ سقف FPS داخل بازی را باز نمی‌کند.</string>
+    <string name="gt_gm_scale_na">به یک بازی انتخاب‌شده، Android 12+، نمایشگر 90/120 هرتز و root یا Shizuku نیاز دارد. هیچ سقف FPS اعمال نمی‌شود.</string>
     <string name="gt_gm_explicit_only">به کنترل‌های صریح گزینه‌های توسعه‌دهنده واگذار شد</string>
-    <string name="gt_eng_un_render_scale">در حال اعمال مقیاس رندر بازی — تلفن شما %1$s</string>
+    <string name="gt_eng_un_render_scale">افزایش آهنگ تازه‌سازی بازی — گوشی شما %1$s</string>
     <string name="gt_restore_game_mode_failed">تأیید نشد که حالت قبلی بازی بازگردانده شد.</string>
     <string name="gt_restore_render_scale_failed">تأیید نشد که پیکربندی مقیاس رندر قبلی بازی بازگردانده شد.</string>
     <string name="gt_res_external_display_blocked">نمایشگر خارجی شناسایی شد. تغییر اندازه/تراکم نمایشگر پیش‌فرض مسدود است چون Samsung DeX را به‌طور قابل‌اعتماد هدف نمی‌گیرد و می‌تواند نگاشت ورودی را خراب کند. به‌جای آن از تنظیمات نمایشگر DeX استفاده کنید؛ مقیاس رندر برای هر بازی باقی می‌ماند.</string>

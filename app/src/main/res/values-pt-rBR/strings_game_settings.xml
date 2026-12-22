@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Escala de renderização por jogo</string>
-    <string name="gt_gm_scale_applied">Configuração verificada. Reinicie o jogo, se necessário.</string>
-    <string name="gt_gm_scale_na">Requer escala de renderização ativada, um jogo selecionado e Android 12 ou posterior. Nenhum limite de FPS é aplicado.</string>
+    <string name="gt_gm_label_render_scale">Ritmo de atualização mais alto</string>
+    <string name="gt_gm_scale_applied">Modo jogo do Android · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">Reduz engasgos de ritmo de quadros em telas de 90/120 Hz; não libera o limite de FPS do jogo.</string>
+    <string name="gt_gm_scale_na">Requer um jogo selecionado, Android 12+, tela de 90/120 Hz e root ou Shizuku. Nenhum limite de FPS é aplicado.</string>
     <string name="gt_gm_explicit_only">Controlado manualmente nas opções do desenvolvedor</string>
-    <string name="gt_eng_un_render_scale">Para aplicar a escala de renderização do jogo, seu celular %1$s</string>
+    <string name="gt_eng_un_render_scale">Elevando o ritmo de atualização do jogo — seu celular %1$s</string>
     <string name="gt_restore_game_mode_failed">Não foi possível confirmar a restauração do modo anterior do jogo.</string>
     <string name="gt_restore_render_scale_failed">Não foi possível confirmar a restauração da escala de renderização anterior do jogo.</string>
     <string name="gt_res_external_display_blocked">Uma tela externa foi detectada. Alterações no tamanho e na densidade da tela padrão foram bloqueadas, pois podem afetar a tela errada no Samsung DeX e causar falhas no mapeamento de entrada. Use as configurações de tela do DeX. A escala de renderização continua sendo definida por jogo.</string>

@@ -81,18 +81,22 @@ class CatsmokerApp : Application(), Configuration.Provider {
             } catch (_: Exception) {}
         }
 
-        // Auto Force Stop no longer has a user keep list (2026-10-28). Delete the preference
-        // file that stored it, so removed exceptions cannot survive an app update.
-        deleteSharedPreferences("AutoForceStopPrefs")
-
-        // The automatic provider is removed. Only a saved choice after terms can enable it.
-        AnalyticsConsent.sync(this)
-
         // Live app-log collection starts with the process (own-UID logcat, no
         // privilege, nothing on disk). Off the main thread: first start blocks
         // ~200 ms on the reader's start grace.
+        //
+        // Everything below also does real work — a preferences-file delete and the
+        // Firebase bootstrap — so it runs on the IO pool instead of stretching the
+        // cold-start window before the first frame.
         applicationScope.launch(Dispatchers.IO) {
             ignoreFailure { appLogCollector.ensureStarted() }
+
+            // Auto Force Stop no longer has a user keep list (2026-10-28). Delete the preference
+            // file that stored it, so removed exceptions cannot survive an app update.
+            ignoreFailure { deleteSharedPreferences("AutoForceStopPrefs") }
+
+            // The automatic provider is removed. Only a saved choice after terms can enable it.
+            ignoreFailure { AnalyticsConsent.sync(this@CatsmokerApp) }
         }
 
         // Crash chain (M228): persists uncaught exceptions (plus the current log tail)

@@ -80,15 +80,43 @@ object LocaleHelper {
      * Relaunches the app from its launcher intent and ends this process, so the next
      * process resolves every resource — activity strings, cached ViewModel strings,
      * engine state, services and notification channels — in the newly picked language.
+     *
+     * [restoreRoute] is the destination the relaunched Activity should restore, so a language
+     * change made inside `Settings → Language` lands back on that screen (with `Settings` and the
+     * dashboard underneath it) instead of dropping the user on the dashboard. Null keeps the
+     * normal start destination — the onboarding flow, for instance, restores its own draft step.
      */
-    fun restartApp(context: Context) {
+    fun restartApp(context: Context, restoreRoute: String? = null) {
         val launch = runCatching {
             context.packageManager.getLaunchIntentForPackage(context.packageName)
         }.getOrNull()
         if (launch != null) {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            // Marks the launch as ours, so it does not count as a real launch and cannot
+            // re-show the support/What's-New dialogs or the startup screen.
+            launch.putExtra(EXTRA_LANGUAGE_RESTART, true)
+            if (restoreRoute != null) launch.putExtra(EXTRA_RESTORE_ROUTE, restoreRoute)
             ignoreFailure { context.startActivity(launch) }
         }
         Runtime.getRuntime().exit(0)
     }
+
+    /** True when this Activity start is the restart [restartApp] performs for a language change. */
+    fun isLanguageRestart(intent: Intent?): Boolean =
+        intent?.getBooleanExtra(EXTRA_LANGUAGE_RESTART, false) == true
+
+    /**
+     * Reads and consumes the one-shot restore route carried by a language restart.
+     *
+     * The extra is removed as it is read: a rotation, a re-entry or an `onNewIntent` must never
+     * re-open the language screen. Returns null when there is nothing to restore.
+     */
+    fun consumeRestoreRoute(intent: Intent?): String? {
+        val route = intent?.getStringExtra(EXTRA_RESTORE_ROUTE) ?: return null
+        intent.removeExtra(EXTRA_RESTORE_ROUTE)
+        return route
+    }
+
+    const val EXTRA_LANGUAGE_RESTART = "com.catsmoker.app.extra.LANGUAGE_RESTART"
+    const val EXTRA_RESTORE_ROUTE = "com.catsmoker.app.extra.RESTORE_ROUTE"
 }

@@ -47,6 +47,14 @@
     static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
 }
 
+# FileService is the Shizuku UserService the app binds as its privileged helper. The Shizuku
+# server creates it in a shell-UID process from the class *name* the app passes in
+# USER_SERVICE_ARG_COMPONENT (ShizukuAccess.FILE_SERVICE_CLASS), so nothing in the app
+# instantiates it and R8 dropped the whole class from the release dex: the helper then failed
+# with ClassNotFoundException and every Shizuku-backed file/audio/thermal call fell back.
+# Keep the class name, its no-arg constructor and the IFileService.Stub implementation.
+-keep class com.catsmoker.app.features.editgamefiles.service.FileService { *; }
+
 # The display helper is started as `app_process /system/bin <class>` from a shell-UID child,
 # so the *name* is the entry point and `main` is what `app_process` invokes by reflection.
 # Renaming either silently disables every privileged display backend.

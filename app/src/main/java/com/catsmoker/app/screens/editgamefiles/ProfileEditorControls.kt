@@ -121,12 +121,26 @@ internal fun ProfileGameEditor(
                     }
                 } else {
                     uiState.profileLabelResIds.forEachIndexed { index, labelResId ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { onProfileSelected(index) }.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = uiState.selectedProfile == index, onClick = { onProfileSelected(index) })
-                            Text(stringResource(labelResId), color = MaterialTheme.colorScheme.onSurface)
+                        val descriptionRes = uiState.profileDescriptionResIds.getOrNull(index)
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable { onProfileSelected(index) }.padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = uiState.selectedProfile == index, onClick = { onProfileSelected(index) })
+                                Text(stringResource(labelResId), color = MaterialTheme.colorScheme.onSurface)
+                            }
+                            // What the profile really writes and what it cannot do — shown on the
+                            // card rather than implied by the label (Genshin's hardware profile
+                            // stays on OpenGL ES / a 60 FPS client cap on Adreno 6xx phones).
+                            if (descriptionRes != null) {
+                                Text(
+                                    text = stringResource(descriptionRes),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 44.dp, end = 4.dp, bottom = 8.dp)
+                                )
+                            }
                         }
                     }
                 }

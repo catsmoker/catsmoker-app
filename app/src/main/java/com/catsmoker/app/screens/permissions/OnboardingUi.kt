@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.R
 import com.catsmoker.app.ui.components.CatsmokerButton
+import com.catsmoker.app.ui.components.HeaderTitle
 import com.catsmoker.app.ui.components.themeModeLabel
 
 /**
@@ -138,10 +139,13 @@ fun OnboardingScaffold(
             // of nothing under the words. Centring splits the slack instead of stacking it.
             Row(verticalAlignment = if (dense) Alignment.CenterVertically else Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    // One line at every width: auto-sizes down from the step's own heading size
+                    // instead of wrapping (see HeaderTitle).
+                    HeaderTitle(
                         text = title,
                         style = titleStyle,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(end = if (trailing != null) 8.dp else 0.dp),
                     )
                     if (!resolvedSubtitle.isNullOrBlank()) {
                         Spacer(Modifier.height(if (dense) 2.dp else 5.dp))

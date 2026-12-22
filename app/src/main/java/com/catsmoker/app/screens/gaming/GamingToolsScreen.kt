@@ -78,6 +78,7 @@ import com.catsmoker.app.screens.gaming.graphics.AngleDriverOptions
 import com.catsmoker.app.screens.gaming.graphics.AnimationScaleKind
 import com.catsmoker.app.screens.gaming.graphics.DeveloperOptionsContent
 import com.catsmoker.app.screens.gaming.graphics.GameDeveloperOptions
+import com.catsmoker.app.screens.gaming.graphics.HwuiRendererCard
 import com.catsmoker.app.screens.gaming.graphics.ResolutionChangerContent
 import com.catsmoker.app.screens.gaming.graphics.ResolutionMode
 import com.catsmoker.app.screens.gaming.audio.GamingAudioControls
@@ -1092,6 +1093,13 @@ fun GamingToolsScreen(
                         showGameTuning = uiState.selectedGamePkg != null
                     )
                 }
+                // `debug.hwui.renderer` is a device-wide Android UI property (Skia OpenGL vs Skia
+                // Vulkan), not a game's 3D driver, so it sits with the display controls. The
+                // card carries its own root/Shizuku gate, recovery record and edition lock.
+                HwuiRendererCard(
+                    hasPrivilege = hasPrivilege,
+                    onRequestPrivilege = { gate(privilegedRequirements, R.string.gt_hwui_title) {} }
+                )
                 // Refresh rate sits with the other screen-level controls: it is a display
                 // property, not a property of the selected game's files.
                 DisplayCard()

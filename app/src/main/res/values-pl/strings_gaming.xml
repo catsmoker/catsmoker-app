@@ -502,7 +502,7 @@
     <string name="gt_gm_net_no">Nie na liście dozwolonych</string>
     <string name="gt_gm_cap_no">Nie zgłoszono</string>
     <string name="gt_downscale_title">Skala renderowania</string>
-    <string name="gt_downscale_sub">Renderuje grę poniżej pełnej rozdzielczości dla większej liczby FPS. Wymaga ponownego uruchomienia gry, aby zaczęło działać.</string>
+    <string name="gt_downscale_sub">Renderuje grę poniżej pełnej rozdzielczości, aby odciążyć GPU. Nie każda gra to respektuje; wymaga ponownego uruchomienia.</string>
     <string name="gt_downscale_off">Wyłączone</string>
     <string name="gt_downscale_off_set">Skala renderowania wyłączona — pełna rozdzielczość</string>
     <string name="gt_downscale_set">Skala renderowania %1$s na następną grę</string>

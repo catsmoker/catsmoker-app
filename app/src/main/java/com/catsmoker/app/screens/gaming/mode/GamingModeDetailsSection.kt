@@ -376,20 +376,37 @@ private fun gamingModeResultLines(report: GamingModeReport): List<GamingModeResu
             )
         )
     }
-    // Null means no game was targeted or the device predates game interventions (Android 12) —
-    // not applicable, so the row stays visible but grayed out with the reason, exactly like the
-    // chipset rows above.
+    // Null means the intervention does not apply here: no game selected, Android 12 is required,
+    // the panel is not faster than 60 Hz, or no privileged shell could reach `cmd game`. The row
+    // stays visible but grayed out with that reason, exactly like the chipset rows above.
     if (report.gameInterventionApplied != null) {
+        val pacingHz = report.gameInterventionHz
+        val applied = report.gameInterventionApplied == true
+        val downscale = report.gameInterventionDownscale
         add(
             GamingModeResultLine(
-                label = stringResource(R.string.gt_gm_label_render_scale),
-                value = if (report.gameInterventionApplied) {
-                    stringResource(R.string.gt_gm_scale_applied) +
-                        (report.gameInterventionDownscale?.let { " · ${formatDownscale(it)}" } ?: "")
+                // The row is about the platform's frame pacing when a pacing hint landed (or was
+                // attempted); a render-scale-only run is named for what it actually is.
+                label = if (pacingHz != null || !applied || downscale == null) {
+                    stringResource(R.string.gt_gm_label_render_scale)
                 } else {
-                    stringResource(R.string.gt_gm_cap_no)
+                    stringResource(R.string.gt_downscale_title)
                 },
-                applied = report.gameInterventionApplied
+                value = when {
+                    !applied -> stringResource(R.string.gt_gm_cap_no)
+                    pacingHz != null -> stringResource(R.string.gt_gm_scale_applied, pacingHz) +
+                        (downscale?.let { " · ${formatDownscale(it)}" } ?: "")
+                    downscale != null -> formatDownscale(downscale)
+                    else -> stringResource(R.string.gt_gm_na_value)
+                },
+                applied = applied,
+                // The honest limit, on the row itself: this raises how often the platform paces
+                // frames, it does not raise a cap the game enforces internally.
+                reason = if (applied && pacingHz != null) {
+                    stringResource(R.string.gt_gm_pacing_note)
+                } else {
+                    null
+                }
             )
         )
     } else {

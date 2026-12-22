@@ -503,7 +503,7 @@
     <string name="gt_gm_net_no">No incluida</string>
     <string name="gt_gm_cap_no">No elevado</string>
     <string name="gt_downscale_title">Escala de renderizado</string>
-    <string name="gt_downscale_sub">Renderiza el juego por debajo de la resolución completa para más FPS. Requiere reiniciar el juego.</string>
+    <string name="gt_downscale_sub">Renderiza el juego por debajo de la resolución completa para aligerar la GPU. No todos los juegos lo respetan; requiere reiniciar.</string>
     <string name="gt_downscale_off">Desactivado</string>
     <string name="gt_downscale_off_set">Escala desactivada — resolución completa</string>
     <string name="gt_downscale_set">Escala %1$s para el próximo juego</string>

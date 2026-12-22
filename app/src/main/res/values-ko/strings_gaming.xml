@@ -433,7 +433,7 @@
     <string name="gt_gm_net_no">허용 목록에 없음</string>
     <string name="gt_gm_cap_no">올리지 않음</string>
     <string name="gt_downscale_title">렌더링 배율</string>
-    <string name="gt_downscale_sub">더 높은 FPS를 위해 게임을 전체 해상도 아래로 렌더링합니다. 적용하려면 게임을 다시 시작해야 합니다.</string>
+    <string name="gt_downscale_sub">GPU 부하를 줄이기 위해 게임을 전체 해상도보다 낮게 렌더링합니다. 일부 게임은 따르지 않으며 재시작이 필요합니다.</string>
     <string name="gt_downscale_off">끔</string>
     <string name="gt_downscale_off_set">렌더링 배율 끔 — 전체 해상도</string>
     <string name="gt_downscale_set">다음 게임의 렌더링 배율 %1$s</string>

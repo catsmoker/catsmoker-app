@@ -37,6 +37,7 @@ import com.catsmoker.app.application.appearance.AppearanceStore
 import com.catsmoker.app.application.appearance.Languages
 import com.catsmoker.app.application.appearance.secondaryLabel
 import com.catsmoker.app.application.appearance.LocaleHelper
+import com.catsmoker.app.application.navigation.Routes
 import com.catsmoker.app.ui.components.ScreenScaffold
 
 /**
@@ -71,7 +72,9 @@ fun LanguageRoute(onBack: () -> Unit) {
                 // leave the application context, cached ViewModel strings and running services
                 // on the previous language.
                 AppearanceStore.setLanguage(context, tag)
-                LocaleHelper.restartApp(context)
+                // Land back on this screen (with Settings and the dashboard underneath) rather
+                // than dropping the user on the dashboard after the process restarts.
+                LocaleHelper.restartApp(context, restoreRoute = Routes.LANGUAGE)
             }
         },
         onBack = onBack

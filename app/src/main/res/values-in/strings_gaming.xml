@@ -433,7 +433,7 @@
     <string name="gt_gm_net_no">Tidak diizinkan</string>
     <string name="gt_gm_cap_no">Tidak dinaikkan</string>
     <string name="gt_downscale_title">Skala render</string>
-    <string name="gt_downscale_sub">Merender game di bawah resolusi penuh untuk FPS lebih tinggi. Perlu mulai ulang game agar berlaku.</string>
+    <string name="gt_downscale_sub">Merender game di bawah resolusi penuh untuk meringankan beban GPU. Tidak semua game mematuhinya; perlu mulai ulang.</string>
     <string name="gt_downscale_off">Mati</string>
     <string name="gt_downscale_off_set">Skala render mati — resolusi penuh</string>
     <string name="gt_downscale_set">Skala render %1$s untuk game berikutnya</string>

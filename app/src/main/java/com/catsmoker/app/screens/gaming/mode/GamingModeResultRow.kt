@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -30,35 +31,50 @@ import androidx.compose.ui.unit.sp
 fun GamingModeResultRow(label: String, value: String, applied: Boolean = true, reason: String? = null) {
     val accent = if (applied) MaterialTheme.colorScheme.primary else Color(0xFF9E9E9E)
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        if (applied) Icons.Default.Check else Icons.Default.Remove,
-                        null,
-                        tint = accent,
-                        modifier = Modifier.size(10.dp)
+        // The value is capped at just over half the row and measured before the label's weight:
+        // an unweighted value Text measured with the full row width would otherwise push the
+        // label's weighted Row down to a single character per line (seen on a Spanish build with
+        // "Se controla manualmente en las opciones para desarrolladores": "Descartar" rendered
+        // vertically, one letter per line).
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val valueMaxWidth = maxWidth * 0.46f
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(accent.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            if (applied) Icons.Default.Check else Icons.Default.Remove,
+                            null,
+                            tint = accent,
+                            modifier = Modifier.size(10.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = label,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                        fontSize = 13.sp
                     )
                 }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(text = label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), fontSize = 13.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = value,
+                    color = accent,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = valueMaxWidth)
+                )
             }
-            Text(
-                text = value,
-                color = accent,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
         }
         if (reason != null) {
             Spacer(modifier = Modifier.height(4.dp))

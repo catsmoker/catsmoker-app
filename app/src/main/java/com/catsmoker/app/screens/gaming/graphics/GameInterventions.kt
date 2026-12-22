@@ -25,6 +25,22 @@ import kotlinx.coroutines.withContext
  * the reference script does the same, and one row without the other would silently lose the cap as
  * soon as the device decides it is not in performance mode.
  *
+ * ## The table alone is not the whole mechanism
+ *
+ * The table is consulted for the mode the game is *in*: a package sitting in `standard` ignores it.
+ * Measured on a POCO X3 NFC (Android 15) with Genshin Impact 7.3.0: table stored with an
+ * `fps=120` row for modes 2 and 3 while the game stayed in `standard` moved nothing —
+ * `frameRateOverride` stayed 60 Hz and the open world delivered 40.5 fps; after `cmd game mode 2`
+ * the same table was honoured (`frameRateOverride` 120 Hz, 50.3 fps average). So [apply] follows
+ * the table write with putting the game into a mode that reads it and confirming that mode, and
+ * falls back to `cmd game set --fps` (the custom entry, mode 4) when either half is refused —
+ * that shape was measured to be honoured on the same phone as well.
+ *
+ * What this lever is **not**: it raises the rate the platform paces frames at and removes the
+ * vsync quantisation loss, it does not raise a cap the game itself enforces. Genshin 7.3.0 keeps
+ * requesting 60 Hz from its own settings screen whatever the platform offers, and its in-game FPS
+ * list stays 24/30/45/60.
+ *
  * Two honest limits, both stated rather than hidden:
  *
  * - **The value can be taken away mid-session.** `device_config` entries are server-syncable flags,
@@ -96,11 +112,18 @@ class GameInterventions @Inject constructor(
     }
 
     /**
-     * Writes the intervention for [pkg] at [maxFps] frames a second and confirms it stuck.
+     * Writes the intervention for [pkg] at [maxFps] frames a second, puts the game into a mode that
+     * actually applies it, and confirms both by reading them back.
      *
      * The caller is expected to have captured the prior value first (Gaming Mode does, in its
      * snapshot, *before* anything is written) — this method only reports what happened, it does not
      * remember what was there.
+     *
+     * Order matters and is the point of this method: the table is written first, then the active
+     * mode is checked and moved to `performance` when it would ignore the table, and only if either
+     * half is refused does the `cmd game set --fps` custom entry get used instead. A table written
+     * while the game stays in `standard` looks like a success in `device_config get` and changes
+     * nothing on screen.
      *
      * @param downscale optional WindowManager backbuffer scale (0.3..0.9, official range).
      *   Null (the default) keeps the reference format byte-identical — no silent resolution
@@ -109,12 +132,53 @@ class GameInterventions @Inject constructor(
      */
     suspend fun apply(pkg: String, maxFps: Int, downscale: Float? = null): Outcome = withContext(Dispatchers.IO) {
         val table = applyOverlay(pkg, maxFps, downscale)
-        if (table.applied) return@withContext table
-        // Some ROMs ship without the `game_overlay` device_config namespace, or refuse
-        // the write while the platform's own GameManager still accepts interventions.
-        // `cmd game set` is the same surface, readable back through `list-configs`;
-        // it is tried only after the reference-format table fails.
-        applyViaCmdGame(pkg, maxFps, downscale) ?: table
+        if (table.applied && enterOverlayMode(pkg)) return@withContext Outcome(applied = true, refusal = null)
+        // Either the table was refused, or the package would not move into a mode that reads it.
+        // Some ROMs ship without the `game_overlay` device_config namespace, and some keep a game
+        // in `standard` no matter what `cmd game mode` answers; `cmd game set` writes a custom
+        // entry (mode 4) the device applies on its own, readable back through `list-configs`. It is
+        // tried only after the reference-format path fails, and its own read-back decides.
+        val custom = applyViaCmdGame(pkg, maxFps, downscale)
+        if (custom?.applied == true) return@withContext Outcome(applied = true, refusal = null)
+        val refusal = listOfNotNull(table.refusal, custom?.refusal).joinToString("; ").ifBlank {
+            "the game stayed in a mode that ignores the intervention"
+        }
+        Outcome(applied = false, refusal = refusal)
+    }
+
+    /**
+     * Makes sure the game is in a mode whose row the table carries (mode 2 / mode 3), and confirms
+     * it through `list-modes`.
+     *
+     * A game already in `performance` or `battery` is left alone — those are the two rows
+     * [overlayValue] writes. `standard` is the mode that ignores the table, so it is switched. A
+     * ROM that does not offer `performance` is not forced (the caller's `cmd game set` fallback
+     * covers that case), and a ROM whose `list-modes` cannot be read at all is accepted on the
+     * mode command's own exit code, since there is no reading to confirm against.
+     */
+    private suspend fun enterOverlayMode(pkg: String): Boolean {
+        val before = readModes(pkg)
+        return when (GameCommandParser.planPacingActivation(before)) {
+            // Already in a mode whose row the table carries — no mode command needed.
+            GameCommandParser.PacingStep.OVERLAY_READY -> true
+            GameCommandParser.PacingStep.SWITCH_TO_PERFORMANCE -> {
+                val set = shellRunner.execSafeResult(
+                    *GameCommandParser.performanceModeArgs(pkg).toTypedArray()
+                )
+                if (!set.isSuccess) return false
+                // With no reading to confirm against, the mode command's own exit code is the
+                // answer; otherwise the mode the device reports afterwards is.
+                if (before == null) true
+                else GameCommandParser.modeAppliesOverlay(readModes(pkg)?.current)
+            }
+        }
+    }
+
+    /** The game-manager mode answer for [pkg], or null when the device will not give one. */
+    suspend fun readModes(pkg: String): GameCommandParser.Modes? {
+        val result = shellRunner.execSafeResult("cmd", "game", "list-modes", pkg)
+        if (!result.isSuccess) return null
+        return GameCommandParser.parseModes(result.stdout)
     }
 
     /** The `device_config game_overlay` path — the reference-format write. */

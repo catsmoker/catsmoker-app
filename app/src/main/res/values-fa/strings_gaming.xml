@@ -456,7 +456,7 @@
     <string name="gt_gm_net_no">در لیست سفید نیست</string>
     <string name="gt_gm_cap_no">افزایش نیافته است</string>
     <string name="gt_downscale_title">مقیاس رندر</string>
-    <string name="gt_downscale_sub">بازی را زیر وضوح کامل اجرا می‌کند تا FPS بیشتری بدهد. نیاز به راه‌اندازی مجدد بازی دارد تا اعمال شود.</string>
+    <string name="gt_downscale_sub">بازی را پایین‌تر از وضوح کامل رندر می‌کند تا بار GPU کم شود. همه بازی‌ها آن را رعایت نمی‌کنند؛ نیاز به راه‌اندازی مجدد دارد.</string>
     <string name="gt_downscale_off">خاموش</string>
     <string name="gt_downscale_off_set">مقیاس رندر خاموش — وضوح کامل</string>
     <string name="gt_downscale_set">مقیاس رندر %1$s برای بازی بعدی</string>

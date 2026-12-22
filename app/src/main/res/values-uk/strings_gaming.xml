@@ -502,7 +502,7 @@
     <string name="gt_gm_net_no">Не в білому списку</string>
     <string name="gt_gm_cap_no">Не піднято</string>
     <string name="gt_downscale_title">Масштаб візуалізації</string>
-    <string name="gt_downscale_sub">Відтворює гру з меншою роздільною здатністю для більшого FPS. Потребує перезапуску гри для вступу в силу.</string>
+    <string name="gt_downscale_sub">Рендерить гру нижче повної роздільності, щоб зменшити навантаження на GPU. Не всі ігри це враховують; потрібен перезапуск.</string>
     <string name="gt_downscale_off">Вимкнено</string>
     <string name="gt_downscale_off_set">Масштаб відтворення вимкнено — повна роздільна здатність</string>
     <string name="gt_downscale_set">Масштаб відтворення %1$s для наступної гри</string>

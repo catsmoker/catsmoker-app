@@ -505,6 +505,9 @@ abstract class ReleaseManifestSecurityTest : DefaultTask() {
             "$appId.system.MainActivity" to "",
             "$appId.screens.gaming.automation.GameAutomationActivity" to "",
             "$appId.screens.gaming.automation.GameAutomationReceiver" to "",
+            // Quick Settings tile: the system tile host is the only caller, and the service
+            // can only toggle the crosshair overlay the user already granted permission for.
+            "$appId.screens.gaming.crosshair.CrosshairTileService" to "android.permission.BIND_QUICK_SETTINGS_TILE",
             "$appId.application.appfunctions.CatsmokerAppFunctionService" to "android.permission.BIND_APP_FUNCTION_SERVICE",
             "rikka.shizuku.ShizukuProvider" to "android.permission.INTERACT_ACROSS_USERS_FULL",
             "androidx.work.impl.background.systemjob.SystemJobService" to "android.permission.BIND_JOB_SERVICE",

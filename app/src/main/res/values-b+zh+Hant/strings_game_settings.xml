@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">按遊戲設定渲染比例</string>
-    <string name="gt_gm_scale_applied">已驗證配置，必要時請重啟遊戲</string>
-    <string name="gt_gm_scale_na">需啟用渲染比例、選擇遊戲，且系統為 Android 12 或更高版本。不會設定幀率上限。</string>
+    <string name="gt_gm_label_render_scale">更高的刷新率節奏</string>
+    <string name="gt_gm_scale_applied">Android 遊戲模式 · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">減少 90/120 Hz 螢幕上的畫面節奏卡頓；不會解除遊戲內的 FPS 上限。</string>
+    <string name="gt_gm_scale_na">需要已選遊戲、Android 12+、90/120 Hz 螢幕以及 root 或 Shizuku。不會設定任何 FPS 上限。</string>
     <string name="gt_gm_explicit_only">在開發者選項中手動控制</string>
-    <string name="gt_eng_un_render_scale">要應用遊戲的渲染比例，你的手機%1$s</string>
+    <string name="gt_eng_un_render_scale">正在提高遊戲的刷新率節奏 — 你的手機 %1$s</string>
     <string name="gt_restore_game_mode_failed">無法確認遊戲已恢復到之前的模式。</string>
     <string name="gt_restore_render_scale_failed">無法確認遊戲已恢復之前的渲染比例。</string>
     <string name="gt_res_external_display_blocked">檢測到外接顯示器。更改預設顯示器的尺寸或密度可能作用於錯誤的 Samsung DeX 螢幕並導致輸入位置偏移，因此已阻止更改。請使用 DeX 顯示設定；渲染比例仍按遊戲設定。</string>

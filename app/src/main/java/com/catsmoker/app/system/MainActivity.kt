@@ -10,22 +10,36 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
 import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,9 +48,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -61,37 +81,12 @@ import com.catsmoker.app.ui.components.WhatsNewDialog
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-/**
- * Support-dialog prompt state, persisted in `app_prefs` next to `app_launch_count`.
- *
- * The dialog shows every 5th launch; from its second showing it offers a "Do not show
- * again" checkbox. Pure data + pure policy below so the rules stay unit-tested — the
- * Activity only reads/writes the prefs.
- */
-internal data class SupportPromptState(
-    val timesShown: Int = 0,
-    val neverAskAgain: Boolean = false
-)
-
-internal fun shouldShowSupportDialog(
-    launchCount: Int,
-    state: SupportPromptState,
-    isFirstRun: Boolean = false,
-): Boolean =
-    !isFirstRun && !state.neverAskAgain && launchCount > 0 && launchCount % 5 == 0
-
-internal fun showNeverAskOption(state: SupportPromptState): Boolean =
-    state.timesShown >= 1
-
-internal fun onSupportDialogShown(state: SupportPromptState): SupportPromptState =
-    state.copy(timesShown = state.timesShown + 1)
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {    override fun attachBaseContext(newBase: Context) {
+class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
 
@@ -106,21 +101,32 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
         }
         // Request no title bar before super.onCreate
         requestWindowFeature(Window.FEATURE_NO_TITLE)
-        
+
         super.onCreate(savedInstanceState)
-        
-        incrementLaunchCount()
+
+        // Our own language-switch restart: not a real launch. It must not bump the launch
+        // counter, must not prompt, and must not replay the startup screen — the process is
+        // alive and the user expects to be back where they were, in the new language.
+        val fromLanguageRestart = LocaleHelper.isLanguageRestart(intent)
+        val freshLaunch = savedInstanceState == null
+        if (freshLaunch && shouldCountLaunch(fromLanguageRestart)) {
+            incrementLaunchCount()
+        }
+
+        // One-shot: read and consume before anything else can observe the intent.
+        val restoreRoute = if (freshLaunch) LocaleHelper.consumeRestoreRoute(intent) else null
 
         // Profiles shared from another Catsmoker install (ACTION_SEND / ACTION_VIEW).
         handleProfileShareIntent(intent)
         handleNavigationIntent(intent)
-        
+
         // Fix for icon and label in recent apps overview
         updateTaskDescription()
-        
-        val startDestination = if (isFirstRun()) Routes.PERMISSION else Routes.MAIN
-        val isFreshLaunch = savedInstanceState == null
-        
+
+        val firstRun = isFirstRun()
+        val startDestination = if (firstRun) Routes.PERMISSION else Routes.MAIN
+        val launchStartedAt = SystemClock.uptimeMillis()
+
         setContent {
             AppearanceStore.init(applicationContext)
             val themeMode by AppearanceStore.themeMode.collectAsStateWithLifecycle()
@@ -137,12 +143,22 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                 darkTheme = darkTheme,
                 dynamicColor = themeMode == AppearanceStore.ThemeMode.DYNAMIC
             ) {
-                var showStartup by remember { mutableStateOf(isFreshLaunch) }
-                var showSupportDialog by remember { mutableStateOf(shouldShowSupportDialog()) }
-                // Prompt state read once: it decides whether this showing offers the
-                // "Do not show again" checkbox (2nd showing on). The shown-count itself
-                // is recorded by the LaunchedEffect below, once per actual display.
-                val supportState = remember { supportPromptState() }
+                // Skipped on a language restart: the relaunch is meant to feel instant.
+                var showStartup by remember { mutableStateOf(freshLaunch && !fromLanguageRestart) }
+                var showSupportDialog by remember {
+                    mutableStateOf(
+                        if (restoreRoute != null) {
+                            false
+                        } else {
+                            shouldShowSupportDialog(
+                                launchCount = launchCount(),
+                                state = supportPromptState(),
+                                isFirstRun = firstRun,
+                                isLanguageRestart = fromLanguageRestart,
+                            )
+                        }
+                    )
+                }
                 var neverAskChecked by remember { mutableStateOf(false) }
                 val closeSupportDialog: () -> Unit = {
                     if (neverAskChecked) setSupportNeverAsk()
@@ -167,6 +183,8 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                 // checkForUpdate does not persist the new version, this runs again after
                 // Activity recreation and re-shows the dialog until it is dismissed.
                 LaunchedEffect(Unit) {
+                    // A language restart is not a new version launch: never stack a dialog on it.
+                    if (fromLanguageRestart) return@LaunchedEffect
                     val previousVersion = AppVersionTracker.checkForUpdate(
                         this@MainActivity,
                         BuildConfig.VERSION_CODE,
@@ -216,62 +234,21 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                 if (!showStartup && showWhatsNewDialog && !isFinishing && whatsNewEntry != null) {
                     WhatsNewDialog(entry = whatsNewEntry!!, onDismiss = closeWhatsNewDialog)
                 } else if (!showStartup && showSupportDialog && !isFinishing) {
-                    LaunchedEffect(Unit) { markSupportDialogShown() }
-                    AlertDialog(
-                        onDismissRequest = { closeSupportDialog() },
-                        title = { Text(stringResource(R.string.sys_support_title), color = MaterialTheme.colorScheme.onSurface) },
-                        text = {
-                            Column {
-                                Text(
-                                    stringResource(R.string.sys_support_text),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (showNeverAskOption(supportState)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier
-                                            .padding(top = 8.dp)
-                                            .minimumInteractiveComponentSize()
-                                            .toggleable(
-                                                value = neverAskChecked,
-                                                role = Role.Checkbox,
-                                                onValueChange = { neverAskChecked = it }
-                                            )
-                                    ) {
-                                        Checkbox(
-                                            checked = neverAskChecked,
-                                            onCheckedChange = null,
-                                            modifier = Modifier.padding(horizontal = 12.dp)
-                                        )
-                                        Text(
-                                            stringResource(R.string.sys_support_never),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
+                    LaunchedEffect(Unit) { markSupportDialogShown(launchCount()) }
+                    SupportDeveloperDialog(
+                        neverAskChecked = neverAskChecked,
+                        showNeverAsk = showNeverAskOption(supportPromptState()),
+                        onNeverAskChange = { neverAskChecked = it },
+                        onStar = {
+                            if (DistributionSupportAction.open(this@MainActivity)) {
+                                closeSupportDialog()
                             }
                         },
-                        confirmButton = {
-                            Column(horizontalAlignment = Alignment.End) {
-                                TextButton(onClick = {
-                                    if (DistributionSupportAction.open(this@MainActivity)) {
-                                        closeSupportDialog()
-                                    }
-                                }) { Text(stringResource(R.string.sys_support_star), color = MaterialTheme.colorScheme.onSurface) }
-                                TextButton(onClick = {
-                                    closeSupportDialog()
-                                    navController.navigate(Routes.DONATE)
-                                }) { Text(stringResource(R.string.sys_support_donate), color = MaterialTheme.colorScheme.onSurface) }
-                            }
+                        onDonate = {
+                            closeSupportDialog()
+                            navController.navigate(Routes.DONATE)
                         },
-                        dismissButton = {
-                            TextButton(onClick = { closeSupportDialog() }) {
-                                Text(stringResource(R.string.sys_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        },
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        onDismiss = { closeSupportDialog() },
                     )
                 }
 
@@ -279,6 +256,15 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                     if (!showStartup) {
                         // Refresh TaskDescription when UI is ready
                         updateTaskDescription()
+                        if (BuildConfig.DEBUG) {
+                            // Launch diagnostics: time from onCreate to the dashboard being live.
+                            Log.d(
+                                TAG,
+                                "time_to_dashboard_ms=" +
+                                    (SystemClock.uptimeMillis() - launchStartedAt) +
+                                    (if (fromLanguageRestart) " (language restart)" else "")
+                            )
+                        }
                         delay(500.milliseconds)
                         (application as? CatsmokerApp)?.initDeferredTasks()
                     }
@@ -291,7 +277,11 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
                     if (showStartup) {
                         StartupScreen(onFinished = { showStartup = false })
                     } else {
-                        AppNavHost(navController = navController, startDestination = startDestination)
+                        AppNavHost(
+                            navController = navController,
+                            startDestination = startDestination,
+                            restoreRoute = restoreRoute,
+                        )
                         DistributionPrivacyGate()
                     }
                 }
@@ -309,6 +299,7 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
     companion object {
         /** Raised by the overlay's "No metrics selected" pill; it owns no NavController. */
         const val ACTION_OPEN_OVERLAY_SETTINGS = "com.catsmoker.app.action.OPEN_OVERLAY_SETTINGS"
+        private const val TAG = "CatSmokerLaunch"
     }
 
     /**
@@ -345,37 +336,150 @@ class MainActivity : ComponentActivity() {    override fun attachBaseContext(new
         }
     }
 
-    private fun isFirstRun(): Boolean {
-        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
-        return prefs.getBoolean("is_first_run", true)
-    }
+    private fun prefs(): SharedPreferences = getSharedPreferences("app_prefs", MODE_PRIVATE)
+
+    private fun isFirstRun(): Boolean = prefs().getBoolean("is_first_run", true)
+
+    private fun launchCount(): Int = prefs().getInt("app_launch_count", 0)
 
     private fun incrementLaunchCount() {
-        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
-        val count = prefs.getInt("app_launch_count", 0) + 1
-        prefs.edit { putInt("app_launch_count", count) }
+        val prefs = prefs()
+        prefs.edit { putInt("app_launch_count", prefs.getInt("app_launch_count", 0) + 1) }
     }
 
-    private fun shouldShowSupportDialog(): Boolean {
-        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
-        val count = prefs.getInt("app_launch_count", 0)
-        return shouldShowSupportDialog(count, supportPromptState(prefs), isFirstRun = isFirstRun())
-    }
+    private fun supportPromptState(prefs: SharedPreferences = prefs()): SupportPromptState =
+        SupportPromptState(
+            timesShown = prefs.getInt("support_shown_count", 0),
+            neverAskAgain = prefs.getBoolean("support_never_ask", false),
+            lastShownLaunch = prefs.getInt("support_last_shown_launch", 0),
+        )
 
-    private fun supportPromptState(
-        prefs: SharedPreferences = getSharedPreferences("app_prefs", MODE_PRIVATE)
-    ): SupportPromptState = SupportPromptState(
-        timesShown = prefs.getInt("support_shown_count", 0),
-        neverAskAgain = prefs.getBoolean("support_never_ask", false)
-    )
-
-    private fun markSupportDialogShown() {
-        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
-        val next = onSupportDialogShown(supportPromptState(prefs))
-        prefs.edit { putInt("support_shown_count", next.timesShown) }
+    private fun markSupportDialogShown(launchCount: Int) {
+        val prefs = prefs()
+        val next = onSupportDialogShown(supportPromptState(prefs), launchCount)
+        prefs.edit {
+            putInt("support_shown_count", next.timesShown)
+            putInt("support_last_shown_launch", next.lastShownLaunch)
+        }
     }
 
     private fun setSupportNeverAsk() {
-        getSharedPreferences("app_prefs", MODE_PRIVATE).edit { putBoolean("support_never_ask", true) }
+        prefs().edit { putBoolean("support_never_ask", true) }
+    }
+}
+
+/**
+ * "Support the Developer" prompt in the app's Material 3 + Nothing OS language: a squircle icon
+ * badge, one readable title/body block, an explicit "Do not show again" opt-out on every
+ * showing, a primary support action and a quiet Later.
+ */
+@Composable
+private fun SupportDeveloperDialog(
+    neverAskChecked: Boolean,
+    showNeverAsk: Boolean,
+    onNeverAskChange: (Boolean) -> Unit,
+    onStar: () -> Unit,
+    onDonate: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 3.dp,
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Favorite,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.sys_support_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.sys_support_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (showNeverAsk) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .toggleable(
+                                value = neverAskChecked,
+                                role = Role.Checkbox,
+                                onValueChange = onNeverAskChange,
+                            ),
+                    ) {
+                        Checkbox(checked = neverAskChecked, onCheckedChange = null)
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.sys_support_never),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+                Button(
+                    onClick = onDonate,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.sys_support_donate),
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.5.sp,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                TextButton(
+                    onClick = onStar,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.sys_support_star),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(
+                            text = stringResource(R.string.sys_later),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
     }
 }

@@ -595,7 +595,7 @@
     <string name="gt_gm_net_no">غير مدرجة في القائمة البيضاء</string>
     <string name="gt_gm_cap_no">لم يُرفع</string>
     <string name="gt_downscale_title">مقياس الرسم</string>
-    <string name="gt_downscale_sub">يعرض اللعبة بدقة أقل من الكاملة لمزيد من الإطارات. يتطلب إعادة تشغيل اللعبة.</string>
+    <string name="gt_downscale_sub">يصيّر اللعبة بدقة أقل من الكاملة لتخفيف الحمل على معالج الرسومات. لا تدعمه كل الألعاب، ويتطلب إعادة تشغيل.</string>
     <string name="gt_downscale_off">إيقاف</string>
     <string name="gt_downscale_off_set">مقياس الرسم متوقف — الدقة الكاملة</string>
     <string name="gt_downscale_set">مقياس الرسم %1$s للعبة القادمة</string>

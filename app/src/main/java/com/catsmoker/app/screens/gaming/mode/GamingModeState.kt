@@ -268,14 +268,23 @@ data class GamingModeReport(
      */
     val backgroundDataRestricted: Boolean? = null,
     /**
-     * Whether the `device_config game_overlay` intervention for the target game was confirmed by a
-     * read-back.
+     * Whether the Android game-mode intervention for the target game was confirmed by a read-back.
      *
-     * null when no game was targeted or the device is older than Android 12, where game
-     * interventions do not exist — both are "not applicable", not "failed", and the report row is
-     * omitted rather than shown as refused.
+     * null when no game was targeted, the device is older than Android 12 (where game interventions
+     * do not exist), the panel is not faster than 60 Hz, or no privileged shell could reach
+     * `cmd game` — all "not applicable", not "failed", and the report row is shown greyed with the
+     * reason rather than omitted.
      */
     val gameInterventionApplied: Boolean? = null,
+    /**
+     * The measured panel peak (90 or 120 Hz) the confirmed pacing hint raises the game to, or null
+     * when the row is not about pacing.
+     *
+     * It is the panel's own measured maximum, never a promise about the game: the intervention
+     * makes the platform pace frames at this rate so a game is not quantised to 60 Hz, and it does
+     * not lift any cap the game enforces itself.
+     */
+    val gameInterventionHz: Int? = null,
     /**
      * The render scale the confirmed intervention carries, or null when the entry is FPS-only
      * (or no intervention landed). Shown beside the frame-cap row so a downscaled game never

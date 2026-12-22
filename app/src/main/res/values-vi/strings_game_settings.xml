@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Tỷ lệ kết xuất theo trò chơi</string>
-    <string name="gt_gm_scale_applied">Đã xác minh cấu hình; khởi động lại trò chơi nếu cần</string>
-    <string name="gt_gm_scale_na">Cần tỷ lệ kết xuất được bật, trò chơi được chọn và Android 12+. Không áp dụng giới hạn FPS.</string>
+    <string name="gt_gm_label_render_scale">Nhịp làm mới cao hơn</string>
+    <string name="gt_gm_scale_applied">Chế độ trò chơi Android · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">Giảm giật nhịp khung hình trên màn 90/120 Hz; không mở khóa giới hạn FPS trong game.</string>
+    <string name="gt_gm_scale_na">Cần game đã chọn, Android 12+, màn 90/120 Hz và root hoặc Shizuku. Không đặt giới hạn FPS nào.</string>
     <string name="gt_gm_explicit_only">Để cho các điều khiển Tùy chọn nhà phát triển rõ ràng</string>
-    <string name="gt_eng_un_render_scale">Đang áp dụng tỷ lệ kết xuất của trò chơi — điện thoại của bạn %1$s</string>
+    <string name="gt_eng_un_render_scale">Đang nâng nhịp làm mới của game — điện thoại của bạn %1$s</string>
     <string name="gt_restore_game_mode_failed">Chưa xác nhận khôi phục chế độ trước đó của trò chơi.</string>
     <string name="gt_restore_render_scale_failed">Chưa xác nhận khôi phục cấu hình tỷ lệ kết xuất trước đó của trò chơi.</string>
     <string name="gt_res_external_display_blocked">Phát hiện màn hình ngoài. Thay đổi kích thước/mật độ màn hình mặc định bị chặn vì không đáng tin cậy nhắm vào Samsung DeX và có thể làm gián đoạn ánh xạ đầu vào. Hãy dùng cài đặt màn hình DeX; tỷ lệ kết xuất vẫn theo từng trò chơi.</string>

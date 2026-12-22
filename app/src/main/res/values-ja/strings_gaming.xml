@@ -483,7 +483,7 @@
     <string name="gt_gm_net_no">ホワイトリスト外</string>
     <string name="gt_gm_cap_no">引き上げず</string>
     <string name="gt_downscale_title">レンダースケール</string>
-    <string name="gt_downscale_sub">ゲームをフル解像度未満でレンダリングしFPSを稼ぐ。ゲーム再起動で反映。</string>
+    <string name="gt_downscale_sub">GPU 負荷を下げるため、ゲームをフル解像度より低くレンダリングします。対応しないゲームもあります。再起動が必要です。</string>
     <string name="gt_downscale_off">オフ</string>
     <string name="gt_downscale_off_set">レンダースケール オフ — フル解像度</string>
     <string name="gt_downscale_set">次回ゲームでレンダースケール %1$s</string>

@@ -456,7 +456,7 @@
     <string name="gt_gm_net_no">Beyaz listede değil</string>
     <string name="gt_gm_cap_no">Yükseltilmedi</string>
     <string name="gt_downscale_title">İşleme ölçeği</string>
-    <string name="gt_downscale_sub">Daha yüksek FPS için oyunu tam çözünürlüğün altında işler. Etkili olması için oyunun yeniden başlatılması gerekir.</string>
+    <string name="gt_downscale_sub">GPU yükünü azaltmak için oyunu tam çözünürlüğün altında işler. Her oyun buna uymaz; yeniden başlatma gerekir.</string>
     <string name="gt_downscale_off">Kapalı</string>
     <string name="gt_downscale_off_set">İşleme ölçeği kapalı — tam çözünürlük</string>
     <string name="gt_downscale_set">Sonraki oyun için işleme ölçeği %1$s</string>

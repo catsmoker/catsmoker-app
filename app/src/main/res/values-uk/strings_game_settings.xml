@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Масштаб відтворення на гру</string>
-    <string name="gt_gm_scale_applied">Конфігурація підтверджена; перезапустіть гру за потреби</string>
-    <string name="gt_gm_scale_na">Потрібні вибраний масштаб відтворення, обрана гра та Android 12+. Жодне обмеження FPS не встановлено.</string>
+    <string name="gt_gm_label_render_scale">Вищий темп оновлення</string>
+    <string name="gt_gm_scale_applied">Ігровий режим Android · %1$d Гц</string>
+    <string name="gt_gm_pacing_note">Зменшує ривки темпу кадрів на екранах 90/120 Гц; не знімає обмеження FPS у грі.</string>
+    <string name="gt_gm_scale_na">Потрібні вибрана гра, Android 12+, екран 90/120 Гц і root або Shizuku. Обмеження FPS не встановлюється.</string>
     <string name="gt_gm_explicit_only">Залишено на явне керування в Параметрах розробника</string>
-    <string name="gt_eng_un_render_scale">Застосування масштабу відтворення гри — ваш телефон %1$s</string>
+    <string name="gt_eng_un_render_scale">Підвищення темпу оновлення гри — ваш телефон %1$s</string>
     <string name="gt_restore_game_mode_failed">Попередній режим гри не підтверджено відновленим.</string>
     <string name="gt_restore_render_scale_failed">Попередня конфігурація масштабу відтворення гри не підтверджена відновленою.</string>
     <string name="gt_res_external_display_blocked">Виявлено зовнішній дисплей. Зміни розміру/щільності дисплея за замовчуванням заблоковані, оскільки вони ненадійно орієнтовані на Samsung DeX і можуть порушити відображення введення. Використовуйте замість цього налаштування дисплея DeX; масштабування відтворення залишається для кожної гри.</string>

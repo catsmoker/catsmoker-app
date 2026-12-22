@@ -174,6 +174,12 @@ private fun toolSearchCatalog(): List<ToolSearchEntry> {
             hint = stringResource(R.string.gt_display_sub)
         ),
         ToolSearchEntry(
+            label = stringResource(R.string.gt_hwui_title),
+            sectionLabel = R.string.gt_tab_display,
+            sectionId = "GRAPHICS",
+            hint = stringResource(R.string.gt_hwui_scope)
+        ),
+        ToolSearchEntry(
             label = stringResource(R.string.gt_tool_sound_title),
             sectionLabel = R.string.gt_tab_audio,
             sectionId = "AUDIO",

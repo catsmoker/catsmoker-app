@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Per-game render scale</string>
-    <string name="gt_gm_scale_applied">Configuration verified; restart the game if needed</string>
-    <string name="gt_gm_scale_na">Requires an enabled render scale, a selected game and Android 12+. No FPS cap is applied.</string>
+    <string name="gt_gm_label_render_scale">Higher refresh-rate pacing</string>
+    <string name="gt_gm_scale_applied">Android Game Mode · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">Reduces frame-pacing stutter on 90/120 Hz panels; does not lift an in-game FPS cap.</string>
+    <string name="gt_gm_scale_na">Needs a selected game, Android 12+, a 90/120 Hz panel, and root or Shizuku. No FPS cap is set.</string>
     <string name="gt_gm_explicit_only">Controlled manually in Developer Options</string>
-    <string name="gt_eng_un_render_scale">Applying the game\'s render scale — your phone %1$s</string>
+    <string name="gt_eng_un_render_scale">Raising the game\'s refresh-rate pacing — your phone %1$s</string>
     <string name="gt_restore_game_mode_failed">Could not verify that the game\'s previous mode was restored.</string>
     <string name="gt_restore_render_scale_failed">Could not verify that the game\'s previous render scale was restored.</string>
     <string name="gt_res_external_display_blocked">External display detected. Changes to the default display size and density are blocked because they may target the wrong display in Samsung DeX and disrupt input mapping. Use DeX display settings instead; render scaling is still set per game.</string>

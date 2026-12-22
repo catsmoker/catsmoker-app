@@ -456,7 +456,7 @@
     <string name="gt_gm_net_no">अनुमति-सूची में नहीं</string>
     <string name="gt_gm_cap_no">नहीं बढ़ाया</string>
     <string name="gt_downscale_title">रेंडर स्केल</string>
-    <string name="gt_downscale_sub">गेम को पूर्ण रिज़ॉल्यूशन से नीचे रेंडर करता है ताकि FPS बढ़े। प्रभावी होने के लिए गेम रीस्टार्ट चाहिए।</string>
+    <string name="gt_downscale_sub">GPU लोड हल्का करने के लिए गेम को पूरी रिज़ॉल्यूशन से नीचे रेंडर करता है। हर गेम इसे नहीं मानता; रीस्टार्ट चाहिए।</string>
     <string name="gt_downscale_off">बंद</string>
     <string name="gt_downscale_off_set">रेंडर स्केल बंद — पूर्ण रिज़ॉल्यूशन</string>
     <string name="gt_downscale_set">अगले गेम के लिए रेंडर स्केल %1$s</string>

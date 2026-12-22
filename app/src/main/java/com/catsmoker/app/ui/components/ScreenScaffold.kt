@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
  * nowhere to go back to, and an inert arrow there is worse than none. [trailingContent] is a
  * `RowScope` lambda so a screen can put its own action in the header without this having to know
  * about it.
+ *
+ * The title is a [HeaderTitle]: one line, auto-sized from `titleLarge` (22 sp) down to 14 sp so a
+ * long translation never wraps onto a second line or collides with the trailing action.
  */
 @Composable
 fun ScreenScaffold(
@@ -36,11 +39,13 @@ fun ScreenScaffold(
             .systemBarsPadding()
             .displayCutoutPadding()
     ) {
-        // Shared Header
+        // Shared Header. 12 dp outer padding + the IconButton's own 12 dp inset puts the arrow
+        // glyph at 24 dp — the same edge as the content below; without a back button the title
+        // aligns to that 24 dp edge directly.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (onBack != null) {
@@ -53,11 +58,18 @@ fun ScreenScaffold(
                 }
             }
 
-            Column(modifier = Modifier.weight(1f).padding(start = if (onBack != null) 8.dp else 16.dp)) {
-                Text(
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(
+                        start = if (onBack != null) 4.dp else 12.dp,
+                        end = if (trailingContent != null) 8.dp else 0.dp,
+                    )
+            ) {
+                HeaderTitle(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (subtitle != null) {
                     Text(

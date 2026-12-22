@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Skala render setiap permainan</string>
-    <string name="gt_gm_scale_applied">Konfigurasi disahkan; mulakan semula permainan jika perlu</string>
-    <string name="gt_gm_scale_na">Memerlukan skala render yang dipilih, permainan yang dipilih, dan Android 12+. Tiada had FPS dipasang.</string>
+    <string name="gt_gm_label_render_scale">Pacu kadar muat semula lebih tinggi</string>
+    <string name="gt_gm_scale_applied">Mod permainan Android · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">Mengurangkan tersekat pacuan bingkai pada skrin 90/120 Hz; tidak membuka had FPS dalam permainan.</string>
+    <string name="gt_gm_scale_na">Perlu permainan dipilih, Android 12+, skrin 90/120 Hz dan root atau Shizuku. Tiada had FPS ditetapkan.</string>
     <string name="gt_gm_explicit_only">Bergantung pada kawalan Pilihan Pembangun secara eksplisit</string>
-    <string name="gt_eng_un_render_scale">Menerapkan skala render permainan — telefon anda %1$s</string>
+    <string name="gt_eng_un_render_scale">Menaikkan pacu kadar muat semula permainan — telefon anda %1$s</string>
     <string name="gt_restore_game_mode_failed">Mod sebelumnya permainan tidak disahkan dipulihkan.</string>
     <string name="gt_restore_render_scale_failed">Konfigurasi skala-render sebelumnya permainan tidak disahkan dipulihkan.</string>
     <string name="gt_res_external_display_blocked">Paparan luaran dikesan. Perubahan saiz/kepadatan paparan lalai diblok kerana ia tidak secara konsisten menyasarkan Samsung DeX dan boleh mengganggu pemetaan input. Gunakan tetapan paparan DeX sebaliknya; penalaan render kekal setiap permainan.</string>

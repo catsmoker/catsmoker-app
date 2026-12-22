@@ -18,6 +18,6 @@
     <string name="onb_essential_summary">يفتح أعمق أدوات النظام.</string>
     <string name="onb_system_summary">أذونات Android التي تُبقي الأدوات تعمل في الخلفية.</string>
     <string name="onb_additional_summary">إضافات اختيارية للحالة والصوت.</string>
-    <string name="onb_access_awaiting_android">غير ممنوح — أكمل في إعدادات Android</string>
+    <string name="onb_access_awaiting_android">غير مُفعَّل — أكمل من إعدادات Android</string>
     <string name="onb_access_disabled_in_app">متوقف في CatSmoker · لا يزال مسموحًا في Android</string>
 </resources>

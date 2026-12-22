@@ -433,7 +433,7 @@
     <string name="gt_gm_net_no">ไม่อยู่ในรายการที่อนุญาต</string>
     <string name="gt_gm_cap_no">ไม่ได้ยกขึ้น</string>
     <string name="gt_downscale_title">มาตราส่วนการเรนเดอร์</string>
-    <string name="gt_downscale_sub">เรนเดอร์เกมต่ำกว่าความละเอียดเต็มเพื่อ FPS มากขึ้น ต้องรีสตาร์ทเกมจึงมีผล</string>
+    <string name="gt_downscale_sub">เรนเดอร์เกมต่ำกว่าความละเอียดเต็มเพื่อลดภาระ GPU ไม่ใช่ทุกเกมจะรองรับ ต้องรีสตาร์ท</string>
     <string name="gt_downscale_off">ปิด</string>
     <string name="gt_downscale_off_set">มาตราส่วนการเรนเดอร์ปิด — ความละเอียดเต็ม</string>
     <string name="gt_downscale_set">มาตราส่วนการเรนเดอร์ %1$s สำหรับเกมถัดไป</string>

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">มาตราส่วนการเรนเดอร์รายเกม</string>
-    <string name="gt_gm_scale_applied">ยืนยันการกำหนดค่าแล้ว รีสตาร์ทเกมหากจำเป็น</string>
-    <string name="gt_gm_scale_na">ต้องเปิดใช้มาตราส่วนการเรนเดอร์ เลือกเกม และ Android 12+ ไม่มีการกำหนดขีดจำกัด FPS</string>
+    <string name="gt_gm_label_render_scale">จังหวะรีเฟรชที่สูงขึ้น</string>
+    <string name="gt_gm_scale_applied">โหมดเกม Android · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">ลดอาการสะดุดของจังหวะเฟรมบนจอ 90/120 Hz ไม่ได้ปลดล็อกเพดาน FPS ในเกม</string>
+    <string name="gt_gm_scale_na">ต้องมีเกมที่เลือก, Android 12+, จอ 90/120 Hz และ root หรือ Shizuku ไม่มีการตั้งเพดาน FPS</string>
     <string name="gt_gm_explicit_only">ปล่อยให้เป็นการควบคุมในตัวเลือกนักพัฒนาที่ระบุชัดเจน</string>
-    <string name="gt_eng_un_render_scale">กำลังใช้มาตราส่วนการเรนเดอร์ของเกม — โทรศัพท์ของคุณ %1$s</string>
+    <string name="gt_eng_un_render_scale">กำลังเพิ่มจังหวะรีเฟรชของเกม — โทรศัพท์ของคุณ %1$s</string>
     <string name="gt_restore_game_mode_failed">ไม่ได้ยืนยันว่าโหมดก่อนหน้าของเกมถูกกู้คืนแล้ว</string>
     <string name="gt_restore_render_scale_failed">ไม่ได้ยืนยันว่าการกำหนดค่ามาตราส่วนการเรนเดอร์ก่อนหน้าของเกมถูกกู้คืนแล้ว</string>
     <string name="gt_res_external_display_blocked">ตรวจพบจอภาพภายนอก การเปลี่ยนขนาด/ความหนาแน่นของจอเริ่มต้นถูกบล็อกเนื่องจากไม่สามารถกำหนดเป้าหมาย Samsung DeX ได้อย่างน่าเชื่อถือและอาจรบกวนการแมปอินพุต ให้ใช้การตั้งค่าจอ DeX แทน การปรับมาตราส่วนการเรนเดอร์ยังคงเป็นรายเกม</string>

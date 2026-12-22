@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">게임별 렌더링 배율</string>
-    <string name="gt_gm_scale_applied">구성이 확인되었습니다. 필요하면 게임을 다시 시작하세요</string>
-    <string name="gt_gm_scale_na">선택된 렌더링 배율, 선택한 게임 및 Android 12+가 필요합니다. FPS 제한은 적용되지 않습니다.</string>
+    <string name="gt_gm_label_render_scale">더 높은 주사율 페이싱</string>
+    <string name="gt_gm_scale_applied">Android 게임 모드 · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">90/120 Hz 화면에서 프레임 페이싱 끊김을 줄입니다. 게임 내 FPS 상한은 풀지 않습니다.</string>
+    <string name="gt_gm_scale_na">선택한 게임, Android 12+, 90/120 Hz 화면, root 또는 Shizuku가 필요합니다. FPS 상한은 설정하지 않습니다.</string>
     <string name="gt_gm_explicit_only">개발자 옵션의 명시적 제어에 맡김</string>
-    <string name="gt_eng_un_render_scale">게임의 렌더링 배율을 적용하는 중 — 휴대폰 %1$s</string>
+    <string name="gt_eng_un_render_scale">게임 주사율 페이싱을 올리는 중 — 기기 %1$s</string>
     <string name="gt_restore_game_mode_failed">게임의 이전 모드가 복원되었다고 확인되지 않았습니다.</string>
     <string name="gt_restore_render_scale_failed">게임의 이전 렌더링 배율 구성이 복원되었다고 확인되지 않았습니다.</string>
     <string name="gt_res_external_display_blocked">외부 디스플레이가 감지되었습니다. 기본 디스플레이 크기/밀도 변경은 Samsung DeX를 안정적으로 대상으로 하지 않고 입력 매핑을 방해할 수 있어 차단됩니다. 대신 DeX 디스플레이 설정을 사용하세요. 렌더링 배율은 게임별로 유지됩니다.</string>

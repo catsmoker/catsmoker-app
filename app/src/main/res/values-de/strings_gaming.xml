@@ -456,7 +456,7 @@
     <string name="gt_gm_net_no">Nicht in der Whitelist</string>
     <string name="gt_gm_cap_no">Nicht angehoben</string>
     <string name="gt_downscale_title">Renderskalierung</string>
-    <string name="gt_downscale_sub">Rendert das Spiel unter voller Auflösung für mehr FPS. Braucht einen Spielneustart, um zu wirken.</string>
+    <string name="gt_downscale_sub">Rendert das Spiel unter voller Auflösung, um die GPU zu entlasten. Nicht jedes Spiel beachtet es; ein Neustart ist nötig.</string>
     <string name="gt_downscale_off">Aus</string>
     <string name="gt_downscale_off_set">Renderskalierung aus — volle Auflösung</string>
     <string name="gt_downscale_set">Renderskalierung %1$s für das nächste Spiel</string>

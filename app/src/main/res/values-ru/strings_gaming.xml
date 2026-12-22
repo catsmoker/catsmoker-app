@@ -502,7 +502,7 @@
     <string name="gt_gm_net_no">Не в белом списке</string>
     <string name="gt_gm_cap_no">Не повышено</string>
     <string name="gt_downscale_title">Масштаб рендеринга</string>
-    <string name="gt_downscale_sub">Рендерит игру ниже полного разрешения для большего FPS. Требуется перезапуск игры.</string>
+    <string name="gt_downscale_sub">Рендерит игру ниже полного разрешения, чтобы снизить нагрузку на GPU. Не все игры это учитывают; нужен перезапуск.</string>
     <string name="gt_downscale_off">Выкл.</string>
     <string name="gt_downscale_off_set">Масштаб рендеринга выключен — полное разрешение</string>
     <string name="gt_downscale_set">Масштаб рендеринга %1$s для следующей игры</string>

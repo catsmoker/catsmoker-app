@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Skala render per game</string>
-    <string name="gt_gm_scale_applied">Konfigurasi terverifikasi; mulai ulang game bila perlu</string>
-    <string name="gt_gm_scale_na">Memerlukan skala render yang diaktifkan, game terpilih, dan Android 12+. Tidak ada batas FPS yang dipasang.</string>
+    <string name="gt_gm_label_render_scale">Pacing refresh-rate lebih tinggi</string>
+    <string name="gt_gm_scale_applied">Mode game Android · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">Mengurangi tersendat pacing frame di layar 90/120 Hz; tidak membuka batas FPS dalam game.</string>
+    <string name="gt_gm_scale_na">Perlu game terpilih, Android 12+, layar 90/120 Hz, dan root atau Shizuku. Tidak ada batas FPS yang dipasang.</string>
     <string name="gt_gm_explicit_only">Dibiarkan untuk kontrol Opsi Pengembang eksplisit</string>
-    <string name="gt_eng_un_render_scale">Menerapkan skala render game — ponsel Anda %1$s</string>
+    <string name="gt_eng_un_render_scale">Menaikkan pacing refresh-rate game — ponsel Anda %1$s</string>
     <string name="gt_restore_game_mode_failed">Mode game sebelumnya tidak terkonfirmasi dipulihkan.</string>
     <string name="gt_restore_render_scale_failed">Konfigurasi skala render game sebelumnya tidak terkonfirmasi dipulihkan.</string>
     <string name="gt_res_external_display_blocked">Layar eksternal terdeteksi. Perubahan ukuran/kepadatan layar default diblokir karena tidak andal menyasar Samsung DeX dan dapat mengganggu pemetaan input. Gunakan setelan layar DeX; penskalaan render tetap per game.</string>

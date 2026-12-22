@@ -19,7 +19,23 @@ data class GamingOptimizationSnapshot(
     /** Null is a legacy session whose wider writes still require recovery. */
     val preparationPolicyVersion: Int? = null,
     val displayOverridesOwned: Boolean? = null,
+    /**
+     * `cmd game list-modes`'s answer for the target package before Gaming Mode touched it
+     * (`standard`, `performance`, `battery`, `custom`). Null when no game was targeted, the
+     * device predates Android 12, or the ROM would not answer.
+     */
     val previousGameMode: String? = null,
+    /**
+     * The custom game-manager intervention (`cmd game set --fps …`) the package already carried,
+     * as `cmd game list-configs` reported it before activation — `null` when there was none.
+     *
+     * A mode switch alone does not undo a custom entry: `cmd game reset` clears it. Recording
+     * whether one existed is what lets the revert choose between re-issuing the user's own custom
+     * entry and clearing ours, instead of leaving a `mode 4` row behind.
+     */
+    val previousGameCustomFps: Int? = null,
+    /** The custom entry's render scale, restored with [previousGameCustomFps]. */
+    val previousGameCustomScaling: Float? = null,
     val activeGamePackage: String?,
     val activeGameUid: Int?,
     val timestamp: Long,

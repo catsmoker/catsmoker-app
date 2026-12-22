@@ -31,11 +31,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -164,7 +167,9 @@ fun PermissionsListScreen(
             status = root,
             statusLabel = rootStatus,
             detail = rootProvider,
-            actionable = root != AccessStatus.VERIFYING && root != AccessStatus.UNSUPPORTED,
+            // A grant is terminal: the row turns into a status row (no action cue, no chevron).
+            actionable = !root.isGranted &&
+                root != AccessStatus.VERIFYING && root != AccessStatus.UNSUPPORTED,
             extraRes = if (root == AccessStatus.UNAVAILABLE) R.string.core_perm_root_unavailable else null,
             icon = Icons.Default.Terminal,
             onClick = onRequestRoot
@@ -174,7 +179,8 @@ fun PermissionsListScreen(
             subtitleRes = R.string.core_perm_shizuku_sub,
             status = shizuku,
             statusLabel = shizukuStatus,
-            actionable = shizuku != AccessStatus.VERIFYING && shizuku != AccessStatus.UNSUPPORTED,
+            actionable = !shizuku.isGranted &&
+                shizuku != AccessStatus.VERIFYING && shizuku != AccessStatus.UNSUPPORTED,
             icon = Icons.Default.Security,
             onClick = onRequestShizuku
         )
@@ -425,6 +431,12 @@ private fun PageCounter(page: Int, total: Int) {
  * - `48..51 dp`: dense — smaller badge and type, title and pill only.
  * Text is single-line with an ellipsis in every tier, so a longer translation can never spill out
  * of its row, and the rows keep a >= 48 dp touch target.
+ *
+ * [scriptScale] is how much taller than Latin the active script's glyphs actually lay out. The
+ * bundled Arabic/Persian, Devanagari and Thai faces need up to ~30 % more line height at the same
+ * point size, so thresholds and caps scale with it — otherwise a row that holds title + description
+ * + status pill in English loses the bottom of its pill in Arabic. Rows are `heightIn(min = …)`
+ * rather than fixed-height, so a taller line can never be clipped even below the estimate.
  */
 internal class ChecklistMetrics(
     val wide: Boolean,
@@ -433,7 +445,8 @@ internal class ChecklistMetrics(
     val dense: Boolean,
     val rowGap: Dp,
     val sectionGap: Dp,
-    val groupGap: Dp
+    val groupGap: Dp,
+    val scriptScale: Float = 1f,
 )
 
 /**
@@ -459,11 +472,19 @@ private fun ChecklistFit(
         // rows and the gaming card's own padding/dividers are fixed; rows take the rest.
         val chrome = headerHeight * groups + sectionGap * groups +
             groupGap * (groups - 1) + rowGap * (rows - groups) + 12.dp
+        // How much taller this locale's glyphs lay out than the Latin reference the tier
+        // thresholds were tuned for. MaterialTheme's display styles carry the per-script leading
+        // (see catsmokerTypography): 24/16 = 1.5 for Latin, 1.77 for Arabic/Persian.
+        val scriptScale = run {
+            val title = MaterialTheme.typography.titleMedium
+            if (title.fontSize.value <= 0f) 1f
+            else ((title.lineHeight.value / title.fontSize.value) / 1.5f).coerceIn(1f, 1.45f)
+        }
         val summaryBudget = 46.dp
         val withoutSummaries = (maxHeight - chrome) / rows
-        val showSummaries = withoutSummaries >= 74.dp
+        val showSummaries = withoutSummaries >= 74.dp * scriptScale
         val available = maxHeight - chrome - if (showSummaries) summaryBudget else 0.dp
-        val rowHeight = (available / rows).coerceIn(48.dp, 96.dp)
+        val rowHeight = (available / rows).coerceIn(48.dp, 96.dp * scriptScale)
         val metrics = ChecklistMetrics(
             wide = wide,
             rowHeight = rowHeight,
@@ -471,10 +492,14 @@ private fun ChecklistFit(
             dense = rowHeight < 52.dp,
             rowGap = rowGap,
             sectionGap = sectionGap,
-            groupGap = groupGap
+            groupGap = groupGap,
+            scriptScale = scriptScale
         )
         Column(
-            modifier = Modifier.fillMaxSize(),
+            // Safety valve: rows are heightIn(min), so a script that lays out taller than even
+            // the scaled estimate grows its row instead of clipping it — and this page scrolls
+            // rather than losing the last row off the bottom of the screen.
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(groupGap)
         ) {
             body(metrics)
@@ -686,7 +711,7 @@ private fun GamingAccessRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(metrics.rowHeight)
+            .heightIn(min = metrics.rowHeight)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 12.dp, vertical = if (dense) 2.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -715,7 +740,10 @@ private fun GamingAccessRow(
             StatusPill(
                 text = stringResource(statusRes),
                 color = gamingStatusColor(status),
-                spinner = status == GamingAccessStatus.VERIFYING
+                spinner = status == GamingAccessStatus.VERIFYING,
+                // "Not granted — finish in Android settings" is a sentence in every shipped
+                // language; the pill wraps to two lines rather than truncating it mid-word.
+                maxLines = if (dense) 1 else 2,
             )
         }
         InfoButton(
@@ -816,7 +844,7 @@ internal fun PermissionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(metrics.rowHeight)
+            .heightIn(min = metrics.rowHeight)
             .clip(shape)
             .background(container)
             .border(width = 1.dp, color = borderColor, shape = shape)
@@ -857,8 +885,9 @@ internal fun PermissionRow(
             // shows that line from 67 dp (it is the more specific fact) and only reaches the
             // generic description at 83 dp, when there is room for both.
             val detail = spec.detail
-            val showDetail = detail != null && !dense && metrics.rowHeight >= 67.dp
-            val showSubtitle = !dense && metrics.rowHeight >= if (detail != null) 83.dp else 68.dp
+            val showDetail = detail != null && !dense && metrics.rowHeight >= 67.dp * metrics.scriptScale
+            val showSubtitle = !dense && metrics.rowHeight >=
+                (if (detail != null) 83.dp else 68.dp) * metrics.scriptScale
             if (showSubtitle) {
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -886,13 +915,18 @@ internal fun PermissionRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // The pill yields width to the action cue instead of pushing it out of the row:
+                // a long translated status (Arabic/Persian) ellipsizes, the cue stays legible.
                 StatusPill(
                     text = spec.statusLabel ?: stringResource(spec.status.labelRes),
                     color = permissionStatusColor(spec),
                     icon = if (spec.granted) Icons.Default.Check else null,
-                    spinner = spec.status == AccessStatus.VERIFYING
+                    spinner = spec.status == AccessStatus.VERIFYING,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                if (spec.actionable && spec.status != AccessStatus.UNSUPPORTED && !dense) {
+                // The action cue and the status pill are mutually exclusive: a granted
+                // permission must never read "Grant" next to "Granted".
+                if (spec.actionable && !spec.granted && spec.status != AccessStatus.UNSUPPORTED && !dense) {
                     Text(
                         text = stringResource(R.string.core_grant),
                         fontSize = 10.sp,
@@ -965,10 +999,12 @@ private fun StatusPill(
     text: String,
     color: Color,
     icon: ImageVector? = null,
-    spinner: Boolean = false
+    spinner: Boolean = false,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.14f))
             .padding(horizontal = 8.dp, vertical = 3.dp),
@@ -992,10 +1028,11 @@ private fun StatusPill(
         Text(
             text = text,
             fontSize = 11.sp,
-            lineHeight = 13.sp,
+            lineHeight = 14.sp,
             fontWeight = FontWeight.SemiBold,
             color = color,
-            maxLines = 1,
+            maxLines = maxLines,
+            softWrap = maxLines > 1,
             overflow = TextOverflow.Ellipsis
         )
     }

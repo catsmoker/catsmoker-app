@@ -57,7 +57,7 @@
     <string name="core_perm_root_unavailable">روت در این دستگاه موجود نیست. این ویژگی به دستگاه روت شده نیاز دارد.</string>
     <string name="core_perm_restricted_hint">اگر کلید روشن نمی‌شود: اطلاعات برنامه را باز کنید، روی منوی سه‌نقطه ضربه بزنید، «اجازه دادن به تنظیمات محدود» را انتخاب کنید، سپس به اینجا بازگردید و دوباره تلاش کنید.</string>
     <string name="core_perm_shizuku_not_running">Shizuku در حال اجرا نیست — ابتدا آن را در برنامه Shizuku راه‌اندازی کنید.</string>
-    <string name="core_perm_shizuku_not_granted">Shizuku در حال اجراست — برای اجازه دادن به Catsmoker روی «اعطا» ضربه بزنید.</string>
+    <string name="core_perm_shizuku_not_granted">Shizuku در حال اجراست — برای اجازه دادن به Catsmoker روی «اجازه دادن» ضربه بزنید.</string>
     <string name="core_perm_storage_title">دسترسی به ذخیره‌سازی</string>
     <string name="core_perm_storage_sub">برای اسکن ذخیره‌سازی مشترک در نسخه‌های قدیمی‌تر اندروید.</string>
     <string name="core_perm_battery_title">بهینه‌سازی باتری</string>
@@ -70,13 +70,13 @@
     <string name="core_perm_mic_sub">نمایشگر اختیاری خروجی صوتی برای افزایش صدا؛ نه ضبط میکروفون.</string>
     <string name="core_perm_bt_title">بلوتوث</string>
     <string name="core_perm_bt_sub">شناسایی اختیاری خروجی صوتی بلوتوث برای کنترل‌های صوتی.</string>
-    <string name="core_grant">اعطا کردن</string>
+    <string name="core_grant">اجازه دادن</string>
     <string name="core_perm_need_12">نیاز به اندروید 12 یا بالاتر دارد.</string>
     <string name="onb_perm_group_essential">ضروری</string>
     <string name="onb_perm_group_system">سیستم</string>
     <string name="onb_perm_group_additional">اضافی</string>
-    <string name="onb_perm_granted">اعطا شد</string>
-    <string name="onb_perm_not_granted">اعطا نشده</string>
+    <string name="onb_perm_granted">مجاز</string>
+    <string name="onb_perm_not_granted">غیرمجاز</string>
     <string name="onb_perm_unavailable">در دسترس نیست</string>
     <string name="onb_perm_verifying">در حال بررسی…</string>
     <string name="onb_perm_disconnected">قطع شده</string>

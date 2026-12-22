@@ -433,7 +433,7 @@
     <string name="gt_gm_net_no">Không trong danh sách trắng</string>
     <string name="gt_gm_cap_no">Chưa tăng</string>
     <string name="gt_downscale_title">Tỷ lệ kết xuất</string>
-    <string name="gt_downscale_sub">Vẽ trò chơi dưới độ phân giải đầy đủ để có FPS cao hơn. Cần khởi động lại trò chơi để có hiệu lực.</string>
+    <string name="gt_downscale_sub">Kết xuất game dưới độ phân giải đầy đủ để giảm tải GPU. Không phải game nào cũng tuân theo; cần khởi động lại.</string>
     <string name="gt_downscale_off">Tắt</string>
     <string name="gt_downscale_off_set">Tỷ lệ kết xuất tắt — độ phân giải đầy đủ</string>
     <string name="gt_downscale_set">Tỷ lệ kết xuất %1$s cho trò chơi tới</string>

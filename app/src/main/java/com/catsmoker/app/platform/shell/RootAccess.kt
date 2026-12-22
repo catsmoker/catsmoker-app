@@ -70,23 +70,27 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
      * live shell before running a command. See the class comment for why an automatic call never
      * invokes `su` unless this app already held a grant.
      */
-    fun refresh(): Deferred<Unit> {
-        val outcome = synchronized(lock) {
-            // A verified shell that is still alive already answers this call. Rebuilding it would
-            // tear down a working pipe and leave a window in which concurrent privileged commands
-            // — the 4 s telemetry poll and a resolution write, for instance — would see no root at
-            // all and report a refusal that never happened.
-            if (shell?.isAlive == true) {
-                _status.value = AccessStatus.GRANTED
-                return@synchronized null
+    fun refresh(): Deferred<Unit> = scope.async {
+        // Planning is real I/O and it is called from `onActivityResumed`, i.e. on the main thread
+        // every time the app comes back to the foreground: `rootBinaryPath` stats up to a dozen
+        // candidate paths and `detectManager` asks PackageManager about three packages. Deciding
+        // what to probe therefore happens on the IO pool too — only the state publication touches
+        // the shared fields, under the same lock as before.
+        val outcome = withContext(Dispatchers.IO) {
+            synchronized(lock) {
+                // A verified shell that is still alive already answers this call. Rebuilding it
+                // would tear down a working pipe and leave a window in which concurrent
+                // privileged commands — the 4 s telemetry poll and a resolution write, for
+                // instance — would see no root at all and report a refusal that never happened.
+                if (shell?.isAlive == true) {
+                    _status.value = AccessStatus.GRANTED
+                    return@withContext null
+                }
+                planProbe(request = false)
             }
-            planProbe(request = false)
         }
-        if (outcome == null) return scope.async { }
-        return scope.async {
-            outcome.await()
-            Unit
-        }
+        outcome?.await()
+        Unit
     }
 
     /**

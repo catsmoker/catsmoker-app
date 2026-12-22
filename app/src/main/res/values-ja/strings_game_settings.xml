@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">ゲームごとのレンダリング倍率</string>
-    <string name="gt_gm_scale_applied">設定を確認しました。必要に応じてゲームを再起動してください。</string>
-    <string name="gt_gm_scale_na">レンダリング倍率の有効化、ゲームの選択、Android 12 以降が必要です。FPS の上限は設定されません。</string>
+    <string name="gt_gm_label_render_scale">リフレッシュレートのペーシング向上</string>
+    <string name="gt_gm_scale_applied">Android ゲームモード · %1$d Hz</string>
+    <string name="gt_gm_pacing_note">90/120 Hz パネルでのフレームペーシングのカクつきを減らします。ゲーム内の FPS 上限は解除しません。</string>
+    <string name="gt_gm_scale_na">選択したゲーム、Android 12 以上、90/120 Hz パネル、root または Shizuku が必要です。FPS 上限は設定しません。</string>
     <string name="gt_gm_explicit_only">開発者向けオプションで手動設定</string>
-    <string name="gt_eng_un_render_scale">ゲームのレンダリング倍率を適用するには、端末が%1$s</string>
+    <string name="gt_eng_un_render_scale">ゲームのリフレッシュレートペーシングを引き上げています — 端末 %1$s</string>
     <string name="gt_restore_game_mode_failed">ゲームの以前のモードに戻ったことを確認できませんでした。</string>
     <string name="gt_restore_render_scale_failed">ゲームの以前のレンダリング倍率に戻ったことを確認できませんでした。</string>
     <string name="gt_res_external_display_blocked">外部ディスプレイを検出しました。Samsung DeX で別の画面に適用され、入力位置がずれる場合があるため、既定の画面サイズと密度は変更できません。DeX の画面設定を使用してください。レンダリング倍率は引き続きゲームごとに設定できます。</string>

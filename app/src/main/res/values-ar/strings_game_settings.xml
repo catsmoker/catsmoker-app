@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">مقياس التصيير لكل لعبة</string>
-    <string name="gt_gm_scale_applied">تم التحقق من الإعدادات. أعد تشغيل اللعبة عند الحاجة.</string>
-    <string name="gt_gm_scale_na">يتطلب تفعيل مقياس التصيير واختيار لعبة واستخدام Android 12 أو إصدار أحدث. لا يُفرض حد على معدل الإطارات.</string>
+    <string name="gt_gm_label_render_scale">إيقاع تحديث أعلى للشاشة</string>
+    <string name="gt_gm_scale_applied">وضع الألعاب في Android · %1$d هرتز</string>
+    <string name="gt_gm_pacing_note">يقلل تلعثم وتيرة الإطارات على الشاشات 90/120 هرتز، ولا يرفع حدّ معدل الإطارات داخل اللعبة.</string>
+    <string name="gt_gm_scale_na">يتطلب لعبة محددة وAndroid 12+ وشاشة 90/120 هرتز وصلاحية root أو Shizuku. لا يُفرض أي حدّ للإطارات.</string>
     <string name="gt_gm_explicit_only">يُضبط يدويًا في خيارات المطوّر</string>
-    <string name="gt_eng_un_render_scale">لتطبيق مقياس تصيير اللعبة، هاتفك %1$s</string>
+    <string name="gt_eng_un_render_scale">رفع إيقاع تحديث اللعبة — هاتفك %1$s</string>
     <string name="gt_restore_game_mode_failed">تعذّر التحقق من استعادة الوضع السابق للعبة.</string>
     <string name="gt_restore_render_scale_failed">تعذّر التحقق من استعادة مقياس التصيير السابق للعبة.</string>
     <string name="gt_res_external_display_blocked">تم اكتشاف شاشة خارجية. حُظر تغيير حجم الشاشة الافتراضية وكثافتها لأن التغيير قد يؤثر في شاشة غير مقصودة عند استخدام Samsung DeX ويخلّ بتعيين مواضع الإدخال. استخدم إعدادات العرض في DeX. يظل مقياس التصيير قابلاً للضبط لكل لعبة.</string>

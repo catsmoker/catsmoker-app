@@ -456,7 +456,7 @@
     <string name="gt_gm_net_no">Non in whitelist</string>
     <string name="gt_gm_cap_no">Non aumentato</string>
     <string name="gt_downscale_title">Scala di rendering</string>
-    <string name="gt_downscale_sub">Rende il gioco sottorisoluzione per più FPS. Richiede il riavvio del gioco per avere effetto.</string>
+    <string name="gt_downscale_sub">Renderizza il gioco sotto la risoluzione piena per alleggerire la GPU. Non tutti i giochi lo rispettano; serve un riavvio.</string>
     <string name="gt_downscale_off">Disattivato</string>
     <string name="gt_downscale_off_set">Scala di rendering disattivata — piena risoluzione</string>
     <string name="gt_downscale_set">Scala di rendering %1$s per il prossimo gioco</string>

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gt_gm_label_render_scale">Масштаб рендеринга для каждой игры</string>
-    <string name="gt_gm_scale_applied">Конфигурация проверена; при необходимости перезапустите игру</string>
-    <string name="gt_gm_scale_na">Требуется включённый масштаб рендеринга, выбранная игра и Android 12+. Ограничение FPS не устанавливается.</string>
+    <string name="gt_gm_label_render_scale">Более высокий темп обновления</string>
+    <string name="gt_gm_scale_applied">Игровой режим Android · %1$d Гц</string>
+    <string name="gt_gm_pacing_note">Снижает рывки темпа кадров на экранах 90/120 Гц; не снимает ограничение FPS в игре.</string>
+    <string name="gt_gm_scale_na">Нужны выбранная игра, Android 12+, экран 90/120 Гц и root или Shizuku. Ограничение FPS не задаётся.</string>
     <string name="gt_gm_explicit_only">Оставлено явным настройкам параметров разработчика</string>
-    <string name="gt_eng_un_render_scale">Применяется масштаб рендеринга игры — ваш телефон %1$s</string>
+    <string name="gt_eng_un_render_scale">Повышение темпа обновления игры — ваш телефон %1$s</string>
     <string name="gt_restore_game_mode_failed">Прежний режим игры не подтверждён как восстановленный.</string>
     <string name="gt_restore_render_scale_failed">Прежняя конфигурация масштаба рендеринга игры не подтверждена как восстановленная.</string>
     <string name="gt_res_external_display_blocked">Обнаружен внешний дисплей. Изменения размера и плотности основного дисплея заблокированы, поскольку они не гарантированно применяются к Samsung DeX и могут нарушить сопоставление ввода. Используйте настройки дисплея DeX; масштабирование рендеринга по-прежнему задаётся для каждой игры.</string>
