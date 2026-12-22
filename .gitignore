@@ -132,6 +132,7 @@ mcp.json
 !/docs/VMTOUCH_REVIEW.md
 !/docs/ARCHITECTURE.md
 !/docs/PRIVACY_AND_PERMISSIONS.md
+!/docs/TESTED_GAMES_BENCHMARKS.md
 
 # Serena/MCP editor state for one session (was only in .git/info/exclude).
 .serena/
