@@ -29,7 +29,6 @@ enum class GameType(val displayName: String, val shortLabel: String, val variant
     PUBG_FLASH("PUBG Mobile Flash", "PUBG Flash", "Flash"),
     PUBG_LITE("PUBG Mobile Lite", "PUBG Lite", "Lite"),
     PUBG_BETA("PUBG Mobile Beta", "PUBG Beta", "Beta"),
-    GENSHIN_IMPACT("Genshin Impact", "Genshin"),
     PUBG_NEW_STATE("PUBG New State", "New State"),
     HSR("Honkai: Star Rail", "HSR", embeddedEditor = true),
     WUWA("Wuthering Waves", "WuWa", embeddedEditor = true),

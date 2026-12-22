@@ -1,6 +1,5 @@
 package com.catsmoker.app.screens.editgamefiles
 
-import com.catsmoker.app.screens.editgamefiles.games.genshin.buildGenshinConfig
 import com.catsmoker.app.screens.editgamefiles.games.newstate.buildNewStateConfig
 import com.catsmoker.app.screens.editgamefiles.games.pubg.buildPubgConfig
 import com.catsmoker.app.screens.editgamefiles.model.GameConfig
@@ -32,6 +31,5 @@ internal fun populateGameConfigs(gameConfigs: MutableMap<GameType, GameConfig>) 
     PUBG_PACKAGES.forEach { (type, pkg) ->
         gameConfigs[type] = buildPubgConfig(pkg)
     }
-    gameConfigs[GameType.GENSHIN_IMPACT] = buildGenshinConfig()
     gameConfigs[GameType.PUBG_NEW_STATE] = buildNewStateConfig()
 }

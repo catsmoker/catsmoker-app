@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">قبلاً در مقادیر مرجع قرار داریم - چیزی برای تغییر وجود ندارد.</string>
     <string name="gf_newstate_applied">اعمال شد و برای اطمینان دوباره خوانده شد.</string>
     <string name="gf_newstate_read_failed">نتوانست فایل پیکربندی را بخواند.</string>
-    <string name="gf_profile_genshin">Vulkan + حداکثر FPS متغیر</string>
     <string name="gf_shizuku_denied">اجازه Shizuku رد شد.</string>
     <string name="gf_not_pubg_save">فایل شبیه ذخیره PUBG به نظر نمی‌رسد (سربرگ GVAS موجود نیست).</string>
     <string name="gf_pick_tier_first">ابتدا یک نرخ فریم یا سطح کیفیت رندر را انتخاب کنید.</string>

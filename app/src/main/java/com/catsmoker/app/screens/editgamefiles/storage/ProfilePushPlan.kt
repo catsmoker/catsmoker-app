@@ -46,20 +46,15 @@ object ProfilePushPlan {
 
     /**
      * @param existing the file's current bytes, or null/empty when the game has not written it.
-     * @param asset the bundled profile's bytes (already through the device-model transform). A
-     *   generated profile passes an empty array here — its bytes come from the generator.
+     * @param asset the bundled profile's bytes as shipped. A generated profile passes an empty
+     *   array here — its bytes come from the generator.
      * @param profile the selected profile, or null for a config with no profile list.
-     * @param requiresDeviceModel true for a template that names this device (Genshin).
      */
     fun resolve(
         existing: ByteArray?,
         asset: ByteArray,
-        profile: GameProfile?,
-        requiresDeviceModel: Boolean
+        profile: GameProfile?
     ): Result {
-        // 1. A model-named template is the payload, always.
-        if (requiresDeviceModel) return Result.Bytes(asset)
-
         // A generated profile (assetPath = null) has no bundled asset to seed or replace with;
         // without a device file there is nothing honest to write.
         if (profile?.assetPath == null && (existing == null || existing.isEmpty())) {

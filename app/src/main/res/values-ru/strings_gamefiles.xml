@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">Уже соответствуют эталонным значениям — менять нечего.</string>
     <string name="gf_newstate_applied">Применено и перечитано для проверки.</string>
     <string name="gf_newstate_read_failed">Не удалось прочитать файл конфигурации.</string>
-    <string name="gf_profile_genshin">Vulkan + переменный макс. FPS</string>
     <string name="gf_shizuku_denied">Разрешение Shizuku отклонено.</string>
     <string name="gf_not_pubg_save">Файл не похож на сохранение PUBG (отсутствует заголовок GVAS).</string>
     <string name="gf_pick_tier_first">Сначала выберите уровень частоты кадров или качества рендеринга.</string>

@@ -61,7 +61,18 @@ data class GameProfile(
      * ZARCHIVER is never offered for these profiles either: a manual copy cannot read the
      * current file to patch it.
      */
-    val saveEdits: Map<String, Int> = emptyMap()
+    val saveEdits: Map<String, Int> = emptyMap(),
+    /**
+     * Optional one-paragraph explanation shown under the profile's label in the editor — what the
+     * profile really writes and what it cannot do.
+     *
+     * The Genshin profile needs one: it writes a hardware capability profile (core masks, Vulkan/
+     * GL flags, `isVariableMaxFPS`), and on Adreno 6xx phones Genshin's own allowlist keeps it on
+     * OpenGL ES with the client capped at 60 FPS. Naming that on the card is the difference between
+     * a profile whose effect is unverified and a profile that promises something it cannot deliver.
+     * Null for profiles whose label already says everything.
+     */
+    @StringRes val descriptionRes: Int? = null
 )
 
 /**
@@ -96,15 +107,6 @@ data class GameConfig(
     val saveDir: String,
     val saveFile: String,
     val profiles: List<GameProfile> = emptyList(),
-    /**
-     * True when the bundled asset is a text template that names the device it is being pushed to.
-     *
-     * Genshin Impact's `hardware_model_config.json` looks its entries up by the device's real
-     * model, so the shipped template carries a placeholder that every delivery channel must
-     * substitute with `Build.MODEL` before the file lands. Binary blobs (PUBG's `Active.sav`)
-     * never need this and stay false.
-     */
-    val requiresDeviceModel: Boolean = false,
     /**
      * Absolute path of the file whose deletion reverts every push this screen made, or null when
      * the game has no resettable file.

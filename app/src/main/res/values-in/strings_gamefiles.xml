@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">Sudah pada nilai referensi - tidak ada yang diubah.</string>
     <string name="gf_newstate_applied">Diterapkan dan dibaca balik untuk verifikasi.</string>
     <string name="gf_newstate_read_failed">Tidak dapat membaca file konfigurasi.</string>
-    <string name="gf_profile_genshin">Vulkan + FPS maks variabel</string>
     <string name="gf_shizuku_denied">Izin Shizuku ditolak.</string>
     <string name="gf_not_pubg_save">File ini tidak terlihat seperti save PUBG (header GVAS tidak ada).</string>
     <string name="gf_pick_tier_first">Pilih tingkat laju frame atau kualitas render dulu.</string>
@@ -171,7 +170,7 @@
     <string name="gf_grid_sw_skid">Bekas rem</string>
     <string name="gf_grid_sw_fxaa">FXAA</string>
     <string name="gf_grid_window_scale">Skala jendela</string>
-    <string name="gf_grid_window_scale_caption">File referensi menyertakan 80; 100% adalah nilai resolusi penuh milik game. Lebih rendah merender lebih sedikit piksel.</string>
+    <string name="gf_grid_window_scale_caption">File referensi menyertakan 80; 100%% adalah nilai resolusi penuh milik game. Lebih rendah merender lebih sedikit piksel.</string>
     <string name="gf_grid_not_in_file">belum ada di file</string>
     <string name="gf_grid_row_expand">Tampilkan tingkat kualitas</string>
     <string name="gf_grid_row_collapse">Sembunyikan tingkat kualitas</string>

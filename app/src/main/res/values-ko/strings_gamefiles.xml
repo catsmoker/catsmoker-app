@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">이미 참조 값입니다 - 변경할 것이 없습니다.</string>
     <string name="gf_newstate_applied">적용하고 확인을 위해 다시 읽었습니다.</string>
     <string name="gf_newstate_read_failed">구성 파일을 읽을 수 없습니다.</string>
-    <string name="gf_profile_genshin">Vulkan + 가변 최대 FPS</string>
     <string name="gf_shizuku_denied">Shizuku 권한이 거부되었습니다.</string>
     <string name="gf_not_pubg_save">PUBG 저장 파일이 아닌 것 같습니다(GVAS 헤더 없음).</string>
     <string name="gf_pick_tier_first">먼저 프레임 속도나 렌더링 품질 등급을 선택하세요.</string>

@@ -96,19 +96,14 @@ object PubgProfilePreview {
 
     /**
      * @param existing the file on the device, or null/empty when the game has not written it.
-     * @param asset the bundled profile's bytes (already through the device-model transform).
+     * @param asset the bundled profile's bytes as shipped.
      * @param profile the selected profile, or null for a config with no profile list.
-     * @param requiresDeviceModel true for a template that names this device (Genshin).
      */
     fun of(
         existing: ByteArray?,
         asset: ByteArray,
-        profile: GameProfile?,
-        requiresDeviceModel: Boolean
+        profile: GameProfile?
     ): Result {
-        // Only the PUBG shapes are measured; a model-named template has no structure to count.
-        if (requiresDeviceModel) return Result(Operation.SEED, GameUploadFormat.USER_CUSTOM_INI)
-
         val present = existing != null && existing.isNotEmpty()
 
         // Checked before the preserve branch: both generated PUBG profiles set

@@ -22,7 +22,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.platform.shell.ShellRunner
-import com.catsmoker.app.screens.editgamefiles.games.genshin.GenshinConfigTemplate
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridPreferences
 import com.catsmoker.app.screens.editgamefiles.games.newstate.NewStateIniTransform
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgBackupPairing
@@ -181,6 +180,13 @@ class EditGameFilesViewModel @Inject constructor(
         val showReplaceConfirm: Boolean = false,
         /** String-resource IDs of the selected game's profile labels — resolved in Compose so a language switch re-renders them (a resolved string cached here would survive `recreate()` in the old language). */
         val profileLabelResIds: List<Int> = emptyList(),
+        /**
+         * Optional one-paragraph description per profile, same string-resource-ID rule as
+         * [profileLabelResIds]. Genshin's entry explains what `hardware_model_config.json` really
+         * writes and that Adreno 6xx phones stay on OpenGL ES at a 60 FPS client cap; null where
+         * the label says everything.
+         */
+        val profileDescriptionResIds: List<Int?> = emptyList(),
         /**
          * The selected game's own config-file name for UI labels — the reset button and its
          * dialog once hardcoded "ACTIVE.SAV" and showed it under Genshin too. Null when no
@@ -382,6 +388,7 @@ class EditGameFilesViewModel @Inject constructor(
                 selectedProfileNeedsExistingFile =
                     ProfilePushPlan.needsExistingFile(config?.profiles?.firstOrNull()),
                 profileLabelResIds = config?.profiles?.map(GameProfile::labelRes).orEmpty(),
+                profileDescriptionResIds = config?.profiles?.map(GameProfile::descriptionRes).orEmpty(),
                 configFileLabel = config?.resetFileLabel,
                 // The exact package the GAME NOT FOUND card should name — the one the probe
                 // actually checked, not a family-level guess.
@@ -555,7 +562,7 @@ class EditGameFilesViewModel @Inject constructor(
         profile: GameProfile?
     ): PreviewRead {
         val bytes = readTargetBytes(targetPathOf(config, profile)) ?: return PreviewRead.Unreadable
-        val result = PubgProfilePreview.of(bytes, assetBytes(config, profile), profile, config.requiresDeviceModel)
+        val result = PubgProfilePreview.of(bytes, assetBytes(config, profile), profile)
         // The guard travels with the preview: every write path re-reads the target and compares,
         // so a plan measured before the game rewrote its file cannot be applied to the new one.
         val guard = PubgWriteGuard.guardOf(
@@ -2112,9 +2119,8 @@ class EditGameFilesViewModel @Inject constructor(
      * A profile with no `assetPath` is generated, not bundled: PUBG's save profiles carry field
      * edits only (the asset is never read), the `UserCustom.ini` profile is built from the user's
      * generator options right here, and the `UserSettings.ini` profile from its two dropdowns —
-     * which is why a changed option invalidates the preview. Only the model-naming games have a
-     * bundled transform: Genshin's template must carry the device's real `Build.MODEL` or the
-     * game's lookup misses it and the pushed file changes nothing.
+     * which is why a changed option invalidates the preview. The bundled assets are the bytes as
+     * shipped — no profile carries a per-device transform.
      */
     private fun assetBytes(config: GameConfig, profile: GameProfile?): ByteArray {
         if (profile?.assetPath == null) {
@@ -2132,10 +2138,7 @@ class EditGameFilesViewModel @Inject constructor(
                 isLite = config.packageName == PUBG_PACKAGES[GameType.PUBG_LITE]
             )
         }
-        val raw = context.assets.open(profile.assetPath).use { it.readBytes() }
-        if (!config.requiresDeviceModel) return raw
-        return GenshinConfigTemplate.withThisDevice(String(raw, Charsets.UTF_8))
-            .toByteArray(Charsets.UTF_8)
+        return context.assets.open(profile.assetPath).use { it.readBytes() }
     }
 
     private fun performSafFileCopy(treeUri: Uri, game: GameType) {
@@ -2175,8 +2178,7 @@ class EditGameFilesViewModel @Inject constructor(
             val plan = ProfilePushPlan.resolve(
                 existing = existingBytes,
                 asset = assetBytes(config, profile),
-                profile = profile,
-                requiresDeviceModel = config.requiresDeviceModel
+                profile = profile
             )
             val inputBytes = when (plan) {
                 is ProfilePushPlan.Result.Bytes -> plan.bytes
@@ -2720,8 +2722,7 @@ class EditGameFilesViewModel @Inject constructor(
                 val inputBytes: ByteArray = when (val plan = ProfilePushPlan.resolve(
                     existing = existing,
                     asset = assetBytes(config, profile),
-                    profile = profile,
-                    requiresDeviceModel = config.requiresDeviceModel
+                    profile = profile
                 )) {
                     is ProfilePushPlan.Result.Bytes -> plan.bytes
                     is ProfilePushPlan.Result.Refused -> {

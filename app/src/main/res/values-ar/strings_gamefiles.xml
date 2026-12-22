@@ -102,7 +102,6 @@
     <string name="gf_newstate_already">القيم مطابقة للمرجع بالفعل - لا يوجد ما يجب تغييره.</string>
     <string name="gf_newstate_applied">تم التطبيق وقراءة الملف للتحقق.</string>
     <string name="gf_newstate_read_failed">تعذّرت قراءة ملف الإعدادات.</string>
-    <string name="gf_profile_genshin">Vulkan + حد FPS متغير</string>
     <string name="gf_shizuku_denied">تم رفض إذن Shizuku.</string>
     <string name="gf_not_pubg_save">الملف لا يبدو حفظ PUBG (ترويسة GVAS مفقودة).</string>
     <string name="gf_pick_tier_first">اختر أولا مستوى معدل الإطارات أو جودة العرض.</string>

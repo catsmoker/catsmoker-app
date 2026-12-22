@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">Già ai valori di riferimento - nulla da cambiare.</string>
     <string name="gf_newstate_applied">Applicato e riletta per verificare.</string>
     <string name="gf_newstate_read_failed">Impossibile leggere il file di configurazione.</string>
-    <string name="gf_profile_genshin">Vulkan + FPS massimo variabile</string>
     <string name="gf_shizuku_denied">Autorizzazione Shizuku negata.</string>
     <string name="gf_not_pubg_save">Il file non sembra un salvataggio di PUBG (header GVAS mancante).</string>
     <string name="gf_pick_tier_first">Scegli prima un livello di frame-rate o qualità di rendering.</string>

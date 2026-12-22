@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">Sudah pada nilai rujukan - tiada yang perlu diubah.</string>
     <string name="gf_newstate_applied">Diterapkan dan dibaca semula untuk pengesahan.</string>
     <string name="gf_newstate_read_failed">Tidak dapat membaca fail konfigurasi.</string>
-    <string name="gf_profile_genshin">Vulkan + FPS maksimum berubah-ubah</string>
     <string name="gf_shizuku_denied">Kebenaran Shizuku dinafikan.</string>
     <string name="gf_not_pubg_save">Fail ini tidak kelihatan seperti simpanan PUBG (header GVAS hilang).</string>
     <string name="gf_pick_tier_first">Pilih kadar bingkai atau tahap kualiti render terlebih dahulu.</string>

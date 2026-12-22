@@ -206,7 +206,7 @@
     <string name="spoof_error_default">डिफ़ॉल्ट प्रोफ़ाइल हटाई नहीं जा सकती</string>
     <string name="spoof_error_rate">फ़्रेम रेट Hz में धनात्मक संख्या होनी चाहिए</string>
     <string name="spoof_error_no_profile">पहले एक प्रोफ़ाइल बनाएँ</string>
-    <string name="spoof_error_no_model">\\"%1$s\\" में फ़्लैश करने के लिए कोई मॉडल नहीं</string>
+    <string name="spoof_error_no_model">\"%1$s\" में फ़्लैश करने के लिए कोई मॉडल नहीं</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="one">Downloads में \\"%1$s\\" सहेजा (%2$d प्रॉप%3$s%4$s)</item>
         <item quantity="other">Downloads में \\"%1$s\\" सहेजा (%2$d प्रॉप%3$s%4$s)</item>

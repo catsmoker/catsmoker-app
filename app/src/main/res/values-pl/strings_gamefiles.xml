@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">Już przy wartościach referencyjnych - nic do zmiany.</string>
     <string name="gf_newstate_applied">Zastosowano i odczytano w celu weryfikacji.</string>
     <string name="gf_newstate_read_failed">Nie można odczytać pliku konfiguracyjnego.</string>
-    <string name="gf_profile_genshin">Vulkan + zmienna maksymalna liczba klatek na sekundę</string>
     <string name="gf_shizuku_denied">Odmowa uprawnień Shizuku.</string>
     <string name="gf_not_pubg_save">Plik nie wygląda na zapis PUBG (brak nagłówka GVAS).</string>
     <string name="gf_pick_tier_first">Najpierw wybierz poziom liczby klatek lub jakości renderowania.</string>

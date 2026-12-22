@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">已是參考值 - 無需更改。</string>
     <string name="gf_newstate_applied">已應用並回讀驗證。</string>
     <string name="gf_newstate_read_failed">無法讀取配置檔案。</string>
-    <string name="gf_profile_genshin">Vulkan + 可變最高 FPS</string>
     <string name="gf_shizuku_denied">Shizuku 許可權被拒絕。</string>
     <string name="gf_not_pubg_save">該檔案看起來不是 PUBG 存檔（缺少 GVAS 頭）。</string>
     <string name="gf_pick_tier_first">請先選擇幀率或渲染質量檔位。</string>

@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import android.util.LruCache
+import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.editgamefiles.storage.PUBG_VARIANTS
 import kotlinx.coroutines.CancellationException
@@ -51,20 +53,46 @@ internal fun pickerIconPackages(
     else -> fileEngineeringGames.getValue(game).packages
 }
 
+/**
+ * Decoded launcher icons, keyed by `package@sizePx`.
+ *
+ * Selecting a game rebuilds the list and every tile re-enters composition, so without a cache the
+ * same six icons were re-fetched from PackageManager and re-rasterised on each selection. Entries
+ * are dropped as soon as the installed-apps opt-in is gone — the artwork comes from a list the
+ * user allowed us to read, and it must not outlive that permission in memory.
+ */
+private val gameIconCache = object : LruCache<String, ImageBitmap>(ICON_CACHE_BYTES) {
+    override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
+}
+
+private const val ICON_CACHE_BYTES = 2 * 1024 * 1024
+
+/** Drops every cached icon (also used by tests). */
+internal fun clearGameIconCache() = gameIconCache.evictAll()
+
 /** Installed artwork stays local; absent/unreadable packages use a neutral, same-size fallback. */
 @Composable
 internal fun GamePickerIcon(packages: List<String>) {
-    val packageManager = LocalContext.current.packageManager
+    val context = LocalContext.current
+    val packageManager = context.packageManager
     val sizePx = with(LocalDensity.current) { 40.dp.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, packages, packageManager, sizePx) {
-        value = null
+        // The inventory opt-in is what makes an installed-app list readable at all; revoking it
+        // drops the cache with it instead of keeping third-party artwork alive.
+        if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) clearGameIconCache()
+        val cacheKey = { packageName: String -> "$packageName@$sizePx" }
+        value = packages.firstNotNullOfOrNull { packageName -> gameIconCache.get(cacheKey(packageName)) }
+        if (value != null) return@produceState
         value = withContext(Dispatchers.IO) {
             packages.firstNotNullOfOrNull { packageName ->
                 ensureActive()
+                val key = cacheKey(packageName)
+                gameIconCache.get(key)?.let { return@firstNotNullOfOrNull it }
                 try {
                     packageManager.getApplicationIcon(packageName)
                         .toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
                         .asImageBitmap()
+                        .also { gameIconCache.put(key, it) }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: PackageManager.NameNotFoundException) {
@@ -119,7 +147,7 @@ internal fun GameBadge(
 }
 
 /**
- * Two letters from the short label: "Genshin Impact" -> GI, "GRID Legends" -> GL. The PUBG
+ * Two letters from the short label: "Tomb Raider" -> TR, "GRID Legends" -> GL. The PUBG
  * family is the one exception: the short label starts with "PUBG" for all eight variants, so
  * initials would render "PG"/"PM" and throw away the only distinctive word -> "PB".
  */
@@ -150,7 +178,6 @@ private fun brandAccent(game: GameType): Color? = when (game) {
     GameType.PUBG_GLOBAL, GameType.PUBG_KRJP, GameType.PUBG_VN,
     GameType.BGMI, GameType.PUBG_REKOO, GameType.PUBG_FLASH,
     GameType.PUBG_LITE, GameType.PUBG_BETA -> Color(0xFFF2A93B)
-    GameType.GENSHIN_IMPACT -> Color(0xFF4CC9B0)
     GameType.PUBG_NEW_STATE -> Color(0xFF5AA9E6)
     GameType.HSR -> Color(0xFFA78BFA)
     GameType.WUWA -> Color(0xFF38BDF8)

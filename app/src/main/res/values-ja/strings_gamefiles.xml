@@ -105,7 +105,6 @@
     <string name="gf_newstate_already">既に基準値です — 変更する必要がありません。</string>
     <string name="gf_newstate_applied">適用し、読み戻して検証しました。</string>
     <string name="gf_newstate_read_failed">設定ファイルを読み取れませんでした。</string>
-    <string name="gf_profile_genshin">Vulkan + 可変最大FPS</string>
     <string name="gf_shizuku_denied">Shizuku権限が拒否されました。</string>
     <string name="gf_not_pubg_save">ファイルがPUBGのセーブに見えません (GVASヘッダーがありません)。</string>
     <string name="gf_pick_tier_first">先にフレームレートまたは画質の階層を選んでください。</string>

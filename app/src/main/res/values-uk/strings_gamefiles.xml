@@ -100,7 +100,6 @@
     <string name="gf_newstate_already">Вже встановлено на значення за замовчуванням - нічого не змінювати.</string>
     <string name="gf_newstate_applied">Застосовано та прочитано для перевірки.</string>
     <string name="gf_newstate_read_failed">Не вдалося прочитати файл конфігурації.</string>
-    <string name="gf_profile_genshin">Vulkan + змінна максимальна частота кадрів</string>
     <string name="gf_shizuku_denied">Доступ Shizuku заборонено.</string>
     <string name="gf_not_pubg_save">Файл не схожий на збереження PUBG (відсутній заголовок GVAS).</string>
     <string name="gf_pick_tier_first">Спочатку оберіть рівень частоти кадрів або якості рендерингу.</string>

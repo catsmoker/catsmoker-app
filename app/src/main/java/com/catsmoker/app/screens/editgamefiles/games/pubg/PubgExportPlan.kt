@@ -74,8 +74,7 @@ object PubgExportPlan {
     ): Outcome = when (val resolved = ProfilePushPlan.resolve(
         existing = existing,
         asset = asset,
-        profile = profile,
-        requiresDeviceModel = config.requiresDeviceModel
+        profile = profile
     )) {
         is ProfilePushPlan.Result.Bytes -> Outcome.Ready(
             Plan(fileName(config, profile), formatOf(profile), resolved.bytes)
