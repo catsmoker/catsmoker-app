@@ -216,7 +216,7 @@ class BackgroundDataRestrictor @Inject constructor(
         // Verified, not assumed: whatever refused to lift stays on our record instead of being
         // deleted from it, so the next disable retries exactly the leftovers. Wiping the whole
         // set up front is what left apps blocked ("stopped") with no trace after a revert.
-        val stillBlocked = partitionStillBlocked(blocked, readRestrictedUids())
+        val stillBlocked = retainOwnedBlocks(partitionStillBlocked(blocked, readRestrictedUids()))
 
         val ours = prefs.getStringSet("uids_we_added", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }
         for (uid in ours) {
@@ -263,6 +263,29 @@ class BackgroundDataRestrictor @Inject constructor(
             )
         }
         Outcome(stillBlocked.isEmpty(), context.getString(R.string.gt_bdr_result, unblockNote, saverNote))
+    }
+
+    /**
+     * Narrows a still-listed UID set to the restrictions this app actually owns.
+     *
+     * `cmd netpolicy list restrict-background-blacklist` can keep showing a UID that has no denial
+     * of ours behind it — a force-stopped package is reported there for the platform's own reasons —
+     * and `remove` answers it with `UID <n> not blacklisted`. Reading that refusal as "still ours"
+     * kept a finished session in the interrupted state, so the next power-on was refused for a block
+     * that was already gone. Retrying the remove per UID distinguishes the two: a UID it removes, or
+     * one the platform says is not blacklisted, is not retained; only a genuine refusal stays.
+     */
+    private suspend fun retainOwnedBlocks(listed: Set<Int>): Set<Int> {
+        if (listed.isEmpty()) return emptySet()
+        val retained = mutableSetOf<Int>()
+        for (uid in listed) {
+            val out = shellRunner.execSafeResult(
+                "cmd", "netpolicy", "remove", "restrict-background-blacklist", uid.toString()
+            )
+            val notOurs = out.text.contains("not blacklisted", ignoreCase = true)
+            if (!out.isSuccess && !notOurs) retained += uid
+        }
+        return retained
     }
 
     /** Whether a previous revert left verified-still-blocked UIDs behind for the next disable to retry. */
