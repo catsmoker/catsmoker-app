@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,6 +52,7 @@ import com.catsmoker.app.ui.components.QuickActionButton
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.liquidGlassFinish
 import com.catsmoker.app.ui.theme.CatsmokerTheme
+import com.catsmoker.app.ui.theme.NdotFontFamily
 import com.catsmoker.app.ui.theme.NothingRed
 import java.util.Locale
 import kotlin.time.Duration.Companion.seconds
@@ -188,15 +190,20 @@ fun HomeScreen(
             HomeHeader(state = state, verticalPadding = 20.dp)
 
         // 2. Performance Monitor
+        // Content-sized in portrait with a fixed chart height: the card used to be a screen
+        // share (weight 1f) with the chart as the only flexible child, so every extra dp the
+        // locale's script font added above the chart came straight out of the chart (100 dp in
+        // English, 53 dp in Arabic). The console tiles below are the flexible half instead.
         if (hydrationPhase >= 1) {
             TelemetryCard(
                 state = state,
                 hydrationPhase = hydrationPhase,
                 contentPadding = 16.dp,
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxWidth(),
+                chartHeight = PortraitChartHeight
             )
         } else {
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.fillMaxWidth().height(TelemetryPlaceholderHeight))
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -204,7 +211,7 @@ fun HomeScreen(
         // 3. Quick Actions
         if (hydrationPhase >= 2) {
             QuickActionsSection(
-                modifier = Modifier.fillMaxWidth().weight(1.5f),
+                modifier = Modifier.fillMaxWidth().weight(1f),
                 compact = false,
                 iconSize = tileIconSize,
                 availableUpdateName = availableUpdateName,
@@ -214,10 +221,13 @@ fun HomeScreen(
                 onOpenSettings = onOpenSettings
             )
         } else {
-            Spacer(modifier = Modifier.weight(1.5f))
+            Spacer(modifier = Modifier.weight(1f))
         }
 
-        Spacer(modifier = Modifier.weight(0.1f))
+        // 0.07 rather than 0.1: with the telemetry card no longer taking a fixed share, the
+        // console tiles and this gap split the leftover 1 : 0.07, which is the same ~28 dp gap
+        // and the same tile height the phone had when the card was a weighted block.
+        Spacer(modifier = Modifier.weight(0.07f))
 
         // 4. Ads (Ultra Deferred)
         val adSlotHeight = if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp) 90.dp else 50.dp
@@ -291,7 +301,10 @@ private fun HomeHeader(state: MetricsState, verticalPadding: Dp) {
     ) {
         Text(
             text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
+            // The wordmark is the same Latin text in every language (the string is
+            // translatable="false"), so it keeps the dot-matrix face instead of picking up the
+            // taller line box of the Arabic, Devanagari or Thai face around it.
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = NdotFontFamily),
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -307,15 +320,21 @@ private fun HomeHeader(state: MetricsState, verticalPadding: Dp) {
  *
  * Extracted because the phone, landscape and expanded dashboards all show exactly this card and
  * had three copies of it. [contentPadding] is the only thing they disagree on — the scale comes
- * from the caller's `Modifier`, so the same card is a weighted half of a phone column, a short
- * landscape column, or a fixed-height panel on a desktop window.
+ * from the caller's `Modifier`, so the same card is a fixed-height panel on a desktop window, a
+ * short landscape column, or content-sized on the phone.
+ *
+ * @param chartHeight fixed height for the chart, or null to let it take whatever height the card
+ *   has left. The phone passes an explicit height so the plot is the same size in every language:
+ *   the scripts whose faces carry taller line boxes (Arabic, Persian, Hindi, Thai) otherwise grew
+ *   the readout row and squeezed the chart, which was the only flexible child inside the card.
  */
 @Composable
 private fun TelemetryCard(
     state: MetricsState,
     hydrationPhase: Int,
     contentPadding: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    chartHeight: Dp? = null
 ) {
     // The engine deliberately excludes CatSmoker's own package, so while Home is in front there
     // is no external target to read. This Home-only surface measures the UI's own frame clock
@@ -346,7 +365,20 @@ private fun TelemetryCard(
                             live.isRunning && live.uiFps != null -> live.uiFps.toString()
                             else -> "—"
                         },
-                        style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                        // The readout is ASCII digits in every language, so it keeps the dot-matrix
+                        // face: its line box is the same in Arabic, Persian, Hindi, Thai and
+                        // English, where the script faces differ by up to 35 dp around the same
+                        // digits. Trimming the leading centres the digits in that box instead of
+                        // leaving a dead band above and below them.
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontFeatureSettings = "tnum",
+                            fontFamily = NdotFontFamily,
+                            lineHeight = 56.sp,
+                            lineHeightStyle = LineHeightStyle(
+                                LineHeightStyle.Alignment.Center,
+                                LineHeightStyle.Trim.Both
+                            )
+                        ),
                         color = NothingRed
                     )
                     Text(
@@ -407,23 +439,37 @@ private fun TelemetryCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        if (hydrationPhase >= 4) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
+        if (chartHeight != null) {
+            // Fixed height: the plot is the same 100 dp in every locale and the card grows or
+            // shrinks around it, instead of the chart absorbing the locale's line-box growth.
+            val slot = Modifier.fillMaxWidth().height(chartHeight)
+            if (hydrationPhase >= 4) {
                 CombinedChart(
                     // One timestamped row per second: the same row feeds all five lines, so a
                     // channel that had no reading leaves a gap instead of borrowing a neighbour's
                     // timestamp. The engine only contributes readings it actually took.
                     samples = chartSamples,
                     ramTotal = state.ramTotalGb,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = slot
                 )
+            } else {
+                Spacer(modifier = slot)
             }
         } else {
-            Spacer(modifier = Modifier.weight(1f))
+            // A card with a definite height (landscape, expanded window) hands the leftover
+            // height to the chart, which is the one element here that reads well at any size.
+            val slot = Modifier.fillMaxWidth().weight(1f)
+            if (hydrationPhase >= 4) {
+                Box(modifier = slot) {
+                    CombinedChart(
+                        samples = chartSamples,
+                        ramTotal = state.ramTotalGb,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            } else {
+                Spacer(modifier = slot)
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -436,6 +482,18 @@ private fun TelemetryCard(
 
 /** Widest the dashboard is allowed to draw; beyond this the cards stop being readable spans. */
 private val DashboardMaxWidth = 1040.dp
+
+/**
+ * Chart height on the phone, identical in every language.
+ *
+ * 100 dp is what the chart had in English before, and what it kept for Arabic, Persian, Hindi,
+ * Thai and Vietnamese only once the card stopped dividing its height between the readout and the
+ * plot. Landscape and the expanded window still hand the chart whatever height is left over.
+ */
+private val PortraitChartHeight = 100.dp
+
+/** Space reserved for the telemetry card before the first metrics frame arrives. */
+private val TelemetryPlaceholderHeight = 278.dp
 /** Fixed height of the telemetry panel on an expanded window. */
 private val DashboardTelemetryHeight = 320.dp
 /** Height of one console tile on an expanded window — content-sized, not window-sized. */
@@ -664,9 +722,10 @@ fun CombinedChart(
     val chartShape = RoundedCornerShape(12.dp)
 
     Spacer(
+        // The caller sizes the chart: 100 dp on the phone in every locale, the leftover height in
+        // landscape and on the expanded dashboard.
         modifier = modifier
             .fillMaxWidth()
-            .height(100.dp)
             .clip(chartShape)
             .border(1.dp, colors.outline.copy(alpha = 0.3f), chartShape)
             .background(chartBackground)
@@ -780,7 +839,9 @@ fun StatusBadge(label: String, active: Boolean, activeColor: Color) {
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                // "ROOT" and "SHIZUKU" are untranslated Latin labels, so they keep the
+                // dot-matrix face and the same badge height in every locale.
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = NdotFontFamily),
                 color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
         }
@@ -798,7 +859,10 @@ fun CompactStat(label: String, value: String, color: Color) {
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelLarge,
+            // The value is digits plus a unit this app formats itself ("45%", "3.4G", "71°",
+            // "48ms"), so it keeps the dot-matrix face and the same line box everywhere. The
+            // label above stays in the language's own script face — "温度" needs it.
+            style = MaterialTheme.typography.labelLarge.copy(fontFamily = NdotFontFamily),
             color = color
         )
     }

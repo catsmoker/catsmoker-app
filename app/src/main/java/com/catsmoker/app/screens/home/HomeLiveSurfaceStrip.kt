@@ -146,15 +146,19 @@ fun HomeLiveSurfaceStrip(
     // the moment it is paused or Home stops being STARTED.
     PeakRefreshRateVote(active = reading.isRunning && rememberStartedState())
 
+    // The numbers-and-units tail is Latin and always reads left to right, so it is isolated from
+    // the surrounding right-to-left sentence: without the marks Arabic and Persian reorder
+    // "8.3 ms · 120 Hz" into "120 Hz 8.3 · ms".
+    val ltr: (String?) -> String? = { value -> value?.let { "\u2066$it\u2069" } }
     val readout = when {
         !reading.isRunning -> listOfNotNull(
             stringResource(R.string.dash_live_paused),
-            HomeLiveReadingFormat.refresh(displayRefreshHz)
+            ltr(HomeLiveReadingFormat.refresh(displayRefreshHz))
         ).joinToString(" · ")
         else -> reading.frameTimeMs?.let { frameTimeMs ->
             listOf(
                 stringResource(R.string.dash_live_surface),
-                HomeLiveReadingFormat.frameMetrics(frameTimeMs, displayRefreshHz)
+                ltr(HomeLiveReadingFormat.frameMetrics(frameTimeMs, displayRefreshHz))
             ).joinToString(" · ")
         } ?: stringResource(R.string.core_compact_loading)
     }
