@@ -691,7 +691,7 @@
     <string name="gf_pubg_info_p2">عرض الجهاز اللوحي: TpViewValue 110 وFpViewValue 103 في Active.sav. يُرفض عندما لا يحتوي الحفظ على هذه الحقول.</string>
     <string name="gf_pubg_info_p3">أقصى الرسومات: يعيد بناء القسم [UserCustom DeviceProfile] في UserCustom.ini من الخيارات أدناه ويحتفظ بذيل [BackUp DeviceProfile] الخاص باللعبة.</string>
     <string name="gf_pubg_info_p4">الصوت والماء: يدمج SoundQualityType وWaterReflectionSetting في UserSettings.ini.</string>
-    <string name="gf_pubg_info_p5">قياس على الإصدار 4.7.0 في الردهة وباستخدام Shizuku فقط: أعادت اللعبة كتابة FPSLevel في Active.sav ومتغيرات الإطارات في UserCustom.ini عند التشغيل، وبقي تجاوز معدل الإطارات عند 60 هرتز ولم يتغير معدل الإطارات في الردهة. القفل للقراءة فقط يحتاج إلى روت؛ و/sdcard يتجاهل chmod.</string>
+    <string name="gf_pubg_info_p5">قياس على الإصدار 4.7.0 في الردهة وباستخدام Shizuku فقط: عند التشغيل تُبقي اللعبة LobbyFPS = 8 في Active.sav لكنها تُعيد FPSLevel إلى 4، وتُعيد SettingConfig_Slot.sav إلى حالته الأصلية وتُنشئ UserCustom.ini من جديد (تُفقد متغيرات r.PUBGDeviceFPS*). مع إيقاف cmd game بقيت الردهة عند 62.4 إطارًا في الثانية مهما كانت الملفات؛ ومع cmd game set --fps 120 عملت بين 78–117 إطارًا في الثانية (حسب لافتة الردهة) بالملفات الأصلية والمعدّلة على حد سواء. القفل للقراءة فقط يحتاج إلى روت؛ و/sdcard يتجاهل chmod.</string>
     <string name="gf_more_actions">إجراءات أخرى</string>
     <string name="gf_save_info_q">ما الذي يعدّله</string>
 </resources>

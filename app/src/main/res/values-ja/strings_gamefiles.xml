@@ -602,7 +602,7 @@
     <string name="gf_pubg_info_p2">タブレット表示: Active.sav の TpViewValue 110 と FpViewValue 103。セーブにこれらの項目がない場合は拒否されます。</string>
     <string name="gf_pubg_info_p3">最大画質: 下のオプションから UserCustom.ini の [UserCustom DeviceProfile] セクションを組み直し、ゲームの [BackUp DeviceProfile] 部分は保持します。</string>
     <string name="gf_pubg_info_p4">オーディオと水: SoundQualityType と WaterReflectionSetting を UserSettings.ini にマージします。</string>
-    <string name="gf_pubg_info_p5">v4.7.0 のロビーで Shizuku のみで計測: PUBG は起動時に Active.sav の FPSLevel と UserCustom.ini の FPS 設定を書き戻し、リフレッシュレート上書きは 60 Hz のまま、ロビー FPS も変わりませんでした。読み取り専用ロックには root が必要で、/sdcard は chmod を無視します。</string>
+    <string name="gf_pubg_info_p5">v4.7.0 のロビーで Shizuku のみで実測：起動時に PUBG は Active.sav の LobbyFPS = 8 を残しますが、FPSLevel は 4 に戻し、SettingConfig_Slot.sav を元の値に復元し、UserCustom.ini を再生成します（r.PUBGDeviceFPS* の CVar は消えます）。cmd game を切っているとファイルの内容にかかわらずロビーは 62.4 FPS のままで、cmd game set --fps 120 では 78–117 FPS（ロビーのバナー次第）となり、元のファイルでも書き換えたファイルでも同じでした。読み取り専用ロックには root が必要で、/sdcard は chmod を無視します。</string>
     <string name="gf_more_actions">その他の操作</string>
     <string name="gf_save_info_q">編集する内容</string>
 </resources>

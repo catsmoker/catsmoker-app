@@ -578,7 +578,7 @@
     <string name="gf_pubg_info_p2">Tampilan Tablet: TpViewValue 110 dan FpViewValue 103 di Active.sav. Ditolak bila save tidak memuat bidang tersebut.</string>
     <string name="gf_pubg_info_p3">Grafis Maksimal: menyusun ulang bagian [UserCustom DeviceProfile] di UserCustom.ini dari opsi di bawah dan mempertahankan ekor [BackUp DeviceProfile] milik game.</string>
     <string name="gf_pubg_info_p4">Audio &amp; Air: menggabungkan SoundQualityType dan WaterReflectionSetting ke UserSettings.ini.</string>
-    <string name="gf_pubg_info_p5">Diukur pada v4.7.0 di lobi dengan Shizuku saja: PUBG menulis ulang FPSLevel di Active.sav dan CVar FPS UserCustom.ini saat diluncurkan, penggantian laju bingkai tetap 60 Hz, dan FPS lobi tidak berubah. Kunci hanya-baca butuh root; /sdcard mengabaikan chmod.</string>
+    <string name="gf_pubg_info_p5">Diukur pada v4.7.0 di lobi, hanya dengan Shizuku: saat diluncurkan PUBG mempertahankan LobbyFPS = 8 di Active.sav tetapi mengembalikan FPSLevel ke 4, memulihkan SettingConfig_Slot.sav ke nilai asli, dan membuat ulang UserCustom.ini (CVars r.PUBGDeviceFPS* hilang). Dengan cmd game mati lobi tetap 62,4 FPS apa pun isi berkasnya; dengan cmd game set --fps 120 hasilnya 78–117 FPS (tergantung banner lobi), sama saja dengan berkas asli maupun yang diubah. Kunci hanya-baca memerlukan root; /sdcard mengabaikan chmod.</string>
     <string name="gf_more_actions">Tindakan lain</string>
     <string name="gf_save_info_q">Apa yang diedit</string>
 </resources>

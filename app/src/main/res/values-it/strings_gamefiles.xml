@@ -593,7 +593,7 @@
     <string name="gf_pubg_info_p2">Vista tablet: TpViewValue 110 e FpViewValue 103 in Active.sav. Rifiutato se il salvataggio non contiene quei campi.</string>
     <string name="gf_pubg_info_p3">Grafica massima: ricostruisce la sezione [UserCustom DeviceProfile] di UserCustom.ini dalle opzioni sotto e conserva la coda [BackUp DeviceProfile] del gioco.</string>
     <string name="gf_pubg_info_p4">Audio e acqua: unisce SoundQualityType e WaterReflectionSetting in UserSettings.ini.</string>
-    <string name="gf_pubg_info_p5">Misurato sulla v4.7.0 in lobby e solo con Shizuku: PUBG ha riscritto FPSLevel di Active.sav e le CVar FPS di UserCustom.ini all’avvio, l’override è rimasto a 60 Hz e gli FPS in lobby non sono cambiati. Il blocco in sola lettura richiede root; /sdcard ignora chmod.</string>
+    <string name="gf_pubg_info_p5">Misurato su v4.7.0 nella lobby, solo con Shizuku: all’avvio PUBG mantiene LobbyFPS = 8 in Active.sav ma riporta FPSLevel a 4, ripristina SettingConfig_Slot.sav allo stato originale e rigenera UserCustom.ini (le sue CVars r.PUBGDeviceFPS* vengono perse). Con cmd game spento la lobby è rimasta a 62,4 FPS qualunque cosa dicessero i file; con cmd game set --fps 120 è andata a 78–117 FPS (a seconda del banner della lobby), sia con i file originali sia con quelli modificati. Il blocco in sola lettura richiede root; /sdcard ignora chmod.</string>
     <string name="gf_more_actions">Altre azioni</string>
     <string name="gf_save_info_q">Cosa modifica</string>
 </resources>

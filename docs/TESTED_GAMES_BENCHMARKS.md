@@ -36,8 +36,8 @@
 | Game | In-Game Cap | Stock FPS | CatSmoker FPS | Method Used |
 |---|---|---|---|---|
 | **Genshin Impact** | 60 FPS | 40.6 FPS | 49.5 FPS | Android Game Mode (120 Hz pacing) |
-| **PUBG Mobile (Global)** | Extreme (60) | 62.3 FPS | 62.4 FPS | File Engineering (Shizuku) — no gain |
-| **One State RP** | 60 FPS | 31.4 FPS | 31.9 FPS (120 UI unlocked) | File Engineering (120 FPS Target) |
+| **PUBG Mobile (Global)** | Extreme (60) — no menu unlock without spoofing | 62.3 FPS | 117.5 FPS (lobby, `cmd game` 120 Hz) | Android Game Mode — `.sav`/`.ini` alone stayed 62.4 FPS |
+| **One State RP** | 60 FPS (shows `30 \| 120` with CatSmoker's `[30,120]`) | 62.5 FPS (main menu, 60 Hz) | 71.6 FPS (main menu, 120 Hz via `cmd game`) | File Engineering (engine cap 120) + Android Game Mode (display) |
 
 ---
 
@@ -64,6 +64,22 @@
   - The in-game FPS list is 24/30/45/60 only, and `hardware_model_config.json` changes neither the rendering API
     (Adreno 618 is not in `vulkan_gpu_list_config.txt` → OpenGL ES) nor the cap. Genshin is therefore not offered
     in File Engineering.
+  - Root-only audit of `/data/data/com.miHoYo.GenshinImpact` (Magisk root, File Engineering only: `cmd game` mode
+    `standard`, no configs, `game_overlay` null, no spoofing). `shared_prefs/com.miHoYo.GenshinImpact.v2.playerprefs.xml`
+    holds **21 keys and none is an FPS or rendering-API switch**. The graphics keys are `UnityGraphicsQuality = 4`,
+    `ShaderQualityStr = 4`, `graphicsDeviceType = OpenGLES3`, `Screenmanager Resolution 1920x864`, and `GENERAL_DATA`
+    → `graphicsData` = `currentVolatielGrade: -1` plus 16 `customVolatileGrades` quality grades
+    (`volatileVersion OSRELAndroid7.3.0`). A recursive search for `fps|framerate|frame_rate|targetframerate` over
+    `/data/data/**` and `/data/media/0/Android/data/**` (xml/json/txt/ini/cfg) returns nothing.
+  - Vulkan is refused by allowlist, not by a pref: `vulkan_gpu_list_config.txt` and `..._engine.txt` list Xclipse 920+,
+    Adreno 72x/73x/8xx and Mali-G610+ only (no Adreno 618), the engine logs `set vulkan allow: False` on launch, and
+    `dumpsys gpu` shows `createdGlesContext = 1`, `cpuVulkanInUse = 0`, `createdVulkanDevice = 0`.
+  - Baseline re-measured with **no Game Mode** (30 s, same standing spot): **35.02 FPS**, 1% low 30.3,
+    `frameRateOverride` 60.00 Hz, panel 120 Hz peak, thermal status 0 — the GPU stays far below the 60 FPS cap, so no
+    cap edit could produce >60 FPS here anyway.
+  - Nothing was modified: the only diff in the pref file after the session is the game's own
+    `unity.player_session_count` 18 → 19, `unity.player_sessionid`, and `lastShowDoorProgress` 0.56 → 0.57
+    (`graphicsData` byte-identical, owner `10319:10319`, mode `660`, SELinux `u:object_r:app_data_file:s0:c63,c257,c512,c768`).
 
 - **PUBG Mobile (Global)** (`com.tencent.ig` v4.7.0, guest account, Europe): **lobby only**, 30 s windows on the
   `SurfaceView[com.tencent.ig/com.epicgames.ue4.GameActivity](BLAST)` layer, **Shizuku only** (root denied in Magisk),
@@ -74,6 +90,20 @@
   - **`UserCustom.ini` only** (the five `r.PUBGDeviceFPS*` CVars = 120): **62.42 FPS**, 1% low 58.8. The file was
     rewritten back to `r.PUBGDeviceFPSVerySmooth=60` at launch; override 60.00 Hz.
   - **Both files together**: **62.46 FPS**, 1% low 62.5. Save rewritten (`FPSLevel` → 4), ini rewritten; 60.00 Hz.
+  - **`SettingConfig_Slot.sav`** (12,580 B) is a mirror of `Active.sav`: same GVAS IntProperties (`BattleFPS 8`,
+    `LobbyFPS 7`, `FPSLevel 4`, `MainCityFPS 5`, `BattleRenderQuality 1`, `LobbyRenderQuality 1`), differing in only
+    two bytes (`GameVersion` "4.6.0" vs "4.7.0" and one `AmmoRemain` length byte). Written together with `Active.sav`
+    (`BattleFPS 8` / `LobbyFPS 8` / `FPSLevel 8`): after the launch PUBG **keeps `LobbyFPS = 8`** in `Active.sav`,
+    **clamps `FPSLevel` back to 4**, and restores `SettingConfig_Slot.sav` to stock. Settings → Graphics still shows
+    the same five Frame Rate options (Power Saving → **Extreme**), no `Extreme+`/`Ultra Extreme`. Lobby 30 s:
+    **62.46 FPS**, 1% low 58.8, 60.00 Hz with `cmd game` off.
+  - **Both saves + `UserCustom.ini`** (five `r.PUBGDeviceFPS*` = 120, `t.MaxFPS = 120`): after the launch
+    `UserCustom.ini` is regenerated back to 4275 B (`r.PUBGDeviceFPSVerySmooth = 60`, the added CVars gone), the
+    slot mirror is restored, `FPSLevel` is back to 4; Settings UI unchanged. Lobby **62.39 FPS**, 1% low 40.0, 60.00 Hz.
+  - **Lobby at 120 Hz (`cmd game set --fps 120`, Shizuku shell, no root/spoofing)**: **117.45 / 110.46 FPS** in the
+    first runs (1% low 62.5 / 40.0) and **89.08 / 81.18 FPS** with stock files, then **80.02 / 78.44 FPS** with the
+    patched saves again — the spread is the rotating lobby banner, and stock vs patched files measured the same in
+    both directions. Files alone never move the lobby off its 60 Hz vote; the override is what lifts it.
   - **Applied through CatSmoker's own UI** (`Unlock 120 FPS`, Shizuku, with `cmd game reset` before the run so no
     Game Mode pacing was in effect): **62.37 FPS**, 1% low 62.5; same rewrite; 60.00 Hz. The profile itself also
     syncs `UserCustom.ini` and issues `cmd game set --fps 120`; that override is what lifted FPS to 83–103 in
@@ -86,25 +116,48 @@
     the lock only works through root on `/data/media/0`; with Shizuku it is a no-op.
   - Restore: every file returned to its pre-test bytes (SHA-256 verified) after the run.
 
-- **One State RP** (`com.Chillgaming.oneState` v1.5.0), 30 s windows in the 3D world:
-  - Ultra preset, stock: **31.38 FPS**, 1% low **20.0**. Patched (`targetFrameRate [120,120]` + `cmd game` custom
-    `Fps:120`): **31.88 FPS**, 1% low **23.8**, `frameRateOverride` 120 Hz.
-  - Medium preset, stock: **47.41 FPS**. Low preset, patched: **49.03 FPS**.
-  - With the patch applied the in-game *Frame rate limit* row showed **120** instead of `30 / 60`; restore returned
-    the byte-identical stock config.
+- **One State RP** (`com.Chillgaming.oneState` v1.5.0), 30 s windows in the 3D world, **File Engineering only**
+  (no `cmd game`, no spoofing):
+  - Menu/splash, stock: **62.49 FPS**, 1% low 62.5. In-world stock (`targetFrameRate [30,60]`, in-game FPS 60):
+    **Ultra 31.79 FPS** (1% low 20.0) and **Low preset 50.17 FPS** (1% low 30.3), `frameRateOverride` 60.00 Hz.
+  - With `targetFrameRate [120,120]` surviving the launch (Low preset, **no `cmd game`**): **54.58 FPS**, 1% low
+    30.3. The game's layer still votes `frameRate = 0.00`, so `frameRateOverride` stays **60.00 Hz** — the engine
+    cap rises, the display does not. 1% low 30.3 at that preset in both cases.
+  - The field is read as an index: `[30,120]` with every preset's `targetFps = 0` measured **exactly 30.3 FPS**
+    (895 of 901 frames at 33 ms), so the cap is honoured — the GPU is what holds it under 60.
+  - **The frame-rate row is a two-slot table, not a list.** Settings → Graphics draws one option per array slot
+    (`[0]`, `[1]`) and highlights the slot named by the current preset's `targetFps`; entries past index 1 are
+    ignored and an out-of-range index highlights nothing. Measured with screenshots: `[30,120]` + `targetFps 1`
+    shows **`30 | 120` with `120` selected**; `[30,60,120]` + index 2 shows only `30 | 60` and no selection (same for
+    `[30,60,90,120]` + index 3); `[120,120]` + index 0 shows `120` twice with the first highlighted. Earlier runs
+    that reported the row "disappearing" had simply scrolled past it — the row never hides.
+  - `graphicsApi: 1` is **ignored** by v1.5.0: with it written to `common` and all four presets the Unity player
+    still initialised OpenGL ES (identical `GL_OES_*` start-up dump, `dumpsys gpu` → `cpuVulkanInUse = 0`).
+  - **Main menu at 120 Hz (`cmd game set --fps 120`)**: stock `[30,60]` + Ultra `targetFps 1` measured **62.42 FPS**
+    (1% low 58.8, 16 ms cadence — engine self-capped at 60); `[30,120]` / `[120,120]` / `[30,60,120]` with the cap at
+    120 measured **71.56 / 71.59 / 71.88 FPS** (1% low 62.5, 8 ms present cadence). With `cmd game` off the menu sits
+    at **62.49 FPS** at 60 Hz whatever the file says.
+  - Earlier runs that reported 120 Hz pacing did so because the app also issued `cmd game set --fps 120`; that is
+    Android Game Mode, not the file.
 
 ## Per-game verdicts
 
 - **Genshin Impact:** Android Game Mode 120 Hz pacing (CatSmoker's Gaming Tools) is the only real, safe gain on
   this phone: same-scene A/B went from 40.6 to 49.5 FPS. The in-game cap is 60 FPS and cannot be lifted by File
   Engineering, so Genshin is not offered there.
-- **PUBG Mobile:** File Engineering alone does **not** raise lobby FPS on v4.7.0 — the game rewrites `Active.sav`
-  and `UserCustom.ini` at launch and keeps requesting 60 Hz (`62.3 → 62.4 FPS`, within noise). The real lever is
-  the Android Game Mode 120 Hz override (88–103 FPS in-match, measured previously); Device Spoofing additionally
+- **PUBG Mobile:** File Engineering alone does **not** raise lobby FPS on v4.7.0 — the game keeps only
+  `LobbyFPS = 8`, clamps `FPSLevel` back to 4, restores `SettingConfig_Slot.sav` and regenerates `UserCustom.ini`,
+  and keeps voting 60 Hz (`62.3 → 62.4 FPS`, within noise). The real lever is the Android Game Mode 120 Hz override
+  (`cmd game set --fps 120`): the lobby then runs 78–117 FPS depending on the rotating banner (117.45 measured),
+  with stock and patched files alike (88–103 FPS in-match, measured previously). Device Spoofing additionally
   unlocks the hidden `Extreme+`/`Ultra Extreme` menu tiers but does not by itself change the frame rate.
-- **One State RP:** the config patch works, survives launches, changes the in-game frame-rate limit control from
-  `30/60` to `120` and moves the compositor override to 120 Hz, with a byte-exact restore — but the phone stays
-  GPU-bound below 60 FPS in the sampled world scenes, so no >60 FPS result is measured.
+- **One State RP:** the config edit works and survives launches with a byte-exact restore, and with the two-slot
+  table it makes the game's own Settings row read `30 | 120` with `120` selected (and `[30, 60]` + index 0 restores
+  the stock `30 | 60`). It raises the engine's own cap — Low preset `50.2 → 54.6 FPS` in-world, main menu
+  `62.4 → 71.6–71.9 FPS` at 120 Hz — but it does **not** get past 60 FPS on its own: the game keeps voting 0 Hz so
+  the compositor stays at 60 Hz, the GPU stays under 60 in-world at every preset, and the file's `graphicsApi` is
+  ignored (Unity always runs OpenGL ES). >60 Hz needs Android Game Mode (`cmd game set --fps 120`), which lifts the
+  display override.
 
 ---
 

@@ -593,7 +593,7 @@
     <string name="gf_pubg_info_p2">टैबलेट व्यू: Active.sav में TpViewValue 110 और FpViewValue 103। सेव में ये फ़ील्ड न होने पर इसे अस्वीकार कर दिया जाता है।</string>
     <string name="gf_pubg_info_p3">अधिकतम ग्राफ़िक्स: नीचे दिए विकल्पों से UserCustom.ini का [UserCustom DeviceProfile] भाग दोबारा बनाता है और गेम का [BackUp DeviceProfile] हिस्सा सुरक्षित रखता है।</string>
     <string name="gf_pubg_info_p4">ऑडियो और पानी: SoundQualityType और WaterReflectionSetting को UserSettings.ini में मिलाता है।</string>
-    <string name="gf_pubg_info_p5">v4.7.0 में लॉबी में केवल Shizuku के साथ मापा गया: गेम ने लॉन्च पर Active.sav का FPSLevel और UserCustom.ini के FPS CVars दोबारा लिख दिए, फ़्रेम-रेट ओवरराइड 60 Hz पर ही रहा और लॉबी FPS नहीं बदला। रीड-ओनली लॉक के लिए रूट चाहिए; /sdcard chmod को नज़रअंदाज़ करता है।</string>
+    <string name="gf_pubg_info_p5">v4.7.0 में लॉबी में Shizuku से मापा गया: लॉन्च पर PUBG, Active.sav में LobbyFPS = 8 बनाए रखता है पर FPSLevel को 4 पर लौटा देता है, SettingConfig_Slot.sav को मूल स्थिति में बहाल करता है और UserCustom.ini फिर से बनाता है (उसके r.PUBGDeviceFPS* CVars हट जाते हैं)। cmd game बंद होने पर फ़ाइलों से कोई फ़र्क नहीं पड़ा और लॉबी 62.4 FPS पर रही; cmd game set --fps 120 के साथ यह 78–117 FPS रही (लॉबी बैनर पर निर्भर), मूल और संपादित फ़ाइलों में समान रूप से। केवल-पठन लॉक के लिए रूट चाहिए; /sdcard chmod को अनदेखा करता है।</string>
     <string name="gf_more_actions">और क्रियाएँ</string>
     <string name="gf_save_info_q">यह क्या बदलता है</string>
 </resources>

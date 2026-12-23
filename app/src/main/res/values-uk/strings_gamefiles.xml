@@ -623,7 +623,7 @@
     <string name="gf_pubg_info_p2">Вигляд планшета: TpViewValue 110 і FpViewValue 103 у Active.sav. Відхиляється, якщо збереження не містить цих полів.</string>
     <string name="gf_pubg_info_p3">Максимальна графіка: перебудовує розділ [UserCustom DeviceProfile] у UserCustom.ini за параметрами нижче та зберігає хвіст [BackUp DeviceProfile] гри.</string>
     <string name="gf_pubg_info_p4">Звук і вода: об’єднує SoundQualityType і WaterReflectionSetting у UserSettings.ini.</string>
-    <string name="gf_pubg_info_p5">Виміряно на v4.7.0 у лобі лише через Shizuku: PUBG перезаписав FPSLevel в Active.sav і FPS-CVar у UserCustom.ini під час запуску, перевизначення лишилося на 60 Гц, а FPS у лобі не змінився. Блокування лише для читання потребує root; /sdcard ігнорує chmod.</string>
+    <string name="gf_pubg_info_p5">Виміряно на v4.7.0 у лобі, лише через Shizuku: під час запуску PUBG зберігає LobbyFPS = 8 в Active.sav, але повертає FPSLevel до 4, відновлює SettingConfig_Slot.sav до початкового значення й наново створює UserCustom.ini (його CVars r.PUBGDeviceFPS* зникають). З вимкненим cmd game лобі лишалося на 62,4 FPS незалежно від файлів; з cmd game set --fps 120 воно працювало на 78–117 FPS (залежно від банера лобі) — однаково на початкових і змінених файлах. Блокування лише для читання потребує root; /sdcard ігнорує chmod.</string>
     <string name="gf_more_actions">Інші дії</string>
     <string name="gf_save_info_q">Що він змінює</string>
 </resources>

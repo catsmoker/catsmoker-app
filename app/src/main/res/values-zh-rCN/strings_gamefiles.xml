@@ -599,7 +599,7 @@
     <string name="gf_pubg_info_p2">平板视图：在 Active.sav 写入 TpViewValue 110 与 FpViewValue 103。存档没有这些字段时会被拒绝。</string>
     <string name="gf_pubg_info_p3">最高画质：根据下方选项重建 UserCustom.ini 的 [UserCustom DeviceProfile] 区段，并保留游戏的 [BackUp DeviceProfile] 尾部。</string>
     <string name="gf_pubg_info_p4">音频与水面：将 SoundQualityType 与 WaterReflectionSetting 合并进 UserSettings.ini。</string>
-    <string name="gf_pubg_info_p5">在 v4.7.0 大厅仅用 Shizuku 实测：PUBG 启动时重写了 Active.sav 的 FPSLevel 与 UserCustom.ini 的 FPS 配置，刷新率覆盖仍为 60 Hz，大厅 FPS 未变化。只读锁定需要 root；/sdcard 会忽略 chmod。</string>
+    <string name="gf_pubg_info_p5">在 v4.7.0 大厅以 Shizuku 实测：启动时 PUBG 在 Active.sav 保留 LobbyFPS = 8，但把 FPSLevel 压回 4、将 SettingConfig_Slot.sav 还原为原始值，并重新生成 UserCustom.ini（其中的 r.PUBGDeviceFPS* 全部被丢弃）。关掉 cmd game 时无论文件怎么写大厅都停在 62.4 FPS；用 cmd game set --fps 120 时为 78–117 FPS（取决于大厅横幅），原始文件与修改后的文件表现相同。只读锁需要 root；/sdcard 会忽略 chmod。</string>
     <string name="gf_more_actions">更多操作</string>
     <string name="gf_save_info_q">它修改什么</string>
 </resources>

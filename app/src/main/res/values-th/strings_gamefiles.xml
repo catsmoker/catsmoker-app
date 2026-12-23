@@ -578,7 +578,7 @@
     <string name="gf_pubg_info_p2">มุมมองแท็บเล็ต: TpViewValue 110 และ FpViewValue 103 ใน Active.sav จะถูกปฏิเสธหากไฟล์เซฟไม่มีฟิลด์เหล่านี้</string>
     <string name="gf_pubg_info_p3">กราฟิกสูงสุด: สร้างส่วน [UserCustom DeviceProfile] ใน UserCustom.ini ใหม่จากตัวเลือกด้านล่าง และเก็บส่วนท้าย [BackUp DeviceProfile] ของเกมไว้</string>
     <string name="gf_pubg_info_p4">เสียงและน้ำ: รวม SoundQualityType และ WaterReflectionSetting ลงใน UserSettings.ini</string>
-    <string name="gf_pubg_info_p5">วัดบน v4.7.0 ในล็อบบี้โดยใช้ Shizuku เท่านั้น: เกมเขียน FPSLevel ใน Active.sav และ CVar FPS ใน UserCustom.ini กลับเมื่อเปิดเกม ค่ากรอบอัตรารีเฟรชยังเป็น 60 Hz และ FPS ในล็อบบี้ไม่เปลี่ยน การล็อกแบบอ่านอย่างเดียวต้องใช้รูท และ /sdcard ไม่สนใจ chmod</string>
+    <string name="gf_pubg_info_p5">วัดบน v4.7.0 ในล็อบบี้ด้วย Shizuku เท่านั้น: เมื่อเริ่มเกม PUBG เก็บ LobbyFPS = 8 ใน Active.sav ไว้ แต่ปรับ FPSLevel กลับเป็น 4 คืนค่า SettingConfig_Slot.sav เป็นค่าเดิม และสร้าง UserCustom.ini ใหม่ (CVar r.PUBGDeviceFPS* หายไป) เมื่อปิด cmd game ล็อบบี้อยู่ที่ 62.4 FPS ไม่ว่าไฟล์จะเป็นอย่างไร และเมื่อใช้ cmd game set --fps 120 จะได้ 78–117 FPS (ขึ้นกับแบนเนอร์ในล็อบบี้) ทั้งไฟล์เดิมและไฟล์ที่แก้ไข การล็อกแบบอ่านอย่างเดียวต้องใช้รูท และ /sdcard ไม่สนใจ chmod</string>
     <string name="gf_more_actions">การทำงานเพิ่มเติม</string>
     <string name="gf_save_info_q">สิ่งที่แก้ไข</string>
 </resources>

@@ -578,7 +578,7 @@
     <string name="gf_pubg_info_p2">Chế độ máy tính bảng: TpViewValue 110 và FpViewValue 103 trong Active.sav. Bị từ chối nếu tệp lưu không có các trường đó.</string>
     <string name="gf_pubg_info_p3">Đồ họa tối đa: dựng lại mục [UserCustom DeviceProfile] trong UserCustom.ini từ các tùy chọn bên dưới và giữ phần [BackUp DeviceProfile] của game.</string>
     <string name="gf_pubg_info_p4">Âm thanh &amp; Nước: hợp nhất SoundQualityType và WaterReflectionSetting vào UserSettings.ini.</string>
-    <string name="gf_pubg_info_p5">Đo trên v4.7.0 tại sảnh chờ, chỉ dùng Shizuku: PUBG ghi đè lại FPSLevel trong Active.sav và các CVar FPS trong UserCustom.ini khi khởi chạy, tốc độ làm mới vẫn 60 Hz và FPS sảnh chờ không đổi. Khóa chỉ đọc cần root; /sdcard bỏ qua chmod.</string>
+    <string name="gf_pubg_info_p5">Đo trên v4.7.0 tại sảnh chờ, chỉ bằng Shizuku: khi khởi chạy PUBG giữ LobbyFPS = 8 trong Active.sav nhưng đưa FPSLevel về 4, khôi phục SettingConfig_Slot.sav về giá trị gốc và tạo lại UserCustom.ini (các CVar r.PUBGDeviceFPS* bị mất). Khi tắt cmd game, sảnh vẫn 62,4 FPS bất kể tệp thế nào; với cmd game set --fps 120 sảnh chạy 78–117 FPS (tùy banner sảnh chờ), giống nhau với tệp gốc và tệp đã sửa. Khóa chỉ đọc cần root; /sdcard bỏ qua chmod.</string>
     <string name="gf_more_actions">Hành động khác</string>
     <string name="gf_save_info_q">Nó sửa gì</string>
 </resources>

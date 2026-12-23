@@ -593,7 +593,7 @@
     <string name="gf_pubg_info_p2">Tablet görünümü: Active.sav içinde TpViewValue 110 ve FpViewValue 103. Kayıt bu alanları taşımıyorsa reddedilir.</string>
     <string name="gf_pubg_info_p3">Maksimum grafik: UserCustom.ini içindeki [UserCustom DeviceProfile] bölümünü aşağıdaki seçeneklerden yeniden kurar ve oyunun [BackUp DeviceProfile] kuyruğunu korur.</string>
     <string name="gf_pubg_info_p4">Ses ve su: SoundQualityType ve WaterReflectionSetting değerlerini UserSettings.ini içine birleştirir.</string>
-    <string name="gf_pubg_info_p5">v4.7.0 ile lobide yalnızca Shizuku kullanılarak ölçüldü: PUBG açılışta Active.sav FPSLevel ve UserCustom.ini FPS CVar değerlerini geri yazdı, yenileme hızı geçersiz kılma 60 Hz olarak kaldı ve lobi FPS değişmedi. Salt okunur kilit root gerektirir; /sdcard chmod komutunu yok sayar.</string>
+    <string name="gf_pubg_info_p5">v4.7.0 sürümünde lobide yalnızca Shizuku ile ölçüldü: açılışta PUBG, Active.sav içindeki LobbyFPS = 8 değerini korur ama FPSLevel değerini 4 değerine geri döndürür, SettingConfig_Slot.sav dosyasını özgün hâline getirir ve UserCustom.ini dosyasını yeniden üretir (r.PUBGDeviceFPS* CVar değerleri silinir). cmd game kapalıyken dosyalar ne derse desin lobi 62,4 FPS değerinde kaldı; cmd game set --fps 120 ile 78–117 FPS (lobi bannerına göre) çalıştı, özgün ve değiştirilmiş dosyalarda aynı şekilde. Salt okunur kilit root gerektirir; /sdcard chmod komutunu yok sayar.</string>
     <string name="gf_more_actions">Diğer işlemler</string>
     <string name="gf_save_info_q">Neyi düzenler</string>
 </resources>

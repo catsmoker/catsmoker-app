@@ -593,7 +593,7 @@
     <string name="gf_pubg_info_p2">نمای تبلت: TpViewValue برابر 110 و FpViewValue برابر 103 در Active.sav. اگر ذخیره این فیلدها را نداشته باشد رد می‌شود.</string>
     <string name="gf_pubg_info_p3">حداکثر گرافیک: بخش [UserCustom DeviceProfile] در UserCustom.ini را از گزینه‌های زیر بازسازی می‌کند و دنبالهٔ [BackUp DeviceProfile] بازی را نگه می‌دارد.</string>
     <string name="gf_pubg_info_p4">صدا و آب: SoundQualityType و WaterReflectionSetting را در UserSettings.ini ادغام می‌کند.</string>
-    <string name="gf_pubg_info_p5">اندازه‌گیری‌شده روی نسخهٔ 4.7.0 در لابی و فقط با Shizuku: بازی هنگام اجرا FPSLevel در Active.sav و متغیرهای FPS در UserCustom.ini را بازنویسی کرد، بازنویسی نرخ نوسازی روی 60 هرتز ماند و FPS لابی تغییر نکرد. قفل فقط‌خواندنی به روت نیاز دارد؛ /sdcard دستور chmod را نادیده می‌گیرد.</string>
+    <string name="gf_pubg_info_p5">اندازه‌گیری‌شده روی v4.7.0 در لابی، فقط با Shizuku: هنگام اجرا PUBG مقدار LobbyFPS = 8 را در Active.sav نگه می‌دارد اما FPSLevel را به 4 برمی‌گرداند، SettingConfig_Slot.sav را به حالت اصلی بازمی‌گرداند و UserCustom.ini را از نو می‌سازد (متغیرهای r.PUBGDeviceFPS* حذف می‌شوند). با خاموش‌بودن cmd game لابی هرچه فایل‌ها می‌گفتند روی 62.4 FPS ماند؛ با cmd game set --fps 120 بین 78–117 FPS کار کرد (بسته به بنر لابی)، هم با فایل‌های اصلی و هم تغییر‌یافته. قفل فقط‌خواندنی به روت نیاز دارد؛ /sdcard دستور chmod را نادیده می‌گیرد.</string>
     <string name="gf_more_actions">کارهای بیشتر</string>
     <string name="gf_save_info_q">چه چیزی را ویرایش می‌کند</string>
 </resources>

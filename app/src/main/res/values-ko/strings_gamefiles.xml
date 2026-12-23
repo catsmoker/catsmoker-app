@@ -578,7 +578,7 @@
     <string name="gf_pubg_info_p2">태블릿 보기: Active.sav의 TpViewValue 110, FpViewValue 103. 세이브에 해당 필드가 없으면 거부됩니다.</string>
     <string name="gf_pubg_info_p3">최대 그래픽: 아래 옵션으로 UserCustom.ini의 [UserCustom DeviceProfile] 구역을 다시 만들고 게임의 [BackUp DeviceProfile] 꼬리는 유지합니다.</string>
     <string name="gf_pubg_info_p4">오디오 및 물: SoundQualityType과 WaterReflectionSetting을 UserSettings.ini에 병합합니다.</string>
-    <string name="gf_pubg_info_p5">v4.7.0 로비에서 Shizuku만으로 측정: PUBG가 실행 시 Active.sav의 FPSLevel과 UserCustom.ini의 FPS 설정을 되돌려 썼고, 주사율 덮어쓰기는 60 Hz로 유지됐으며 로비 FPS는 변하지 않았습니다. 읽기 전용 잠금은 루트가 필요하고 /sdcard는 chmod를 무시합니다.</string>
+    <string name="gf_pubg_info_p5">v4.7.0 로비에서 Shizuku만으로 측정: 실행 시 PUBG는 Active.sav의 LobbyFPS = 8은 유지하지만 FPSLevel은 4로 되돌리고, SettingConfig_Slot.sav를 원래대로 복원하며 UserCustom.ini를 다시 생성합니다(r.PUBGDeviceFPS* CVar는 사라짐). cmd game을 끄면 파일 내용과 무관하게 로비는 62.4 FPS에 머물렀고, cmd game set --fps 120에서는 78–117 FPS(로비 배너에 따라 다름)였으며 원본 파일과 수정한 파일이 같았습니다. 읽기 전용 잠금에는 루트가 필요하며 /sdcard는 chmod를 무시합니다.</string>
     <string name="gf_more_actions">추가 작업</string>
     <string name="gf_save_info_q">편집하는 항목</string>
 </resources>
