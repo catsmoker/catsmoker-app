@@ -94,18 +94,17 @@
     <string name="onestate_read_failed">ไม่สามารถอ่านไฟล์การกำหนดค่าได้ (%1$s)</string>
     <string name="onestate_info_action">ข้อมูลเพิ่มเติมเกี่ยวกับการแก้ไข OneState RP</string>
     <string name="onestate_info_title">ข้อมูล</string>
-    <string name="onestate_info_in_game_ui">ป้ายการตั้งค่าในเกมยังคงตายตัวที่ 30 / 60 FPS ที่คุณเลือกใช้โดยตรงในเอนจิน</string>
-    <string name="onestate_info_game_manager">เหนือ 60 FPS ขีดจำกัด 60 Hz ของ Android GameManager จะถูกยกเลิกอัตโนมัติผ่าน Shizuku หรือ Root (cmd game set --fps) และรีเซ็ตเมื่อกู้คืน</string>
-    <string name="onestate_info_vkquality">VkQuality อาจยังบังคับ GLES บนอุปกรณ์ที่อยู่นอกรายการที่อนุญาตของ OneState Vulkan</string>
-    <string name="onestate_fps_target">เป้าหมาย FPS</string>
+    <string name="onestate_info_in_game_ui">หลังใช้แล้ว แถว «ขีดจำกัดอัตราเฟรม» ในเกมจะแสดง 30 คู่กับค่าเป้าหมายของคุณ โดยเลือกค่าเป้าหมายไว้ — ตารางเก็บ 30 ไว้ในช่อง 0 และเขียนค่าของคุณลงช่อง 1</string>
+    <string name="onestate_info_game_manager">การเพิ่มขีดจำกัดช่วยยกขีดจำกัดของเอนจินเองจริง (เมนูหลักวัดได้ 62.4 → 71.6–71.9 FPS) แต่โหมดเกมของ Android (cmd game set --fps) คือสิ่งที่ยกเลิกการบังคับ 60 Hz ของหน้าจอ การคืนค่าจะรีเซ็ต</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 ไม่สนใจ graphicsApi: ตัวเล่น Unity เริ่มด้วย OpenGL ES เสมอ ตัวแก้ไขนี้จึงไม่เขียนค่านี้แล้ว</string>
+    <string name="onestate_fps_target">ขีดจำกัด FPS ของเอนจิน</string>
     <string name="onestate_fps_example">เช่น 72, 100, 165</string>
-    <string name="onestate_graphics_api">API กราฟิก</string>
     <string name="onestate_actions">การทำงาน</string>
     <string name="onestate_apply">ใช้</string>
     <string name="onestate_restore">กู้คืนข้อมูลสำรอง</string>
     <string name="onestate_applying">กำลังใช้…</string>
-    <string name="onestate_applied">ใช้ %1$d FPS แล้ว</string>
-    <string name="onestate_applied_warning_game_manager">ใช้ %1$d FPS แล้ว (การแทนที่ GameManager อาจไม่รองรับบน ROM นี้)</string>
+    <string name="onestate_applied">ตั้งขีดจำกัดเอนจินเป็น %1$d FPS แล้ว</string>
+    <string name="onestate_applied_warning_game_manager">ตั้งขีดจำกัดเอนจินเป็น %1$d FPS แล้ว — โหมดเกมของ Android ปฏิเสธการบังคับหน้าจอบน ROM นี้</string>
     <string name="onestate_restored">กู้คืนข้อมูลสำรองจาก %1$s แล้ว</string>
     <string name="onestate_backup_failed">สำรองข้อมูลล้มเหลว ไม่มีการเขียนการเปลี่ยนแปลง</string>
     <string name="onestate_no_backups">ไม่มีข้อมูลสำรอง</string>
@@ -115,7 +114,6 @@
     <string name="onestate_mkdir_failed">ไม่สามารถสร้างไดเรกทอรี (ออก %1$d)</string>
     <string name="onestate_cp_failed">คัดลอกล้มเหลว (ออก %1$d)</string>
     <string name="onestate_invalid_fps">ค่า FPS ไม่ถูกต้อง ป้อนตัวเลขระหว่าง 15 ถึง 240</string>
-    <string name="onestate_invalid_api">ค่า API กราฟิกไม่ถูกต้อง</string>
     <string name="onestate_fps_custom_label">FPS กำหนดเอง</string>
     <string name="dash_live_surface">พื้นผิวสด</string>
 </resources>

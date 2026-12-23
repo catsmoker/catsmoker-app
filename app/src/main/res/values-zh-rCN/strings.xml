@@ -106,18 +106,17 @@
     <string name="onestate_read_failed">无法读取配置文件（%1$s）。</string>
     <string name="onestate_info_action">关于 OneState RP 编辑的更多信息</string>
     <string name="onestate_info_title">信息</string>
-    <string name="onestate_info_in_game_ui">游戏内设置标签固定为 30 / 60；所选 FPS 会直接在引擎中生效。</string>
-    <string name="onestate_info_game_manager">超过 60 FPS 时，Android GameManager 的 60 Hz 限制会通过 Shizuku 或 Root（cmd game set --fps）自动解除，并在恢复时重置。</string>
-    <string name="onestate_info_vkquality">在 OneState 的 Vulkan 白名单之外的设备上，VkQuality 仍可能强制使用 GLES。</string>
-    <string name="onestate_fps_target">目标 FPS</string>
+    <string name="onestate_info_in_game_ui">套用后，游戏内“帧率上限”行会显示 30 与您的目标值，并选中您的目标值 — 表格在第 0 格保留 30，并将您的数值写入第 1 格。</string>
+    <string name="onestate_info_game_manager">提高上限确实会提高引擎自身的限制（主菜单测得 62.4 → 71.6–71.9 FPS），但真正解除 60 Hz 屏幕刷新率覆盖的是 Android 游戏模式（cmd game set --fps）。恢复时会重置。</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 会忽略 graphicsApi：Unity 播放器始终以 OpenGL ES 启动，因此此编辑器不再写入它。</string>
+    <string name="onestate_fps_target">引擎 FPS 上限</string>
     <string name="onestate_fps_example">例如：72、100、165</string>
-    <string name="onestate_graphics_api">图形 API</string>
     <string name="onestate_actions">操作</string>
     <string name="onestate_apply">应用</string>
     <string name="onestate_restore">恢复备份</string>
     <string name="onestate_applying">正在应用…</string>
-    <string name="onestate_applied">已应用 %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">已应用 %1$d FPS（此 ROM 可能不支持 GameManager 覆盖）</string>
+    <string name="onestate_applied">已将引擎上限设为 %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">已将引擎上限设为 %1$d FPS — Android 游戏模式在此 ROM 上拒绝了刷新率覆盖</string>
     <string name="onestate_restored">已恢复 %1$s 的备份</string>
     <string name="onestate_backup_failed">备份失败。未写入任何更改。</string>
     <string name="onestate_no_backups">没有可用的备份。</string>
@@ -127,7 +126,6 @@
     <string name="onestate_mkdir_failed">创建目录失败（退出码 %1$d）。</string>
     <string name="onestate_cp_failed">复制失败（退出码 %1$d）。</string>
     <string name="onestate_invalid_fps">FPS 值无效。请输入 15 到 240 之间的数字。</string>
-    <string name="onestate_invalid_api">图形 API 值无效。</string>
     <string name="onestate_fps_custom_label">自定义 FPS</string>
     <string name="dash_live_surface">实时画面</string>
 </resources>

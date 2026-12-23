@@ -176,18 +176,17 @@
     <string name="onestate_read_failed">構成ファイルを読み取れませんでした（%1$s）。</string>
     <string name="onestate_info_action">OneState RP 編集の詳細情報</string>
     <string name="onestate_info_title">情報</string>
-    <string name="onestate_info_in_game_ui">ゲーム内設定の表示は 30 / 60 のままで、選択した FPS がエンジンに直接適用されます。</string>
-    <string name="onestate_info_game_manager">60 FPS を超える場合、Android の GameManager の 60 Hz 制限は Shizuku または Root（cmd game set --fps）で自動的に解除され、復元時に元に戻ります。</string>
-    <string name="onestate_info_vkquality">OneState の Vulkan 許可リスト外の端末では、VkQuality が GLES を強制する場合があります。</string>
-    <string name="onestate_fps_target">FPS の目標</string>
+    <string name="onestate_info_in_game_ui">適用後、ゲーム内の「フレームレート上限」行は 30 とあなたの目標値を並べて表示し、あなたの目標値が選択されます — 表はスロット 0 に 30 を残し、スロット 1 にあなたの値を書き込みます。</string>
+    <string name="onestate_info_game_manager">上限を上げるとエンジン自身の上限も実際に上がります（メインメニュー実測 62.4 → 71.6–71.9 FPS）。ただし 60 Hz の表示オーバーライドを解除するのは Android のゲームモード（cmd game set --fps）です。復元するとリセットされます。</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 は graphicsApi を無視します。Unity プレイヤーは常に OpenGL ES で起動するため、このエディタは書き込みを行いません。</string>
+    <string name="onestate_fps_target">エンジン FPS 上限</string>
     <string name="onestate_fps_example">例: 72、100、165</string>
-    <string name="onestate_graphics_api">グラフィックス API</string>
     <string name="onestate_actions">操作</string>
     <string name="onestate_apply">適用</string>
     <string name="onestate_restore">バックアップを復元</string>
     <string name="onestate_applying">適用中…</string>
-    <string name="onestate_applied">%1$d FPS を適用しました</string>
-    <string name="onestate_applied_warning_game_manager">%1$d FPS を適用しました（この ROM では GameManager の上書きが未対応の場合があります）</string>
+    <string name="onestate_applied">エンジン上限を %1$d FPS に設定しました</string>
+    <string name="onestate_applied_warning_game_manager">エンジン上限を %1$d FPS に設定しました — この ROM では Android のゲームモードが表示オーバーライドを拒否しました</string>
     <string name="onestate_restored">%1$s のバックアップを復元しました</string>
     <string name="onestate_backup_failed">バックアップに失敗しました。変更は書き込まれていません。</string>
     <string name="onestate_no_backups">利用できるバックアップはありません。</string>
@@ -197,7 +196,6 @@
     <string name="onestate_mkdir_failed">ディレクトリを作成できませんでした（終了コード %1$d）。</string>
     <string name="onestate_cp_failed">コピーに失敗しました（終了コード %1$d）。</string>
     <string name="onestate_invalid_fps">FPS の値が無効です。15 ～ 240 の数値を入力してください。</string>
-    <string name="onestate_invalid_api">グラフィックス API の値が無効です。</string>
     <string name="onestate_fps_custom_label">カスタム FPS</string>
     <string name="dash_live_surface">ライブ サーフェス</string>
 </resources>

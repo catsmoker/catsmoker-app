@@ -94,18 +94,17 @@
     <string name="onestate_read_failed">Tidak dapat membaca file konfigurasi (%1$s).</string>
     <string name="onestate_info_action">Informasi lebih lanjut tentang pengeditan OneState RP</string>
     <string name="onestate_info_title">Informasi</string>
-    <string name="onestate_info_in_game_ui">Label setelan dalam game tetap 30 / 60; FPS yang Anda pilih berlaku langsung di mesin game.</string>
-    <string name="onestate_info_game_manager">Di atas 60 FPS, batas 60 Hz GameManager Android dilepas otomatis lewat Shizuku atau Root (cmd game set --fps) dan diatur ulang saat Pulihkan.</string>
-    <string name="onestate_info_vkquality">VkQuality masih dapat memaksa GLES pada perangkat di luar daftar izin Vulkan OneState.</string>
-    <string name="onestate_fps_target">Target FPS</string>
+    <string name="onestate_info_in_game_ui">Setelah Diterapkan, baris «Batas laju bingkai» dalam game menampilkan 30 di samping target Anda, dengan target Anda terpilih — tabel mempertahankan 30 di slot 0 dan menulis nilai Anda di slot 1.</string>
+    <string name="onestate_info_game_manager">Menaikkan batas memang menaikkan batas mesin itu sendiri (menu utama terukur 62,4 → 71,6–71,9 FPS), tetapi Mode Game Android (cmd game set --fps) yang mengangkat penggantian tampilan 60 Hz. Pemulihan menyetel ulangnya.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 mengabaikan graphicsApi: pemutar Unity selalu mulai dengan OpenGL ES, jadi editor ini tidak lagi menulisnya.</string>
+    <string name="onestate_fps_target">Batas FPS Mesin</string>
     <string name="onestate_fps_example">mis., 72, 100, 165</string>
-    <string name="onestate_graphics_api">API Grafis</string>
     <string name="onestate_actions">Tindakan</string>
     <string name="onestate_apply">Terapkan</string>
     <string name="onestate_restore">Pulihkan Cadangan</string>
     <string name="onestate_applying">Menerapkan…</string>
-    <string name="onestate_applied">Diterapkan %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">Diterapkan %1$d FPS (override GameManager mungkin tidak didukung di ROM ini)</string>
+    <string name="onestate_applied">Batas mesin disetel ke %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Batas mesin disetel ke %1$d FPS — Mode Game Android menolak penggantian tampilan pada ROM ini</string>
     <string name="onestate_restored">Cadangan dari %1$s dipulihkan</string>
     <string name="onestate_backup_failed">Pencadangan gagal. Tidak ada perubahan ditulis.</string>
     <string name="onestate_no_backups">Tidak ada cadangan tersedia.</string>
@@ -115,7 +114,6 @@
     <string name="onestate_mkdir_failed">Gagal membuat direktori (kode keluar %1$d).</string>
     <string name="onestate_cp_failed">Gagal menyalin (kode keluar %1$d).</string>
     <string name="onestate_invalid_fps">Nilai FPS tidak valid. Masukkan angka antara 15 dan 240.</string>
-    <string name="onestate_invalid_api">Nilai API grafis tidak valid.</string>
     <string name="onestate_fps_custom_label">FPS kustom</string>
     <string name="dash_live_surface">Permukaan langsung</string>
 </resources>

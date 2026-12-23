@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -66,13 +65,15 @@ import kotlinx.coroutines.launch
  * embedded editor scrolls with the File Engineering screen and must not nest a scrollable
  * inside it (that nesting is what Compose rejects as infinite height constraints).
  *
- * This is deliberately one page: the file has exactly four levers (FPS target, graphics API,
- * apply, restore), and a tab row made two of them a second tap away while hiding the read-back
- * that proves what is on disk. The caveats that used to sit in their own cards live behind the
- * info control in the read-back header, so nothing is lost and nothing pads the page.
+ * This is deliberately one page: the file has one real lever (the engine FPS cap), plus apply and
+ * restore, and a tab row made them a second tap away while hiding the read-back that proves what
+ * is on disk. The caveats that used to sit in their own cards live behind the info control in the
+ * read-back header, so nothing is lost and nothing pads the page.
  *
- * Controls: FPS target (30/60/90/120/144/Custom), Graphics API (GLES/Vulkan), the parsed
- * current config, and Apply / Restore. See [OneStateConfigManager] for the file semantics.
+ * Controls: FPS cap (30/60/90/120/144/Custom), the parsed current config, and Apply / Restore.
+ * There is no graphics-API control: One State RP v1.5.0 ignores `graphicsApi` and always starts on
+ * OpenGL ES, so offering Vulkan was a switch that changed nothing. See [OneStateConfigManager]
+ * for the file semantics and the measured limits.
  */
 @Composable
 fun OneStateRoute(onBack: (() -> Unit)? = null) {
@@ -81,7 +82,6 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
     val invalidFpsMessage = stringResource(R.string.onestate_invalid_fps)
 
     var selectedFpsIndex by remember { mutableIntStateOf(1) } // 60
-    var selectedApiIndex by remember { mutableIntStateOf(0) } // GLES
     var customFpsText by remember { mutableStateOf("") }
     var readState by remember { mutableStateOf<OneStateConfigManager.ConfigReadResult?>(null) }
     var isLoading by remember { mutableStateOf(false) }
@@ -132,10 +132,9 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
             fpsInputError = invalidFpsMessage
         } else {
             fpsInputError = null
-            val api = OneStateConfigManager.API_OPTIONS.getOrNull(selectedApiIndex)?.value ?: 0
             scope.launch {
                 isLoading = true
-                val result = configManager.applyConfig(targetFps, api)
+                val result = configManager.applyConfig(targetFps)
                 lastMessage = result.message
                 lastSucceeded = result.success
                 if (result.success) refreshConfig()
@@ -301,59 +300,7 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
 
         Spacer(Modifier.height(8.dp))
 
-        // 3. Graphics API. The VkQuality caveat is in the info dialog, not under the chips.
-        SectionCard {
-            CardHeading(stringResource(R.string.onestate_graphics_api))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OneStateConfigManager.API_OPTIONS.forEachIndexed { index, option ->
-                    val selected = selectedApiIndex == index
-                    OutlinedButton(
-                        onClick = { selectedApiIndex = index },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (selected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            },
-                            contentColor = if (selected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                option.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                            )
-                            if (selected) {
-                                Icon(
-                                    Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        // 4. Actions, with the outcome of the last one directly underneath.
+        // 3. Actions, with the outcome of the last one directly underneath.
         SectionCard {
             CardHeading(stringResource(R.string.onestate_actions))
             Spacer(Modifier.height(8.dp))
@@ -501,10 +448,11 @@ private fun OneStateRetryNotice(
 }
 
 /**
- * The three things a user cannot discover from the page itself: what the game's own menu will
- * still say, what lifts the 60 Hz system clamp, and which renderer the game may force regardless
- * of the choice above. Kept in a dialog because they explain the controls rather than configure
- * them, and because a card that never changes is noise on every visit.
+ * The three things a user cannot discover from the page itself: what the game's own Frame rate
+ * limit row shows after the edit (`30 | N` with `N` selected), that Android Game Mode — not this
+ * file — is what lifts the 60 Hz display override, and that the file's `graphicsApi` is ignored by
+ * v1.5.0. Kept in a dialog because they explain the control rather than configure it, and because
+ * a card that never changes is noise on every visit.
  */
 @Composable
 private fun OneStateInfoDialog(onDismiss: () -> Unit) {

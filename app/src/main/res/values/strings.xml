@@ -179,18 +179,17 @@
     <string name="onestate_read_failed">Could not read the configuration file (%1$s).</string>
     <string name="onestate_info_action">More information about OneState RP editing</string>
     <string name="onestate_info_title">Information</string>
-    <string name="onestate_info_in_game_ui">In-game settings labels stay hardcoded to 30 / 60; your selected FPS applies directly in-engine.</string>
-    <string name="onestate_info_game_manager">Above 60 FPS, the Android GameManager 60 Hz limit is lifted automatically via Shizuku or Root (cmd game set --fps) and reset on Restore.</string>
-    <string name="onestate_info_vkquality">VkQuality may still force GLES on devices outside the OneState Vulkan allow-list.</string>
-    <string name="onestate_fps_target">FPS Target</string>
+    <string name="onestate_info_in_game_ui">After Apply the in-game Frame rate limit row reads 30 next to your target, with your target selected — the table keeps 30 in slot 0 and writes your value into slot 1.</string>
+    <string name="onestate_info_game_manager">Raising the cap does lift the engine limit itself (main menu measured 62.4 → 71.6–71.9 FPS), but Android Game Mode (cmd game set --fps) is what lifts the 60 Hz display override. Restore resets it.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 ignores graphicsApi: the Unity player always starts on OpenGL ES, so this editor no longer writes it.</string>
+    <string name="onestate_fps_target">Engine FPS Cap</string>
     <string name="onestate_fps_example">e.g., 72, 100, 165</string>
-    <string name="onestate_graphics_api">Graphics API</string>
     <string name="onestate_actions">Actions</string>
     <string name="onestate_apply">Apply</string>
     <string name="onestate_restore">Restore Backup</string>
     <string name="onestate_applying">Applying…</string>
-    <string name="onestate_applied">Applied %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">Applied %1$d FPS (GameManager override may not be supported on this ROM)</string>
+    <string name="onestate_applied">Engine cap set to %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Engine cap set to %1$d FPS — Android Game Mode refused the display override on this ROM</string>
     <string name="onestate_restored">Restored backup from %1$s</string>
     <string name="onestate_backup_failed">Backup failed. No changes written.</string>
     <string name="onestate_no_backups">No backups available.</string>
@@ -200,7 +199,6 @@
     <string name="onestate_mkdir_failed">Failed to create directory (exit %1$d).</string>
     <string name="onestate_cp_failed">Copy failed (exit %1$d).</string>
     <string name="onestate_invalid_fps">Invalid FPS value. Enter a number between 15 and 240.</string>
-    <string name="onestate_invalid_api">Invalid graphics API value.</string>
     <string name="onestate_fps_custom_label">Custom FPS</string>
     <string name="dash_live_surface">Live surface</string>
 </resources>

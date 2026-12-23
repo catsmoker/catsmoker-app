@@ -97,18 +97,17 @@
     <string name="onestate_read_failed">امکان خواندن فایل پیکربندی (%1$s) وجود نداشت.</string>
     <string name="onestate_info_action">اطلاعات بیشتر درباره ویرایش OneState RP</string>
     <string name="onestate_info_title">اطلاعات</string>
-    <string name="onestate_info_in_game_ui">برچسب‌های تنظیمات درون بازی به صورت ثابت روی 30 / 60 باقی می‌مانند؛ نرخ FPS انتخابی شما مستقیماً در موتور اعمال می‌شود.</string>
-    <string name="onestate_info_game_manager">بالای ۶۰ FPS، محدودیت ۶۰ هرتزی GameManager اندروید به‌طور خودکار از طریق Shizuku یا دسترسی روت (cmd game set --fps) برداشته می‌شود و هنگام بازگردانی تنظیمات مجدداً اعمال می‌گردد.</string>
-    <string name="onestate_info_vkquality">VkQuality ممکن است همچنان GLES را روی دستگاه‌هایی که خارج از فهرست مجاز Vulkan OneState هستند، اعمال کند.</string>
-    <string name="onestate_fps_target">هدف FPS</string>
+    <string name="onestate_info_in_game_ui">پس از اعمال، ردیف «حد نرخ فریم» در بازی 30 را کنار هدف شما نشان می‌دهد و هدف شما انتخاب‌شده است — جدول 30 را در خانهٔ 0 نگه می‌دارد و مقدار شما را در خانهٔ 1 می‌نویسد.</string>
+    <string name="onestate_info_game_manager">بالا بردن سقف، محدودیت خود موتور را واقعاً بالا می‌برد (اندازه‌گیری منوی اصلی 62.4 → 71.6–71.9 FPS)، اما این حالت بازی اندروید (cmd game set --fps) است که بازنویسی نمایشگر 60 هرتز را برمی‌دارد. بازگردانی آن را بازنشانی می‌کند.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 مقدار graphicsApi را نادیده می‌گیرد: پخش‌کنندهٔ Unity همیشه با OpenGL ES شروع می‌شود، بنابراین این ویرایشگر دیگر آن را نمی‌نویسد.</string>
+    <string name="onestate_fps_target">سقف FPS موتور</string>
     <string name="onestate_fps_example">e.g., ۷۲، ۱۰۰، ۱۶۵</string>
-    <string name="onestate_graphics_api">API گرافیکی</string>
     <string name="onestate_actions">اقدامات</string>
     <string name="onestate_apply">اعمال کردن</string>
     <string name="onestate_restore">بازگردانی پشتیبان</string>
     <string name="onestate_applying">در حال اعمال...</string>
-    <string name="onestate_applied">%1$d FPS اعمال شد</string>
-    <string name="onestate_applied_warning_game_manager">%1$d FPS اعمال شد (تجاوز GameManager ممکن است روی این رام پشتیبانی نشود)</string>
+    <string name="onestate_applied">سقف موتور روی %1$d FPS تنظیم شد</string>
+    <string name="onestate_applied_warning_game_manager">سقف موتور روی %1$d FPS تنظیم شد — حالت بازی اندروید بازنویسی نمایشگر را در این ROM رد کرد</string>
     <string name="onestate_restored">پشتیبان بازگردانی شد از %1$s</string>
     <string name="onestate_backup_failed">پشتیبان‌گیری ناموفق بود. هیچ تغییری نوشته نشد.</string>
     <string name="onestate_no_backups">پشتیبان موجود نیست.</string>
@@ -118,7 +117,6 @@
     <string name="onestate_mkdir_failed">ساخت پوشه شکست خورد (خروجی %1$d).</string>
     <string name="onestate_cp_failed">کپی ناموفق بود (خروجی %1$d).</string>
     <string name="onestate_invalid_fps">مقدار FPS نامعتبر است. عددی بین ۱۵ و ۲۴۰ وارد کنید.</string>
-    <string name="onestate_invalid_api">مقدار API گرافیکی نامعتبر است.</string>
     <string name="onestate_fps_custom_label">FPS سفارشی</string>
     <string name="dash_live_surface">سطح زنده</string>
 </resources>

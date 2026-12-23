@@ -41,19 +41,37 @@ import dagger.hilt.android.qualifiers.ApplicationContext
  *
  * Preset `targetFps` is an INDEX into `qualityCurves.targetFrameRate`.
  * Stock array = [30, 60] → index 0 = 30 FPS, index 1 = 60 FPS.
- * OneState's in-game UI is hardcoded to show only 2 buttons (30/60).
  *
- * Strategy for applying a target FPS N:
- * 1. Set qualityCurves.targetFrameRate = [N, N] (both indices resolve to N)
- * 2. Set ALL presets' targetFps = 0 (safe whether PlayerGraphicsChoice selects index 0 or 1)
- * 3. Preserve ALL other fields untouched (fingerprintHash, resolution, featureFlags, adaptive, etc.)
+ * The array is a two-slot table, not a free list: the in-game Settings → Graphics "Frame rate
+ * limit" row draws one option per slot (slot 0 = `[0]`, slot 1 = `[1]`) and highlights the slot
+ * named by the current preset's `targetFps`. Entries past index 1 are ignored, and an
+ * out-of-range index highlights nothing.
  *
- * Graphics API:
- * - config.common.graphicsApi (0 = GLES, 1 = Vulkan)
- * - Also update each preset's graphicsApi if present
+ * Strategy for applying a target FPS N (see [OneStateConfigEditor.apply]):
+ * 1. N <= 30 → `targetFrameRate = [30, 60]` with all presets `targetFps = 0` (stock)
+ * 2. N > 30  → `targetFrameRate = [30, N]` with all presets `targetFps = 1`, so the row reads
+ *    `30 | N` with `N` selected
+ * 3. Preserve ALL other fields untouched (fingerprintHash, resolution, featureFlags, adaptive,
+ *    `adaptive.byRecommendedPreset` (absolute rates, not indexes), the other qualityCurves)
+ *
+ * What this edit does and does not do (measured on the reference POCO, One State RP v1.5.0):
+ * - It raises the engine's own frame cap. Preset `targetFps` index 0 with `[30, 120]` produced
+ *   exactly 30.3 avg FPS, so the game reads the index; with the cap at 120 the main menu reached
+ *   71.6–71.9 avg FPS (1% low 62.5, 8 ms present cadence) instead of the 62.4 the stock run
+ *   stayed at under the same 120 Hz override.
+ * - It does **not** raise the display above 60 Hz. The game's SurfaceView votes
+ *   `frameRate = 0.00` (Undefined) in every state, so without the Android Game Mode override the
+ *   compositor keeps `frameRateOverride` at 60 Hz and nothing above 60 is ever presented. On the
+ *   60 Hz display the main menu measures 62.5 FPS whatever the file says.
+ * - In the world the GPU is the limit, not the cap: Low preset measured 50.2 → 54.6 avg FPS.
+ * - The in-game row keeps showing `30 | N` while the edit is applied — Restore Backup returns the
+ *   stock `[30, 60]` and its `30 | 60` row byte-for-byte.
+ * - `graphicsApi` is never written: v1.5.0's Unity player always starts on OpenGL ES
+ *   (`cpuVulkanInUse = 0` even with `graphicsApi: 1` in the file).
  *
  * GameManager 60 Hz clamp (Android 12+/API 31+):
- * - After writing JSON, run: cmd game set --fps <fps> com.Chillgaming.oneState
+ * - After writing JSON, run: cmd game set --fps <fps> com.Chillgaming.oneState — this is the
+ *   only step that lifts the 60 Hz display override.
  * - On restore: cmd game reset com.Chillgaming.oneState
  * - Treat cmd game failure as non-fatal warning (ROM/device may not support it)
  *
@@ -87,13 +105,6 @@ class OneStateConfigManager @Inject constructor(
         )
 
         data class FpsOption(val label: String, val value: Int)
-
-        data class ApiOption(val label: String, val value: Int)
-
-        val API_OPTIONS = listOf(
-            ApiOption("GLES", 0),
-            ApiOption("Vulkan", 1),
-        )
     }
 
     /**
@@ -217,15 +228,17 @@ class OneStateConfigManager @Inject constructor(
     suspend fun requestShizukuPermission(): Boolean = shellRunner.requestShizukuPermission()
 
     /**
-     * Applies the target FPS and Graphics API to the config.
+     * Applies the target FPS cap to the config.
+     *
+     * The engine cap is one half of the change: the other half is the `cmd game set --fps` call at
+     * the end, and that is what actually lifts Android's 60 Hz display override. Neither is a
+     * guaranteed frame rate — see the class notes for the measured numbers.
      *
      * @param targetFps Target FPS (e.g., 30, 60, 90, 120, 144). Must be > 0.
-     * @param graphicsApi 0 = GLES, 1 = Vulkan.
      * @return Result with success status and message.
      */
-    suspend fun applyConfig(targetFps: Int, graphicsApi: Int): ApplyResult = withContext(Dispatchers.IO) {
+    suspend fun applyConfig(targetFps: Int): ApplyResult = withContext(Dispatchers.IO) {
         if (targetFps <= 0) return@withContext ApplyResult(false, appContext.getString(R.string.onestate_invalid_fps))
-        if (graphicsApi !in 0..1) return@withContext ApplyResult(false, appContext.getString(R.string.onestate_invalid_api))
 
         // A write needs the same channel a read does. Checked here as well as in readConfig so a
         // stale in-memory document cannot carry a write attempt past a grant that has since gone.
@@ -250,10 +263,13 @@ class OneStateConfigManager @Inject constructor(
         val config = currentConfig!!
         val path = deviceConfigPath()
 
-        // Force-stop the game before writing (it rewrites config on launch/exit)
+        // Force-stop the game before writing: it rewrites the cache on launch and exit, so a
+        // write that lands under a running game is undone. `am force-stop` exits 0 for a package
+        // that is not running, so a non-zero code is a refused call, not "nothing to stop" —
+        // reporting success there would claim an edit the game is about to overwrite.
         val stopResult = shellRunner.execSafeResult("am", "force-stop", PACKAGE)
         if (!stopResult.isSuccess) {
-            // Non-fatal: game might not be running
+            return@withContext ApplyResult(false, appContext.getString(R.string.gt_stop_refused))
         }
 
         // Backup the exact bytes read from disk, not a reserialized form of the parsed object.
@@ -268,7 +284,7 @@ class OneStateConfigManager @Inject constructor(
         // failed write leaves the in-memory currentConfig at the disk pre-image.
         val modified = try {
             val copy = JsonParser.parseString(String(originalBytes, StandardCharsets.UTF_8)).asJsonObject
-            OneStateConfigEditor.apply(copy, targetFps, graphicsApi)
+            OneStateConfigEditor.apply(copy, targetFps)
         } catch (e: IllegalArgumentException) {
             return@withContext ApplyResult(false, e.message ?: appContext.getString(R.string.onestate_config_not_found))
         } catch (_: Exception) {

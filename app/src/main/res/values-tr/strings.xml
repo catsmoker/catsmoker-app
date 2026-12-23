@@ -97,18 +97,17 @@
     <string name="onestate_read_failed">Yapılandırma dosyası okunamadı (%1$s).</string>
     <string name="onestate_info_action">OneState RP düzenlemesi hakkında daha fazla bilgi</string>
     <string name="onestate_info_title">Bilgi</string>
-    <string name="onestate_info_in_game_ui">Oyun içi ayar etiketleri 30 / 60 olarak sabit kalır; seçtiğiniz FPS doğrudan motor içinde uygulanır.</string>
-    <string name="onestate_info_game_manager">60 FPS üzerinde Android GameManager 60 Hz sınırı Shizuku veya Root ile otomatik kaldırılır (cmd game set --fps) ve Geri Yükle\'de sıfırlanır.</string>
-    <string name="onestate_info_vkquality">VkQuality, OneState Vulkan izin listesi dışındaki cihazlarda hâlâ GLES\'ı zorlayabilir.</string>
-    <string name="onestate_fps_target">FPS Hedefi</string>
+    <string name="onestate_info_in_game_ui">Uygula sonrasında oyun içi «Kare hızı sınırı» satırı hedefinizin yanında 30 gösterir ve hedefiniz seçili olur — tablo 0. yuvada 30 değerini korur, sizin değerinizi 1. yuvaya yazar.</string>
+    <string name="onestate_info_game_manager">Sınırı yükseltmek motorun kendi sınırını gerçekten yükseltir (ana menü ölçümü 62,4 → 71,6–71,9 FPS), ancak 60 Hz ekran geçersiz kılmayı kaldıran şey Android Oyun Modu (cmd game set --fps) olur. Geri yükleme bunu sıfırlar.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 graphicsApi değerini yok sayar: Unity oynatıcısı her zaman OpenGL ES ile başlar, bu nedenle bu düzenleyici artık onu yazmaz.</string>
+    <string name="onestate_fps_target">Motor FPS Sınırı</string>
     <string name="onestate_fps_example">ör. 72, 100, 165</string>
-    <string name="onestate_graphics_api">Grafik API</string>
     <string name="onestate_actions">Eylemler</string>
     <string name="onestate_apply">Uygula</string>
     <string name="onestate_restore">Yedeği geri yükle</string>
     <string name="onestate_applying">Uygulanıyor…</string>
-    <string name="onestate_applied">%1$d FPS uygulandı</string>
-    <string name="onestate_applied_warning_game_manager">%1$d FPS uygulandı (GameManager geçersiz kılması bu ROM\'da desteklenmeyebilir)</string>
+    <string name="onestate_applied">Motor sınırı %1$d FPS olarak ayarlandı</string>
+    <string name="onestate_applied_warning_game_manager">Motor sınırı %1$d FPS olarak ayarlandı — Android Oyun Modu bu ROM\'da ekran geçersiz kılmayı reddetti</string>
     <string name="onestate_restored">%1$s yedeği geri yüklendi</string>
     <string name="onestate_backup_failed">Yedekleme başarısız. Değişiklik yazılmadı.</string>
     <string name="onestate_no_backups">Yedek yok.</string>
@@ -118,7 +117,6 @@
     <string name="onestate_mkdir_failed">Dizin oluşturulamadı (çıkış %1$d).</string>
     <string name="onestate_cp_failed">Kopyalama başarısız (çıkış %1$d).</string>
     <string name="onestate_invalid_fps">Geçersiz FPS değeri. 15 ile 240 arasında bir sayı girin.</string>
-    <string name="onestate_invalid_api">Geçersiz grafik API değeri.</string>
     <string name="onestate_fps_custom_label">Özel FPS</string>
     <string name="dash_live_surface">Canlı yüzey</string>
 </resources>

@@ -103,18 +103,17 @@
     <string name="onestate_read_failed">Не удалось прочитать файл конфигурации (%1$s).</string>
     <string name="onestate_info_action">Подробнее о редактировании OneState RP</string>
     <string name="onestate_info_title">Информация</string>
-    <string name="onestate_info_in_game_ui">Подписи в настройках игры остаются жёстко заданными 30 / 60; выбранный вами FPS применяется непосредственно в движке.</string>
-    <string name="onestate_info_game_manager">Выше 60 FPS ограничение Android GameManager 60 Гц автоматически снимается через Shizuku или Root (cmd game set --fps) и сбрасывается при восстановлении.</string>
-    <string name="onestate_info_vkquality">VkQuality может по-прежнему принудительно включать GLES на устройствах вне списка разрешённых для Vulkan в OneState.</string>
-    <string name="onestate_fps_target">Целевой FPS</string>
+    <string name="onestate_info_in_game_ui">После применения строка «Ограничение частоты кадров» в игре показывает 30 рядом с вашей целью, и ваша цель выбрана — таблица оставляет 30 в слоте 0 и записывает ваше значение в слот 1.</string>
+    <string name="onestate_info_game_manager">Поднятие потолка действительно поднимает собственный лимит движка (в главном меню измерено 62,4 → 71,6–71,9 FPS), но переопределение частоты 60 Гц снимает Android Game Mode (cmd game set --fps). Восстановление сбрасывает это.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 игнорирует graphicsApi: плеер Unity всегда запускается на OpenGL ES, поэтому редактор больше его не записывает.</string>
+    <string name="onestate_fps_target">Лимит FPS движка</string>
     <string name="onestate_fps_example">например, 72, 100, 165</string>
-    <string name="onestate_graphics_api">Графический API</string>
     <string name="onestate_actions">Действия</string>
     <string name="onestate_apply">Применить</string>
     <string name="onestate_restore">Восстановить резервную копию</string>
     <string name="onestate_applying">Применение…</string>
-    <string name="onestate_applied">Применено %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">Применено %1$d FPS (переопределение GameManager может не поддерживаться этой прошивкой)</string>
+    <string name="onestate_applied">Лимит движка установлен на %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Лимит движка установлен на %1$d FPS — Android Game Mode отклонил переопределение экрана на этой прошивке</string>
     <string name="onestate_restored">Резервная копия восстановлена из %1$s</string>
     <string name="onestate_backup_failed">Не удалось создать резервную копию. Изменения не записаны.</string>
     <string name="onestate_no_backups">Резервные копии недоступны.</string>
@@ -124,7 +123,6 @@
     <string name="onestate_mkdir_failed">Не удалось создать каталог (код выхода %1$d).</string>
     <string name="onestate_cp_failed">Не удалось скопировать (код выхода %1$d).</string>
     <string name="onestate_invalid_fps">Недопустимое значение FPS. Введите число от 15 до 240.</string>
-    <string name="onestate_invalid_api">Недопустимое значение графического API.</string>
     <string name="onestate_fps_custom_label">Пользовательский FPS</string>
     <string name="dash_live_surface">Живой экран</string>
 </resources>

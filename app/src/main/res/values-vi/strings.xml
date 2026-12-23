@@ -94,18 +94,17 @@
     <string name="onestate_read_failed">Không thể đọc tệp cấu hình (%1$s).</string>
     <string name="onestate_info_action">Thêm thông tin về chỉnh sửa OneState RP</string>
     <string name="onestate_info_title">Thông tin</string>
-    <string name="onestate_info_in_game_ui">Nhãn cài đặt trong trò chơi vẫn cố định ở 30 / 60; FPS bạn chọn được áp dụng trực tiếp trong engine.</string>
-    <string name="onestate_info_game_manager">Trên 60 FPS, giới hạn 60 Hz của Android GameManager được gỡ tự động qua Shizuku hoặc Root (cmd game set --fps) và đặt lại khi Khôi phục.</string>
-    <string name="onestate_info_vkquality">VkQuality vẫn có thể buộc dùng GLES trên các thiết bị ngoài danh sách cho phép Vulkan của OneState.</string>
-    <string name="onestate_fps_target">Mục tiêu FPS</string>
+    <string name="onestate_info_in_game_ui">Sau khi Áp dụng, hàng «Giới hạn tốc độ khung hình» trong game hiển thị 30 cạnh mục tiêu của bạn, với mục tiêu của bạn được chọn — bảng giữ 30 ở ô 0 và ghi giá trị của bạn vào ô 1.</string>
+    <string name="onestate_info_game_manager">Nâng giới hạn thực sự nâng giới hạn của chính engine (đo ở menu chính 62,4 → 71,6–71,9 FPS), nhưng Chế độ trò chơi Android (cmd game set --fps) mới là thứ gỡ bỏ ghi đè 60 Hz của màn hình. Khôi phục sẽ đặt lại.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 bỏ qua graphicsApi: trình phát Unity luôn khởi động bằng OpenGL ES, nên trình chỉnh sửa này không ghi nó nữa.</string>
+    <string name="onestate_fps_target">Giới hạn FPS của engine</string>
     <string name="onestate_fps_example">vd. 72, 100, 165</string>
-    <string name="onestate_graphics_api">API đồ họa</string>
     <string name="onestate_actions">Hành động</string>
     <string name="onestate_apply">Áp dụng</string>
     <string name="onestate_restore">Khôi phục bản sao lưu</string>
     <string name="onestate_applying">Đang áp dụng…</string>
-    <string name="onestate_applied">Đã áp dụng %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">Đã áp dụng %1$d FPS (ghi đè GameManager có thể không được ROM này hỗ trợ)</string>
+    <string name="onestate_applied">Đã đặt giới hạn engine thành %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Đã đặt giới hạn engine thành %1$d FPS — Chế độ trò chơi Android từ chối ghi đè màn hình trên ROM này</string>
     <string name="onestate_restored">Đã khôi phục bản sao lưu từ %1$s</string>
     <string name="onestate_backup_failed">Sao lưu thất bại. Không ghi thay đổi nào.</string>
     <string name="onestate_no_backups">Không có bản sao lưu nào.</string>
@@ -115,7 +114,6 @@
     <string name="onestate_mkdir_failed">Không thể tạo thư mục (mã thoát %1$d).</string>
     <string name="onestate_cp_failed">Sao chép thất bại (mã thoát %1$d).</string>
     <string name="onestate_invalid_fps">Giá trị FPS không hợp lệ. Nhập số từ 15 đến 240.</string>
-    <string name="onestate_invalid_api">Giá trị API đồ họa không hợp lệ.</string>
     <string name="onestate_fps_custom_label">FPS tùy chỉnh</string>
     <string name="dash_live_surface">Bề mặt trực tiếp</string>
 </resources>

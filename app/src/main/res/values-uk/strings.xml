@@ -103,18 +103,17 @@
     <string name="onestate_read_failed">Не вдалося зчитати файл конфігурації (%1$s).</string>
     <string name="onestate_info_action">Детальніше про редагування OneState RP</string>
     <string name="onestate_info_title">Інформація</string>
-    <string name="onestate_info_in_game_ui">Мітки налаштувань у грі залишаються зашитими на 30 / 60; обраний FPS застосовується безпосередньо в рушії.</string>
-    <string name="onestate_info_game_manager">Понад 60 FPS, обмеження 60 Гц Android GameManager автоматично знімається через Shizuku або Root (cmd game set --fps) і скидається при відновленні.</string>
-    <string name="onestate_info_vkquality">VkQuality може все ще примусово використовувати GLES на пристроях поза дозволеним списком Vulkan OneState.</string>
-    <string name="onestate_fps_target">Цільовий FPS</string>
+    <string name="onestate_info_in_game_ui">Після застосування рядок «Обмеження частоти кадрів» у грі показує 30 поруч із вашою ціллю, і вашу ціль вибрано — таблиця лишає 30 у слоті 0 і записує ваше значення в слот 1.</string>
+    <string name="onestate_info_game_manager">Підняття стелі справді піднімає власну межу рушія (у головному меню виміряно 62,4 → 71,6–71,9 FPS), але перевизначення 60 Гц знімає Android Game Mode (cmd game set --fps). Відновлення це скидає.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 ігнорує graphicsApi: плеєр Unity завжди запускається на OpenGL ES, тож редактор більше його не записує.</string>
+    <string name="onestate_fps_target">Ліміт FPS рушія</string>
     <string name="onestate_fps_example">напр., 72, 100, 165</string>
-    <string name="onestate_graphics_api">Графічний API</string>
     <string name="onestate_actions">Дії</string>
     <string name="onestate_apply">Застосувати</string>
     <string name="onestate_restore">Відновити резервну копію</string>
     <string name="onestate_applying">Застосування…</string>
-    <string name="onestate_applied">Застосовано %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">Застосовано %1$d FPS (перевизначення GameManager може не підтримуватися на цій ROM)</string>
+    <string name="onestate_applied">Ліміт рушія встановлено на %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Ліміт рушія встановлено на %1$d FPS — Android Game Mode відхилив перевизначення екрана на цій прошивці</string>
     <string name="onestate_restored">Відновлено резервну копію з %1$s</string>
     <string name="onestate_backup_failed">Створення резервної копії не вдалося. Зміни не збережено.</string>
     <string name="onestate_no_backups">Резервні копії відсутні.</string>
@@ -124,7 +123,6 @@
     <string name="onestate_mkdir_failed">Не вдалося створити каталог (вихід %1$d).</string>
     <string name="onestate_cp_failed">Копіювання не вдалося (вихід %1$d).</string>
     <string name="onestate_invalid_fps">Недопустиме значення FPS. Введіть число від 15 до 240.</string>
-    <string name="onestate_invalid_api">Недопустиме значення графічного API.</string>
     <string name="onestate_fps_custom_label">Настроюваний FPS</string>
     <string name="dash_live_surface">Жива поверхня</string>
 </resources>

@@ -121,18 +121,17 @@
     <string name="onestate_read_failed">تعذّرت قراءة ملف التهيئة (%1$s).</string>
     <string name="onestate_info_action">مزيد من المعلومات حول تعديل OneState RP</string>
     <string name="onestate_info_title">معلومات</string>
-    <string name="onestate_info_in_game_ui">تبقى تسميات الإعدادات داخل اللعبة ثابتة على 30 / 60؛ يُطبَّق معدل FPS المحدد مباشرة داخل المحرك.</string>
-    <string name="onestate_info_game_manager">فوق 60 FPS، يُرفع حد 60 هرتز في GameManager تلقائيًا عبر Shizuku أو Root (cmd game set --fps) ويُعاد ضبطه عند الاستعادة.</string>
-    <string name="onestate_info_vkquality">قد يُجبر VkQuality على GLES في الأجهزة خارج قائمة السماح لـ Vulkan في OneState.</string>
-    <string name="onestate_fps_target">هدف FPS</string>
+    <string name="onestate_info_in_game_ui">بعد التطبيق يعرض صف «حد الإطارات في الثانية» في اللعبة 30 إلى جانب هدفك، مع تحديد هدفك — يحتفظ الجدول بـ 30 في الخانة 0 ويكتب قيمتك في الخانة 1.</string>
+    <string name="onestate_info_game_manager">رفع السقف يرفع فعلاً حد المحرك نفسه (قياس القائمة الرئيسية 62.4 → 71.6–71.9 إطارًا في الثانية)، لكن وضع الألعاب في Android (cmd game set --fps) هو ما يرفع تجاوز العرض عند 60 هرتز. الاستعادة تعيد ضبطه.</string>
+    <string name="onestate_info_vkquality">يتجاهل One State v1.5.0 قيمة graphicsApi: يبدأ مشغّل Unity دائمًا على OpenGL ES، لذلك لم يعد هذا المحرر يكتبها.</string>
+    <string name="onestate_fps_target">سقف المحرك للإطارات</string>
     <string name="onestate_fps_example">مثال: 72، 100، 165</string>
-    <string name="onestate_graphics_api">واجهة الرسومات</string>
     <string name="onestate_actions">الإجراءات</string>
     <string name="onestate_apply">تطبيق</string>
     <string name="onestate_restore">استعادة النسخة الاحتياطية</string>
     <string name="onestate_applying">جارٍ التطبيق…</string>
-    <string name="onestate_applied">تم تطبيق %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">تم تطبيق %1$d FPS (قد لا يكون تجاوز GameManager مدعومًا في هذا ROM)</string>
+    <string name="onestate_applied">تم تعيين سقف المحرك على %1$d إطارًا في الثانية</string>
+    <string name="onestate_applied_warning_game_manager">تم تعيين سقف المحرك على %1$d إطارًا في الثانية — رفض وضع الألعاب في Android تجاوز العرض على هذا ROM</string>
     <string name="onestate_restored">تمت استعادة النسخة الاحتياطية من %1$s</string>
     <string name="onestate_backup_failed">فشلت النسخة الاحتياطية. لم تُكتب أي تغييرات.</string>
     <string name="onestate_no_backups">لا توجد نسخ احتياطية متاحة.</string>
@@ -142,7 +141,6 @@
     <string name="onestate_mkdir_failed">فشل إنشاء المجلد (رمز الخروج %1$d).</string>
     <string name="onestate_cp_failed">فشل النسخ (رمز الخروج %1$d).</string>
     <string name="onestate_invalid_fps">قيمة FPS غير صالحة. أدخل رقمًا بين 15 و240.</string>
-    <string name="onestate_invalid_api">قيمة واجهة الرسومات غير صالحة.</string>
     <string name="onestate_fps_custom_label">FPS مخصص</string>
     <string name="dash_live_surface">السطح الحيّ</string>
 </resources>

@@ -94,18 +94,17 @@
     <string name="onestate_read_failed">구성 파일을 읽을 수 없습니다(%1$s).</string>
     <string name="onestate_info_action">OneState RP 편집에 대한 자세한 정보</string>
     <string name="onestate_info_title">정보</string>
-    <string name="onestate_info_in_game_ui">게임 내 설정 라벨은 30 / 60으로 고정되며, 선택한 FPS는 엔진에서 직접 적용됩니다.</string>
-    <string name="onestate_info_game_manager">60 FPS 이상에서는 Android GameManager의 60 Hz 제한이 Shizuku 또는 Root로 자동 해제되고(cmd game set --fps) 복원 시 초기화됩니다.</string>
-    <string name="onestate_info_vkquality">VkQuality는 OneState Vulkan 허용 목록 밖의 기기에서 계속 GLES를 강제할 수 있습니다.</string>
-    <string name="onestate_fps_target">FPS 목표</string>
+    <string name="onestate_info_in_game_ui">적용 후 게임 내 «프레임 속도 제한» 행은 30과 선택한 목표값을 함께 표시하며 목표값이 선택됩니다 — 표는 슬롯 0에 30을 유지하고 슬롯 1에 입력한 값을 기록합니다.</string>
+    <string name="onestate_info_game_manager">상한을 올리면 엔진 자체의 제한도 실제로 올라갑니다(메인 메뉴 측정 62.4 → 71.6–71.9 FPS). 하지만 60 Hz 디스플레이 덮어쓰기를 해제하는 것은 Android 게임 모드(cmd game set --fps)입니다. 복원하면 초기화됩니다.</string>
+    <string name="onestate_info_vkquality">One State v1.5.0은 graphicsApi를 무시합니다. Unity 플레이어는 항상 OpenGL ES로 시작하므로 이 편집기는 더 이상 기록하지 않습니다.</string>
+    <string name="onestate_fps_target">엔진 FPS 상한</string>
     <string name="onestate_fps_example">예: 72, 100, 165</string>
-    <string name="onestate_graphics_api">그래픽 API</string>
     <string name="onestate_actions">작업</string>
     <string name="onestate_apply">적용</string>
     <string name="onestate_restore">백업 복원</string>
     <string name="onestate_applying">적용 중…</string>
-    <string name="onestate_applied">%1$d FPS 적용됨</string>
-    <string name="onestate_applied_warning_game_manager">%1$d FPS 적용됨(이 ROM에서 GameManager 재정의가 지원되지 않을 수 있음)</string>
+    <string name="onestate_applied">엔진 상한을 %1$d FPS로 설정했습니다</string>
+    <string name="onestate_applied_warning_game_manager">엔진 상한을 %1$d FPS로 설정했습니다 — 이 ROM에서 Android 게임 모드가 디스플레이 덮어쓰기를 거부했습니다</string>
     <string name="onestate_restored">%1$s의 백업을 복원했습니다</string>
     <string name="onestate_backup_failed">백업 실패. 변경 사항이 기록되지 않았습니다.</string>
     <string name="onestate_no_backups">사용 가능한 백업이 없습니다.</string>
@@ -115,7 +114,6 @@
     <string name="onestate_mkdir_failed">디렉터리를 만들지 못했습니다(종료 %1$d).</string>
     <string name="onestate_cp_failed">복사 실패(종료 %1$d).</string>
     <string name="onestate_invalid_fps">잘못된 FPS 값입니다. 15에서 240 사이의 숫자를 입력하세요.</string>
-    <string name="onestate_invalid_api">잘못된 그래픽 API 값입니다.</string>
     <string name="onestate_fps_custom_label">사용자 FPS</string>
     <string name="dash_live_surface">실시간 화면</string>
 </resources>

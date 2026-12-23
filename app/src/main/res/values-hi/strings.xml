@@ -97,18 +97,17 @@
     <string name="onestate_read_failed">कॉन्फ़िगरेशन फ़ाइल नहीं पढ़ी जा सकी (%1$s)।</string>
     <string name="onestate_info_action">OneState RP संपादन के बारे में अधिक जानकारी</string>
     <string name="onestate_info_title">जानकारी</string>
-    <string name="onestate_info_in_game_ui">इन-गेम सेटिंग लेबल 30 / 60 पर हार्डकोडेड रहते हैं; आपका चुना FPS सीधे इंजन में लागू होता है।</string>
-    <string name="onestate_info_game_manager">60 FPS से ऊपर, Android GameManager की 60 Hz सीमा Shizuku या Root (cmd game set --fps) से अपने-आप हटती है और बहाल करने पर रीसेट होती है।</string>
-    <string name="onestate_info_vkquality">OneState की Vulkan अनुमति-सूची से बाहर के डिवाइसों पर VkQuality फिर भी GLES पर मजबूर कर सकता है।</string>
-    <string name="onestate_fps_target">FPS लक्ष्य</string>
+    <string name="onestate_info_in_game_ui">लागू करने के बाद इन-गेम «फ़्रेम रेट सीमा» पंक्ति आपके लक्ष्य के साथ 30 दिखाती है, और आपका लक्ष्य चयनित रहता है — तालिका स्लॉट 0 में 30 रखती है और आपका मान स्लॉट 1 में लिखती है।</string>
+    <string name="onestate_info_game_manager">सीमा बढ़ाने से इंजन की अपनी सीमा वास्तव में बढ़ती है (मुख्य मेनू मापा गया 62.4 → 71.6–71.9 FPS), पर 60 Hz डिस्प्ले ओवरराइड Android गेम मोड (cmd game set --fps) ही हटाता है। बहाल करने पर यह रीसेट हो जाता है।</string>
+    <string name="onestate_info_vkquality">One State v1.5.0 graphicsApi को अनदेखा करता है: Unity प्लेयर हमेशा OpenGL ES पर शुरू होता है, इसलिए यह संपादक अब इसे नहीं लिखता।</string>
+    <string name="onestate_fps_target">इंजन FPS सीमा</string>
     <string name="onestate_fps_example">जैसे 72, 100, 165</string>
-    <string name="onestate_graphics_api">ग्राफ़िक्स API</string>
     <string name="onestate_actions">क्रियाएँ</string>
     <string name="onestate_apply">लागू करें</string>
     <string name="onestate_restore">बैकअप बहाल करें</string>
     <string name="onestate_applying">लागू किया जा रहा है…</string>
-    <string name="onestate_applied">%1$d FPS लागू हुआ</string>
-    <string name="onestate_applied_warning_game_manager">%1$d FPS लागू हुआ (इस ROM पर GameManager ओवरराइड समर्थित न हो सकता है)</string>
+    <string name="onestate_applied">इंजन सीमा %1$d FPS पर सेट</string>
+    <string name="onestate_applied_warning_game_manager">इंजन सीमा %1$d FPS पर सेट — इस ROM पर Android गेम मोड ने डिस्प्ले ओवरराइड अस्वीकार किया</string>
     <string name="onestate_restored">%1$s से बैकअप बहाल हुआ</string>
     <string name="onestate_backup_failed">बैकअप विफल। कोई बदलाव नहीं लिखा गया।</string>
     <string name="onestate_no_backups">कोई बैकअप उपलब्ध नहीं।</string>
@@ -118,7 +117,6 @@
     <string name="onestate_mkdir_failed">निर्देशिका बनाने में विफल (exit %1$d)।</string>
     <string name="onestate_cp_failed">कॉपी विफल (exit %1$d)।</string>
     <string name="onestate_invalid_fps">अमान्य FPS मान। 15 से 240 के बीच संख्या दर्ज करें।</string>
-    <string name="onestate_invalid_api">अमान्य ग्राफ़िक्स API मान।</string>
     <string name="onestate_fps_custom_label">कस्टम FPS</string>
     <string name="dash_live_surface">लाइव सतह</string>
 </resources>

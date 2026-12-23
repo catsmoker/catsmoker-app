@@ -109,18 +109,17 @@
     <string name="onestate_read_failed">Não foi possível ler o arquivo de configuração (%1$s).</string>
     <string name="onestate_info_action">Mais informações sobre a edição do OneState RP</string>
     <string name="onestate_info_title">Informações</string>
-    <string name="onestate_info_in_game_ui">Os rótulos das configurações no jogo continuam fixos em 30 / 60; os FPS selecionados são aplicados diretamente no motor.</string>
-    <string name="onestate_info_game_manager">Acima de 60 FPS, o limite de 60 Hz do GameManager é removido automaticamente via Shizuku ou Root (cmd game set --fps) e redefinido ao Restaurar.</string>
-    <string name="onestate_info_vkquality">O VkQuality ainda pode forçar GLES em dispositivos fora da lista de permissão do Vulkan do OneState.</string>
-    <string name="onestate_fps_target">Meta de FPS</string>
+    <string name="onestate_info_in_game_ui">Após Aplicar, a linha «Limite de taxa de quadros» no jogo mostra 30 ao lado do seu alvo, com o seu alvo selecionado — a tabela mantém 30 no slot 0 e grava o seu valor no slot 1.</string>
+    <string name="onestate_info_game_manager">Aumentar o limite realmente eleva o limite do próprio motor (menu principal medido 62,4 → 71,6–71,9 FPS), mas é o Modo jogo do Android (cmd game set --fps) que remove a substituição de 60 Hz da tela. Restaurar redefine isso.</string>
+    <string name="onestate_info_vkquality">O One State v1.5.0 ignora graphicsApi: o player Unity sempre inicia em OpenGL ES, então este editor não o grava mais.</string>
+    <string name="onestate_fps_target">Limite de FPS do motor</string>
     <string name="onestate_fps_example">ex.: 72, 100, 165</string>
-    <string name="onestate_graphics_api">API gráfica</string>
     <string name="onestate_actions">Ações</string>
     <string name="onestate_apply">Aplicar</string>
     <string name="onestate_restore">Restaurar backup</string>
     <string name="onestate_applying">Aplicando…</string>
-    <string name="onestate_applied">Aplicado %1$d FPS</string>
-    <string name="onestate_applied_warning_game_manager">Aplicado %1$d FPS (a substituição do GameManager pode não ser compatível nesta ROM)</string>
+    <string name="onestate_applied">Limite do motor definido em %1$d FPS</string>
+    <string name="onestate_applied_warning_game_manager">Limite do motor definido em %1$d FPS — o Modo jogo do Android recusou a substituição da tela nesta ROM</string>
     <string name="onestate_restored">Backup restaurado de %1$s</string>
     <string name="onestate_backup_failed">Falha no backup. Nenhuma alteração foi gravada.</string>
     <string name="onestate_no_backups">Nenhum backup disponível.</string>
@@ -130,7 +129,6 @@
     <string name="onestate_mkdir_failed">Falha ao criar o diretório (saída %1$d).</string>
     <string name="onestate_cp_failed">Falha na cópia (saída %1$d).</string>
     <string name="onestate_invalid_fps">Valor de FPS inválido. Digite um número entre 15 e 240.</string>
-    <string name="onestate_invalid_api">Valor de API gráfica inválido.</string>
     <string name="onestate_fps_custom_label">FPS personalizado</string>
     <string name="dash_live_surface">Superfície ao vivo</string>
 </resources>
