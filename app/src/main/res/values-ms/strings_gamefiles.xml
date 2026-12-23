@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">Tunjuk juga</string>
     <string name="gf_profile_unlock_120">Buka kunci 120 FPS</string>
     <string name="gf_profile_tablet">Paparan Tablet (Lebar)</string>
-    <string name="gf_profile_user_custom">Grafik maksima (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">Grafik maksima</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_newstate_need_root">Memerlukan Root - New State menyimpan fail ini dalam folder data peribadinya.</string>
     <string name="gf_newstate_unrecognized">Ini tidak kelihatan seperti konfigurasi Negeri Baru - tiada yang diubah.</string>
@@ -498,23 +498,14 @@
     <string name="gf_tab_tools">Alat</string>
     <string name="gf_tab_prefs">Tetapan</string>
     <string name="gf_render_style">GAYA PAPARAN</string>
-    <string name="gf_profile_user_settings">Audio &amp; air (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">Audio &amp; air</string>
     <string name="gf_usercustom_fps_synced">UserCustom.ini Siling FPS disegerakkan</string>
     <string name="gf_usercustom_restored">UserCustom.ini siling FPS dipulihkan dengannya</string>
     <string name="gf_game_manager_lifted">GameManager: gelangsar fps %1$d aktif</string>
     <string name="gf_game_manager_unsupported">Penggantian GameManager tidak tersedia pada versi Android ini</string>
     <string name="gf_pair_rolled_back">%1$s tidak dapat ditulis, jadi %2$s dipulihkan ke bait yang dimilikinya sebelum ini.</string>
     <string name="gf_pair_rollback_failed">%1$s tidak dapat ditulis dan %2$s tidak dapat dipulihkan. Byte sebelum penulisan terdapat dalam senarai sandaran.</string>
-    <string name="gf_preview_changes">PRATONTON PERUBAHAN</string>
-    <string name="gf_preview_title">TINJAUAN PERUBAHAN</string>
-    <string name="gf_preview_counts">Semasa %1$d · Profil %2$d · Dikongsi %3$d · Ditambah %4$d · Dikeluarkan %5$d</string>
-    <string name="gf_preview_replaces">Profil ini menggantikan tetapan yang dipegang oleh fail ini sekarang. Ia tidak menggabungkannya.</string>
-    <string name="gf_preview_keeps_backup">Bahagian [BackUp DeviceProfile] permainan itu sendiri disimpan.</string>
-    <string name="gf_preview_seed">Permainan ini belum menulis fail ini lagi, jadi profil yang akan membuatnya.</string>
-    <string name="gf_preview_patch">Medan yang berubah: %1$s</string>
     <string name="gf_preview_unreadable">Fail pada peranti tidak dapat dibaca, jadi perubahan tidak dipratonton.</string>
-    <string name="gf_preview_destination">Fail yang akan digantikan oleh profil ini bukanlah bentuk yang dikenali oleh penyunting ini.</string>
-    <string name="gf_preview_merges">Profil ini menulis semula dua bahagian bernama dan meninggalkan setiap bahagian lain fail seperti sedia ada.</string>
     <string name="gf_replace_title">Gantikan tetapan semasa?</string>
     <string name="gf_replace_body">Tetapan dibuang: %1$d daripada %2$d. Salinan sandaran disimpan terlebih dahulu.</string>
     <string name="gf_replace_confirm">GANTIKAN</string>
@@ -581,4 +572,13 @@
     <string name="gf_settings_note">Dua bahagian CVar ditulis ke dalam UserSettings.ini permainan itu sendiri. Setiap bahagian lain dalam fail itu mengekalkan nilai semasa.</string>
     <string name="gf_settings_sound">KUALITI BUNYI</string>
     <string name="gf_settings_water">PEMANTULAN AIR</string>
+    <string name="gf_pubg_info_name">Profil PUBG Mobile</string>
+    <string name="gf_pubg_info_q">Apa yang ditulis setiap pilihan</string>
+    <string name="gf_pubg_info_p1">Buka 120 FPS: BattleFPS, LobbyFPS dan FPSLevel = 8 dalam Active.sav, lima CVar r.PUBGDeviceFPS* = 120 dalam UserCustom.ini, dan penggantian kadar bingkai Android kepada 120 Hz.</string>
+    <string name="gf_pubg_info_p2">Paparan Tablet: TpViewValue 110 dan FpViewValue 103 dalam Active.sav. Ditolak jika simpanan tiada medan tersebut.</string>
+    <string name="gf_pubg_info_p3">Grafik Maksimum: membina semula bahagian [UserCustom DeviceProfile] dalam UserCustom.ini daripada pilihan di bawah dan mengekalkan ekor [BackUp DeviceProfile] permainan.</string>
+    <string name="gf_pubg_info_p4">Audio &amp; Air: menggabungkan SoundQualityType dan WaterReflectionSetting ke dalam UserSettings.ini.</string>
+    <string name="gf_pubg_info_p5">Diukur pada v4.7.0 di lobi dengan Shizuku sahaja: PUBG menulis semula FPSLevel Active.sav dan CVar FPS UserCustom.ini semasa pelancaran, penggantian kadar bingkai kekal 60 Hz dan FPS lobi tidak berubah. Kunci baca-sahaja memerlukan root; /sdcard mengabaikan chmod.</string>
+    <string name="gf_more_actions">Tindakan lain</string>
+    <string name="gf_save_info_q">Apa yang disunting</string>
 </resources>

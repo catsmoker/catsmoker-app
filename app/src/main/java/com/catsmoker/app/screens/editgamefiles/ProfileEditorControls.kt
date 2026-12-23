@@ -8,8 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -17,14 +15,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +34,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.editgamefiles.EditGameFilesViewModel
+import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.editgamefiles.editor.GameEditorLayout
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgProfilePreview
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgSaveEditorSection
@@ -45,6 +45,7 @@ import com.catsmoker.app.ui.components.CardHeading
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.ChipFlowRow
+import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SquigglyProgressBar
 import kotlinx.coroutines.flow.collectLatest
@@ -76,10 +77,21 @@ internal fun ProfileGameEditor(
     onExportSaveEdits: () -> Unit = {}
 ) {
     val isPubg = uiState.selectedGame in PUBG_VARIANTS
+    // PUBG's secondary actions are collapsed by default; the choice survives a rotation.
+    var moreOpen by rememberSaveable { mutableStateOf(false) }
     GameEditorLayout {
         SectionCard {
             Column {
-                CardHeading(stringResource(R.string.gf_profile_section))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CardHeading(stringResource(R.string.gf_profile_section), Modifier.weight(1f))
+                    // PUBG's card is one tap per option: what each option writes, and what the
+                    // game rewrote in the measured run, lives behind this control instead of on
+                    // the card.
+                    if (isPubg) InfoButton(InfoTopics.pubgProfiles, compact = true)
+                }
                 // Only this card's own jobs light the bar: push / reset / restore /
                 // backup-delete. Other cards stay dark while their buttons disable.
                 val profileBusy = uiState.busyArea == EditGameFilesViewModel.BusyArea.PROFILE_PUSH ||
@@ -95,28 +107,16 @@ internal fun ProfileGameEditor(
                 // one, New State one — resolved here (not in the ViewModel) so they follow the
                 // current language.
                 if (isPubg) {
-                    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // One tap per option, no filenames and no radio chrome: the four profiles are
+                    // mutually exclusive, so one chip row is the whole control.
+                    ChipFlowRow {
                         uiState.profileLabelResIds.forEachIndexed { index, labelResId ->
-                            val selected = uiState.selectedProfile == index
-                            val colors = MaterialTheme.colorScheme
-                            Row(
-                                modifier = Modifier.fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) colors.secondaryContainer else Color.Transparent)
-                                    .selectable(selected = selected, role = Role.RadioButton,
-                                        enabled = !uiState.isLoading, onClick = { onProfileSelected(index) })
-                                    .heightIn(min = 48.dp)
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                RadioButton(selected = selected, onClick = null, enabled = !uiState.isLoading)
-                                Text(
-                                    stringResource(labelResId),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (selected) colors.onSecondaryContainer else colors.onSurface
-                                )
-                            }
+                            FilterChip(
+                                selected = uiState.selectedProfile == index,
+                                onClick = { onProfileSelected(index) },
+                                enabled = !uiState.isLoading,
+                                label = { Text(stringResource(labelResId)) }
+                            )
                         }
                     }
                 } else {
@@ -144,105 +144,6 @@ internal fun ProfileGameEditor(
                         }
                     }
                 }
-                // What the push would actually do, measured against the file on the device. The
-                // two PUBG write shapes are not alike: the INI profile replaces the active section
-                // (and drops the lines the game wrote that the template lacks), while a save
-                // profile patches a handful of named ints in place. The counts are the only place
-                // that difference is visible before the button is pressed.
-                if (isPubg) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextButton(
-                        onClick = onPreviewProfile,
-                        modifier = Modifier.align(Alignment.Start),
-                        enabled = uiState.busyArea == null
-                    ) {
-                        Text(stringResource(R.string.gf_preview_changes))
-                    }
-                    uiState.profilePreview?.let { preview ->
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Column(
-                            modifier = Modifier.fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                stringResource(R.string.gf_preview_title),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            when (preview.operation) {
-                                PubgProfilePreview.Operation.SEED ->
-                                    Text(
-                                        stringResource(R.string.gf_preview_seed),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                PubgProfilePreview.Operation.REPLACE_ACTIVE_SECTION,
-                                PubgProfilePreview.Operation.PATCH_FIELDS -> {
-                                    Text(
-                                        stringResource(R.string.gf_preview_replaces),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    if (preview.keepsBackupTail) {
-                                        Text(
-                                            stringResource(R.string.gf_preview_keeps_backup),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                                PubgProfilePreview.Operation.MERGE_SECTIONS ->
-                                    Text(
-                                        stringResource(R.string.gf_preview_merges),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                PubgProfilePreview.Operation.NO_CHANGE ->
-                                    Text(
-                                        stringResource(R.string.gf_profile_nothing_to_apply),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                            }
-                            Text(
-                                stringResource(
-                                    R.string.gf_preview_counts,
-                                    preview.currentEntries,
-                                    preview.profileEntries,
-                                    preview.sharedEntries,
-                                    preview.addedEntries,
-                                    preview.removedEntries
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (preview.isDestructive) {
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                            )
-                            if (preview.changedFields.isNotEmpty()) {
-                                Text(
-                                    stringResource(
-                                        R.string.gf_preview_patch,
-                                        preview.changedFields.joinToString(" · ")
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (preview.destinationProblem != null || preview.profileProblem != null) {
-                                Text(
-                                    stringResource(R.string.gf_preview_destination),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    }
-                }
                 // A root-only game (New State) carries the fact inside this actionable card
                 // rather than a card of its own: APPLY writes through root and nothing else
                 // can reach the file.
@@ -264,54 +165,56 @@ internal fun ProfileGameEditor(
                     Text(stringResource(R.string.gf_apply_profile))
                 }
                 if (isPubg) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    // The same bytes APPLY would write, handed to a document the user picks. The
-                    // game's file is never touched, so this is the honest way to inspect a profile
-                    // on a device with no privileged channel.
-                    CatsmokerOutlinedButton(
-                        onClick = onExportProfile,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = uiState.busyArea == null,
-                        isLoading = uiState.busyArea == EditGameFilesViewModel.BusyArea.EXPORT,
-                        loadingLabel = stringResource(R.string.gf_working)
+                    // The primary job stays one tap: pick an option, press APPLY. Export, reset and
+                    // restore are secondary and sit one tap deeper, so the card no longer reads as
+                    // six equally weighted buttons. A busy area forces the group open, because a
+                    // running restore or export must stay visible where it was started.
+                    val forcedOpen = uiState.busyArea == EditGameFilesViewModel.BusyArea.RESTORE ||
+                        uiState.busyArea == EditGameFilesViewModel.BusyArea.BACKUP_DELETE ||
+                        uiState.busyArea == EditGameFilesViewModel.BusyArea.RESET ||
+                        uiState.busyArea == EditGameFilesViewModel.BusyArea.EXPORT
+                    val open = moreOpen || forcedOpen
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { moreOpen = !moreOpen }
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(stringResource(R.string.gf_export_file))
+                        Text(
+                            stringResource(R.string.gf_more_actions),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Icon(
+                            if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
-                    HorizontalDivider(
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                }
-                // Games with a resettable file only (config's resetFilePath): deleting it lets
-                // the game regenerate from defaults — the revert for every push above. The
-                // label is the game's own file name; Genshin has no reset and hides the button.
-                if (uiState.canReset && uiState.configFileLabel != null) {
+                    if (open) {
+                        ExportProfileButton(uiState, onExportProfile)
+                        if (uiState.canReset && uiState.configFileLabel != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            ResetFileButton(uiState, onResetSave, uppercaseLabel = false)
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        RestoreBackupButton(uiState, onRestoreBackup)
+                    }
+                } else {
+                    // Games with a resettable file only (config's resetFilePath): deleting it lets
+                    // the game regenerate from defaults — the revert for every push above.
+                    if (uiState.canReset && uiState.configFileLabel != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        ResetFileButton(uiState, onResetSave, uppercaseLabel = true)
+                    }
+                    // Every overwrite above takes a timestamped backup first; this is the way
+                    // back to any of them. Available for every game, unlike the reset.
                     Spacer(modifier = Modifier.height(8.dp))
-                    CatsmokerOutlinedButton(
-                        onClick = onResetSave,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = uiState.busyArea == null,
-                        isLoading = uiState.busyArea == EditGameFilesViewModel.BusyArea.RESET,
-                        loadingLabel = stringResource(R.string.gf_working),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) {
-                        Text(stringResource(R.string.gf_reset_file, uiState.configFileLabel).let {
-                            if (isPubg) it else it.uppercase()
-                        })
-                    }
-                }
-                // Every overwrite above takes a timestamped backup first; this is the way
-                // back to any of them. Available for every game, unlike the reset.
-                Spacer(modifier = Modifier.height(8.dp))
-                CatsmokerOutlinedButton(
-                    onClick = onRestoreBackup,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = uiState.busyArea == null,
-                    isLoading = uiState.busyArea == EditGameFilesViewModel.BusyArea.RESTORE ||
-                        uiState.busyArea == EditGameFilesViewModel.BusyArea.BACKUP_DELETE,
-                    loadingLabel = stringResource(R.string.gf_working)
-                ) {
-                    Text(stringResource(R.string.gf_restore_backup))
+                    RestoreBackupButton(uiState, onRestoreBackup)
                 }
 
             }
@@ -437,11 +340,18 @@ internal fun ProfileGameEditor(
                         }
                     }
                     uiState.uploadDestination?.let { destination ->
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
+                        // One line, ellipsized: the full /storage/... tree ran to three wrapped
+                        // lines and pushed both buttons below the fold for a path the reader only
+                        // needs to recognise, not read.
                         Text(
-                            stringResource(R.string.gf_custom_destination, destination),
+                            // The isolate marks keep the Latin path one unit inside an RTL
+                            // sentence, so "الوجهة: %1$s" does not reorder its slashes and colons.
+                            stringResource(R.string.gf_custom_destination, "\u2066$destination\u2069"),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
@@ -729,5 +639,67 @@ internal fun GameNotFoundCard(
                 }
             }
         }
+    }
+}
+
+/**
+ * The secondary profile actions, extracted so the PUBG card can place them behind its
+ * "More actions" disclosure and every other profile game can keep them inline — one
+ * implementation, two placements.
+ */
+@Composable
+private fun ExportProfileButton(
+    uiState: EditGameFilesViewModel.UiState,
+    onExportProfile: () -> Unit
+) {
+    // The same bytes APPLY would write, handed to a document the user picks. The game's file is
+    // never touched, so this is the honest way to inspect a profile on a device with no
+    // privileged channel.
+    CatsmokerOutlinedButton(
+        onClick = onExportProfile,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = uiState.busyArea == null,
+        isLoading = uiState.busyArea == EditGameFilesViewModel.BusyArea.EXPORT,
+        loadingLabel = stringResource(R.string.gf_working)
+    ) {
+        Text(stringResource(R.string.gf_export_file))
+    }
+}
+
+/** Deleting the game's resettable file — the revert for every push above. */
+@Composable
+private fun ResetFileButton(
+    uiState: EditGameFilesViewModel.UiState,
+    onResetSave: () -> Unit,
+    uppercaseLabel: Boolean
+) {
+    val label = uiState.configFileLabel ?: return
+    CatsmokerOutlinedButton(
+        onClick = onResetSave,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = uiState.busyArea == null,
+        isLoading = uiState.busyArea == EditGameFilesViewModel.BusyArea.RESET,
+        loadingLabel = stringResource(R.string.gf_working),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+    ) {
+        Text(stringResource(R.string.gf_reset_file, label).let { if (uppercaseLabel) it.uppercase() else it })
+    }
+}
+
+/** Back to any timestamped backup — available for every game, unlike the reset. */
+@Composable
+private fun RestoreBackupButton(
+    uiState: EditGameFilesViewModel.UiState,
+    onRestoreBackup: () -> Unit
+) {
+    CatsmokerOutlinedButton(
+        onClick = onRestoreBackup,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = uiState.busyArea == null,
+        isLoading = uiState.busyArea == EditGameFilesViewModel.BusyArea.RESTORE ||
+            uiState.busyArea == EditGameFilesViewModel.BusyArea.BACKUP_DELETE,
+        loadingLabel = stringResource(R.string.gf_working)
+    ) {
+        Text(stringResource(R.string.gf_restore_backup))
     }
 }

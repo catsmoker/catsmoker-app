@@ -98,7 +98,7 @@
     <!-- EditGameFilesViewModel -->
     <string name="gf_profile_unlock_120">120 FPSをアンロック</string>
     <string name="gf_profile_tablet">タブレット表示 (ワイド)</string>
-    <string name="gf_profile_user_custom">最大画質 (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">最大画質</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (Root)</string>
     <string name="gf_newstate_need_root">Root必須 - New Stateはこのファイルをプライベートデータフォルダに保持しています。</string>
     <string name="gf_newstate_unrecognized">これはNew Stateの設定ファイルのようではありません — 何も変更されませんでした。</string>
@@ -522,23 +522,14 @@
     <string name="gf_tab_tools">ツール</string>
     <string name="gf_tab_prefs">環境設定</string>
     <string name="gf_render_style">レンダリング スタイル</string>
-    <string name="gf_profile_user_settings">オーディオと水（UserSettings.ini）</string>
+    <string name="gf_profile_user_settings">オーディオと水</string>
     <string name="gf_usercustom_fps_synced">UserCustom.ini の FPS 上限を同期しました</string>
     <string name="gf_usercustom_restored">UserCustom.ini の FPS 上限も復元しました</string>
     <string name="gf_game_manager_lifted">GameManager: %1$d fps の上書きが有効</string>
     <string name="gf_game_manager_unsupported">この Android バージョンでは GameManager の上書きは利用できません</string>
     <string name="gf_pair_rolled_back">%1$s を書き込めなかったため、%2$s を以前のバイト列に戻しました。</string>
     <string name="gf_pair_rollback_failed">%1$s を書き込めず、%2$s も復元できませんでした。書き込み前のバイト列はバックアップ一覧にあります。</string>
-    <string name="gf_preview_changes">変更をプレビュー</string>
-    <string name="gf_preview_title">変更のプレビュー</string>
-    <string name="gf_preview_counts">現在 %1$d · プロファイル %2$d · 共通 %3$d · 追加 %4$d · 削除 %5$d</string>
-    <string name="gf_preview_replaces">このプロファイルは、このファイルが現在持つ設定を置き換えます。統合はしません。</string>
-    <string name="gf_preview_keeps_backup">ゲーム自身の [BackUp DeviceProfile] セクションは保持されます。</string>
-    <string name="gf_preview_seed">ゲームはまだこのファイルを書き出していないため、プロファイルが作成します。</string>
-    <string name="gf_preview_patch">変更される項目: %1$s</string>
     <string name="gf_preview_unreadable">端末上のファイルを読み取れなかったため、変更はプレビューされませんでした。</string>
-    <string name="gf_preview_destination">このプロファイルが置き換えるファイルは、このエディターが認識する形式ではありません。</string>
-    <string name="gf_preview_merges">このプロファイルは名前付きの 2 つのセクションを書き換え、それ以外のセクションはそのまま残します。</string>
     <string name="gf_replace_title">現在の設定を置き換えますか？</string>
     <string name="gf_replace_body">削除される設定: %2$d 中 %1$d 件。先にバックアップが保存されます。</string>
     <string name="gf_replace_confirm">置き換える</string>
@@ -605,4 +596,13 @@
     <string name="gf_settings_note">2 つの CVar セクションがゲーム自身の UserSettings.ini に書き込まれます。そのファイルの他のセクションは現在の値を保ちます。</string>
     <string name="gf_settings_sound">サウンド品質</string>
     <string name="gf_settings_water">水面の反射</string>
+    <string name="gf_pubg_info_name">PUBG Mobile プロファイル</string>
+    <string name="gf_pubg_info_q">各オプションが書き込む内容</string>
+    <string name="gf_pubg_info_p1">120 FPS をアンロック: Active.sav の BattleFPS・LobbyFPS・FPSLevel を 8、UserCustom.ini の 5 つの r.PUBGDeviceFPS* を 120 にし、Android のリフレッシュレートを 120 Hz に上書きします。</string>
+    <string name="gf_pubg_info_p2">タブレット表示: Active.sav の TpViewValue 110 と FpViewValue 103。セーブにこれらの項目がない場合は拒否されます。</string>
+    <string name="gf_pubg_info_p3">最大画質: 下のオプションから UserCustom.ini の [UserCustom DeviceProfile] セクションを組み直し、ゲームの [BackUp DeviceProfile] 部分は保持します。</string>
+    <string name="gf_pubg_info_p4">オーディオと水: SoundQualityType と WaterReflectionSetting を UserSettings.ini にマージします。</string>
+    <string name="gf_pubg_info_p5">v4.7.0 のロビーで Shizuku のみで計測: PUBG は起動時に Active.sav の FPSLevel と UserCustom.ini の FPS 設定を書き戻し、リフレッシュレート上書きは 60 Hz のまま、ロビー FPS も変わりませんでした。読み取り専用ロックには root が必要で、/sdcard は chmod を無視します。</string>
+    <string name="gf_more_actions">その他の操作</string>
+    <string name="gf_save_info_q">編集する内容</string>
 </resources>

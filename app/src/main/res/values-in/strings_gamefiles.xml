@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">Tampilkan saja</string>
     <string name="gf_profile_unlock_120">Buka kunci 120 FPS</string>
     <string name="gf_profile_tablet">Tampilan Tablet (Lebar)</string>
-    <string name="gf_profile_user_custom">Grafis maksimal (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">Grafis maksimal</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_newstate_need_root">Perlu root - New State menyimpan file ini di folder data privatnya.</string>
     <string name="gf_newstate_unrecognized">Ini tidak terlihat seperti konfigurasi New State - tidak ada yang diubah.</string>
@@ -498,23 +498,14 @@
     <string name="gf_tab_tools">Alat</string>
     <string name="gf_tab_prefs">Preferensi</string>
     <string name="gf_render_style">GAYA RENDER</string>
-    <string name="gf_profile_user_settings">Audio &amp; air (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">Audio &amp; air</string>
     <string name="gf_usercustom_fps_synced">Batas FPS UserCustom.ini disinkronkan</string>
     <string name="gf_usercustom_restored">Batas FPS UserCustom.ini ikut dipulihkan</string>
     <string name="gf_game_manager_lifted">GameManager: override %1$d fps aktif</string>
     <string name="gf_game_manager_unsupported">Override GameManager tidak tersedia di versi Android ini</string>
     <string name="gf_pair_rolled_back">%1$s tidak dapat ditulis, jadi %2$s dikembalikan ke byte sebelumnya.</string>
     <string name="gf_pair_rollback_failed">%1$s tidak dapat ditulis dan %2$s tidak dapat dipulihkan. Byte sebelum penulisan ada di daftar cadangan.</string>
-    <string name="gf_preview_changes">PRATINJAU PERUBAHAN</string>
-    <string name="gf_preview_title">PRATINJAU PERUBAHAN</string>
-    <string name="gf_preview_counts">Saat ini %1$d · Profil %2$d · Sama %3$d · Ditambah %4$d · Dihapus %5$d</string>
-    <string name="gf_preview_replaces">Profil ini mengganti setelan yang ada di file ini sekarang. Tidak menggabungkannya.</string>
-    <string name="gf_preview_keeps_backup">Bagian [BackUp DeviceProfile] milik game dipertahankan.</string>
-    <string name="gf_preview_seed">Game belum menulis file ini, jadi profil ini membuatnya.</string>
-    <string name="gf_preview_patch">Bidang yang berubah: %1$s</string>
     <string name="gf_preview_unreadable">File di perangkat tidak dapat dibaca, jadi perubahan tidak dipratinjau.</string>
-    <string name="gf_preview_destination">File yang akan diganti profil ini bukan bentuk yang dikenali editor ini.</string>
-    <string name="gf_preview_merges">Profil ini menulis ulang dua bagian bernama dan membiarkan bagian lain file apa adanya.</string>
     <string name="gf_replace_title">Ganti setelan saat ini?</string>
     <string name="gf_replace_body">Setelan dihapus: %1$d dari %2$d. Cadangan disimpan dulu.</string>
     <string name="gf_replace_confirm">GANTI</string>
@@ -581,4 +572,13 @@
     <string name="gf_settings_note">Dua bagian CVar ditulis ke UserSettings.ini milik game. Bagian lain file itu mempertahankan nilai saat ini.</string>
     <string name="gf_settings_sound">KUALITAS SUARA</string>
     <string name="gf_settings_water">REFLEKSI AIR</string>
+    <string name="gf_pubg_info_name">Profil PUBG Mobile</string>
+    <string name="gf_pubg_info_q">Apa yang ditulis setiap opsi</string>
+    <string name="gf_pubg_info_p1">Buka 120 FPS: BattleFPS, LobbyFPS, dan FPSLevel = 8 di Active.sav, lima CVar r.PUBGDeviceFPS* = 120 di UserCustom.ini, dan penggantian laju bingkai Android ke 120 Hz.</string>
+    <string name="gf_pubg_info_p2">Tampilan Tablet: TpViewValue 110 dan FpViewValue 103 di Active.sav. Ditolak bila save tidak memuat bidang tersebut.</string>
+    <string name="gf_pubg_info_p3">Grafis Maksimal: menyusun ulang bagian [UserCustom DeviceProfile] di UserCustom.ini dari opsi di bawah dan mempertahankan ekor [BackUp DeviceProfile] milik game.</string>
+    <string name="gf_pubg_info_p4">Audio &amp; Air: menggabungkan SoundQualityType dan WaterReflectionSetting ke UserSettings.ini.</string>
+    <string name="gf_pubg_info_p5">Diukur pada v4.7.0 di lobi dengan Shizuku saja: PUBG menulis ulang FPSLevel di Active.sav dan CVar FPS UserCustom.ini saat diluncurkan, penggantian laju bingkai tetap 60 Hz, dan FPS lobi tidak berubah. Kunci hanya-baca butuh root; /sdcard mengabaikan chmod.</string>
+    <string name="gf_more_actions">Tindakan lain</string>
+    <string name="gf_save_info_q">Apa yang diedit</string>
 </resources>

@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">Vẫn hiện</string>
     <string name="gf_profile_unlock_120">Mở khóa 120 FPS</string>
     <string name="gf_profile_tablet">Chế độ máy tính bảng (rộng)</string>
-    <string name="gf_profile_user_custom">Đồ họa tối đa (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">Đồ họa tối đa</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_newstate_need_root">Cần root - New State giữ tệp này trong thư mục dữ liệu riêng tư.</string>
     <string name="gf_newstate_unrecognized">Đây không phải cấu hình New State - không có gì bị thay đổi.</string>
@@ -498,23 +498,14 @@
     <string name="gf_tab_tools">Công cụ</string>
     <string name="gf_tab_prefs">Tùy chọn</string>
     <string name="gf_render_style">KIỂU KẾT XUẤT</string>
-    <string name="gf_profile_user_settings">Âm thanh &amp; nước (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">Âm thanh &amp; nước</string>
     <string name="gf_usercustom_fps_synced">Trần FPS UserCustom.ini đã đồng bộ</string>
     <string name="gf_usercustom_restored">Trần FPS UserCustom.ini đã khôi phục cùng nó</string>
     <string name="gf_game_manager_lifted">GameManager: ghi đè %1$d fps đang bật</string>
     <string name="gf_game_manager_unsupported">Ghi đè GameManager không khả dụng trên phiên bản Android này</string>
     <string name="gf_pair_rolled_back">%1$s không thể ghi, nên %2$s đã được khôi phục về các byte trước đó.</string>
     <string name="gf_pair_rollback_failed">%1$s không thể ghi và %2$s không thể khôi phục. Các byte trước khi ghi của nó nằm trong danh sách sao lưu.</string>
-    <string name="gf_preview_changes">XEM TRƯỚC THAY ĐỔI</string>
-    <string name="gf_preview_title">XEM TRƯỚC THAY ĐỔI</string>
-    <string name="gf_preview_counts">Hiện tại %1$d · Hồ sơ %2$d · Chung %3$d · Thêm %4$d · Xóa %5$d</string>
-    <string name="gf_preview_replaces">Hồ sơ này thay thế các cài đặt mà tệp đang giữ. Nó không hợp nhất chúng.</string>
-    <string name="gf_preview_keeps_backup">Mục [BackUp DeviceProfile] riêng của trò chơi được giữ lại.</string>
-    <string name="gf_preview_seed">Trò chơi chưa ghi tệp này, nên hồ sơ tạo nó.</string>
-    <string name="gf_preview_patch">Các trường thay đổi: %1$s</string>
     <string name="gf_preview_unreadable">Không thể đọc tệp trên thiết bị, nên thay đổi không được xem trước.</string>
-    <string name="gf_preview_destination">Tệp mà hồ sơ này sẽ thay thế không có dạng mà trình chỉnh sửa này nhận ra.</string>
-    <string name="gf_preview_merges">Hồ sơ này viết lại hai mục có tên và để nguyên mọi mục khác của tệp.</string>
     <string name="gf_replace_title">Thay thế cài đặt hiện tại?</string>
     <string name="gf_replace_body">Cài đặt bị xóa: %1$d trên %2$d. Một bản sao lưu được lưu trước.</string>
     <string name="gf_replace_confirm">THAY THẾ</string>
@@ -581,4 +572,13 @@
     <string name="gf_settings_note">Hai mục CVar được ghi vào UserSettings.ini riêng của trò chơi. Mọi mục khác của tệp đó giữ giá trị hiện tại.</string>
     <string name="gf_settings_sound">CHẤT LƯỢNG ÂM THANH</string>
     <string name="gf_settings_water">PHẢN CHIẾU NƯỚC</string>
+    <string name="gf_pubg_info_name">Hồ sơ PUBG Mobile</string>
+    <string name="gf_pubg_info_q">Mỗi tùy chọn ghi gì</string>
+    <string name="gf_pubg_info_p1">Mở khóa 120 FPS: đặt BattleFPS, LobbyFPS và FPSLevel = 8 trong Active.sav, năm CVar r.PUBGDeviceFPS* = 120 trong UserCustom.ini và yêu cầu Android ghi đè tốc độ làm mới 120 Hz.</string>
+    <string name="gf_pubg_info_p2">Chế độ máy tính bảng: TpViewValue 110 và FpViewValue 103 trong Active.sav. Bị từ chối nếu tệp lưu không có các trường đó.</string>
+    <string name="gf_pubg_info_p3">Đồ họa tối đa: dựng lại mục [UserCustom DeviceProfile] trong UserCustom.ini từ các tùy chọn bên dưới và giữ phần [BackUp DeviceProfile] của game.</string>
+    <string name="gf_pubg_info_p4">Âm thanh &amp; Nước: hợp nhất SoundQualityType và WaterReflectionSetting vào UserSettings.ini.</string>
+    <string name="gf_pubg_info_p5">Đo trên v4.7.0 tại sảnh chờ, chỉ dùng Shizuku: PUBG ghi đè lại FPSLevel trong Active.sav và các CVar FPS trong UserCustom.ini khi khởi chạy, tốc độ làm mới vẫn 60 Hz và FPS sảnh chờ không đổi. Khóa chỉ đọc cần root; /sdcard bỏ qua chmod.</string>
+    <string name="gf_more_actions">Hành động khác</string>
+    <string name="gf_save_info_q">Nó sửa gì</string>
 </resources>

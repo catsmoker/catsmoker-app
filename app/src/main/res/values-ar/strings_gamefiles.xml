@@ -95,7 +95,7 @@
     <!-- EditGameFilesViewModel -->
     <string name="gf_profile_unlock_120">فتح 120 FPS</string>
     <string name="gf_profile_tablet">عرض الجهاز اللوحي (واسع)</string>
-    <string name="gf_profile_user_custom">أقصى الرسومات (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">أقصى الرسومات</string>
     <string name="gf_profile_newstate">‏90 إطارًا + ULTRA (root)</string>
     <string name="gf_newstate_need_root">صلاحية root مطلوبة - يحتفظ New State بهذا الملف في مجلد بياناته الخاص.</string>
     <string name="gf_newstate_unrecognized">هذا الملف ليس إعدادات New State - لم يتم تغيير أي شيء.</string>
@@ -611,23 +611,14 @@
 
 
     <string name="gf_render_style">نمط العرض</string>
-    <string name="gf_profile_user_settings">الصوت والماء (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">الصوت والماء</string>
     <string name="gf_usercustom_fps_synced">تمت مزامنة سقف FPS في UserCustom.ini</string>
     <string name="gf_usercustom_restored">تمت استعادة سقف FPS في UserCustom.ini معه</string>
     <string name="gf_game_manager_lifted">GameManager: تجاوز %1$d إطارًا نشط</string>
     <string name="gf_game_manager_unsupported">تجاوز GameManager غير متاح على إصدار Android هذا</string>
     <string name="gf_pair_rolled_back">تعذّرت كتابة %1$s، لذا أُعيد %2$s إلى بايتاته السابقة.</string>
     <string name="gf_pair_rollback_failed">تعذّرت كتابة %1$s وتعذّرت استعادة %2$s. بايتاته قبل الكتابة موجودة في قائمة النسخ الاحتياطية.</string>
-    <string name="gf_preview_changes">معاينة التغييرات</string>
-    <string name="gf_preview_title">معاينة التغيير</string>
-    <string name="gf_preview_counts">الحالي %1$d · الملف %2$d · مشترك %3$d · مُضاف %4$d · محذوف %5$d</string>
-    <string name="gf_preview_replaces">يستبدل هذا الملف الإعدادات التي يحتويها هذا الملف الآن. ولا يدمجها.</string>
-    <string name="gf_preview_keeps_backup">يُحتفَظ بقسم [BackUp DeviceProfile] الخاص باللعبة.</string>
-    <string name="gf_preview_seed">لم تكتب اللعبة هذا الملف بعد، لذا يُنشئه الملف الشخصي.</string>
-    <string name="gf_preview_patch">الحقول التي تتغير: %1$s</string>
     <string name="gf_preview_unreadable">تعذّرت قراءة الملف على الجهاز، لذا لم تُعايَن التغييرات.</string>
-    <string name="gf_preview_destination">الملف الذي سيستبدله هذا الملف الشخصي ليس بشكل يتعرّف عليه هذا المحرر.</string>
-    <string name="gf_preview_merges">يعيد هذا الملف الشخصي كتابة قسمين مسمّيين ويترك بقية أقسام الملف كما هي.</string>
     <string name="gf_replace_title">استبدال الإعدادات الحالية؟</string>
     <string name="gf_replace_body">الإعدادات المُزالة: %1$d من %2$d. تُحفظ نسخة احتياطية أولًا.</string>
     <string name="gf_replace_confirm">استبدال</string>
@@ -694,4 +685,13 @@
     <string name="gf_settings_note">تُكتب مجموعتا CVar في ملف UserSettings.ini الخاص باللعبة. تحتفظ بقية أقسام الملف بقيمها الحالية.</string>
     <string name="gf_settings_sound">جودة الصوت</string>
     <string name="gf_settings_water">انعكاس الماء</string>
+    <string name="gf_pubg_info_name">ملفات تعريف PUBG Mobile</string>
+    <string name="gf_pubg_info_q">ما يكتبه كل خيار</string>
+    <string name="gf_pubg_info_p1">فتح 120 FPS: تعيين BattleFPS وLobbyFPS وFPSLevel إلى 8 في Active.sav، ومتغيرات r.PUBGDeviceFPS* الخمسة إلى 120 في UserCustom.ini، وتجاوز معدل إطارات Android إلى 120 هرتز.</string>
+    <string name="gf_pubg_info_p2">عرض الجهاز اللوحي: TpViewValue 110 وFpViewValue 103 في Active.sav. يُرفض عندما لا يحتوي الحفظ على هذه الحقول.</string>
+    <string name="gf_pubg_info_p3">أقصى الرسومات: يعيد بناء القسم [UserCustom DeviceProfile] في UserCustom.ini من الخيارات أدناه ويحتفظ بذيل [BackUp DeviceProfile] الخاص باللعبة.</string>
+    <string name="gf_pubg_info_p4">الصوت والماء: يدمج SoundQualityType وWaterReflectionSetting في UserSettings.ini.</string>
+    <string name="gf_pubg_info_p5">قياس على الإصدار 4.7.0 في الردهة وباستخدام Shizuku فقط: أعادت اللعبة كتابة FPSLevel في Active.sav ومتغيرات الإطارات في UserCustom.ini عند التشغيل، وبقي تجاوز معدل الإطارات عند 60 هرتز ولم يتغير معدل الإطارات في الردهة. القفل للقراءة فقط يحتاج إلى روت؛ و/sdcard يتجاهل chmod.</string>
+    <string name="gf_more_actions">إجراءات أخرى</string>
+    <string name="gf_save_info_q">ما الذي يعدّله</string>
 </resources>

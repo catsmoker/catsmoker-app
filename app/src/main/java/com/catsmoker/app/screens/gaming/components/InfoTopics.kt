@@ -483,6 +483,49 @@ object InfoTopics {
     )
 
     // ---------------------------------------------------------------------------------------------
+    // File Engineering — PUBG Mobile profiles
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * What each PUBG Mobile profile writes, and what the game rewrote in the measured run.
+     *
+     * One button carries the whole explanation the profile card used to hide behind a preview
+     * panel: the exact files and keys each option touches, and the lobby result with Shizuku only.
+     */
+    val pubgProfiles = InfoTopic(
+        name = InfoText.Res(R.string.gf_pubg_info_name),
+        sections = listOf(
+            section(
+                R.string.gf_pubg_info_q,
+                R.string.gf_pubg_info_p1,
+                R.string.gf_pubg_info_p2,
+                R.string.gf_pubg_info_p3,
+                R.string.gf_pubg_info_p4,
+                R.string.gf_pubg_info_p5
+            )
+        )
+    )
+
+    /**
+     * The inline save editor: what it changes in the user's own save, and the measured fact that
+     * the game rewrites those same fields at launch.
+     *
+     * [fileLabel] is the game's file name, substituted into the copy that names it.
+     */
+    fun pubgSaveEditor(fileLabel: String) = InfoTopic(
+        name = InfoText.Res(R.string.gf_save_editor),
+        sections = listOf(
+            InfoSection(
+                title = InfoText.Res(R.string.gf_save_info_q),
+                paragraphs = listOf(
+                    InfoText.Formatted(R.string.gf_save_editor_desc, listOf(fileLabel)),
+                    InfoText.Res(R.string.gf_pubg_info_p5)
+                )
+            )
+        )
+    )
+
+    // ---------------------------------------------------------------------------------------------
     // Builders
     // ---------------------------------------------------------------------------------------------
 

@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">仍要顯示</string>
     <string name="gf_profile_unlock_120">解鎖 120 FPS</string>
     <string name="gf_profile_tablet">平板視角（寬屏）</string>
-    <string name="gf_profile_user_custom">最高畫質 (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">最高畫質</string>
     <string name="gf_profile_newstate">90 幀 + ULTRA (root)</string>
     <string name="gf_newstate_need_root">需要 root - New State 的配置檔案位於其私有資料目錄。</string>
     <string name="gf_newstate_unrecognized">該檔案不像是 New State 的配置 - 未更改任何內容。</string>
@@ -498,23 +498,14 @@
     <string name="gf_tab_tools">工具</string>
     <string name="gf_tab_prefs">偏好設定</string>
     <string name="gf_render_style">渲染樣式</string>
-    <string name="gf_profile_user_settings">音訊與水面（UserSettings.ini）</string>
+    <string name="gf_profile_user_settings">音訊與水面</string>
     <string name="gf_usercustom_fps_synced">UserCustom.ini 的 FPS 上限已同步</string>
     <string name="gf_usercustom_restored">UserCustom.ini 的 FPS 上限已一併恢復</string>
     <string name="gf_game_manager_lifted">GameManager：%1$d fps 覆蓋已生效</string>
     <string name="gf_game_manager_unsupported">此 Android 版本不支援 GameManager 覆蓋</string>
     <string name="gf_pair_rolled_back">無法寫入 %1$s，因此已將 %2$s 恢復到之前的位元組。</string>
     <string name="gf_pair_rollback_failed">無法寫入 %1$s，也無法恢復 %2$s。寫入前的位元組儲存在備份列表中。</string>
-    <string name="gf_preview_changes">預覽更改</string>
-    <string name="gf_preview_title">更改預覽</string>
-    <string name="gf_preview_counts">當前 %1$d · 配置 %2$d · 共有 %3$d · 新增 %4$d · 移除 %5$d</string>
-    <string name="gf_preview_replaces">此配置會替換該檔案當前的設定，而不是合併。</string>
-    <string name="gf_preview_keeps_backup">保留遊戲自身的 [BackUp DeviceProfile] 段落。</string>
-    <string name="gf_preview_seed">遊戲尚未寫入該檔案，因此由配置建立它。</string>
-    <string name="gf_preview_patch">發生變化的欄位：%1$s</string>
     <string name="gf_preview_unreadable">無法讀取裝置上的檔案，因此未預覽更改。</string>
-    <string name="gf_preview_destination">此配置要替換的檔案不是本編輯器可識別的格式。</string>
-    <string name="gf_preview_merges">此配置會重寫兩個指定段落，並保留檔案中其他段落不變。</string>
     <string name="gf_replace_title">替換當前設定？</string>
     <string name="gf_replace_body">將移除的設定：%1$d / %2$d。會先儲存備份。</string>
     <string name="gf_replace_confirm">替換</string>
@@ -581,4 +572,13 @@
     <string name="gf_settings_note">兩個 CVar 段落會寫入遊戲自身的 UserSettings.ini。該檔案的其他段落保持當前值。</string>
     <string name="gf_settings_sound">聲音質量</string>
     <string name="gf_settings_water">水面反射</string>
+    <string name="gf_pubg_info_name">PUBG Mobile 設定檔</string>
+    <string name="gf_pubg_info_q">各選項會寫入什麼</string>
+    <string name="gf_pubg_info_p1">解鎖 120 FPS：將 Active.sav 的 BattleFPS、LobbyFPS、FPSLevel 設為 8，將 UserCustom.ini 的五個 r.PUBGDeviceFPS* 設為 120，並向 Android 要求 120 Hz 畫面更新率覆寫。</string>
+    <string name="gf_pubg_info_p2">平板檢視：在 Active.sav 寫入 TpViewValue 110 與 FpViewValue 103。存檔沒有這兩個欄位時會被拒絕。</string>
+    <string name="gf_pubg_info_p3">最高畫質：依下方選項重建 UserCustom.ini 的 [UserCustom DeviceProfile] 區段，並保留遊戲的 [BackUp DeviceProfile] 結尾。</string>
+    <string name="gf_pubg_info_p4">音效與水面：將 SoundQualityType 與 WaterReflectionSetting 合併進 UserSettings.ini。</string>
+    <string name="gf_pubg_info_p5">在 v4.7.0 大廳、僅使用 Shizuku 的實測：PUBG 啟動時改寫了 Active.sav 的 FPSLevel 與 UserCustom.ini 的 FPS 設定，畫面更新率覆寫維持 60 Hz，大廳 FPS 沒有變化。唯讀鎖定需要 root；/sdcard 會忽略 chmod。</string>
+    <string name="gf_more_actions">更多動作</string>
+    <string name="gf_save_info_q">它修改什麼</string>
 </resources>

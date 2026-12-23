@@ -6,15 +6,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.editgamefiles.EditGameFilesViewModel
+import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.ui.components.CardHeading
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.ChipFlowRow
+import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SquigglyProgressBar
 
@@ -36,7 +39,23 @@ internal fun PubgSaveEditorSection(
 
     SectionCard {
         Column {
-            CardHeading(stringResource(R.string.gf_save_editor))
+            // The paragraph this card used to open with now lives in the info sheet next to the
+            // title, so the card starts at its controls.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CardHeading(
+                    stringResource(R.string.gf_save_editor),
+                    Modifier.weight(1f)
+                )
+                InfoButton(
+                    InfoTopics.pubgSaveEditor(
+                        uiState.configFileLabel ?: stringResource(R.string.gf_save_fallback)
+                    ),
+                    compact = true
+                )
+            }
             // Same card for read + apply: the bar shows for either, the spinner only on the tapped button.
             val saveBusy = uiState.busyArea == EditGameFilesViewModel.BusyArea.SAVE_READ ||
                 uiState.busyArea == EditGameFilesViewModel.BusyArea.SAVE_APPLY
@@ -44,13 +63,7 @@ internal fun PubgSaveEditorSection(
                 Spacer(modifier = Modifier.height(8.dp))
                 SquigglyProgressBar(progress = null, animate = true, modifier = Modifier.fillMaxWidth())
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.gf_save_editor_desc, uiState.configFileLabel ?: stringResource(R.string.gf_save_fallback)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             if (read == null) {
                 CatsmokerButton(

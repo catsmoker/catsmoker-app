@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">Показати все одно</string>
     <string name="gf_profile_unlock_120">Розблокувати 120 FPS</string>
     <string name="gf_profile_tablet">Режим планшета (широкий)</string>
-    <string name="gf_profile_user_custom">Максимальна графіка (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">Максимальна графіка</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_newstate_need_root">Потрібен Root - New State зберігає цей файл у своїй приватній папці даних.</string>
     <string name="gf_newstate_unrecognized">Це не схоже на конфігурацію New State - нічого не було змінено.</string>
@@ -543,23 +543,14 @@
     <string name="gf_tab_tools">Інструменти</string>
     <string name="gf_tab_prefs">Налаштування</string>
     <string name="gf_render_style">СТИЛЬ ВІДОБРАЖЕННЯ</string>
-    <string name="gf_profile_user_settings">Аудіо та вода (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">Аудіо та вода</string>
     <string name="gf_usercustom_fps_synced">Підлога FPS UserCustom.ini синхронізована</string>
     <string name="gf_usercustom_restored">Підлога FPS UserCustom.ini відновлена разом із нею</string>
     <string name="gf_game_manager_lifted">GameManager: активне обмеження FPS %1$d</string>
     <string name="gf_game_manager_unsupported">Переваження GameManager недоступне на цій версії Android</string>
     <string name="gf_pair_rolled_back">%1$s не вдалося записати, тому %2$s було відновлено до попередніх байтів.</string>
     <string name="gf_pair_rollback_failed">Неможливо було записати %1$s і неможливо відновити %2$s. Його байти до запису знаходяться у списку резервних копій.</string>
-    <string name="gf_preview_changes">ПЕРЕГЛЯД ЗМІН</string>
-    <string name="gf_preview_title">ПЕРЕГЛЯД ЗМІН</string>
-    <string name="gf_preview_counts">Поточні %1$d · Профіль %2$d · Спільні %3$d · Додано %4$d · Видалено %5$d</string>
-    <string name="gf_preview_replaces">Цей профіль замінює налаштування, які зараз містить цей файл. Він їх не об’єднує.</string>
-    <string name="gf_preview_keeps_backup">Власний розділ гри [BackUp DeviceProfile] збережено.</string>
-    <string name="gf_preview_seed">Гра ще не записала цей файл, тому профіль його створює.</string>
-    <string name="gf_preview_patch">Поля, що змінюються: %1$s</string>
     <string name="gf_preview_unreadable">Неможливо прочитати файл на пристрої, тому зміни не були переглянуті.</string>
-    <string name="gf_preview_destination">Файл, який мав би замінити цей профіль, має невідому форму для цього редактора.</string>
-    <string name="gf_preview_merges">Цей профіль перезаписує два зазначені розділи та залишає всі інші розділи файлу без змін.</string>
     <string name="gf_replace_title">Замінити поточні налаштування?</string>
     <string name="gf_replace_body">Налаштування видалено: %1$d з %2$d. Спочатку збережено резервну копію.</string>
     <string name="gf_replace_confirm">ЗАМІНИТИ</string>
@@ -626,4 +617,13 @@
     <string name="gf_settings_note">Два розділи CVar записуються у власний UserSettings.ini файл гри. Кожен інший розділ цього файлу зберігає свої поточні значення.</string>
     <string name="gf_settings_sound">ЯКІСТЬ ЗВУКУ</string>
     <string name="gf_settings_water">ВІДБЛИСК ВОДИ</string>
+    <string name="gf_pubg_info_name">Профілі PUBG Mobile</string>
+    <string name="gf_pubg_info_q">Що записує кожен варіант</string>
+    <string name="gf_pubg_info_p1">Розблокувати 120 FPS: BattleFPS, LobbyFPS і FPSLevel = 8 у Active.sav, п’ять CVar r.PUBGDeviceFPS* = 120 у UserCustom.ini та перевизначення частоти оновлення Android на 120 Гц.</string>
+    <string name="gf_pubg_info_p2">Вигляд планшета: TpViewValue 110 і FpViewValue 103 у Active.sav. Відхиляється, якщо збереження не містить цих полів.</string>
+    <string name="gf_pubg_info_p3">Максимальна графіка: перебудовує розділ [UserCustom DeviceProfile] у UserCustom.ini за параметрами нижче та зберігає хвіст [BackUp DeviceProfile] гри.</string>
+    <string name="gf_pubg_info_p4">Звук і вода: об’єднує SoundQualityType і WaterReflectionSetting у UserSettings.ini.</string>
+    <string name="gf_pubg_info_p5">Виміряно на v4.7.0 у лобі лише через Shizuku: PUBG перезаписав FPSLevel в Active.sav і FPS-CVar у UserCustom.ini під час запуску, перевизначення лишилося на 60 Гц, а FPS у лобі не змінився. Блокування лише для читання потребує root; /sdcard ігнорує chmod.</string>
+    <string name="gf_more_actions">Інші дії</string>
+    <string name="gf_save_info_q">Що він змінює</string>
 </resources>

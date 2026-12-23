@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">फिर भी दिखाएँ</string>
     <string name="gf_profile_unlock_120">120 FPS अनलॉक करें</string>
     <string name="gf_profile_tablet">टैबलेट व्यू (चौड़ा)</string>
-    <string name="gf_profile_user_custom">अधिकतम ग्राफ़िक्स (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">अधिकतम ग्राफ़िक्स</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (रूट)</string>
     <string name="gf_newstate_need_root">root चाहिए - New State यह फ़ाइल अपने निजी डेटा फ़ोल्डर में रखता है।</string>
     <string name="gf_newstate_unrecognized">यह New State कॉन्फ़िग जैसा नहीं लगता - कुछ नहीं बदला गया।</string>
@@ -513,23 +513,14 @@
     <string name="gf_tab_tools">टूल</string>
     <string name="gf_tab_prefs">प्राथमिकताएँ</string>
     <string name="gf_render_style">रेंडर शैली</string>
-    <string name="gf_profile_user_settings">ऑडियो और पानी (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">ऑडियो और पानी</string>
     <string name="gf_usercustom_fps_synced">UserCustom.ini FPS सीमा सिंक हुई</string>
     <string name="gf_usercustom_restored">UserCustom.ini FPS सीमा उसके साथ बहाल हुई</string>
     <string name="gf_game_manager_lifted">GameManager: %1$d fps ओवरराइड सक्रिय</string>
     <string name="gf_game_manager_unsupported">इस Android संस्करण पर GameManager ओवरराइड अनुपलब्ध है</string>
     <string name="gf_pair_rolled_back">%1$s नहीं लिखी जा सकी, इसलिए %2$s को उसके पहले के बाइट पर बहाल किया गया।</string>
     <string name="gf_pair_rollback_failed">%1$s नहीं लिखी जा सकी और %2$s बहाल नहीं हो सकी। उसके लिखने-पूर्व बाइट बैकअप सूची में हैं।</string>
-    <string name="gf_preview_changes">बदलावों का पूर्वावलोकन</string>
-    <string name="gf_preview_title">बदलाव पूर्वावलोकन</string>
-    <string name="gf_preview_counts">वर्तमान %1$d · प्रोफ़ाइल %2$d · साझा %3$d · जोड़े %4$d · हटाए %5$d</string>
-    <string name="gf_preview_replaces">यह प्रोफ़ाइल इस फ़ाइल में अभी मौजूद सेटिंग्स को बदल देती है। यह उन्हें मिलाती नहीं।</string>
-    <string name="gf_preview_keeps_backup">गेम का अपना [BackUp DeviceProfile] अनुभाग रखा जाता है।</string>
-    <string name="gf_preview_seed">गेम ने यह फ़ाइल अभी नहीं लिखी है, इसलिए प्रोफ़ाइल इसे बनाती है।</string>
-    <string name="gf_preview_patch">बदलने वाले फ़ील्ड: %1$s</string>
     <string name="gf_preview_unreadable">डिवाइस पर फ़ाइल नहीं पढ़ी जा सकी, इसलिए बदलाव का पूर्वावलोकन नहीं हुआ।</string>
-    <string name="gf_preview_destination">जिस फ़ाइल को यह प्रोफ़ाइल बदलेगी वह ऐसा आकार नहीं है जिसे यह संपादक पहचानता है।</string>
-    <string name="gf_preview_merges">यह प्रोफ़ाइल दो नामित अनुभाग फिर से लिखती है और फ़ाइल के बाकी हर अनुभाग को वैसा ही छोड़ती है।</string>
     <string name="gf_replace_title">वर्तमान सेटिंग्स बदलें?</string>
     <string name="gf_replace_body">हटाई गई सेटिंग्स: %2$d में से %1$d। पहले बैकअप सहेजा जाता है।</string>
     <string name="gf_replace_confirm">बदलें</string>
@@ -596,4 +587,13 @@
     <string name="gf_settings_note">गेम की अपनी UserSettings.ini में दो CVar अनुभाग लिखे जाते हैं। उस फ़ाइल के बाकी हर अनुभाग के वर्तमान मान बने रहते हैं।</string>
     <string name="gf_settings_sound">ध्वनि गुणवत्ता</string>
     <string name="gf_settings_water">पानी का परावर्तन</string>
+    <string name="gf_pubg_info_name">PUBG Mobile प्रोफ़ाइल</string>
+    <string name="gf_pubg_info_q">हर विकल्प क्या लिखता है</string>
+    <string name="gf_pubg_info_p1">120 FPS अनलॉक: Active.sav में BattleFPS, LobbyFPS और FPSLevel = 8, UserCustom.ini में पाँच r.PUBGDeviceFPS* CVars = 120, और Android का 120 Hz फ़्रेम-रेट ओवरराइड।</string>
+    <string name="gf_pubg_info_p2">टैबलेट व्यू: Active.sav में TpViewValue 110 और FpViewValue 103। सेव में ये फ़ील्ड न होने पर इसे अस्वीकार कर दिया जाता है।</string>
+    <string name="gf_pubg_info_p3">अधिकतम ग्राफ़िक्स: नीचे दिए विकल्पों से UserCustom.ini का [UserCustom DeviceProfile] भाग दोबारा बनाता है और गेम का [BackUp DeviceProfile] हिस्सा सुरक्षित रखता है।</string>
+    <string name="gf_pubg_info_p4">ऑडियो और पानी: SoundQualityType और WaterReflectionSetting को UserSettings.ini में मिलाता है।</string>
+    <string name="gf_pubg_info_p5">v4.7.0 में लॉबी में केवल Shizuku के साथ मापा गया: गेम ने लॉन्च पर Active.sav का FPSLevel और UserCustom.ini के FPS CVars दोबारा लिख दिए, फ़्रेम-रेट ओवरराइड 60 Hz पर ही रहा और लॉबी FPS नहीं बदला। रीड-ओनली लॉक के लिए रूट चाहिए; /sdcard chmod को नज़रअंदाज़ करता है।</string>
+    <string name="gf_more_actions">और क्रियाएँ</string>
+    <string name="gf_save_info_q">यह क्या बदलता है</string>
 </resources>

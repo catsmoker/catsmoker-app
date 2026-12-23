@@ -89,8 +89,8 @@
 
     <!-- EditGameFilesViewModel -->
     <string name="gf_profile_unlock_120">Unlock 120 FPS</string>
-    <string name="gf_profile_tablet">Tablet View (Wide)</string>
-    <string name="gf_profile_user_custom">Max graphics (UserCustom.ini)</string>
+    <string name="gf_profile_tablet">Tablet View</string>
+    <string name="gf_profile_user_custom">Max Graphics</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_newstate_need_root">Root required - New State keeps this file in its private data folder.</string>
     <string name="gf_newstate_unrecognized">This does not look like a New State config - nothing was changed.</string>
@@ -533,23 +533,14 @@
     <string name="gf_tab_tools">Tools</string>
     <string name="gf_tab_prefs">Prefs</string>
     <string name="gf_render_style">RENDER STYLE</string>
-    <string name="gf_profile_user_settings">Audio &amp; water (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">Audio &amp; Water</string>
     <string name="gf_usercustom_fps_synced">UserCustom.ini FPS ceiling synced</string>
     <string name="gf_usercustom_restored">UserCustom.ini FPS ceiling restored with it</string>
     <string name="gf_game_manager_lifted">GameManager: %1$d fps override active</string>
     <string name="gf_game_manager_unsupported">GameManager override unavailable on this Android version</string>
     <string name="gf_pair_rolled_back">%1$s could not be written, so %2$s was restored to the bytes it had before.</string>
     <string name="gf_pair_rollback_failed">%1$s could not be written and %2$s could not be restored. Its pre-write bytes are in the backup list.</string>
-    <string name="gf_preview_changes">PREVIEW CHANGES</string>
-    <string name="gf_preview_title">CHANGE PREVIEW</string>
-    <string name="gf_preview_counts">Current %1$d · Profile %2$d · Shared %3$d · Added %4$d · Removed %5$d</string>
-    <string name="gf_preview_replaces">This profile replaces the settings this file holds now. It does not merge them.</string>
-    <string name="gf_preview_keeps_backup">The game\'s own [BackUp DeviceProfile] section is kept.</string>
-    <string name="gf_preview_seed">The game has not written this file yet, so the profile creates it.</string>
-    <string name="gf_preview_patch">Fields that change: %1$s</string>
     <string name="gf_preview_unreadable">The file on the device could not be read, so the change was not previewed.</string>
-    <string name="gf_preview_destination">The file this profile would replace is not a shape this editor recognises.</string>
-    <string name="gf_preview_merges">This profile rewrites two named sections and leaves every other section of the file as it is.</string>
     <string name="gf_replace_title">Replace the current settings?</string>
     <string name="gf_replace_body">Settings removed: %1$d of %2$d. A backup is saved first.</string>
     <string name="gf_replace_confirm">REPLACE</string>
@@ -616,4 +607,13 @@
     <string name="gf_settings_note">Two CVar sections are written into the game\'s own UserSettings.ini. Every other section of that file keeps its current values.</string>
     <string name="gf_settings_sound">SOUND QUALITY</string>
     <string name="gf_settings_water">WATER REFLECTION</string>
+    <string name="gf_pubg_info_name">PUBG Mobile profiles</string>
+    <string name="gf_pubg_info_q">What each option writes</string>
+    <string name="gf_pubg_info_p1">Unlock 120 FPS: BattleFPS, LobbyFPS and FPSLevel = 8 in Active.sav, the five r.PUBGDeviceFPS* CVars = 120 in UserCustom.ini, and a 120 Hz Android frame-rate override.</string>
+    <string name="gf_pubg_info_p2">Tablet View: TpViewValue 110 and FpViewValue 103 in Active.sav. It is refused when the save does not carry those fields.</string>
+    <string name="gf_pubg_info_p3">Max Graphics: rebuilds the [UserCustom DeviceProfile] section of UserCustom.ini from the options below and keeps the game’s [BackUp DeviceProfile] tail.</string>
+    <string name="gf_pubg_info_p4">Audio &amp; Water: merges SoundQualityType and WaterReflectionSetting into UserSettings.ini.</string>
+    <string name="gf_pubg_info_p5">Measured on v4.7.0 in the lobby, Shizuku only: PUBG rewrote Active.sav FPSLevel and the UserCustom.ini FPS CVars at launch, the frame-rate override stayed at 60 Hz and lobby FPS did not change. The read-only lock needs root; /sdcard ignores chmod.</string>
+    <string name="gf_more_actions">More actions</string>
+    <string name="gf_save_info_q">What it edits</string>
 </resources>

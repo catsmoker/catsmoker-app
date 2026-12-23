@@ -93,7 +93,7 @@
     <string name="gf_show_anyway">แสดงต่อไป</string>
     <string name="gf_profile_unlock_120">ปลดล็อก 120 FPS</string>
     <string name="gf_profile_tablet">มุมมองแท็บเล็ต (กว้าง)</string>
-    <string name="gf_profile_user_custom">กราฟิกสูงสุด (UserCustom.ini)</string>
+    <string name="gf_profile_user_custom">กราฟิกสูงสุด</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_newstate_need_root">ต้องใช้ root — New State เก็บไฟล์นี้ไว้ในโฟลเดอร์ข้อมูลส่วนตัว</string>
     <string name="gf_newstate_unrecognized">ดูเหมือนว่าไม่ใช่การกำหนดค่าของ New State — ไม่มีอะไรถูกเปลี่ยน</string>
@@ -498,23 +498,14 @@
     <string name="gf_tab_tools">เครื่องมือ</string>
     <string name="gf_tab_prefs">การตั้งค่า</string>
     <string name="gf_render_style">สไตล์การเรนเดอร์</string>
-    <string name="gf_profile_user_settings">เสียงและน้ำ (UserSettings.ini)</string>
+    <string name="gf_profile_user_settings">เสียงและน้ำ</string>
     <string name="gf_usercustom_fps_synced">ซิงค์เพดาน FPS ของ UserCustom.ini แล้ว</string>
     <string name="gf_usercustom_restored">กู้คืนเพดาน FPS ของ UserCustom.ini พร้อมกัน</string>
     <string name="gf_game_manager_lifted">GameManager: การแทนที่ %1$d fps ทำงานอยู่</string>
     <string name="gf_game_manager_unsupported">การแทนที่ GameManager ไม่พร้อมใช้งานบน Android เวอร์ชันนี้</string>
     <string name="gf_pair_rolled_back">ไม่สามารถเขียน %1$s ได้ จึงกู้คืน %2$s เป็นไบต์ก่อนหน้า</string>
     <string name="gf_pair_rollback_failed">ไม่สามารถเขียน %1$s และกู้คืน %2$s ไม่ได้ ไบต์ก่อนเขียนอยู่ในรายการข้อมูลสำรอง</string>
-    <string name="gf_preview_changes">ดูตัวอย่างการเปลี่ยนแปลง</string>
-    <string name="gf_preview_title">การเปลี่ยนแปลงตัวอย่าง</string>
-    <string name="gf_preview_counts">ปัจจุบัน %1$d · โปรไฟล์ %2$d · ร่วม %3$d · เพิ่ม %4$d · ลบ %5$d</string>
-    <string name="gf_preview_replaces">โปรไฟล์นี้แทนที่การตั้งค่าที่ไฟล์นี้มีอยู่ ไม่ได้รวมเข้าด้วยกัน</string>
-    <string name="gf_preview_keeps_backup">ส่วน [BackUp DeviceProfile] ของเกมเองถูกเก็บไว้</string>
-    <string name="gf_preview_seed">เกมยังไม่ได้เขียนไฟล์นี้ โปรไฟล์จึงสร้างขึ้น</string>
-    <string name="gf_preview_patch">ฟิลด์ที่เปลี่ยน: %1$s</string>
     <string name="gf_preview_unreadable">ไม่สามารถอ่านไฟล์บนอุปกรณ์ได้ จึงไม่ได้ดูตัวอย่างการเปลี่ยนแปลง</string>
-    <string name="gf_preview_destination">ไฟล์ที่โปรไฟล์นี้จะแทนที่ไม่ใช่รูปแบบที่ตัวแก้ไขนี้รู้จัก</string>
-    <string name="gf_preview_merges">โปรไฟล์นี้เขียนใหม่สองส่วนที่ระบุชื่อ และปล่อยส่วนอื่นทั้งหมดของไฟล์ไว้ตามเดิม</string>
     <string name="gf_replace_title">แทนที่การตั้งค่าปัจจุบันหรือไม่</string>
     <string name="gf_replace_body">การตั้งค่าที่ถูกลบ: %1$d จาก %2$d ข้อมูลสำรองจะถูกบันทึกก่อน</string>
     <string name="gf_replace_confirm">แทนที่</string>
@@ -581,4 +572,13 @@
     <string name="gf_settings_note">ส่วน CVar สองส่วนจะถูกเขียนลงใน UserSettings.ini ของเกมเอง ทุกส่วนอื่นของไฟล์นั้นคงค่าปัจจุบัน</string>
     <string name="gf_settings_sound">คุณภาพเสียง</string>
     <string name="gf_settings_water">การสะท้อนของน้ำ</string>
+    <string name="gf_pubg_info_name">โปรไฟล์ PUBG Mobile</string>
+    <string name="gf_pubg_info_q">แต่ละตัวเลือกเขียนอะไร</string>
+    <string name="gf_pubg_info_p1">ปลดล็อก 120 FPS: ตั้ง BattleFPS, LobbyFPS และ FPSLevel เป็น 8 ใน Active.sav ตั้ง CVar r.PUBGDeviceFPS* ทั้งห้าเป็น 120 ใน UserCustom.ini และขอ Android ครอบอัตรารีเฟรชเป็น 120 Hz</string>
+    <string name="gf_pubg_info_p2">มุมมองแท็บเล็ต: TpViewValue 110 และ FpViewValue 103 ใน Active.sav จะถูกปฏิเสธหากไฟล์เซฟไม่มีฟิลด์เหล่านี้</string>
+    <string name="gf_pubg_info_p3">กราฟิกสูงสุด: สร้างส่วน [UserCustom DeviceProfile] ใน UserCustom.ini ใหม่จากตัวเลือกด้านล่าง และเก็บส่วนท้าย [BackUp DeviceProfile] ของเกมไว้</string>
+    <string name="gf_pubg_info_p4">เสียงและน้ำ: รวม SoundQualityType และ WaterReflectionSetting ลงใน UserSettings.ini</string>
+    <string name="gf_pubg_info_p5">วัดบน v4.7.0 ในล็อบบี้โดยใช้ Shizuku เท่านั้น: เกมเขียน FPSLevel ใน Active.sav และ CVar FPS ใน UserCustom.ini กลับเมื่อเปิดเกม ค่ากรอบอัตรารีเฟรชยังเป็น 60 Hz และ FPS ในล็อบบี้ไม่เปลี่ยน การล็อกแบบอ่านอย่างเดียวต้องใช้รูท และ /sdcard ไม่สนใจ chmod</string>
+    <string name="gf_more_actions">การทำงานเพิ่มเติม</string>
+    <string name="gf_save_info_q">สิ่งที่แก้ไข</string>
 </resources>
