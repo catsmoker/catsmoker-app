@@ -414,6 +414,7 @@
     <string name="gt_gm_failed">起動失敗</string>
     <string name="gt_gm_ready">最適化準備完了</string>
     <string name="gt_gm_locked">ロック中</string>
+    <string name="gt_gm_agreement_needed">ゲームモードを使う前に、設定 → 権限 で規約に同意してください。</string>
     <!-- Accessible name for the Gaming Mode power toggle (state-dependent). -->
     <string name="gt_gm_toggle_on">ゲーミングモードを起動</string>
     <string name="gt_gm_toggle_off">ゲーミングモードを停止</string>

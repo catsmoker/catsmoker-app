@@ -2,6 +2,7 @@ package com.catsmoker.app.screens.gaming.mode
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.catsmoker.app.screens.gaming.graphics.GameDeveloperOptions
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -52,7 +53,10 @@ class GamingModeJobRunner @Inject constructor(
 
     fun activate(packageName: String? = null) =
         scope.launch {
+            Log.i(TAG, "activate($packageName) starting")
             gamingEngine.toggleGamingMode(true, packageName)
+            Log.i(TAG, "activate($packageName) finished: state=${gamingEngine.state.value.javaClass.simpleName} " +
+                "sessionOpen=${gamingEngine.sessionOpen.value}")
             // Start the holder only when the engine actually reached Active: an activation
             // refused by the recovery guard must not leave an "active" notification over an
             // idle engine. The service is what keeps the process alive while the session holds
@@ -89,4 +93,8 @@ class GamingModeJobRunner @Inject constructor(
 
     internal fun restoreSelectedSuspensions(selected: Set<String>) =
         scope.async { gamingEngine.restoreSelectedSuspensions(selected) }
+
+    private companion object {
+        const val TAG = "GamingModeJobRunner"
+    }
 }

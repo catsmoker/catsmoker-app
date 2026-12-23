@@ -1330,10 +1330,32 @@ class GamingToolsViewModel @Inject constructor(
     // flow, so the screen still shows the truth when it reopens.
     fun activateGamingMode() {
         _uiState.update { it.copy(restoreResult = null) }
+        // The service used to be started unconditionally, then refuse the target in its first
+        // millisecond and stop itself: the only thing the user saw was a notification that flashed
+        // and vanished. Ask the same gate here, where the answer can be shown.
+        val pkg = _uiState.value.selectedGamePkg
+        val refusal = pkg?.let { gameAutomation.gameUnavailableReason(it) }
+        if (refusal != null) {
+            android.util.Log.w(TAG, "Gaming Mode refused for $pkg: $refusal")
+            _toasts.tryEmit(context.getString(gamingModeRefusalMessage(refusal)))
+            return
+        }
         androidx.core.content.ContextCompat.startForegroundService(context,
             Intent(context, GamingModeService::class.java)
                 .setAction(GamingModeService.ACTION_PREPARE)
-                .putExtra("game", _uiState.value.selectedGamePkg))
+                .putExtra(GamingModeService.EXTRA_GAME, pkg))
+    }
+
+    /**
+     * The sentence shown when the power button refuses to start, keyed by the failed predicate.
+     *
+     * A missing agreement is the one refusal the user cannot fix from the Gaming Tools screen, so
+     * it names where to go; every other refusal is the optional-access consent, which the same
+     * Permissions screen owns.
+     */
+    private fun gamingModeRefusalMessage(reason: String): Int = when {
+        reason == "terms_not_accepted" -> R.string.gt_gm_agreement_needed
+        else -> R.string.policy_access_needed
     }
 
     fun deactivateGamingMode() {
@@ -2445,6 +2467,7 @@ class GamingToolsViewModel @Inject constructor(
 
         /** Rendering further above native than this is refused outright, not just warned about. */
         const val MAX_SUPERSAMPLE_FACTOR = 2
+        const val TAG = "GamingToolsViewModel"
     }
 }
 

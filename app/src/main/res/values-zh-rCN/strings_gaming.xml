@@ -411,6 +411,7 @@
     <string name="gt_gm_failed">激活失败</string>
     <string name="gt_gm_ready">优化已就绪</string>
     <string name="gt_gm_locked">已锁定</string>
+    <string name="gt_gm_agreement_needed">请先在“设置 → 权限”中接受条款，再使用游戏模式。</string>
     <!-- Accessible name for the Gaming Mode power toggle (state-dependent). -->
     <string name="gt_gm_toggle_on">开启游戏模式</string>
     <string name="gt_gm_toggle_off">关闭游戏模式</string>

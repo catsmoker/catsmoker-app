@@ -386,6 +386,7 @@
     <string name="gt_gm_failed">فعال سازی ناموفق بود</string>
     <string name="gt_gm_ready">آماده بهینه سازی ها</string>
     <string name="gt_gm_locked">قفل شده</string>
+    <string name="gt_gm_agreement_needed">پیش از استفاده از حالت بازی، شرایط را در تنطیمات ← مجوزها بپذیرید.</string>
     <string name="gt_gm_toggle_on">فعال سازی حالت بازی</string>
     <string name="gt_gm_toggle_off">غیرفعال کردن حالت بازی</string>
     <string name="gt_gm_need">نیاز به روت یا Shizuku دارد.\nوقتی یکی از آن‌ها در دسترس باشد، خودش روشن می‌شود.</string>

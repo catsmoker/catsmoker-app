@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.catsmoker.app.platform.notifications.CatsmokerNotifications
 import com.catsmoker.app.system.MainActivity
@@ -47,57 +48,73 @@ class GamingModeService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
-        } catch (_: IllegalStateException) {
+        } catch (refused: IllegalStateException) {
             // onStartCommand still receives the request so the refusal can be correlated.
+            Log.w(TAG, "startForeground refused (IllegalStateException): ${refused.message}")
             return
-        } catch (_: SecurityException) {
+        } catch (refused: SecurityException) {
+            Log.w(TAG, "startForeground refused (SecurityException): ${refused.message}")
             return
         }
         CatsmokerNotifications.attachOwner(this, "GamingMode")
         isRunning = true
+        Log.i(TAG, "foreground holder created")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val action = intent?.action
         if (!isRunning) {
             val runner = automation.get()
             val request = intent?.let(runner::parse)
             if (request != null) runner.recordDelivery(request, "foreground_required")
-            else if (intent?.action == ACTION_PREPARE) runner.record("foreground_required")
+            else if (action == ACTION_PREPARE) runner.record("foreground_required")
+            Log.w(TAG, "$action arrived with no foreground holder; dropped after reporting foreground_required")
             stopSelfResult(startId)
             return START_NOT_STICKY
         }
         latestStartId = startId
-        if (intent?.action == AutomationProtocol.ACTION) {
+        if (action == AutomationProtocol.ACTION) {
             // Non-exported service; nevertheless re-check consent/token after queued delivery.
             if (automation.get().parse(intent) == null) {
-                if (requests == 0 && !gamingEngine.sessionOpen.value) stopSelfResult(startId)
+                Log.w(TAG, "automation request rejected (token/consent/parse)")
+                stopIfIdle(startId)
             } else {
                 requests++
                 serviceScope.launch {
                     try { automation.get().execute(intent).await() } finally {
                         requests--
-                        if (requests == 0 && !gamingEngine.sessionOpen.value) stopSelfResult(latestStartId)
+                        stopIfIdle(latestStartId)
                     }
                 }
             }
             return START_NOT_STICKY
         }
-        if (intent?.action == ACTION_PREPARE) {
-            val pkg = intent.getStringExtra("game")
-            if (pkg != null && !automation.get().gameAvailable(pkg)) {
-                if (requests == 0 && !gamingEngine.sessionOpen.value) stopSelfResult(startId)
+        if (action == ACTION_PREPARE) {
+            val pkg = intent.getStringExtra(EXTRA_GAME)
+            val unavailable = pkg?.let { automation.get().gameUnavailableReason(it) }
+            if (unavailable != null) {
+                // The refusal used to be silent: the holder stopped itself in the same tick and the
+                // screen kept showing the previous outcome. Name the failed predicate in the log and
+                // in the status row so "nothing happened" is never the only answer.
+                Log.w(TAG, "prepare refused for $pkg: $unavailable")
+                automation.get().record("game_unavailable")
+                stopIfIdle(startId)
             } else {
                 requests++
+                Log.i(TAG, "prepare requested for $pkg")
                 serviceScope.launch {
-                    try { automation.get().prepareFromUi(pkg).await() } finally {
+                    try {
+                        val result = automation.get().prepareFromUi(pkg).await()
+                        Log.i(TAG, "prepare finished for $pkg: $result")
+                    } finally {
                         requests--
-                        if (requests == 0 && !gamingEngine.sessionOpen.value) stopSelfResult(latestStartId)
+                        stopIfIdle(latestStartId)
                     }
                 }
             }
             return START_NOT_STICKY
         }
-        if (intent?.action == ACTION_STOP) {
+        if (action == ACTION_STOP) {
             // Reverts the system settings before releasing the service, exactly as the in-app switch
             // (deactivateGamingMode) and onTaskRemoved do. This path used to call stopSelf() alone,
             // which ended the service while leaving animation scales, DND, and the rest of the
@@ -108,8 +125,32 @@ class GamingModeService : Service() {
             }
             return START_NOT_STICKY
         }
-        // The foreground notification covers preparation as well as the active session.
+        // The foreground notification covers preparation as well as the active session, so a start
+        // with no action is the holder itself: keep running until the session or the user ends it.
+        Log.i(TAG, "holding the foreground notification for the active session")
         return START_NOT_STICKY
+    }
+
+    /**
+     * Ends the holder only when nothing owns it any more.
+     *
+     * A finished request is not enough: an activation still in flight (Enabling) or one that just
+     * succeeded (sessionOpen) has to keep the process — and its notification — alive. Checking the
+     * request count alone stopped the service in the same tick as the request that started it.
+     */
+    private fun stopIfIdle(startId: Int) {
+        val state = gamingEngine.state.value
+        val engineBusy = gamingEngine.sessionOpen.value ||
+            state is GamingModeState.Enabling ||
+            state is GamingModeState.Disabling ||
+            state is GamingModeState.Checking
+        if (requests > 0 || engineBusy) {
+            Log.i(TAG, "holder stays: requests=$requests state=${state.javaClass.simpleName} " +
+                "sessionOpen=${gamingEngine.sessionOpen.value}")
+            return
+        }
+        Log.i(TAG, "holder stopping: no request, no open session")
+        stopSelfResult(startId)
     }
 
     override fun onDestroy() {
@@ -172,6 +213,8 @@ class GamingModeService : Service() {
         const val NOTIFICATION_ID = 102
         const val ACTION_STOP = "com.catsmoker.app.ACTION_STOP_GAMING_MODE"
         const val ACTION_PREPARE = "com.catsmoker.app.PREPARE_SELECTED_GAME"
+        const val EXTRA_GAME = "game"
+        private const val TAG = "GamingModeService"
         @Volatile var isRunning: Boolean = false
             private set
         private const val REQUEST_STOP = 0

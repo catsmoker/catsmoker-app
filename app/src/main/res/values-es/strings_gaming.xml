@@ -430,6 +430,7 @@
     <string name="gt_gm_failed">Falló la activación</string>
     <string name="gt_gm_ready">Optimizaciones listas</string>
     <string name="gt_gm_locked">Bloqueado</string>
+    <string name="gt_gm_agreement_needed">Acepta los términos en Ajustes → Permisos antes de usar el Modo gaming.</string>
     <!-- Accessible name for the Gaming Mode power toggle (state-dependent). -->
     <string name="gt_gm_toggle_on">Activar modo de juego</string>
     <string name="gt_gm_toggle_off">Desactivar modo de juego</string>

@@ -424,6 +424,7 @@
     <string name="gt_gm_failed">Активація не вдалася</string>
     <string name="gt_gm_ready">Оптимізації готові</string>
     <string name="gt_gm_locked">Заблоковано</string>
+    <string name="gt_gm_agreement_needed">Прийміть умови в розділі «Налаштування → Дозволи», перш ніж використовувати ігровий режим.</string>
     <string name="gt_gm_toggle_on">Активувати ігровий режим</string>
     <string name="gt_gm_toggle_off">Вимкнути ігровий режим</string>
     <string name="gt_gm_need">Потрібен root або Shizuku.\nВмикається автоматично, як тільки один із них стає доступним.</string>

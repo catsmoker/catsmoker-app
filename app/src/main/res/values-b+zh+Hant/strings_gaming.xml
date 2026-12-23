@@ -367,6 +367,7 @@
     <string name="gt_gm_failed">啟用失敗</string>
     <string name="gt_gm_ready">最佳化已就緒</string>
     <string name="gt_gm_locked">已鎖定</string>
+    <string name="gt_gm_agreement_needed">請先在「設定 → 權限」中接受條款，再使用遊戲模式。</string>
     <string name="gt_gm_toggle_on">開啟遊戲模式</string>
     <string name="gt_gm_toggle_off">關閉遊戲模式</string>
     <string name="gt_gm_need">需要 Root 或 Shizuku。\n一旦具備其一便會自動啟用。</string>

@@ -403,6 +403,7 @@
     <string name="gt_gm_failed">Activation failed</string>
     <string name="gt_gm_ready">Optimizations Ready</string>
     <string name="gt_gm_locked">Locked</string>
+    <string name="gt_gm_agreement_needed">Accept the terms in Settings → Permissions before using Gaming Mode.</string>
     <string name="gt_gm_need">Needs root or Shizuku.\nIt turns on by itself once one of them is available.</string>
     <string name="gt_gm_what_title">What does Gaming Mode do?</string>
     <string name="gt_gm_what_1">It gets your phone ready to play in one tap: keeps the screen at its fastest, pauses other apps, silences notifications, and stops your phone slowing itself down.</string>

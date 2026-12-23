@@ -367,6 +367,7 @@
     <string name="gt_gm_failed">활성화 실패</string>
     <string name="gt_gm_ready">최적화 준비됨</string>
     <string name="gt_gm_locked">잠김</string>
+    <string name="gt_gm_agreement_needed">게이밍 모드를 사용하기 전에 설정 → 권한에서 약관에 동의하세요.</string>
     <string name="gt_gm_toggle_on">게임 모드 활성화</string>
     <string name="gt_gm_toggle_off">게임 모드 비활성화</string>
     <string name="gt_gm_need">Root 또는 Shizuku가 필요합니다.\n둘 중 하나를 사용할 수 있게 되면 자동으로 켜집니다.</string>

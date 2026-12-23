@@ -386,6 +386,7 @@
     <string name="gt_gm_failed">Aktivierung fehlgeschlagen</string>
     <string name="gt_gm_ready">Optimierungen bereit</string>
     <string name="gt_gm_locked">Gesperrt</string>
+    <string name="gt_gm_agreement_needed">Stimme den Bedingungen unter Einstellungen → Berechtigungen zu, bevor du den Gaming-Modus verwendest.</string>
     <string name="gt_gm_toggle_on">Gaming-Modus aktivieren</string>
     <string name="gt_gm_toggle_off">Gaming-Modus deaktivieren</string>
     <string name="gt_gm_need">Root oder Shizuku erforderlich.\nEr schaltet sich selbst ein, sobald eines davon verfügbar ist.</string>

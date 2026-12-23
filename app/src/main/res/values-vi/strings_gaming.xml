@@ -367,6 +367,7 @@
     <string name="gt_gm_failed">Kích hoạt thất bại</string>
     <string name="gt_gm_ready">Tối ưu sẵn sàng</string>
     <string name="gt_gm_locked">Đã khóa</string>
+    <string name="gt_gm_agreement_needed">Hãy chấp nhận điều khoản trong Cài đặt → Quyền trước khi dùng Chế độ chơi game.</string>
     <string name="gt_gm_toggle_on">Kích hoạt Chế độ chơi</string>
     <string name="gt_gm_toggle_off">Tắt Chế độ chơi</string>
     <string name="gt_gm_need">Cần root hoặc Shizuku.\nNó tự bật khi một trong hai khả dụng.</string>

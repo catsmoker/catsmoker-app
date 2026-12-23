@@ -367,6 +367,7 @@
     <string name="gt_gm_failed">Aktivasi gagal</string>
     <string name="gt_gm_ready">Optimasi Siap</string>
     <string name="gt_gm_locked">Terkunci</string>
+    <string name="gt_gm_agreement_needed">Terima ketentuan di Setelan → Izin sebelum menggunakan Mode Gaming.</string>
     <string name="gt_gm_toggle_on">Aktifkan Mode Gaming</string>
     <string name="gt_gm_toggle_off">Nonaktifkan Mode Gaming</string>
     <string name="gt_gm_need">Memerlukan root atau Shizuku.\nIni menyala sendiri begitu salah satunya tersedia.</string>

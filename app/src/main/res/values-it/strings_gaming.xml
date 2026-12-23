@@ -386,6 +386,7 @@
     <string name="gt_gm_failed">Attivazione fallita</string>
     <string name="gt_gm_ready">Ottimizzazioni Pronte</string>
     <string name="gt_gm_locked">Bloccato</string>
+    <string name="gt_gm_agreement_needed">Accetta i termini in Impostazioni → Autorizzazioni prima di usare la Modalità gaming.</string>
     <string name="gt_gm_toggle_on">Attiva Modalità Gioco</string>
     <string name="gt_gm_toggle_off">Disattiva Modalità Gioco</string>
     <string name="gt_gm_need">Richiede root o Shizuku.\nSi attiva automaticamente una volta che uno di essi è disponibile.</string>

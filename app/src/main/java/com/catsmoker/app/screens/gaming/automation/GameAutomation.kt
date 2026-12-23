@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.content.edit
 import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.screens.gaming.GameLibrarySelection
@@ -78,19 +79,43 @@ class GameAutomation @Inject constructor(
     internal fun rejectBroadcast(request: AutomationProtocol.Request): String? =
         admission.admit(request, SystemClock.elapsedRealtime())
 
-    private fun consented(): Boolean =
-        context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("terms_accepted", false) &&
-            GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
+    private fun termsAccepted(): Boolean =
+        context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("terms_accepted", false)
 
-    fun gameAvailable(pkg: String): Boolean = runCatching {
-        if (!consented() || pkg == context.packageName) return false
+    private fun consented(): Boolean =
+        termsAccepted() && GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
+
+    /**
+     * Why [pkg] cannot be targeted, or null when it can.
+     *
+     * One place owns the answer so the service, the automation entry point and the log all name the
+     * same failing predicate. A bare `false` here used to end a Gaming Mode activation ~4 ms after
+     * the power button was tapped: the service stopped itself, recorded nothing, and the only trace
+     * was a notification that appeared and vanished.
+     */
+    internal fun gameUnavailableReason(pkg: String): String? = runCatching {
+        if (!termsAccepted()) return@runCatching "terms_not_accepted"
+        if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
+            return@runCatching "inventory_consent_required"
+        }
+        if (pkg == context.packageName) return@runCatching "self_package"
         val info = context.packageManager.getApplicationInfo(pkg, 0)
         val library = context.getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)
-        GameLibrarySelection.isVisible(pkg, info.category == ApplicationInfo.CATEGORY_GAME,
-            library.getStringSet("user_games", emptySet()).orEmpty(),
-            library.getStringSet("removed_games", emptySet()).orEmpty()) &&
-            context.packageManager.getLaunchIntentForPackage(pkg) != null
-    }.getOrDefault(false)
+        val userGames = library.getStringSet("user_games", emptySet()).orEmpty()
+        val removed = library.getStringSet("removed_games", emptySet()).orEmpty()
+        if (!GameLibrarySelection.isVisible(pkg, info.category == ApplicationInfo.CATEGORY_GAME,
+                userGames, removed)) {
+            return@runCatching "not_in_library(category=${info.category},user=${pkg in userGames},removed=${pkg in removed})"
+        }
+        if (context.packageManager.getLaunchIntentForPackage(pkg) == null) {
+            return@runCatching "no_launch_intent"
+        }
+        null
+    }.getOrElse { "exception:${it.javaClass.simpleName}:${it.message}" }
+
+    fun gameAvailable(pkg: String): Boolean = gameUnavailableReason(pkg).also {
+        if (it != null) Log.w(TAG, "gameAvailable($pkg) = false: $it")
+    } == null
 
     fun query(): String = query(null)
 
@@ -183,8 +208,22 @@ class GameAutomation @Inject constructor(
     }
 
     fun prepareFromUi(pkg: String?) = scope.async {
-        if (!consented() || (pkg != null && !gameAvailable(pkg))) return@async response("denied")
-        runRequest(AutomationProtocol.Request(AutomationProtocol.Operation.APPLY_SAVED, pkg))
+        if (!consented()) {
+            Log.w(TAG, "prepareFromUi($pkg) denied: consent missing " +
+                "(terms=${termsAccepted()}, inventory=${GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)})")
+            return@async response("denied")
+        }
+        if (pkg != null) {
+            val reason = gameUnavailableReason(pkg)
+            if (reason != null) {
+                Log.w(TAG, "prepareFromUi($pkg) denied: game unavailable — $reason")
+                return@async response("denied")
+            }
+        }
+        Log.i(TAG, "prepareFromUi($pkg): requesting APPLY_SAVED")
+        runRequest(AutomationProtocol.Request(AutomationProtocol.Operation.APPLY_SAVED, pkg)).also {
+            Log.i(TAG, "prepareFromUi($pkg) finished: ${JSONObject(it).optString("result")}")
+        }
     }
 
     fun restoreFromUi() = scope.async {
@@ -193,7 +232,11 @@ class GameAutomation @Inject constructor(
     }
 
     private suspend fun runRequest(request: AutomationProtocol.Request, authorized: () -> Boolean = ::consented): String {
-        if (!authorized()) return response("denied")
+        if (!authorized()) {
+            Log.w(TAG, "runRequest(${request.operation}, ${request.game}) denied: not authorized " +
+                "(terms=${termsAccepted()}, inventory=${GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)})")
+            return response("denied")
+        }
         // Display work is independent of a Gaming Mode session: it takes neither the session
         // mutex nor the session's restore ordering, so a game-exit RESTORE and a panel change
         // cannot deadlock each other.
@@ -206,12 +249,22 @@ class GameAutomation @Inject constructor(
             cachePreloader.cancel()
             // A game can close while preparation is still running: retain one restore request.
             writes.lock()
-        } else if (!writes.tryLock()) return response("busy")
+        } else if (!writes.tryLock()) {
+            Log.w(TAG, "runRequest(${request.operation}, ${request.game}) refused: another write is running")
+            return response("busy")
+        }
         return try {
             if (!authorized()) return response("denied")
             val pkg = request.game
-            if (pkg != null && !gameAvailable(pkg)) return record("game_unavailable", request)
+            if (pkg != null) {
+                val reason = gameUnavailableReason(pkg)
+                if (reason != null) {
+                    Log.w(TAG, "runRequest(${request.operation}) refused: game unavailable — $reason")
+                    return record("game_unavailable", request)
+                }
+            }
             record("running", request)
+            Log.i(TAG, "runRequest(${request.operation}, $pkg) started")
             var executed = false
             when (request.operation) {
                 AutomationProtocol.Operation.SELECT_GAME -> select(request)
@@ -412,9 +465,11 @@ class GameAutomation @Inject constructor(
         (request?.let { AutomationStatus.withRequest(response(code), it) } ?: response(code)).also {
             _status.value = it
             prefs.edit { putString("last", it) }
+            Log.i(TAG, "record($code)${request?.let { " op=${it.operation} game=${it.game}" } ?: ""}")
         }
 
     companion object {
+        private const val TAG = "GameAutomation"
         fun response(code: String): String = AutomationStatus.response(code)
     }
 }

@@ -506,6 +506,7 @@
     <string name="gt_gm_failed">فشل التفعيل</string>
     <string name="gt_gm_ready">التحسينات جاهزة</string>
     <string name="gt_gm_locked">مقفل</string>
+    <string name="gt_gm_agreement_needed">اقبل الشروط في الإعدادات ← الأذونات قبل استخدام وضع الألعاب.</string>
     <!-- Accessible name for the Gaming Mode power toggle (state-dependent). -->
     <string name="gt_gm_toggle_on">تفعيل وضع الألعاب</string>
     <string name="gt_gm_toggle_off">إيقاف وضع الألعاب</string>

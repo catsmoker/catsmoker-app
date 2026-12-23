@@ -367,6 +367,7 @@
     <string name="gt_gm_failed">เปิดใช้งานล้มเหลว</string>
     <string name="gt_gm_ready">การปรับแต่งพร้อม</string>
     <string name="gt_gm_locked">ล็อกอยู่</string>
+    <string name="gt_gm_agreement_needed">ยอมรับข้อกำหนดใน การตั้งค่า → สิทธิ์ ก่อนใช้โหมดเกม</string>
     <string name="gt_gm_toggle_on">เปิดโหมดเกม</string>
     <string name="gt_gm_toggle_off">ปิดโหมดเกม</string>
     <string name="gt_gm_need">ต้องใช้ root หรือ Shizuku\nมันจะเปิดเองเมื่อมีอย่างใดอย่างหนึ่ง</string>

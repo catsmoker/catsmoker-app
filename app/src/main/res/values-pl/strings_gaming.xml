@@ -424,6 +424,7 @@
     <string name="gt_gm_failed">Aktywacja nie powiodła się</string>
     <string name="gt_gm_ready">Optymalizacje gotowe</string>
     <string name="gt_gm_locked">Zablokowany</string>
+    <string name="gt_gm_agreement_needed">Zaakceptuj warunki w Ustawienia → Uprawnienia przed użyciem trybu gamingowego.</string>
     <string name="gt_gm_toggle_on">Aktywuj tryb gry</string>
     <string name="gt_gm_toggle_off">Dezaktywuj tryb gry</string>
     <string name="gt_gm_need">Wymaga root lub Shizuku.\nWłącza się samodzielnie, gdy jedno z nich jest dostępne.</string>

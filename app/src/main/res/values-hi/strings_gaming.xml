@@ -386,6 +386,7 @@
     <string name="gt_gm_failed">सक्रियण विफल</string>
     <string name="gt_gm_ready">ऑप्टिमाइज़ेशन तैयार</string>
     <string name="gt_gm_locked">लॉक</string>
+    <string name="gt_gm_agreement_needed">गेमिंग मोड का उपयोग करने से पहले सेटिंग्स → अनुमतियाँ में शर्तें स्वीकार करें।</string>
     <string name="gt_gm_toggle_on">गेमिंग मोड सक्रिय करें</string>
     <string name="gt_gm_toggle_off">गेमिंग मोड बंद करें</string>
     <string name="gt_gm_need">root या Shizuku चाहिए।\nइनमें से कोई उपलब्ध होते ही यह स्वयं चालू हो जाता है।</string>

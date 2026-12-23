@@ -386,6 +386,7 @@
     <string name="gt_gm_failed">Etkinleştirme başarısız</string>
     <string name="gt_gm_ready">Optimizasyonlar Hazır</string>
     <string name="gt_gm_locked">Kilitli</string>
+    <string name="gt_gm_agreement_needed">Oyun Modu\'nu kullanmadan önce Ayarlar → İzinler bölümünde koşulları kabul edin.</string>
     <string name="gt_gm_toggle_on">Oyun Modunu Etkinleştir</string>
     <string name="gt_gm_toggle_off">Oyun Modunu Devre Dışı Bırak</string>
     <string name="gt_gm_need">Root veya Shizuku gerekir.\nBiri kullanılabilir olduğunda kendiliğinden açılır.</string>

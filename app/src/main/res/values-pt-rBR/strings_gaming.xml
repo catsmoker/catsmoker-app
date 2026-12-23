@@ -431,6 +431,7 @@
     <string name="gt_gm_failed">Falha na ativação</string>
     <string name="gt_gm_ready">Otimizações prontas</string>
     <string name="gt_gm_locked">Travado</string>
+    <string name="gt_gm_agreement_needed">Aceite os termos em Configurações → Permissões antes de usar o Modo gaming.</string>
     <!-- Accessible name for the Gaming Mode power toggle (state-dependent). -->
     <string name="gt_gm_toggle_on">Ativar Modo Jogo</string>
     <string name="gt_gm_toggle_off">Desativar Modo Jogo</string>
