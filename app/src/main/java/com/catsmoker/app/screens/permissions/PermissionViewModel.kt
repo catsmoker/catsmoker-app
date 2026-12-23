@@ -48,8 +48,18 @@ class PermissionViewModel @Inject constructor(
             get() = isOnboarding && choices.step == OnboardingState.Step.LANGUAGE
         val isThemeStep: Boolean
             get() = isOnboarding && choices.step == OnboardingState.Step.THEME
+        /**
+         * The terms step, on a first run or on a revisit that has no recorded agreement.
+         *
+         * `terms_accepted` is the gate Gaming Mode and automation read. Gating this screen on
+         * `isOnboarding` alone meant a returning user whose flag was missing saw the permission
+         * checklist and could never record the agreement again — the terms screen existed only
+         * while `is_first_run` was still set. It must read the step, not the draft checkbox: with
+         * the box ticked the step is still AGREEMENT, and gating on `agreed` there sent the screen
+         * back to the checklist before Continue could write the flag.
+         */
         val isAgreementStep: Boolean
-            get() = isOnboarding && choices.step == OnboardingState.Step.AGREEMENT
+            get() = choices.step == OnboardingState.Step.AGREEMENT
         val isAppearanceStep: Boolean
             get() = isOnboarding && (choices.step == OnboardingState.Step.LANGUAGE ||
                     choices.step == OnboardingState.Step.THEME)
@@ -105,9 +115,13 @@ class PermissionViewModel @Inject constructor(
         val confirmedGamingAccess = readConfirmedGamingAccess()
         val initial = OnboardingState(
             step = when {
-                !firstRun || accepted -> OnboardingState.Step.PERMISSIONS_SYSTEM
-                AppearanceStore.isChosen(context) -> OnboardingState.Step.AGREEMENT
-                else -> OnboardingState.Step.LANGUAGE
+                accepted -> OnboardingState.Step.PERMISSIONS_SYSTEM
+                // A first run keeps its fixed order: language, then theme, then the terms. A
+                // revisit without a recorded agreement goes straight to the terms — the one screen
+                // that can still satisfy the gate Gaming Mode and automation read.
+                firstRun -> if (AppearanceStore.isChosen(context)) OnboardingState.Step.AGREEMENT
+                    else OnboardingState.Step.LANGUAGE
+                else -> OnboardingState.Step.AGREEMENT
             },
             agreed = accepted,
             analytics = if (accepted) AnalyticsConsent.isEnabled(context)
