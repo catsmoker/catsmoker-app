@@ -1,5 +1,11 @@
 package com.catsmoker.app.screens.editgamefiles.games.onestate
 
+import android.content.Intent
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,6 +25,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,10 +45,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -50,7 +58,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.editgamefiles.editor.GameEditorLayout
+import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgSafAccess
 import com.catsmoker.app.ui.components.CardHeading
+import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import com.google.gson.JsonObject
@@ -65,23 +75,24 @@ import kotlinx.coroutines.launch
  * embedded editor scrolls with the File Engineering screen and must not nest a scrollable
  * inside it (that nesting is what Compose rejects as infinite height constraints).
  *
- * This is deliberately one page: the file has one real lever (the engine FPS cap), plus apply and
- * restore, and a tab row made them a second tap away while hiding the read-back that proves what
- * is on disk. The caveats that used to sit in their own cards live behind the info control in the
- * read-back header, so nothing is lost and nothing pads the page.
- *
- * Controls: FPS cap (30/60/90/120/144/Custom), the parsed current config, and Apply / Restore.
- * There is no graphics-API control: One State RP v1.5.0 ignores `graphicsApi` and always starts on
- * OpenGL ES, so offering Vulkan was a switch that changed nothing. See [OneStateConfigManager]
- * for the file semantics and the measured limits.
+ * Controls: the two slots the game's "Frame rate limit" row draws (Slot 0 / Slot 1) as tappable
+ * cards — the active one is the slot the presets point at, the selected one is where the next
+ * write lands — four rate choices (30 / 60 / Uncapped 999 / Custom), an explicit write-channel
+ * chooser (Root / Shizuku / SAF) for both Apply and Restore, and the outcome banner. There is no
+ * graphics-API control: One State RP v1.5.0 ignores `graphicsApi`. See [OneStateConfigManager]
+ * for the file semantics and [OneStateConfigEditor] for the measured numbers.
  */
 @Composable
 fun OneStateRoute(onBack: (() -> Unit)? = null) {
     val configManager: OneStateConfigManager = hiltViewModel()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val invalidFpsMessage = stringResource(R.string.onestate_invalid_fps)
 
-    var selectedFpsIndex by remember { mutableIntStateOf(1) } // 60
+    var selectedFpsIndex by remember { mutableIntStateOf(1) } // 60 FPS
+    // Which slot the next Apply writes into. Synced to the slot the game currently reads, and
+    // moved by tapping the other slot card.
+    var editSlot by remember { mutableIntStateOf(OneStateConfigEditor.DEFAULT_SLOT) }
     var customFpsText by remember { mutableStateOf("") }
     var readState by remember { mutableStateOf<OneStateConfigManager.ConfigReadResult?>(null) }
     var isLoading by remember { mutableStateOf(false) }
@@ -89,18 +100,48 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
     var lastSucceeded by remember { mutableStateOf(true) }
     var fpsInputError by remember { mutableStateOf<String?>(null) }
     var showInfoDialog by remember { mutableStateOf(false) }
+    // Which action the method chooser is answering, and which action a SAF folder pick continues.
+    var methodChoiceFor by remember { mutableStateOf<MethodAction?>(null) }
+    var pendingSafAction by remember { mutableStateOf<MethodAction?>(null) }
 
     val customFpsIndex = remember {
         OneStateConfigManager.FPS_OPTIONS.indexOfFirst { it.value < 0 }
     }
     val shizuku by configManager.shizukuAccess.collectAsStateWithLifecycle()
 
+    // What the file holds right now: the slot rates and the slot the presets point at.
+    val loadedSnapshot = (readState as? OneStateConfigManager.ConfigReadResult.Loaded)
+        ?.let { OneStateConfigEditor.snapshot(it.config) }
+    val activeSlot = loadedSnapshot?.selectedIndex
+
+    // A fresh read lands on the slot the game is actually reading, so the first edit goes where
+    // the in-game highlight already is. Tapping a card moves it afterwards.
+    LaunchedEffect(activeSlot) {
+        if (activeSlot != null && activeSlot in OneStateConfigEditor.SLOT_RANGE) editSlot = activeSlot
+    }
+
+    // Selecting a slot also picks up the rate that slot already holds, so applying without
+    // touching the chips cannot silently overwrite a number the user did not look at.
+    fun selectSlot(slot: Int) {
+        editSlot = slot
+        fpsInputError = null
+        val rate = loadedSnapshot?.targetFrameRate?.getOrNull(slot) ?: return
+        val optionIndex = OneStateConfigManager.FPS_OPTIONS.indexOfFirst { it.value == rate }
+        if (optionIndex >= 0) {
+            selectedFpsIndex = optionIndex
+            customFpsText = ""
+        } else {
+            selectedFpsIndex = customFpsIndex
+            customFpsText = rate.toString()
+        }
+    }
+
     // Reads the file again and republishes the outcome. Used on entry, on resume, on a grant,
     // and after a write. The result (not a boolean) is what lets the card say whether access
     // or the file itself is missing.
     suspend fun refreshConfig() {
         isLoading = true
-        readState = configManager.readConfig()
+        readState = configManager.readConfigWithPreferred()
         isLoading = false
     }
 
@@ -121,37 +162,91 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val onApply: () -> Unit = {
+    fun runApply(method: OneStateConfigManager.AccessMethod) {
         val option = OneStateConfigManager.FPS_OPTIONS.getOrNull(selectedFpsIndex)
         val targetFps = when {
             option == null -> null
             option.value > 0 -> option.value
-            else -> customFpsText.trim().toIntOrNull()?.takeIf { it in 15..240 }
+            else -> customFpsText.trim().toIntOrNull()
+                ?.takeIf { it in OneStateConfigEditor.FPS_RANGE }
         }
         if (targetFps == null) {
             fpsInputError = invalidFpsMessage
-        } else {
-            fpsInputError = null
-            scope.launch {
-                isLoading = true
-                val result = configManager.applyConfig(targetFps)
-                lastMessage = result.message
-                lastSucceeded = result.success
-                if (result.success) refreshConfig()
-                isLoading = false
-            }
+            return
         }
-    }
-
-    val onRestore: () -> Unit = {
+        fpsInputError = null
         scope.launch {
             isLoading = true
-            val result = configManager.restoreLatestBackup()
+            val result = configManager.applyConfig(targetFps, editSlot, method)
             lastMessage = result.message
             lastSucceeded = result.success
             if (result.success) refreshConfig()
             isLoading = false
         }
+    }
+
+    fun runRestore(method: OneStateConfigManager.AccessMethod) {
+        scope.launch {
+            isLoading = true
+            val result = configManager.restoreLatestBackup(method)
+            lastMessage = result.message
+            lastSucceeded = result.success
+            if (result.success) refreshConfig()
+            isLoading = false
+        }
+    }
+
+    fun startWithMethod(action: MethodAction) {
+        methodChoiceFor = null
+        if (action == MethodAction.APPLY) {
+            // Validate the typed rate before asking for a channel: a bad number must not read
+            // as a channel problem.
+            val option = OneStateConfigManager.FPS_OPTIONS.getOrNull(selectedFpsIndex)
+            if (option != null && option.value < 0 &&
+                customFpsText.trim().toIntOrNull()?.let { it in OneStateConfigEditor.FPS_RANGE } != true
+            ) {
+                fpsInputError = invalidFpsMessage
+                return
+            }
+        }
+        methodChoiceFor = action
+    }
+
+    // The SAF folder picker: the grant is what makes later SAF writes possible without a
+    // privileged shell, so it is taken persistable and verified before use.
+    val safPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+            configManager.setSafTreeUri(uri)
+            val pending = pendingSafAction
+            pendingSafAction = null
+            scope.launch {
+                refreshConfig()
+                if (pending != null && configManager.safGrantAlive()) {
+                    if (pending == MethodAction.APPLY) runApply(OneStateConfigManager.AccessMethod.SAF)
+                    else runRestore(OneStateConfigManager.AccessMethod.SAF)
+                }
+            }
+        } else {
+            pendingSafAction = null
+        }
+    }
+
+    fun chooseMethod(method: OneStateConfigManager.AccessMethod) {
+        val action = methodChoiceFor ?: return
+        methodChoiceFor = null
+        if (method == OneStateConfigManager.AccessMethod.SAF && !configManager.safGrantAlive()) {
+            // No live grant yet: ask for the folder once, then continue the same action.
+            pendingSafAction = action
+            safPicker.launch(PubgSafAccess.initialFolderUri(OneStateConfigManager.PACKAGE, Build.VERSION.SDK_INT))
+            return
+        }
+        if (action == MethodAction.APPLY) runApply(method) else runRestore(method)
     }
 
     val body: @Composable ColumnScope.() -> Unit = {
@@ -190,11 +285,10 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
                 }
             } else {
                 when (state) {
-                    is OneStateConfigManager.ConfigReadResult.Loaded -> Text(
-                        text = formatCurrentConfig(state.config),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    is OneStateConfigManager.ConfigReadResult.Loaded -> OneStateSlotCards(
+                        config = state.config,
+                        editSlot = editSlot,
+                        onSelectSlot = { slot -> selectSlot(slot) },
                     )
 
                     is OneStateConfigManager.ConfigReadResult.PermissionRequired -> OneStatePrivilegeNotice(
@@ -233,17 +327,25 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
 
         Spacer(Modifier.height(8.dp))
 
-        // 2. FPS target.
+        // 2. FPS target: four choices, plus the validated custom field. The slot named under the
+        // heading is the one the Apply button writes into.
         SectionCard {
             CardHeading(stringResource(R.string.onestate_fps_target))
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(
+                    if (editSlot == 0) R.string.onestate_metric_slot_zero
+                    else R.string.onestate_metric_slot_one
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
             Spacer(Modifier.height(8.dp))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            ChipFlowRow {
                 OneStateConfigManager.FPS_OPTIONS.forEachIndexed { index, option ->
-                    val selected = selectedFpsIndex == index
-                    OutlinedButton(
+                    FilterChip(
+                        selected = selectedFpsIndex == index,
+                        enabled = !isLoading,
                         onClick = {
                             selectedFpsIndex = index
                             if (option.value > 0) {
@@ -251,50 +353,32 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
                                 fpsInputError = null
                             }
                         },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (selected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            },
-                            contentColor = if (selected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        )
-                    ) {
-                        Text(
-                            option.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                }
-
-                if (selectedFpsIndex == customFpsIndex) {
-                    OutlinedTextField(
-                        value = customFpsText,
-                        onValueChange = { customFpsText = it },
-                        label = { Text(stringResource(R.string.onestate_fps_custom_label)) },
-                        placeholder = { Text(stringResource(R.string.onestate_fps_example)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                        isError = fpsInputError != null,
-                        supportingText = {
-                            if (fpsInputError != null) {
-                                Text(
-                                    fpsInputError!!,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
+                        label = { Text(stringResource(option.labelRes)) }
                     )
                 }
+            }
+
+            if (selectedFpsIndex == customFpsIndex) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = customFpsText,
+                    onValueChange = { customFpsText = it },
+                    label = { Text(stringResource(R.string.onestate_fps_custom_label)) },
+                    placeholder = { Text(stringResource(R.string.onestate_fps_example)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = fpsInputError != null,
+                    supportingText = {
+                        if (fpsInputError != null) {
+                            Text(
+                                fpsInputError!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                )
             }
         }
 
@@ -309,7 +393,7 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Button(
-                    onClick = onApply,
+                    onClick = { startWithMethod(MethodAction.APPLY) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     enabled = !isLoading && readState is OneStateConfigManager.ConfigReadResult.Loaded,
                     colors = ButtonDefaults.buttonColors(
@@ -338,7 +422,7 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
                 }
 
                 OutlinedButton(
-                    onClick = onRestore,
+                    onClick = { startWithMethod(MethodAction.RESTORE) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     enabled = !isLoading && readState !is OneStateConfigManager.ConfigReadResult.PermissionRequired,
                     shape = RoundedCornerShape(12.dp)
@@ -358,6 +442,14 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
         OneStateInfoDialog(onDismiss = { showInfoDialog = false })
     }
 
+    methodChoiceFor?.let { action ->
+        OneStateMethodDialog(
+            action = action,
+            onDismiss = { methodChoiceFor = null },
+            onChoose = { method -> chooseMethod(method) },
+        )
+    }
+
     if (onBack == null) {
         GameEditorLayout(standalone = false, content = body)
     } else {
@@ -368,6 +460,204 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
         ) {
             GameEditorLayout(standalone = true, content = body)
         }
+    }
+}
+
+/** Which of the two write actions the method chooser is currently answering. */
+private enum class MethodAction { APPLY, RESTORE }
+
+/**
+ * The visual read-back: the two slots the game's "Frame rate limit" row draws, as tappable cards,
+ * plus one pill per preset index. Built from [OneStateConfigEditor.snapshot] of the bytes on disk,
+ * so nothing here restates what was requested.
+ *
+ * The card filled with the container colour is the slot the game is currently reading (the presets'
+ * `targetFps` index); the card outlined in the primary colour is the slot the next write lands in.
+ * A tap selects a slot for editing — the read-back never decides that on its own.
+ */
+@Composable
+private fun OneStateSlotCards(
+    config: JsonObject,
+    editSlot: Int,
+    onSelectSlot: (Int) -> Unit,
+) {
+    val snapshot = remember(config) { OneStateConfigEditor.snapshot(config) }
+    val dash = "—"
+    val activeSlot = snapshot.selectedIndex
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            for (slot in OneStateConfigEditor.SLOT_RANGE) {
+                OneStateSlotCard(
+                    label = stringResource(
+                        if (slot == 0) R.string.onestate_metric_slot_zero
+                        else R.string.onestate_metric_slot_one
+                    ),
+                    value = snapshot.targetFrameRate.getOrNull(slot)?.toString() ?: dash,
+                    activeInGame = activeSlot == slot,
+                    editing = editSlot == slot,
+                    activeCaption = stringResource(R.string.onestate_slot_active),
+                    onClick = { onSelectSlot(slot) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.onestate_slot_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(R.string.onestate_metric_presets),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ChipFlowRow {
+            snapshot.presetTargetFps.forEach { (name, index) ->
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                    Text(
+                        text = "$name $index",
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One slot card — the Nothing-OS style block the read-back is built from.
+ *
+ * [activeInGame] is a fact read from the file (the presets point at this slot), [editing] is the
+ * user's pick for the next write. They are shown differently on purpose: a filled card is what the
+ * game reads, an outlined card is what the next Apply changes.
+ */
+@Composable
+private fun OneStateSlotCard(
+    label: String,
+    value: String,
+    activeInGame: Boolean,
+    editing: Boolean,
+    activeCaption: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val contentColor = if (activeInGame) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = if (activeInGame) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        contentColor = contentColor,
+        border = if (editing) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (activeInGame) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // Reserved line so both cards keep the same height with or without the caption.
+            Text(
+                text = if (activeInGame) activeCaption else "",
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (activeInGame) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
+    }
+}
+
+/**
+ * The explicit write-channel chooser. Every Apply and Restore goes through it: the editor never
+ * picks a channel on its own, and never falls back to another one without saying so.
+ */
+@Composable
+private fun OneStateMethodDialog(
+    action: MethodAction,
+    onDismiss: () -> Unit,
+    onChoose: (OneStateConfigManager.AccessMethod) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                stringResource(
+                    if (action == MethodAction.APPLY) R.string.onestate_method_chooser_apply
+                    else R.string.onestate_method_chooser_restore
+                )
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OneStateMethodButton(stringResource(R.string.gf_method_root)) {
+                    onChoose(OneStateConfigManager.AccessMethod.ROOT)
+                }
+                OneStateMethodButton(stringResource(R.string.gf_method_shizuku)) {
+                    onChoose(OneStateConfigManager.AccessMethod.SHIZUKU)
+                }
+                OneStateMethodButton(stringResource(R.string.gf_method_saf)) {
+                    onChoose(OneStateConfigManager.AccessMethod.SAF)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.gf_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun OneStateMethodButton(label: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -448,11 +738,10 @@ private fun OneStateRetryNotice(
 }
 
 /**
- * The three things a user cannot discover from the page itself: what the game's own Frame rate
- * limit row shows after the edit (`30 | N` with `N` selected), that Android Game Mode — not this
- * file — is what lifts the 60 Hz display override, and that the file's `graphicsApi` is ignored by
- * v1.5.0. Kept in a dialog because they explain the control rather than configure it, and because
- * a card that never changes is noise on every visit.
+ * The things a user cannot discover from the page itself: what the game's own Frame rate limit row
+ * does after the edit, that CatSmoker Gaming Mode (through the shared pacing helper) is what lifts
+ * the 60 Hz display override, what the Uncapped value measured, and that the file's `graphicsApi`
+ * is ignored by v1.5.0.
  */
 @Composable
 private fun OneStateInfoDialog(onDismiss: () -> Unit) {
@@ -463,6 +752,7 @@ private fun OneStateInfoDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.onestate_info_in_game_ui))
                 Text(stringResource(R.string.onestate_info_game_manager))
+                Text(stringResource(R.string.onestate_info_uncapped))
                 Text(stringResource(R.string.onestate_info_vkquality))
             }
         },
@@ -501,36 +791,4 @@ private fun OneStateStatusBanner(message: String, succeeded: Boolean) {
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
         )
     }
-}
-
-/**
- * Renders the values this editor actually writes, so the read-back proves what is on disk
- * rather than restating what was just requested.
- */
-private fun formatCurrentConfig(config: JsonObject): String {
-    val sb = StringBuilder()
-    val root = config.getAsJsonObject("config")
-    val targetFrameRate = root?.getAsJsonObject("qualityCurves")?.getAsJsonArray("targetFrameRate")
-    if (targetFrameRate != null) {
-        sb.append("targetFrameRate: [")
-        for (i in 0 until targetFrameRate.size()) {
-            if (i > 0) sb.append(", ")
-            sb.append(targetFrameRate[i].asInt)
-        }
-        sb.append("]\n")
-    }
-    val graphicsApi = root?.getAsJsonObject("common")?.get("graphicsApi")?.asInt ?: 0
-    sb.append("graphicsApi: ").append(if (graphicsApi == 1) "Vulkan" else "GLES").append("\n")
-    val presets = root?.getAsJsonObject("presets")
-    if (presets != null) {
-        sb.append("presets targetFps: ")
-        var first = true
-        for (entry in presets.entrySet()) {
-            if (!first) sb.append(", ")
-            first = false
-            val tfps = (entry.value as? JsonObject)?.get("targetFps")?.asInt ?: -1
-            sb.append(entry.key).append('=').append(tfps)
-        }
-    }
-    return sb.toString()
 }

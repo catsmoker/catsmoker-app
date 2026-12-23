@@ -1,13 +1,10 @@
 package com.catsmoker.app.screens.editgamefiles.games.pubg
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.catsmoker.app.R
@@ -77,27 +74,6 @@ internal fun PubgSaveEditorSection(
                 }
                 return@Column
             }
-            Column(
-                modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    stringResource(R.string.gf_file_holds, read.summary()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                val observed = read.observedSummary()
-                if (observed != null) {
-                    Text(
-                        stringResource(R.string.gf_also_holds, observed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
             uiState.savePatchReport?.let { report ->
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -122,6 +98,24 @@ internal fun PubgSaveEditorSection(
                             label = { Text("${tier.fps} FPS") }
                         )
                     }
+                }
+                // A stock v4.7.0 save is mismatched (Battle 8 / Lobby 7 / FPS Level 4), so the
+                // chip above shows the Battle tier. Say what the file really holds underneath
+                // only when the three fields disagree — that is the case where the reading is
+                // not obvious from the selected chip.
+                val values = PubgSaveSelection.fpsValues(read, uiState.saveEdits)
+                if (values.mismatch) {
+                    val readout = listOfNotNull(
+                        values.battle?.let { "Battle $it" },
+                        values.lobby?.let { "Lobby $it" },
+                        values.level?.let { "Level $it" }
+                    ).joinToString(" · ")
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.gf_file_holds, readout),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             } else {
                 Text(
@@ -201,6 +195,20 @@ internal fun PubgSaveEditorSection(
             } else {
                 Text(
                     stringResource(R.string.gf_save_field_unsupported),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            // The other graphics ints the audit of Active.sav / SettingConfig_Slot.sav (v4.7.0)
+            // found next to the editable ones. Shown read-only on purpose: their in-game effect was
+            // never verified on the reference device, so offering a switch for them would be a
+            // control that claims something nobody measured.
+            val observed = read.observedSummary()
+            if (observed != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.gf_also_holds, observed),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

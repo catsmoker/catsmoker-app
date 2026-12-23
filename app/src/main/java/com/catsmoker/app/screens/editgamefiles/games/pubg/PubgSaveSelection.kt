@@ -60,14 +60,44 @@ object PubgSaveSelection {
 
     fun viewEditable(read: PubgSavePatcher.ReadResult?): Boolean = supports(read, VIEW_FIELDS)
 
+    /**
+     * The three FPS ints a save carries, read as they are.
+     *
+     * A stock v4.7.0 save is **not** a uniform tier: measured on the reference POCO, Active.sav
+     * and SettingConfig_Slot.sav both hold `BattleFPS 8`, `LobbyFPS 7`, `FPSLevel 4`. Requiring
+     * all three to equal one tier left every chip unselected on a fresh read, which is what this
+     * data class exists to prevent.
+     */
+    data class FpsValues(val battle: Int?, val lobby: Int?, val level: Int?) {
+        /** True when the three fields do not all carry the same value. */
+        val mismatch: Boolean
+            get() = lobby != null && level != null &&
+                !(battle == lobby && battle == level)
+    }
+
+    fun fpsValues(read: PubgSavePatcher.ReadResult?, edits: Map<String, Int>): FpsValues = FpsValues(
+        battle = effectiveValue(read, edits, PubgSavePatcher.FIELD_BATTLE_FPS),
+        lobby = effectiveValue(read, edits, PubgSavePatcher.FIELD_LOBBY_FPS),
+        level = effectiveValue(read, edits, PubgSavePatcher.FIELD_FPS_LEVEL),
+    )
+
+    /** The tier a raw field value means (`6 → 60`, `7 → 90`, `8 → 120`), or null when unknown. */
+    fun fpsForValue(value: Int?): Int? =
+        PubgSavePatcher.FPS_TIERS.firstOrNull { it.battleFps == value }?.fps
+
+    /**
+     * Which frame-rate chip is highlighted: the tier the save's Battle FPS value names, falling
+     * back to the FPS Level when the battle field is missing.
+     *
+     * The battle value is the one the in-match FPS is read from, and on the measured stock save it
+     * is `8` (120) while Lobby is `7` and FPS Level is `4` — the old all-three-must-match rule
+     * highlighted nothing there.
+     */
     fun selectedFps(
         read: PubgSavePatcher.ReadResult?,
         edits: Map<String, Int>
-    ): Int? = PubgSavePatcher.FPS_TIERS.firstOrNull { tier ->
-        effectiveValue(read, edits, PubgSavePatcher.FIELD_BATTLE_FPS) == tier.battleFps &&
-            effectiveValue(read, edits, PubgSavePatcher.FIELD_LOBBY_FPS) == tier.lobbyFps &&
-            effectiveValue(read, edits, PubgSavePatcher.FIELD_FPS_LEVEL) == tier.fpsLevel
-    }?.fps
+    ): Int? = fpsForValue(effectiveValue(read, edits, PubgSavePatcher.FIELD_BATTLE_FPS))
+        ?: fpsForValue(effectiveValue(read, edits, PubgSavePatcher.FIELD_FPS_LEVEL))
 
     fun selectedRender(
         read: PubgSavePatcher.ReadResult?,
@@ -93,13 +123,24 @@ object PubgSaveSelection {
             effectiveValue(read, edits, PubgSavePatcher.FIELD_LOBBY_STYLE) == tier.value
     }?.value
 
+    /**
+     * Tapping a frame-rate chip.
+     *
+     * It clears only when the file already carries that whole tier (all three ints equal it). On a
+     * mismatched save —— the measured stock `8 / 7 / 4` — tapping the highlighted `120 FPS` chip
+     * must *write* the tier (`8 / 8 / 8`) rather than toggle an empty edit away.
+     */
     fun toggleFps(
         read: PubgSavePatcher.ReadResult?,
         current: Map<String, Int>,
         fps: Int
     ): Map<String, Int> {
-        if (selectedFps(read, current) == fps) return current - FPS_FIELDS
-        return applySet(current, FPS_FIELDS, PubgSavePatcher.fpsEdits(fps), read)
+        val desired = PubgSavePatcher.fpsEdits(fps)
+        val alreadyExact = desired.isNotEmpty() && desired.all { (name, value) ->
+            effectiveValue(read, current, name) == value
+        }
+        if (alreadyExact) return current - FPS_FIELDS
+        return applySet(current, FPS_FIELDS, desired, read)
     }
 
     fun toggleRender(

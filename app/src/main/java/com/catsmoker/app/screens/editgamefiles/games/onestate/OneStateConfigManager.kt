@@ -1,14 +1,21 @@
 package com.catsmoker.app.screens.editgamefiles.games.onestate
 
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import androidx.annotation.StringRes
+import androidx.core.content.edit
+import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.ViewModel
 import com.catsmoker.app.R
 import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.platform.shell.ShizukuAccessState
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
+import com.catsmoker.app.screens.gaming.graphics.GameInterventions
+import com.catsmoker.app.screens.gaming.mode.RefreshRateController
+import com.catsmoker.app.screens.gaming.mode.SettingValue
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
@@ -47,10 +54,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
  * named by the current preset's `targetFps`. Entries past index 1 are ignored, and an
  * out-of-range index highlights nothing.
  *
- * Strategy for applying a target FPS N (see [OneStateConfigEditor.apply]):
- * 1. N <= 30 → `targetFrameRate = [30, 60]` with all presets `targetFps = 0` (stock)
- * 2. N > 30  → `targetFrameRate = [30, N]` with all presets `targetFps = 1`, so the row reads
+ * Strategy for applying a target FPS N to the slot the user picked (see
+ * [OneStateConfigEditor.apply]):
+ * 1. Slot 1 → `targetFrameRate = [30, N]` with all presets `targetFps = 1`, so the row reads
  *    `30 | N` with `N` selected
+ * 2. Slot 0 → `targetFrameRate = [N, 60]` with all presets `targetFps = 0`, so the row reads
+ *    `N | 60` with `N` selected
  * 3. Preserve ALL other fields untouched (fingerprintHash, resolution, featureFlags, adaptive,
  *    `adaptive.byRecommendedPreset` (absolute rates, not indexes), the other qualityCurves)
  *
@@ -69,11 +78,21 @@ import dagger.hilt.android.qualifiers.ApplicationContext
  * - `graphicsApi` is never written: v1.5.0's Unity player always starts on OpenGL ES
  *   (`cpuVulkanInUse = 0` even with `graphicsApi: 1` in the file).
  *
- * GameManager 60 Hz clamp (Android 12+/API 31+):
- * - After writing JSON, run: cmd game set --fps <fps> com.Chillgaming.oneState — this is the
- *   only step that lifts the 60 Hz display override.
- * - On restore: cmd game reset com.Chillgaming.oneState
- * - Treat cmd game failure as non-fatal warning (ROM/device may not support it)
+ * Display pacing (Android 12+/API 31+):
+ * - The engine cap alone never lifts the 60 Hz SurfaceView vote. Pacing goes through CatSmoker's
+ *   shared [GameInterventions] helper (the same `device_config game_overlay` + `cmd game` table
+ *   Gaming Mode uses), so a Shizuku-only user gets the same >60 Hz pacing a root user does — no
+ *   second copy of the Game Mode code in this editor.
+ * - On restore the override is reset with `cmd game reset com.Chillgaming.oneState`.
+ * - When pacing cannot run (SAF-only, no root and no Shizuku) the write still happens and the
+ *   result says plainly that >60 Hz pacing needs Shizuku, Root or CatSmoker Gaming Mode.
+ *
+ * Write channel (Root / Shizuku / SAF):
+ * - The user picks the channel explicitly for every Apply and Restore — the editor never picks one
+ *   silently and never falls back to another channel without saying so.
+ * - SAF keeps a persisted `OpenDocumentTree` grant for the game's configs folder so a device with
+ *   neither Root nor Shizuku (Android <10, or Android <14 without Shizuku) can still read and write
+ *   the file. The grant is verified against `persistedUriPermissions` before every use.
  *
  * The file lives under `Android/data`, which only a privileged reader can reach, so "the file
  * is missing" and "we are not allowed to look" used to collapse into one message. [readConfig]
@@ -87,6 +106,8 @@ class OneStateConfigManager @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val shellRunner: ShellRunner,
     private val backupStore: ConfigBackupStore,
+    private val gameInterventions: GameInterventions,
+    private val refreshController: RefreshRateController,
 ) : ViewModel() {
 
     companion object {
@@ -95,17 +116,29 @@ class OneStateConfigManager @Inject constructor(
         private const val CONFIG_FILE_NAME = "graphics-config-cache.json"
         private const val LAUNCH_ACTIVITY = "com.Chillgaming.oneState/com.chillbase.games.ChillbaseActivity"
 
+        /** Sentinel for the Custom entry — a rate the user types, never written as `-1`. */
+        const val CUSTOM_FPS = -1
+
+        /**
+         * The four rates the editor offers. `Uncapped` is the measured value
+         * [OneStateConfigEditor.UNCAPPED_FPS] (999): `[30, -1]` was measured on the reference POCO
+         * clamping the engine to 30.3 FPS, so the editor never writes a negative rate.
+         */
         val FPS_OPTIONS = listOf(
-            FpsOption("30", 30),
-            FpsOption("60", 60),
-            FpsOption("90", 90),
-            FpsOption("120", 120),
-            FpsOption("144", 144),
-            FpsOption("Custom", -1), // -1 signals custom input
+            FpsOption(R.string.onestate_fps_30, 30),
+            FpsOption(R.string.onestate_fps_60, 60),
+            FpsOption(R.string.onestate_fps_uncapped, OneStateConfigEditor.UNCAPPED_FPS),
+            FpsOption(R.string.onestate_fps_custom_option, CUSTOM_FPS),
         )
 
-        data class FpsOption(val label: String, val value: Int)
+        data class FpsOption(@StringRes val labelRes: Int, val value: Int)
+
+        private const val PREFS = "onestate_prefs"
+        private const val KEY_SAF_TREE = "saf_tree_uri"
     }
+
+    /** Where the file is read from and written to. Chosen by the user, never guessed. */
+    enum class AccessMethod { ROOT, SHIZUKU, SAF }
 
     /**
      * Outcome of a read. Privilege is its own case so a refusal can never be reported as an
@@ -147,8 +180,104 @@ class OneStateConfigManager @Inject constructor(
     /** Shizuku grant state, so the screen can reload the moment access lands. */
     val shizukuAccess: StateFlow<ShizukuAccessState> = shellRunner.shizukuAccessState
 
-    /** Reads the config from this device's shared storage. */
+    /** The overlay row the device held before this session's Apply, for an exact undo. */
+    private var pacingPriorOverlay: SettingValue? = null
+
+    /** Reads the config from this device's shared storage through the privileged channel. */
     suspend fun readConfig(): ConfigReadResult = readConfigAt(deviceConfigPath())
+
+    /**
+     * Reads the config, trying the privileged channel first and the persisted SAF grant second.
+     *
+     * SAF is only used when privilege is genuinely missing, so a device that has Root or Shizuku
+     * keeps reading the real disk file and a device that has neither still sees its config.
+     */
+    suspend fun readConfigWithPreferred(): ConfigReadResult {
+        val privileged = readConfig()
+        if (privileged is ConfigReadResult.Loaded) return privileged
+        if (safTreeUri() == null) return privileged
+        val saf = readConfigViaSaf()
+        return if (saf is ConfigReadResult.Loaded) saf else privileged
+    }
+
+    /** Reads the config through the persisted SAF folder grant, or says why it cannot. */
+    suspend fun readConfigViaSaf(): ConfigReadResult = withContext(Dispatchers.IO) {
+        val doc = safConfigDocument()
+            ?: return@withContext ConfigReadResult.Error(appContext.getString(R.string.onestate_saf_folder_missing))
+        val bytes = runCatching { openBytes(doc) }.getOrNull()
+        if (bytes == null || bytes.isEmpty()) {
+            currentConfig = null
+            currentRawBytes = null
+            return@withContext ConfigReadResult.Error(appContext.getString(R.string.onestate_read_failed, "SAF"))
+        }
+        val parsed = runCatching { JsonParser.parseString(String(bytes, StandardCharsets.UTF_8)).asJsonObject }
+            .getOrNull()
+        if (parsed == null) {
+            currentConfig = null
+            currentRawBytes = null
+            return@withContext ConfigReadResult.Error("configuration file is not valid JSON")
+        }
+        currentConfig = parsed
+        currentRawBytes = bytes
+        ConfigReadResult.Loaded(parsed)
+    }
+
+    // =========================================================================================
+    // SAF folder grant
+    // =========================================================================================
+
+    /** Keeps the folder the user picked for SAF. The system persists the grant itself. */
+    fun setSafTreeUri(uri: Uri) {
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit { putString(KEY_SAF_TREE, uri.toString()) }
+    }
+
+    /** The stored SAF folder, or null when none was picked. */
+    fun safTreeUri(): Uri? =
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SAF_TREE, null)?.let(Uri::parse)
+
+    /**
+     * True only when the stored folder still carries a live read+write grant. The saved URI string
+     * alone is not evidence — a grant can be revoked while the app sits in the background.
+     */
+    fun safGrantAlive(): Boolean {
+        val uri = safTreeUri() ?: return false
+        return appContext.contentResolver.persistedUriPermissions.any {
+            it.uri == uri && it.isReadPermission && it.isWritePermission
+        }
+    }
+
+    /** Finds graphics-config-cache.json under the granted tree (directly or one folder down). */
+    private fun safConfigDocument(): DocumentFile? {
+        val uri = safTreeUri() ?: return null
+        if (!safGrantAlive()) return null
+        val tree = runCatching { DocumentFile.fromTreeUri(appContext, uri) }.getOrNull() ?: return null
+        tree.findFile(CONFIG_FILE_NAME)?.let { return it }
+        // The user may have picked a parent (`files`, `Android/data/<pkg>`). Walk one level of
+        // folders, never a recursive sweep: the picker is asked for the configs folder itself.
+        val candidates = listOf("configs", "files", "Android", "data")
+        var current: DocumentFile = tree
+        for (name in candidates) {
+            current = current.findFile(name) ?: break
+            current.findFile(CONFIG_FILE_NAME)?.let { return it }
+        }
+        return null
+    }
+
+    private fun openBytes(doc: DocumentFile): ByteArray? =
+        appContext.contentResolver.openInputStream(doc.uri)?.use { it.readBytes() }
+
+    /** Writes [bytes] through SAF and proves it by reading the document back. */
+    private fun writeViaSaf(bytes: ByteArray): Boolean {
+        val doc = safConfigDocument() ?: return false
+        val wrote = runCatching {
+            appContext.contentResolver.openOutputStream(doc.uri, "wt")?.use { it.write(bytes) }
+        }.isSuccess
+        if (!wrote) return false
+        val readBack = runCatching { openBytes(doc) }.getOrNull()
+        return readBack != null && readBack.contentEquals(bytes)
+    }
 
     /**
      * Reads [path] and classifies the outcome.
@@ -228,27 +357,35 @@ class OneStateConfigManager @Inject constructor(
     suspend fun requestShizukuPermission(): Boolean = shellRunner.requestShizukuPermission()
 
     /**
-     * Applies the target FPS cap to the config.
+     * Applies [targetFps] to slot [slotIndex] (0 or 1) through the [method] the user picked.
      *
-     * The engine cap is one half of the change: the other half is the `cmd game set --fps` call at
-     * the end, and that is what actually lifts Android's 60 Hz display override. Neither is a
-     * guaranteed frame rate — see the class notes for the measured numbers.
+     * The engine cap is one half of the change: the other half is the display pacing, which goes
+     * through CatSmoker's shared [GameInterventions] helper on whichever privileged channel exists.
+     * Neither is a guaranteed frame rate — see the class notes for the measured numbers.
      *
-     * @param targetFps Target FPS (e.g., 30, 60, 90, 120, 144). Must be > 0.
-     * @return Result with success status and message.
+     * @throws IllegalArgumentException never — an out-of-range rate returns a refused [ApplyResult].
      */
-    suspend fun applyConfig(targetFps: Int): ApplyResult = withContext(Dispatchers.IO) {
-        if (targetFps <= 0) return@withContext ApplyResult(false, appContext.getString(R.string.onestate_invalid_fps))
-
-        // A write needs the same channel a read does. Checked here as well as in readConfig so a
-        // stale in-memory document cannot carry a write attempt past a grant that has since gone.
-        probePrivilege()?.let { reason ->
-            return@withContext ApplyResult(false, privilegeMessage(reason))
+    suspend fun applyConfig(
+        targetFps: Int,
+        slotIndex: Int,
+        method: AccessMethod,
+    ): ApplyResult = withContext(Dispatchers.IO) {
+        if (targetFps !in OneStateConfigEditor.FPS_RANGE) {
+            return@withContext ApplyResult(false, appContext.getString(R.string.onestate_invalid_fps))
         }
+        // Only the two slots the in-game row draws can be written; anything else would point the
+        // presets at a slot the game ignores.
+        if (slotIndex !in OneStateConfigEditor.SLOT_RANGE) {
+            return@withContext ApplyResult(false, appContext.getString(R.string.onestate_invalid_slot))
+        }
+
+        // The chosen channel has to exist before anything is read, backed up or written.
+        channelRefusal(method)?.let { return@withContext ApplyResult(false, it) }
 
         // Ensure we have current config
         if (currentConfig == null) {
-            when (val read = readConfig()) {
+            val read = if (method == AccessMethod.SAF) readConfigViaSaf() else readConfig()
+            when (read) {
                 is ConfigReadResult.Loaded -> Unit
                 is ConfigReadResult.PermissionRequired ->
                     return@withContext ApplyResult(false, privilegeMessage(read.reason))
@@ -267,8 +404,11 @@ class OneStateConfigManager @Inject constructor(
         // write that lands under a running game is undone. `am force-stop` exits 0 for a package
         // that is not running, so a non-zero code is a refused call, not "nothing to stop" —
         // reporting success there would claim an edit the game is about to overwrite.
+        // A SAF-only device has no shell to stop the game with; the write still goes ahead (the
+        // user is told to close the game) while a privileged device that refuses the stop is
+        // reported as refused, exactly as before.
         val stopResult = shellRunner.execSafeResult("am", "force-stop", PACKAGE)
-        if (!stopResult.isSuccess) {
+        if (!stopResult.isSuccess && probePrivilege() != null) {
             return@withContext ApplyResult(false, appContext.getString(R.string.gt_stop_refused))
         }
 
@@ -284,7 +424,7 @@ class OneStateConfigManager @Inject constructor(
         // failed write leaves the in-memory currentConfig at the disk pre-image.
         val modified = try {
             val copy = JsonParser.parseString(String(originalBytes, StandardCharsets.UTF_8)).asJsonObject
-            OneStateConfigEditor.apply(copy, targetFps)
+            OneStateConfigEditor.apply(copy, targetFps, slotIndex)
         } catch (e: IllegalArgumentException) {
             return@withContext ApplyResult(false, e.message ?: appContext.getString(R.string.onestate_config_not_found))
         } catch (_: Exception) {
@@ -293,25 +433,90 @@ class OneStateConfigManager @Inject constructor(
 
         // Write and verify modified config through a read-back
         val modifiedBytes = modified.toString().toByteArray(StandardCharsets.UTF_8)
-        val writeResult = writeConfig(path, modifiedBytes)
+        val writeResult = writeConfig(path, modifiedBytes, method)
         if (!writeResult.success) return@withContext writeResult
         currentConfig = modified
         currentRawBytes = modifiedBytes
 
-        // Lift GameManager 60 Hz clamp via cmd game (Android 12+/API 31+)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val cmdResult = shellRunner.execSafeResult("cmd", "game", "set", "--fps", targetFps.toString(), PACKAGE)
-            if (!cmdResult.isSuccess) {
-                // Non-fatal: some ROMs/devices don't support cmd game fps override
-                return@withContext ApplyResult(true, appContext.getString(R.string.onestate_applied_warning_game_manager, targetFps))
-            }
+        // Display pacing is a separate lever with its own honest outcome. It needs a privileged
+        // shell (the shared Game Mode helper is built on `device_config` + `cmd game`), so a
+        // SAF-only write says so instead of pretending the display moved.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return@withContext ApplyResult(true, appContext.getString(R.string.onestate_applied, targetFps))
         }
-
-        ApplyResult(true, appContext.getString(R.string.onestate_applied, targetFps))
+        val privilege = probePrivilege()
+        if (privilege != null) {
+            return@withContext ApplyResult(true, appContext.getString(R.string.onestate_saf_notice))
+        }
+        // The engine cap (999 for Uncapped) is a file number, not a refresh rate: handing it
+        // straight to `device_config game_overlay` asked the compositor to pace at 999 Hz. The
+        // pacing hint is clamped to what the panel can actually present, and it is only worth
+        // sending when both the request and the panel are faster than 60 Hz.
+        val panelPeakHz = runCatching { refreshController.peakHzInt() }.getOrDefault(0)
+        val pacingHz = OneStateConfigEditor.pacingHz(targetFps, panelPeakHz)
+        if (pacingHz == null) {
+            // Nothing to pace at (cap 30/60, or a 60 Hz panel). A leftover intervention from a
+            // previous Uncapped apply would keep pacing the display for a file that no longer
+            // asks for it, so it is reset exactly like Restore does.
+            shellRunner.execSafe("cmd", "game", "reset", PACKAGE)
+            return@withContext ApplyResult(true, appContext.getString(R.string.onestate_applied, targetFps))
+        }
+        // Remember what the device held before this write, so Restore can put it back rather
+        // than leave whatever the overlay table now says.
+        pacingPriorOverlay = when (val prior = gameInterventions.readOverlay(PACKAGE)) {
+            is GameInterventions.OverlayValue.Set -> SettingValue(prior.value, existed = true)
+            GameInterventions.OverlayValue.Unset -> SettingValue("", existed = false)
+            is GameInterventions.OverlayValue.Unreadable -> null
+        }
+        val paced = gameInterventions.apply(PACKAGE, pacingHz)
+        return@withContext if (paced.applied) {
+            ApplyResult(
+                true,
+                appContext.getString(R.string.onestate_applied, targetFps) + " " +
+                    appContext.getString(R.string.onestate_pacing_applied, pacingHz),
+            )
+        } else {
+            ApplyResult(
+                true,
+                appContext.getString(R.string.onestate_applied, targetFps) + " " +
+                    appContext.getString(R.string.onestate_pacing_refused, paced.refusal ?: "refused"),
+            )
+        }
     }
 
-    /** Writes [bytes] to [path] through the privileged channel and verifies by reading back. */
-    private suspend fun writeConfig(path: String, bytes: ByteArray): ApplyResult = withContext(Dispatchers.IO) {
+    /**
+     * Null when [method] can act on the file here, otherwise the message to show.
+     *
+     * Root and Shizuku are asked directly rather than inferred from a cached flag, and SAF is
+     * asked for a live grant — a revoked permission must read as unavailable, not as a write
+     * that silently went nowhere.
+     */
+    private suspend fun channelRefusal(method: AccessMethod): String? = when (method) {
+        AccessMethod.ROOT ->
+            if (shellRunner.isRootAvailable()) null
+            else appContext.getString(R.string.onestate_method_unavailable, appContext.getString(R.string.gf_method_root))
+
+        AccessMethod.SHIZUKU -> {
+            val shizuku = shellRunner.verifyShizukuAccess()
+            if (shizuku.canExecute) null
+            else appContext.getString(
+                R.string.onestate_method_unavailable,
+                appContext.getString(R.string.gf_method_shizuku),
+            )
+        }
+
+        AccessMethod.SAF -> {
+            if (safConfigDocument() != null) null
+            else appContext.getString(R.string.onestate_saf_folder_missing)
+        }
+    }
+
+    /** Writes [bytes] to [path] through the chosen channel and verifies by reading back. */
+    private suspend fun writeConfig(path: String, bytes: ByteArray, method: AccessMethod): ApplyResult = withContext(Dispatchers.IO) {
+        if (method == AccessMethod.SAF) {
+            return@withContext if (writeViaSaf(bytes)) ApplyResult(true, "")
+            else ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
+        }
         // Textual parent: the path is always absolute, and `File.parentFile` is nullable in a
         // way that would turn a missing directory into an NPE instead of a reported failure.
         val parentDir = path.substringBeforeLast('/', "")
@@ -372,9 +577,15 @@ class OneStateConfigManager @Inject constructor(
      * Privilege is checked before the backup lookup so a grant-less tap says what is missing
      * instead of claiming there are no backups.
      */
-    suspend fun restoreLatestBackup(): ApplyResult = withContext(Dispatchers.IO) {
-        probePrivilege()?.let { reason ->
-            return@withContext ApplyResult(false, privilegeMessage(reason))
+    suspend fun restoreLatestBackup(method: AccessMethod): ApplyResult = withContext(Dispatchers.IO) {
+        if (method == AccessMethod.SAF) {
+            if (safConfigDocument() == null) {
+                return@withContext ApplyResult(false, appContext.getString(R.string.onestate_saf_folder_missing))
+            }
+        } else {
+            probePrivilege()?.let { reason ->
+                return@withContext ApplyResult(false, privilegeMessage(reason))
+            }
         }
 
         val backups = backupStore.list(PACKAGE)
@@ -388,19 +599,29 @@ class OneStateConfigManager @Inject constructor(
         // package that is not running, so a non-zero code means the shell refused the call and
         // the running game would overwrite the restored file on its next save.
         val stopResult = shellRunner.execSafeResult("am", "force-stop", PACKAGE)
-        if (!stopResult.isSuccess) {
+        if (!stopResult.isSuccess && probePrivilege() != null) {
             return@withContext ApplyResult(false, appContext.getString(R.string.gt_stop_refused))
         }
 
         // Write restored bytes verbatim (no text round-trip can corrupt non-UTF-8 content)
-        val writeResult = writeConfig(deviceConfigPath(), bytes)
+        val writeResult = writeConfig(deviceConfigPath(), bytes, method)
         if (!writeResult.success) return@withContext writeResult
         currentConfig = null
         currentRawBytes = null
 
-        // Reset GameManager override
+        // Undo the display pacing through the shared helper: the `game_overlay` row goes back to
+        // what the device held before Apply (or is deleted when there was none), and the mode is
+        // reset. `cmd game reset` alone left the overlay row behind on the reference POCO, which
+        // kept the panel paced at 120 Hz for a file that no longer asked for it.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val prior = pacingPriorOverlay
+            if (prior != null) {
+                gameInterventions.restore(PACKAGE, prior)
+            } else {
+                shellRunner.execSafe("device_config", "delete", "game_overlay", PACKAGE)
+            }
             shellRunner.execSafe("cmd", "game", "reset", PACKAGE)
+            pacingPriorOverlay = null
         }
 
         ApplyResult(true, appContext.getString(R.string.onestate_restored, latest.formattedTimestamp()))
