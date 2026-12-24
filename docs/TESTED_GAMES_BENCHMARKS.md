@@ -38,9 +38,11 @@
 | **PUBG Mobile (Global)** | 60 | 62 | **78–117** | File Engineering |
 | **One State RP** | 60 | 59–62 | **72** | File Engineering |
 | **Genshin Impact** | 60 | 33–41 | **50** | CatSmoker Gaming Mode |
+| **Honkai: Star Rail** | 60 | 43 | **44** | CatSmoker Gaming Mode |
 
 ## Notes
 
 - **CatSmoker File Engineering applies the refresh-rate pacing itself.** One tap synchronizes the optimal display pacing behind the scenes, so Gaming Mode stays **OFF** while the 120 Hz display pacing is applied directly.
 - **Genshin Impact is capped at 60 FPS by its own client engine on Android.** Its gain is achieved through **CatSmoker Gaming Mode**, not through the config file.
+- **Honkai: Star Rail is capped at 60 FPS by its own client engine on Android.** It requests a 60 Hz display frame-rate override even when its config asks for 120 FPS, so its gain is measured under **CatSmoker Gaming Mode** (43 FPS stock → 44 FPS in the same in-world scene). Its File Engineering editor was removed.
 - **Device Spoofing (Full edition only).** CatSmoker **Full** (GitHub) also ships Device Spoofing, which can unlock higher graphics/FPS tiers on restricted devices where the game itself supports them. It is omitted from the Play Store edition for store policy reasons. It cannot raise a hard client-side cap (such as Genshin Impact's 60 FPS) or push a GPU past its own limit.
