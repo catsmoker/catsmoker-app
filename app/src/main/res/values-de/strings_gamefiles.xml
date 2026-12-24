@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">Tablet-Ansicht (breit)</string>
     <string name="gf_profile_user_custom">Maximale Grafik</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (Root)</string>
-    <string name="gf_newstate_need_root">Root erforderlich - New State hält diese Datei in seinem privaten Datenordner.</string>
-    <string name="gf_newstate_unrecognized">Das sieht nicht nach einer New-State-Konfiguration aus - nichts wurde geändert.</string>
-    <string name="gf_newstate_already">Bereits bei den Referenzwerten - nichts zu ändern.</string>
-    <string name="gf_newstate_applied">Angewendet und zum Bestätigen zurückgelesen.</string>
-    <string name="gf_newstate_read_failed">Die Konfigurationsdatei konnte nicht gelesen werden.</string>
     <string name="gf_shizuku_denied">Shizuku-Berechtigung abgelehnt.</string>
     <string name="gf_not_pubg_save">Die Datei sieht nicht wie ein PUBG-Spielstand aus (GVAS-Header fehlt).</string>
     <string name="gf_pick_tier_first">Wählen Sie zuerst eine Bildraten- oder Renderqualitätsstufe.</string>

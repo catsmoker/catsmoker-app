@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">Widok na tablecie (Szeroki)</string>
     <string name="gf_profile_user_custom">Maksymalna grafika</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">Wymagany root - New State przechowuje ten plik w swoim prywatnym folderze danych.</string>
-    <string name="gf_newstate_unrecognized">To nie wygląda na konfigurację Nowego Stanu - nic nie zostało zmienione.</string>
-    <string name="gf_newstate_already">Już przy wartościach referencyjnych - nic do zmiany.</string>
-    <string name="gf_newstate_applied">Zastosowano i odczytano w celu weryfikacji.</string>
-    <string name="gf_newstate_read_failed">Nie można odczytać pliku konfiguracyjnego.</string>
     <string name="gf_shizuku_denied">Odmowa uprawnień Shizuku.</string>
     <string name="gf_not_pubg_save">Plik nie wygląda na zapis PUBG (brak nagłówka GVAS).</string>
     <string name="gf_pick_tier_first">Najpierw wybierz poziom liczby klatek lub jakości renderowania.</string>

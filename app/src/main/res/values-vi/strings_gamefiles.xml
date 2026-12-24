@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">Chế độ máy tính bảng (rộng)</string>
     <string name="gf_profile_user_custom">Đồ họa tối đa</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">Cần root - New State giữ tệp này trong thư mục dữ liệu riêng tư.</string>
-    <string name="gf_newstate_unrecognized">Đây không phải cấu hình New State - không có gì bị thay đổi.</string>
-    <string name="gf_newstate_already">Đã ở giá trị tham chiếu - không có gì để đổi.</string>
-    <string name="gf_newstate_applied">Đã áp dụng và đọc lại để xác minh.</string>
-    <string name="gf_newstate_read_failed">Không thể đọc tệp cấu hình.</string>
     <string name="gf_shizuku_denied">Quyền Shizuku bị từ chối.</string>
     <string name="gf_not_pubg_save">Tệp không giống bản lưu PUBG (thiếu header GVAS).</string>
     <string name="gf_pick_tier_first">Chọn mức tốc độ khung hoặc chất lượng kết xuất trước.</string>

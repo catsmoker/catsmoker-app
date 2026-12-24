@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">Режим планшета (широкий)</string>
     <string name="gf_profile_user_custom">Максимальна графіка</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">Потрібен Root - New State зберігає цей файл у своїй приватній папці даних.</string>
-    <string name="gf_newstate_unrecognized">Це не схоже на конфігурацію New State - нічого не було змінено.</string>
-    <string name="gf_newstate_already">Вже встановлено на значення за замовчуванням - нічого не змінювати.</string>
-    <string name="gf_newstate_applied">Застосовано та прочитано для перевірки.</string>
-    <string name="gf_newstate_read_failed">Не вдалося прочитати файл конфігурації.</string>
     <string name="gf_shizuku_denied">Доступ Shizuku заборонено.</string>
     <string name="gf_not_pubg_save">Файл не схожий на збереження PUBG (відсутній заголовок GVAS).</string>
     <string name="gf_pick_tier_first">Спочатку оберіть рівень частоти кадрів або якості рендерингу.</string>

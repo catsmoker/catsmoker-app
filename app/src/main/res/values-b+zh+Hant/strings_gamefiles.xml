@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">平板視角（寬屏）</string>
     <string name="gf_profile_user_custom">最高畫質</string>
     <string name="gf_profile_newstate">90 幀 + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">需要 root - New State 的配置檔案位於其私有資料目錄。</string>
-    <string name="gf_newstate_unrecognized">該檔案不像是 New State 的配置 - 未更改任何內容。</string>
-    <string name="gf_newstate_already">已是參考值 - 無需更改。</string>
-    <string name="gf_newstate_applied">已應用並回讀驗證。</string>
-    <string name="gf_newstate_read_failed">無法讀取配置檔案。</string>
     <string name="gf_shizuku_denied">Shizuku 許可權被拒絕。</string>
     <string name="gf_not_pubg_save">該檔案看起來不是 PUBG 存檔（缺少 GVAS 頭）。</string>
     <string name="gf_pick_tier_first">請先選擇幀率或渲染質量檔位。</string>

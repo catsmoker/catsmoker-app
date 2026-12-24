@@ -43,7 +43,6 @@ import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateRoute
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgExportPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgSavePatcher
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserCustom
-import com.catsmoker.app.screens.editgamefiles.games.roblox.RobloxRoute
 import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGraphicsRoute
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigRoute
 import com.catsmoker.app.screens.editgamefiles.model.GameType
@@ -297,7 +296,6 @@ fun EditGameFilesScreen(
                     FileEngineeringImplementation.WUTHERING_WAVES -> WuwaConfigEmbedded()
                     FileEngineeringImplementation.GRID_AUTOSPORT -> GridEmbedded()
                     FileEngineeringImplementation.ONESTATE -> OneStateEmbedded()
-                    FileEngineeringImplementation.ROBLOX_TEST -> RobloxRoute()
                     FileEngineeringImplementation.SCOPED_CONFIG ->
                         com.catsmoker.app.screens.editgamefiles.editor.AdditionalConfigRoute(
                             game = uiState.selectedGame,
@@ -508,13 +506,8 @@ fun EditGameFilesScreen(
             confirmButton = {
                 Column {
                     TextButton(onClick = { onRestoreMethodSelected(0) }) { Text(stringResource(R.string.gf_method_root)) }
-                    // Root-only games (New State) offer just the root path — the other two
-                    // channels cannot reach a private data file, and listing them would be a
-                    // promise they cannot keep.
-                    if (!uiState.rootOnlyIni) {
-                        TextButton(onClick = { onRestoreMethodSelected(1) }) { Text(stringResource(R.string.gf_method_shizuku)) }
-                        TextButton(onClick = { onRestoreMethodSelected(2) }) { Text(stringResource(R.string.gf_method_saf)) }
-                    }
+                    TextButton(onClick = { onRestoreMethodSelected(1) }) { Text(stringResource(R.string.gf_method_shizuku)) }
+                    TextButton(onClick = { onRestoreMethodSelected(2) }) { Text(stringResource(R.string.gf_method_saf)) }
                 }
             },
             dismissButton = {

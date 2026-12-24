@@ -1007,7 +1007,12 @@ object WuwaConfigGenerator {
 
     private fun buildGameUserSettingsIni(p: PresetProfile, opts: Options, deviceInfo: DeviceInfo): String {
         val deviceRes = parseResolution(deviceInfo.resolution)
-        val (resW, resH) = if (deviceRes != null && deviceRes.first >= 720) deviceRes else (1280 to 720)
+        // The panel size is read in whatever orientation the device happened to be held (a
+        // phone reports 1080x2400), but WuWa renders landscape and its own file keeps the
+        // long side as X. Writing the portrait pair is what turned a deployed 2400x1080
+        // into 1080x2400 on the device, so the larger dimension is always X here.
+        val landscapeRes = deviceRes?.let { (a, b) -> maxOf(a, b) to minOf(a, b) }
+        val (resW, resH) = if (landscapeRes != null && landscapeRes.second >= 720) landscapeRes else (1280 to 720)
         val viewQ = if (p.q1) 3 else if (p.q0) 2 else 1
         val shadowQ = if (p.shadow >= 4) 3 else if (p.shadow >= 2) 2 else 1
         val postQ = p.postProcess.coerceIn(0, 3)

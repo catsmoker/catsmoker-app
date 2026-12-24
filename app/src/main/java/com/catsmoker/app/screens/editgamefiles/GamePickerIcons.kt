@@ -178,11 +178,9 @@ private fun brandAccent(game: GameType): Color? = when (game) {
     GameType.PUBG_GLOBAL, GameType.PUBG_KRJP, GameType.PUBG_VN,
     GameType.BGMI, GameType.PUBG_REKOO, GameType.PUBG_FLASH,
     GameType.PUBG_LITE, GameType.PUBG_BETA -> Color(0xFFF2A93B)
-    GameType.PUBG_NEW_STATE -> Color(0xFF5AA9E6)
     GameType.HSR -> Color(0xFFA78BFA)
     GameType.WUWA -> Color(0xFF38BDF8)
     GameType.GRID -> Color(0xFFF97316)
-    GameType.ROBLOX -> Color(0xFFEF4444)
     else -> null
 }
 

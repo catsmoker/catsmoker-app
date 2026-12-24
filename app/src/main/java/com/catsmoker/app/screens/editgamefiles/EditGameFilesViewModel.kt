@@ -23,7 +23,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridPreferences
-import com.catsmoker.app.screens.editgamefiles.games.newstate.NewStateIniTransform
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgBackupPairing
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgExportPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgGameManagerFps
@@ -37,7 +36,6 @@ import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserCustomLock
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserSettings
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUploadPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgWriteGuard
-import com.catsmoker.app.screens.editgamefiles.games.roblox.RobloxConfig
 import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigManager
 import com.catsmoker.app.platform.storage.SafGrants
@@ -212,13 +210,6 @@ class EditGameFilesViewModel @Inject constructor(
         val uploadDestination: String? = null,
         /** The inline save editor exists for this game — PUBG's verified GVAS layout only. */
         val canPatchSave: Boolean = false,
-        /**
-         * True when the selected game's file opens only under root
-         * ([GameConfig.rootOnlyIniPath] — PUBG: New State, backlog item M168): the method chooser never
-         * appears, the profile card carries the root note, and the restore chooser offers only
-         * the root channel.
-         */
-        val rootOnlyIni: Boolean = false,
         /**
          * What the game's save actually holds, read through the editor's channel. Null until a
          * read succeeds; the editor's chips stay disabled until then — it edits the values the
@@ -401,7 +392,6 @@ class EditGameFilesViewModel @Inject constructor(
                     ?.destination(Environment.getExternalStorageDirectory().path),
                 selectedFileName = null,
                 canPatchSave = config?.supportsSavePatching == true,
-                rootOnlyIni = config?.rootOnlyIniPath != null,
                 // A fresh selection starts the editor from "read the file first" — a stale
                 // read from the previously selected game would describe the wrong file.
                 saveRead = null,
@@ -522,13 +512,6 @@ class EditGameFilesViewModel @Inject constructor(
 
     fun onApplyProfile() {
         val config = gameConfigs[_uiState.value.selectedGame] ?: return
-        // A root-only config (New State) has no asset to push and no channel but root: run its
-        // transform directly, never the method chooser — none of its entries could reach the
-        // file, and offering them would be a promise they cannot keep.
-        if (config.rootOnlyIniPath != null) {
-            applyRootOnlyIni(config)
-            return
-        }
         val profile = requireSelectedProfile(config) ?: return
         // Only the PUBG profiles have a replace-or-patch shape to preview; a whole-file template
         // (Genshin) goes straight to the chooser as before.
@@ -1575,14 +1558,6 @@ class EditGameFilesViewModel @Inject constructor(
         _uiState.update { it.copy(showRestoreChooser = false) }
         val entry = pendingRestore ?: return
         pendingRestore = null
-        // A root-only config has exactly one channel — its file is another app's private
-        // data — so every choice lands on the root restore, which is also the only button the
-        // screen offers for it.
-        val config = gameConfigs[_uiState.value.selectedGame]
-        if (config != null && config.rootOnlyIniPath != null) {
-            restoreRootOnlyIni(config, entry)
-            return
-        }
         when (which) {
             0 -> performRootAction(
                 rootAction = { restoreViaShizuku(entry, rootSelected = true) },
@@ -1846,185 +1821,6 @@ class EditGameFilesViewModel @Inject constructor(
                 showSnackbar(listOfNotNull(message, cleared).joinToString(" "))
             }
             true
-        }
-    }
-
-    // ------------------------------------------------------ root-only INI (New State)
-
-    /**
-     * Applies the New State INI transform (backlog item M168; field verification pending) — the
-     * reference module's choreography
-     * minus its concealment commands: the game is force-stopped first (it rewrites its own
-     * settings on exit), the current bytes are read, transformed and backed up, the transform
-     * is written back, the file keeps the reference's `chmod 0440` lock, and the result is
-     * read back so the report is what the device holds — never what was sent.
-     *
-     * Root-only by construction: the path is another app's private data directory, so there is
-     * no fallback channel to offer.
-     */
-    private fun applyRootOnlyIni(config: GameConfig) {
-        val path = config.rootOnlyIniPath ?: return
-        if (!shellRunner.isRootAvailable()) {
-            showSnackbar(context.getString(R.string.gf_newstate_need_root))
-            return
-        }
-        launchIoWithLoading(BusyArea.PROFILE_PUSH) {
-            check(shellRunner.execSafeResult("am", "force-stop", config.packageName).isSuccess) {
-                "Could not stop the game; no write was attempted."
-            }
-            // Existence first, so "the game never wrote it" and "the channel died mid-read"
-            // stay distinct messages.
-            if (!shellRunner.execSafeResult("test", "-f", path).isSuccess) {
-                withContext(Dispatchers.Main) {
-                    showSnackbar(context.getString(R.string.gf_save_not_created, config.saveFile, config.saveDir))
-                }
-                return@launchIoWithLoading true
-            }
-            val original = readRootFile(path)
-            if (original == null) {
-                withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_newstate_read_failed)) }
-                return@launchIoWithLoading true
-            }
-            val transform = NewStateIniTransform.apply(original)
-            if (!transform.matched) {
-                withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_newstate_unrecognized)) }
-                return@launchIoWithLoading true
-            }
-            if (!transform.changed) {
-                withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_newstate_already)) }
-                return@launchIoWithLoading true
-            }
-            // No undo point means no write: the transform is about to replace the only copy of
-            // the game's INI, and ConfigBackupStore.save reports failure instead of pretending
-            // a backup exists. The old code discarded that result and overwrote anyway.
-            if (backupStore.save(config.packageName, config.saveFile, original) == null) {
-                withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_backup_failed_refused)) }
-                return@launchIoWithLoading false
-            }
-            val pushFile = File.createTempFile("push_", "_" + config.saveFile, context.externalCacheDir ?: context.cacheDir)
-            try {
-                pushFile.writeBytes(transform.bytes)
-                // `cp` over the existing file keeps its inode, owner and mode — which is why
-                // the reference's pre-write `chmod 0777` has nothing to do here, and why the
-                // write is a copy rather than a delete-and-recreate.
-                val copy = rootCommand("cp", "-f", pushFile.absolutePath, path)
-                if (!copy.isSuccess) {
-                    withContext(Dispatchers.Main) {
-                        showSnackbar(context.getString(R.string.gf_cp_failed, copy.exitCode, copy.stderr.ifBlank { context.getString(R.string.gf_no_output) }))
-                    }
-                    return@launchIoWithLoading true
-                }
-                val chmod = rootCommand("chmod", "0440", path)
-                if (!chmod.isSuccess) {
-                    withContext(Dispatchers.Main) {
-                        showSnackbar(context.getString(
-                            R.string.gf_permissions_failed,
-                            "chmod ${chmod.exitCode}: ${chmod.stderr.ifBlank { context.getString(R.string.gf_no_output) }}"
-                        ))
-                    }
-                    return@launchIoWithLoading false
-                }
-                val readBack = readRootFile(path)
-                withContext(Dispatchers.Main) {
-                    showSnackbar(
-                        if (readBack != null && readBack.contentEquals(transform.bytes)) {
-                            context.getString(R.string.gf_newstate_applied)
-                        } else {
-                            context.getString(R.string.gf_written_no_readback)
-                        }
-                    )
-                }
-                true
-            } finally {
-                pushFile.delete()
-            }
-        }
-    }
-
-    /** Restores one of a root-only config's backups to the same path [applyRootOnlyIni] writes. */
-    private fun restoreRootOnlyIni(config: GameConfig, entry: ConfigBackupStore.Entry) {
-        val path = config.rootOnlyIniPath ?: return
-        if (!shellRunner.isRootAvailable()) {
-            showSnackbar(context.getString(R.string.gf_newstate_need_root))
-            return
-        }
-        launchIoWithLoading(BusyArea.RESTORE) {
-            val bytes = readBackupForRestore(config, entry)
-            if (bytes == null) {
-                withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_backup_unreadable)) }
-                return@launchIoWithLoading true
-            }
-            val tempFile = File.createTempFile("restore_", "_" + config.saveFile, context.externalCacheDir ?: context.cacheDir)
-            try {
-                tempFile.writeBytes(bytes)
-                check(shellRunner.execSafeResult("am", "force-stop", config.packageName).isSuccess) {
-                    "Could not stop the game; no write was attempted."
-                }
-                // The backup list promises a reversible restore, so stash the live file's bytes
-                // first. Existence first, so "the game never wrote it" stays distinct from "it
-                // exists but cannot be read" — that one has no backup and must not be replaced.
-                val exists = shellRunner.execSafeResult("test", "-f", path).isSuccess
-                if (exists) {
-                    val current = readRootFile(path)
-                    if (current == null) {
-                        withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_existing_unreadable)) }
-                        return@launchIoWithLoading false
-                    }
-                    if (backupStore.save(config.packageName, config.saveFile, current) == null) {
-                        withContext(Dispatchers.Main) { showSnackbar(context.getString(R.string.gf_backup_failed_refused)) }
-                        return@launchIoWithLoading false
-                    }
-                }
-                val copy = rootCommand("cp", "-f", tempFile.absolutePath, path)
-                if (!copy.isSuccess) {
-                    withContext(Dispatchers.Main) {
-                        showSnackbar(context.getString(R.string.gf_cp_failed, copy.exitCode, copy.stderr.ifBlank { context.getString(R.string.gf_no_output) }))
-                    }
-                    return@launchIoWithLoading true
-                }
-                // `cp` over an existing file keeps its owner; a file that had to be re-created
-                // would otherwise stay root-owned and unreadable by the game, so the owner is
-                // taken from the app's own directory (whose owner is the app's UID). The result
-                // is checked: announcing "restored" over a file the game cannot read is exactly
-                // the failure this path exists to avoid.
-                if (!exists) {
-                    val uid = shellRunner.execSafe("stat", "-c", "%u", NewStateIniTransform.CONFIG_DIR).trim()
-                    if (uid.toLongOrNull() != null) {
-                        val chown = rootCommand("chown", "$uid:$uid", path)
-                        if (!chown.isSuccess) {
-                            withContext(Dispatchers.Main) {
-                                showSnackbar(context.getString(
-                                    R.string.gf_permissions_failed,
-                                    "chown ${chown.exitCode}: ${chown.stderr.ifBlank { context.getString(R.string.gf_no_output) }}"
-                                ))
-                            }
-                            return@launchIoWithLoading false
-                        }
-                    }
-                }
-                val chmod = rootCommand("chmod", "0440", path)
-                if (!chmod.isSuccess) {
-                    withContext(Dispatchers.Main) {
-                        showSnackbar(context.getString(
-                            R.string.gf_permissions_failed,
-                            "chmod ${chmod.exitCode}: ${chmod.stderr.ifBlank { context.getString(R.string.gf_no_output) }}"
-                        ))
-                    }
-                    return@launchIoWithLoading false
-                }
-                // The copy is not the verdict either: compare the bytes the device now holds
-                // with the backup being restored.
-                val readBack = readRootFile(path)
-                val message = if (readBack == null || !readBack.contentEquals(bytes)) {
-                    context.getString(R.string.gf_written_no_readback)
-                } else {
-                    context.getString(R.string.gf_restored_backup, entry.formattedTimestamp())
-                }
-                withContext(Dispatchers.Main) { showSnackbar(message) }
-                true
-            } finally {
-                tempFile.delete()
-            }
         }
     }
 

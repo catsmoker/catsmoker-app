@@ -1,6 +1,5 @@
 package com.catsmoker.app.screens.editgamefiles
 
-import com.catsmoker.app.screens.editgamefiles.games.newstate.buildNewStateConfig
 import com.catsmoker.app.screens.editgamefiles.games.pubg.buildPubgConfig
 import com.catsmoker.app.screens.editgamefiles.model.GameConfig
 import com.catsmoker.app.screens.editgamefiles.model.GameType
@@ -26,10 +25,9 @@ internal fun populateGameConfigs(gameConfigs: MutableMap<GameType, GameConfig>) 
     // which packages actually carry that path. Those same variants carry the eu GFX
     // tool's `UserCustom.ini` in the shared `ShadowTrackerExtra` tree — [buildPubgConfig]
     // offers it as a third profile, and the same tree's `UserSettings.ini` as a fourth.
-    // `com.pubg.newstate` is a different UE4 project with
-    // its own layout and gets its own root-only config ([buildNewStateConfig]) instead.
+    // `com.pubg.newstate` is a different UE4 project whose private INI layout could not be
+    // verified on a rooted device, so it is not offered as a File Engineering target.
     PUBG_PACKAGES.forEach { (type, pkg) ->
         gameConfigs[type] = buildPubgConfig(pkg)
     }
-    gameConfigs[GameType.PUBG_NEW_STATE] = buildNewStateConfig()
 }

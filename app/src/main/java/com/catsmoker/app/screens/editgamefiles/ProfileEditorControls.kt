@@ -104,8 +104,8 @@ internal fun ProfileGameEditor(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 // Per-game label IDs from the view model — PUBG has three profiles, Genshin
-                // one, New State one — resolved here (not in the ViewModel) so they follow the
-                // current language.
+                // one — resolved here (not in the ViewModel) so they follow the current
+                // language.
                 if (isPubg) {
                     // One tap per option, no filenames and no radio chrome: the four profiles are
                     // mutually exclusive, so one chip row is the whole control.
@@ -143,16 +143,6 @@ internal fun ProfileGameEditor(
                             }
                         }
                     }
-                }
-                // A root-only game (New State) carries the fact inside this actionable card
-                // rather than a card of its own: APPLY writes through root and nothing else
-                // can reach the file.
-                if (uiState.rootOnlyIni) {
-                    Text(
-                        stringResource(R.string.gf_newstate_need_root),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 CatsmokerButton(

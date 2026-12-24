@@ -8,8 +8,7 @@ import androidx.annotation.StringRes
  * A profile pairs the label the user picks with the bundled asset that carries it. PUBG has
  * four (max-FPS and iPad-view saves, plus the generated `UserCustom.ini` device profile and the
  * generated `UserSettings.ini` audio/water profile); Genshin Impact has one (the tuned
- * `hardware_model_config.json`); PUBG: New State has one whose asset is empty because its file is
- * transformed in place under root (see [GameConfig.rootOnlyIniPath]).
+ * `hardware_model_config.json`).
  *
  * The label travels as a string-resource ID, never a resolved string: these configs are built in
  * a ViewModel with the application context, whose locale is frozen at process start, and the
@@ -152,18 +151,5 @@ data class GameConfig(
      * reference tools improve exactly these ints inside the user's own save. Whole-file
      * templates (Genshin) stay false — there is nothing to patch, only a file to replace.
      */
-    val supportsSavePatching: Boolean = false,
-    /**
-     * Absolute path of a file this config edits in place under root instead of pushing a bundled
-     * asset to it — or null for the normal asset-push games.
-     *
-     * PUBG: New State's `GameUserSettings.ini` lives in the game's private data directory
-     * (`/data/data/...`), which neither SAF nor Shizuku can reach, so this config has no
-     * delivery channels at all: APPLY runs
-     * [com.catsmoker.app.screens.editgamefiles.games.newstate.NewStateIniTransform] over the bytes the
-     * device already holds and writes them back through root. For such a config [saveDir] and
-     * [saveFile] are labels only; the reset, custom-upload and save-editor flags stay false,
-     * and the restore channel targets this same path.
-     */
-    val rootOnlyIniPath: String? = null
+    val supportsSavePatching: Boolean = false
 )

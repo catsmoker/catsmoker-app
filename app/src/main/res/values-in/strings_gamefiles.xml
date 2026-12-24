@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">Tampilan Tablet (Lebar)</string>
     <string name="gf_profile_user_custom">Grafis maksimal</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">Perlu root - New State menyimpan file ini di folder data privatnya.</string>
-    <string name="gf_newstate_unrecognized">Ini tidak terlihat seperti konfigurasi New State - tidak ada yang diubah.</string>
-    <string name="gf_newstate_already">Sudah pada nilai referensi - tidak ada yang diubah.</string>
-    <string name="gf_newstate_applied">Diterapkan dan dibaca balik untuk verifikasi.</string>
-    <string name="gf_newstate_read_failed">Tidak dapat membaca file konfigurasi.</string>
     <string name="gf_shizuku_denied">Izin Shizuku ditolak.</string>
     <string name="gf_not_pubg_save">File ini tidak terlihat seperti save PUBG (header GVAS tidak ada).</string>
     <string name="gf_pick_tier_first">Pilih tingkat laju frame atau kualitas render dulu.</string>

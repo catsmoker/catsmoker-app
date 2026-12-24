@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">टैबलेट व्यू (चौड़ा)</string>
     <string name="gf_profile_user_custom">अधिकतम ग्राफ़िक्स</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (रूट)</string>
-    <string name="gf_newstate_need_root">root चाहिए - New State यह फ़ाइल अपने निजी डेटा फ़ोल्डर में रखता है।</string>
-    <string name="gf_newstate_unrecognized">यह New State कॉन्फ़िग जैसा नहीं लगता - कुछ नहीं बदला गया।</string>
-    <string name="gf_newstate_already">पहले से संदर्भ मानों पर - बदलने को कुछ नहीं।</string>
-    <string name="gf_newstate_applied">लागू हुआ और सत्यापन के लिए वापस पढ़ा गया।</string>
-    <string name="gf_newstate_read_failed">कॉन्फ़िग फ़ाइल नहीं पढ़ी जा सकी।</string>
     <string name="gf_shizuku_denied">Shizuku अनुमति अस्वीकृत।</string>
     <string name="gf_not_pubg_save">फ़ाइल PUBG सेव जैसी नहीं लगती (GVAS हेडर नहीं है)।</string>
     <string name="gf_pick_tier_first">पहले फ़्रेम-रेट या रेंडर-गुणवत्ता स्तर चुनें।</string>

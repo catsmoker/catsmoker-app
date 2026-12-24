@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">Tablet Görünümü (Geniş)</string>
     <string name="gf_profile_user_custom">Maksimum grafik</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">Root gerekir - New State bu dosyayı özel veri klasöründe tutar.</string>
-    <string name="gf_newstate_unrecognized">Bu bir New State yapılandırmasına benzemiyor - hiçbir şey değiştirilmedi.</string>
-    <string name="gf_newstate_already">Zaten referans değerlerinde - değiştirilecek bir şey yok.</string>
-    <string name="gf_newstate_applied">Uygulandı ve doğrulamak için geri okundu.</string>
-    <string name="gf_newstate_read_failed">Yapılandırma dosyası okunamadı.</string>
     <string name="gf_shizuku_denied">Shizuku izni reddedildi.</string>
     <string name="gf_not_pubg_save">Dosya bir PUBG kaydına benzemiyor (GVAS başlığı eksik).</string>
     <string name="gf_pick_tier_first">Önce bir kare hızı veya işleme kalitesi düzeyi seçin.</string>

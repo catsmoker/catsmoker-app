@@ -95,11 +95,6 @@
     <string name="gf_profile_tablet">มุมมองแท็บเล็ต (กว้าง)</string>
     <string name="gf_profile_user_custom">กราฟิกสูงสุด</string>
     <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
-    <string name="gf_newstate_need_root">ต้องใช้ root — New State เก็บไฟล์นี้ไว้ในโฟลเดอร์ข้อมูลส่วนตัว</string>
-    <string name="gf_newstate_unrecognized">ดูเหมือนว่าไม่ใช่การกำหนดค่าของ New State — ไม่มีอะไรถูกเปลี่ยน</string>
-    <string name="gf_newstate_already">อยู่ที่ค่าอ้างอิงแล้ว — ไม่มีอะไรต้องเปลี่ยน</string>
-    <string name="gf_newstate_applied">ใช้งานและอ่านกลับเพื่อยืนยันแล้ว</string>
-    <string name="gf_newstate_read_failed">ไม่สามารถอ่านไฟล์การกำหนดค่าได้</string>
     <string name="gf_shizuku_denied">สิทธิ์ Shizuku ถูกปฏิเสธ</string>
     <string name="gf_not_pubg_save">ไฟล์ดูไม่ใช่ไฟล์บันทึกของ PUBG (ไม่มีส่วนหัว GVAS)</string>
     <string name="gf_pick_tier_first">เลือกระดับอัตราเฟรมหรือคุณภาพการเรนเดอร์ก่อน</string>

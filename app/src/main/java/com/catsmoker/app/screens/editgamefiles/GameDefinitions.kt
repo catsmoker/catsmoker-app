@@ -1,14 +1,12 @@
 package com.catsmoker.app.screens.editgamefiles
 
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridPreferences
-import com.catsmoker.app.screens.editgamefiles.games.newstate.NewStateIniTransform
 import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateConfigManager
-import com.catsmoker.app.screens.editgamefiles.games.roblox.RobloxConfig
 import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigManager
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 
-enum class FileEngineeringImplementation { PROFILE, STAR_RAIL, WUTHERING_WAVES, GRID_AUTOSPORT, ROBLOX_TEST, SCOPED_CONFIG, ONESTATE }
+enum class FileEngineeringImplementation { PROFILE, STAR_RAIL, WUTHERING_WAVES, GRID_AUTOSPORT, SCOPED_CONFIG, ONESTATE }
 enum class FileEngineeringAccess { ROOT, SHIZUKU, DOCUMENT }
 enum class FileEngineeringReadiness { IMPLEMENTED_UNVERIFIED, PRELIMINARY, BLOCKED }
 enum class FileEngineeringCapability { PROFILES, EDIT_EXISTING, BACKUP_RESTORE, IMPORT, GENERATE, TEST_FLAG }
@@ -37,10 +35,6 @@ internal val fileEngineeringGames: Map<GameType, FileEngineeringGame> = buildLis
             FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
             "GVAS IntProperty patches require a recognized existing save; regional/version layouts can differ."))
     }
-    add(FileEngineeringGame(GameType.PUBG_NEW_STATE, listOf(NewStateIniTransform.PACKAGE), FileEngineeringImplementation.PROFILE,
-        setOf(FileEngineeringCapability.EDIT_EXISTING, FileEngineeringCapability.BACKUP_RESTORE),
-        setOf(FileEngineeringAccess.ROOT), FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
-        "Private GameUserSettings.ini requires root and the recognized INI layout."))
     add(FileEngineeringGame(GameType.HSR, HsrGameManager.KNOWN_PACKAGES.map { it.first }, FileEngineeringImplementation.STAR_RAIL,
         setOf(FileEngineeringCapability.EDIT_EXISTING, FileEngineeringCapability.BACKUP_RESTORE),
         setOf(FileEngineeringAccess.ROOT), FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
@@ -55,10 +49,6 @@ internal val fileEngineeringGames: Map<GameType, FileEngineeringGame> = buildLis
         setOf(FileEngineeringAccess.ROOT, FileEngineeringAccess.SHIZUKU, FileEngineeringAccess.DOCUMENT),
         FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
         "Existing Feral registry required; missing keys are not created, binary FPS ceilings remain game-managed."))
-    add(FileEngineeringGame(GameType.ROBLOX, listOf(RobloxConfig.PACKAGE), FileEngineeringImplementation.ROBLOX_TEST,
-        setOf(FileEngineeringCapability.TEST_FLAG, FileEngineeringCapability.BACKUP_RESTORE),
-        setOf(FileEngineeringAccess.ROOT, FileEngineeringAccess.SHIZUKU), FileEngineeringReadiness.BLOCKED,
-        "File-write experiment only. Roblox consumption of the target flag is not established and the published allowlist omits it."))
     add(FileEngineeringGame(GameType.ONESTATE, listOf(OneStateConfigManager.PACKAGE), FileEngineeringImplementation.ONESTATE,
         setOf(FileEngineeringCapability.EDIT_EXISTING, FileEngineeringCapability.BACKUP_RESTORE),
         setOf(FileEngineeringAccess.ROOT, FileEngineeringAccess.SHIZUKU),

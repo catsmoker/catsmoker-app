@@ -97,6 +97,26 @@ class HsrGameManager @Inject constructor(
 
     fun isRootAvailable(): Boolean = shellRunner.isRootAvailable()
 
+    /**
+     * Root gate that heals itself before refusing.
+     *
+     * [isRootAvailable] only reports the shell the last probe left behind, so it is null (a)
+     * while the passive verification kicked off at startup is still running and (b) after that
+     * shell has died. Both cases used to make this editor answer NO_ROOT forever: RETRY re-read
+     * the file but never re-asked for root, so a device that really grants root stayed locked
+     * out until the app was restarted. Every root-only entry point now re-verifies once first,
+     * the same way GamingEngine and the developer-options screens already do.
+     */
+    private suspend fun ensureRootShell(): Boolean {
+        if (isRootAvailable()) return true
+        // The interactive request, not the passive probe: a passive refresh refuses to spawn a
+        // new `su` and reports nothing when it declines, which is exactly how this screen ended
+        // up permanently NO_ROOT. This is the same call the root actions use
+        // (EditGameFilesViewModel.performRootAction).
+        if (shellRunner.requestRootPermission()) return true
+        return isRootAvailable()
+    }
+
     /** Clear the package and path caches so the next detect/probe runs against the device as it is now. */
     fun resetCaches() {
         cachedPackage = null
@@ -116,7 +136,7 @@ class HsrGameManager @Inject constructor(
         }
 
         // Dynamic sweep for unknown store variants — needs root, so it is tried last.
-        if (isRootAvailable()) {
+        if (ensureRootShell()) {
             val result = shellRunner.execSafeResult("pm", "list", "packages", "hkrpg")
             val discovered = result.stdout.lineSequence()
                 .map { it.removePrefix("package:").trim() }
@@ -151,7 +171,7 @@ class HsrGameManager @Inject constructor(
     }
 
     suspend fun readCurrentSettings(): HsrReadResult {
-        if (!isRootAvailable()) return HsrReadResult.Failure(HsrReadResult.Stage.NO_ROOT, "root shell unavailable")
+        if (!ensureRootShell()) return HsrReadResult.Failure(HsrReadResult.Stage.NO_ROOT, "root shell unavailable")
         val pkg = detectInstalledPackage()
             ?: return HsrReadResult.Failure(HsrReadResult.Stage.GAME_NOT_INSTALLED, "no HSR package found")
         val path = findPrefsPath()
@@ -298,7 +318,7 @@ class HsrGameManager @Inject constructor(
      * Success is reported.
      */
     suspend fun restoreLatestBackup(): HsrWriteResult? = withContext(Dispatchers.IO) {
-        if (!isRootAvailable()) return@withContext HsrWriteResult.Failure(HsrWriteResult.Stage.NO_ROOT, "root shell unavailable")
+        if (!ensureRootShell()) return@withContext HsrWriteResult.Failure(HsrWriteResult.Stage.NO_ROOT, "root shell unavailable")
         val pkg = detectInstalledPackage()
             ?: return@withContext HsrWriteResult.Failure(HsrWriteResult.Stage.GAME_NOT_INSTALLED, "no HSR package found")
         val path = findPrefsPath()
@@ -408,7 +428,7 @@ class HsrGameManager @Inject constructor(
      * distinct so the report names the actual refusal, not a generic read failure.
      */
     private suspend fun gateForWrite(): HsrWriteResult.Failure? {
-        if (!isRootAvailable()) {
+        if (!ensureRootShell()) {
             return HsrWriteResult.Failure(HsrWriteResult.Stage.NO_ROOT, "root shell unavailable")
         }
         if (detectInstalledPackage() == null) {
