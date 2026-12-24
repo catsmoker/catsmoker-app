@@ -31,7 +31,7 @@
 
 ---
 
-*Every number in both tables is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
+*Every number in all three tables is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
 
 ## File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
 
@@ -44,14 +44,24 @@
 | **Genshin Impact** | 60 | 33–41 | **50** | CatSmoker Gaming Mode |
 | **Honkai: Star Rail** | 60 | 43 | **44** | CatSmoker Gaming Mode |
 
-## Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering)
+## Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
 
-*Device Spoofing **alone**, with no File Engineering config tweaks, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows. These numbers were measured on menu/title screens, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (~51 fps, blocked by a Link Account dialog) and Honkai: Star Rail's static Title screen (23 fps).*
+*Device Spoofing **alone**, with no File Engineering config tweaks and no Gaming Mode, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows. These numbers were measured on non-match menu/title screens, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (~51 fps, blocked by a Link Account dialog) and Honkai: Star Rail's static Title screen (23 fps).*
 
 | Game | Scene | Measured FPS | Notes |
 |---|---|---|---|
-| **PUBG Mobile (Global)** | Lobby | **51** | 761 frames / 15 s; the game requests a 60 Hz display override |
-| **Honkai: Star Rail** | Title screen | 23 | 341 frames / 15 s on a static screen; the 60 Hz override is unchanged by spoofing |
+| **PUBG Mobile (Global)** | Lobby (non-match) | **51** | 761 frames / 15 s; the game requests a 60 Hz display override |
+| **Honkai: Star Rail** | Title screen (non-match) | 23 | 341 frames / 15 s on a static screen; the 60 Hz override is unchanged by spoofing |
+
+## Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
+
+*All three layers active together, spoofed to the **ASUS ROG Phone 9 Pro** preset, same SurfaceFlinger 15 s windows. PUBG Mobile combined: File Engineering "Unlock 120 FPS" profile + Gaming Mode + spoof; Honkai: Star Rail: Gaming Mode + spoof (File Engineering = N/A, its File Engineering editor was removed).*
+
+| Game | Scene | Measured FPS | Notes |
+|---|---|---|---|
+| **PUBG Mobile (Global)** | Lobby | **73** | 1101 frames / 15 s; 120 Hz display override |
+| **PUBG Mobile (Global)** | In-match (pre-game spawn island) | **59–65** | 922 / 891 / 969 frames per 15 s; 120 Hz display override |
+| **Honkai: Star Rail** | In-world combat tutorial | **33–35** | 524 / 495 / 494 frames per 15 s; 60 Hz display override unchanged |
 
 ## Notes
 
