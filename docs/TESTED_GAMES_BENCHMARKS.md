@@ -35,33 +35,40 @@
 
 ## File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
 
-*The main results, available in both editions. **CatSmoker Full includes everything in this table** — the same FPS gains — plus extra root/Xposed features (Device Spoofing, see the second table).*
+*The main results, available in both editions. **CatSmoker Full includes everything in this table** — the same FPS gains — plus extra root/Xposed features (Device Spoofing, see Table 2).*
 
-| Game | Menu Cap | Stock FPS | CatSmoker | Method |
-|---|---|---|---|---|
-| **PUBG Mobile (Global)** | 60 | 62 | **78–117** | File Engineering |
-| **One State RP** | 60 | 59–62 | **72** | File Engineering |
-| **Genshin Impact** | 60 | 33–41 | **50** | CatSmoker Gaming Mode |
-| **Honkai: Star Rail** | 60 | 43 | **44** | CatSmoker Gaming Mode |
+| Game Name | Menu Cap | Stock FPS | CatSmoker |
+|---|---|---|---|
+| **PUBG Mobile (Global)** | 60 | 62 | **78–117** |
+| **One State RP** | 60 | 59–62 | **72** |
+| **Genshin Impact** | 60 | 33–41 | **50** |
+| **Honkai: Star Rail** | 60 | 43 | **44** |
+
+**Notes:** PUBG Mobile (Global) and One State RP were measured with **File Engineering**; Genshin Impact and Honkai: Star Rail were measured with **CatSmoker Gaming Mode** — both are capped at 60 FPS by their own client engine on Android (Genshin's own cap; HSR requests a 60 Hz display frame-rate override even when its config asks for 120 FPS).
 
 ## Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
 
-*Device Spoofing **alone**, with no File Engineering config tweaks and no Gaming Mode, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows. These numbers were measured on non-match menu/title screens, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (~51 fps, blocked by a Link Account dialog) and Honkai: Star Rail's static Title screen (23 fps).*
+*Device Spoofing **alone**, with no File Engineering config tweaks and no Gaming Mode, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows.*
 
-| Game | Scene | Measured FPS | Notes |
+| Game Name | Menu Cap | Stock FPS | CatSmoker |
 |---|---|---|---|
-| **PUBG Mobile (Global)** | Lobby (non-match) | **51** | 761 frames / 15 s; the game requests a 60 Hz display override |
-| **Honkai: Star Rail** | Title screen (non-match) | 23 | 341 frames / 15 s on a static screen; the 60 Hz override is unchanged by spoofing |
+| **PUBG Mobile (Global)** | 60 | 62 | **51** |
+| **Honkai: Star Rail** | 60 | 43 | 23 |
+
+**Notes:** These numbers were measured on non-match menu/title screens, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (761 frames / 15 s; the game requests a 60 Hz display override; the Lobby is blocked by a "Link Account" dialog) and Honkai: Star Rail's static Title screen (341 frames / 15 s; the 60 Hz override is unchanged by spoofing).
 
 ## Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
 
-*All three layers active together, spoofed to the **ASUS ROG Phone 9 Pro** preset, same SurfaceFlinger 15 s windows. PUBG Mobile combined: File Engineering "Unlock 120 FPS" profile + Gaming Mode + spoof; Honkai: Star Rail: Gaming Mode + spoof (File Engineering = N/A, its File Engineering editor was removed).*
+*All available layers active together, spoofed to the **ASUS ROG Phone 9 Pro** preset, same SurfaceFlinger 15 s windows.*
 
-| Game | Scene | Measured FPS | Notes |
+| Game Name | Menu Cap | Stock FPS | CatSmoker |
 |---|---|---|---|
-| **PUBG Mobile (Global)** | Lobby | **73** | 1101 frames / 15 s; 120 Hz display override |
-| **PUBG Mobile (Global)** | In-match (pre-game spawn island) | **59–65** | 922 / 891 / 969 frames per 15 s; 120 Hz display override |
-| **Honkai: Star Rail** | In-world combat tutorial | **33–35** | 524 / 495 / 494 frames per 15 s; 60 Hz display override unchanged |
+| **PUBG Mobile (Global)** | 60 | 62 | **45–60** |
+| **Honkai: Star Rail** | 60 | 43 | **33** |
+
+**Notes:**
+- **PUBG Mobile (Global):** File Engineering's "Unlock 120 FPS" profile was **refused** on this device — the Save Editor reported *"This save does not carry the fields for this setting"* (the POCO's `Active.sav` no longer carries the verified GVAS `BattleFPS` layout). The measured row is therefore **Gaming Mode + Device Spoofing without File Engineering**: in-match (pre-game spawn island) 717 / 676 / 896 frames per 15 s, 60 Hz display override.
+- **Honkai: Star Rail:** Gaming Mode + Device Spoofing (File Engineering = N/A, its File Engineering editor was removed): 494 / 494 / 493 frames per 15 s in the in-world combat-tutorial scene, 60 Hz display override.
 
 ## Notes
 
