@@ -595,7 +595,13 @@ class GamingEngine(
             val targets = SuspendSweep.resolveTargets(
                 sweepTargets = getSuspendTargets(packageName),
                 extraPicks = suspendListStore.getSuspendPackages(),
-                exempt = suspendExemptStore.getExemptPackages() + GamingEnvironment.protectedPackages(context),
+                // The active game's own installer (Google Play, Epic Games Store, ...) rides the
+                // keep list: the store that installed the game is the game's launcher and, for
+                // Epic, hosts the EOS auth the running client checks — suspending it mid-match
+                // kills the store out from under the game it just launched.
+                exempt = suspendExemptStore.getExemptPackages() +
+                    GamingEnvironment.protectedPackages(context) +
+                    listOfNotNull(installerPackageOf(packageName)),
                 activeGamePkg = packageName,
                 selfPkg = context.packageName
             )
@@ -1362,6 +1368,27 @@ class GamingEngine(
 
 
     suspend fun execute(command: String): String = shellRunner.exec(command)
+
+    /**
+     * The package that installed [pkg] (Google Play, Epic Games Store, a sideload installer), or
+     * null when the platform cannot say (or when it would just echo the package itself).
+     *
+     * API 30+ is read through [PackageManager.getInstallSourceInfo]; the older
+     * `getInstallerPackageName` is the fallback for the API 27–29 floor this app supports.
+     */
+    private fun installerPackageOf(pkg: String?): String? {
+        if (pkg == null) return null
+        val pm = context.packageManager
+        val installer = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                pm.getInstallSourceInfo(pkg).installingPackageName
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getInstallerPackageName(pkg)
+            }
+        }.getOrNull()
+        return installer?.takeIf { it.isNotBlank() && it != pkg }
+    }
 
     // Partial visibility is fine: invisible packages are excluded, never suspended.
     private fun getSuspendTargets(activeGamePkg: String?): List<String> {

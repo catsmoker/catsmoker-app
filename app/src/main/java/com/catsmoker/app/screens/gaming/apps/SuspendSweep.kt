@@ -59,7 +59,11 @@ object SuspendSweep {
         "re.frida.server",              // Frida server
         "com.sandhook",                 // SandHook
         "com.yahfa",                    // YAHFA
-        "com.dexposed"                  // Dexposed
+        "com.dexposed",                 // Dexposed
+        // Game stores / launchers. Suspending the store that owns a freshly launched game
+        // takes the store's own process down mid-session — Epic's store both serves the
+        // install and hosts the EOS auth the game checks, so it stays running.
+        "com.epicgames.portal"          // Epic Games Store
     )
 
     fun resolveTargets(
