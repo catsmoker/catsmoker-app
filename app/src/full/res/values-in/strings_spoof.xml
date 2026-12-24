@@ -113,6 +113,9 @@
     <string name="spoof_group_emulator">Jejak Emulator</string>
     <string name="spoof_emulator_switch">Sembunyikan file emulator</string>
     <string name="spoof_emulator_note">Menjawab file perangkat qemu/goldfish/ranchu/vbox sebagai tidak ada dan menghapusnya dari daftar. Hanya probe Java — pembacaan native tetap asli, dan penyaringan itu sendiri dapat diamati. Sedikit yang berubah di sebagian besar ponsel asli.</string>
+    <string name="spoof_group_developer">Opsi Pengembang</string>
+    <string name="spoof_developer_switch">Sembunyikan Opsi Pengembang</string>
+    <string name="spoof_developer_note">Fitur Xposed khusus varian Full: memberi tahu aplikasi ini bahwa Opsi Pengembang, ADB, dan debugging USB nonaktif. Masukkan aplikasi ke cakupan LSPosed/Vector terlebih dahulu. CatSmoker dan Shizuku tidak terpengaruh.</string>
     <string name="spoof_group_build">Info Build</string>
     <string name="spoof_action_roll_build">Acak Info Build</string>
     <string name="spoof_field_android_version">Versi Android</string>

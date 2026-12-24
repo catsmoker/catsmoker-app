@@ -291,6 +291,26 @@ fun ProfileEditorScreen(
                 }
             }
 
+            EditorGroup(title = stringResource(R.string.spoof_group_developer)) {
+                // Full variant only: report Developer Options and ADB debugging as disabled to
+                // this profile's package. A capability gate like the emulator switch above, so
+                // it carries no separate publish switch (see ProfileToggleFields' exemption list).
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.spoof_developer_switch))
+                        Text(
+                            stringResource(R.string.spoof_developer_note),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = profile.hideDeveloperOptions,
+                        onCheckedChange = { profile = profile.copy(hideDeveloperOptions = it) }
+                    )
+                }
+            }
+
             EditorGroup(title = stringResource(R.string.spoof_group_build)) {
                 CatsmokerButton(
                     onClick = {

@@ -113,6 +113,9 @@
     <string name="spoof_group_emulator">Dấu vết giả lập</string>
     <string name="spoof_emulator_switch">Ẩn tệp giả lập</string>
     <string name="spoof_emulator_note">Trả lời tệp thiết bị qemu/goldfish/ranchu/vbox là không tồn tại và loại chúng khỏi danh sách. Chỉ dò Java — đọc native vẫn là thật, và chính việc lọc có thể quan sát được. Thay đổi không nhiều trên hầu hết điện thoại thật.</string>
+    <string name="spoof_group_developer">Tùy chọn nhà phát triển</string>
+    <string name="spoof_developer_switch">Ẩn tùy chọn nhà phát triển</string>
+    <string name="spoof_developer_note">Tính năng Xposed chỉ dành cho bản Full: báo cho ứng dụng này rằng Tùy chọn nhà phát triển, ADB và gỡ lỗi USB đang tắt. Hãy thêm ứng dụng vào phạm vi LSPosed/Vector trước. CatSmoker và Shizuku không bị ảnh hưởng.</string>
     <string name="spoof_group_build">Thông tin bản dựng</string>
     <string name="spoof_action_roll_build">Tạo lại thông tin bản dựng</string>
     <string name="spoof_field_android_version">Phiên bản Android</string>

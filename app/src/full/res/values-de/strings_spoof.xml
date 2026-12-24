@@ -114,6 +114,9 @@
     <string name="spoof_group_emulator">Emulator-Spuren</string>
     <string name="spoof_emulator_switch">Emulator-Dateien verbergen</string>
     <string name="spoof_emulator_note">Beantwortet qemu-/goldfish-/ranchu-/vbox-Gerätedateien als fehlend und entfernt sie aus Auflistungen. Nur Java-Prüfungen — native Lesezugriffe bleiben echt, und die Filterung selbst ist beobachtbar. Auf den meisten echten Telefonen ändert sich wenig.</string>
+    <string name="spoof_group_developer">Entwickleroptionen</string>
+    <string name="spoof_developer_switch">Entwickleroptionen verbergen</string>
+    <string name="spoof_developer_note">Xposed-Funktion nur für die Full-Variante: meldet dieser App, dass Entwickleroptionen, ADB und USB-Debugging aus sind. Die App zuerst in LSPosed/Vector einbinden. CatSmoker und Shizuku bleiben unberührt.</string>
     <string name="spoof_group_build">Build-Info</string>
     <string name="spoof_action_roll_build">Build-Info zufällig setzen</string>
     <string name="spoof_field_android_version">Android-Version</string>

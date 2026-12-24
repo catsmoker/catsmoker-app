@@ -119,6 +119,9 @@
     <string name="spoof_group_emulator">آثار المحاكي</string>
     <string name="spoof_emulator_switch">إخفاء ملفات المحاكي</string>
     <string name="spoof_emulator_note">يجيب بأن ملفات qemu/goldfish/ranchu/vbox غير موجودة ويحذفها من القوائم. فحوص Java فقط — القراءات الأصلية تبقى حقيقية، والتصفية نفسها ملحوظة. لا يغيّر شيئاً في معظم الهواتف الحقيقية.</string>
+    <string name="spoof_group_developer">خيارات المطور</string>
+    <string name="spoof_developer_switch">إخفاء خيارات المطور</string>
+    <string name="spoof_developer_note">ميزة Xposed لإصدار Full فقط: تُخبر التطبيق أن خيارات المطور وADB وتصحيح USB غير مفعّلة. أضف التطبيق إلى نطاق LSPosed/Vector أولاً. لا يتأثر CatSmoker وShizuku.</string>
     <string name="spoof_group_build">معلومات البناء</string>
     <string name="spoof_action_roll_build">توليد معلومات البناء عشوائياً</string>
     <string name="spoof_field_android_version">إصدار Android</string>

@@ -81,6 +81,12 @@ data class DeviceProfile(
      */
     var hideEmulatorArtifacts: Boolean = false,
     /**
+     * Full variant only: report Developer Options and ADB debugging as disabled to the target
+     * package (PUBG Mobile New State and similar titles refuse to launch otherwise) without
+     * turning them off device-wide. Off by default; see [com.catsmoker.app.screens.spoofing.hooks.XposedConfig.KEY_HIDE_DEVELOPER_OPTIONS].
+     */
+    var hideDeveloperOptions: Boolean = false,
+    /**
      * M117: user-declared hardware facts, each published only when non-zero (0 = leave the real
      * reading). These are numbers about a device the user names — presets and the Default profile
      * stay 0. RAM and both heap classes are MB; see `SpoofHardwareFacts` for the shared

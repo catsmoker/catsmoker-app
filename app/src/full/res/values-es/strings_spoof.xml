@@ -115,6 +115,9 @@
     <string name="spoof_group_emulator">Rastros de emulador</string>
     <string name="spoof_emulator_switch">Ocultar archivos de emulador</string>
     <string name="spoof_emulator_note">Responde que los archivos qemu/goldfish/ranchu/vbox no existen y los quita de los listados. Solo sondas Java: las lecturas nativas siguen reales y el filtrado es observable. En la mayoría de teléfonos reales no cambia nada.</string>
+    <string name="spoof_group_developer">Opciones de desarrollador</string>
+    <string name="spoof_developer_switch">Ocultar opciones de desarrollador</string>
+    <string name="spoof_developer_note">Función Xposed exclusiva de Full: indica a esta app que las opciones de desarrollador, ADB y la depuración USB están desactivadas. Añade la app al alcance de LSPosed/Vector primero. CatSmoker y Shizuku no se ven afectados.</string>
     <string name="spoof_group_build">Información de compilación</string>
     <string name="spoof_action_roll_build">Generar info de compilación</string>
     <string name="spoof_field_android_version">Versión de Android</string>

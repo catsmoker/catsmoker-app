@@ -11,7 +11,7 @@ import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
  * Not every rendered key is owned. Deliberately outside this vocabulary: the fallback-derived
  * fields the editor never shows (`buildDescription`, `buildFlavor`, `buildProduct`,
  * `buildCharacteristics`, `userAgent`), the CPU/SoC props, and the blank/flag gates
- * (`applyScreenMetrics`, `screenRefreshRate`, `hideEmulatorArtifacts`) — a gate is its own
+ * (`applyScreenMetrics`, `screenRefreshRate`, `hideEmulatorArtifacts`, `hideDeveloperOptions`) — a gate is its own
  * suppresser, so a publish switch on it would be a second control for the same decision.
  * `ProfileRendererTest` pins that exemption list in both directions, so a newly rendered key
  * cannot silently bypass the switches.

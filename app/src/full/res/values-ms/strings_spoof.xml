@@ -113,6 +113,9 @@
     <string name="spoof_group_emulator">Jejak Pengemulasi</string>
     <string name="spoof_emulator_switch">Sembunyikan fail pengemulasi</string>
     <string name="spoof_emulator_note">Menjawab fail peranti qemu/goldfish/ranchu/vbox sebagai hilang dan mengeluarkannya dari senarai. Hanya sondaan Java — bacaan asli kekal sebenar, dan penapisan itu sendiri boleh diperhatikan. Perubahan kecil pada kebanyakan telefon sebenar.</string>
+    <string name="spoof_group_developer">Pilihan Pembangun</string>
+    <string name="spoof_developer_switch">Sembunyikan Pilihan Pembangun</string>
+    <string name="spoof_developer_note">Ciri Xposed khusus varian Full: memberitahu aplikasi ini bahawa Pilihan Pembangun, ADB dan penyahpepijatan USB dimatikan. Masukkan aplikasi dalam skop LSPosed/Vector dahulu. CatSmoker dan Shizuku tidak terjejas.</string>
     <string name="spoof_group_build">Maklumat Build</string>
     <string name="spoof_action_roll_build">Gulung Maklumat Build</string>
     <string name="spoof_field_android_version">Versi Android</string>

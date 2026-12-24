@@ -114,6 +114,9 @@
     <string name="spoof_group_emulator">Emülatör İzleri</string>
     <string name="spoof_emulator_switch">Emülatör dosyalarını gizle</string>
     <string name="spoof_emulator_note">qemu/goldfish/ranchu/vbox cihaz dosyalarını yok olarak yanıtlar ve listelerden çıkarır. Yalnızca Java yoklamaları — yerel okumalar gerçek kalır ve filtrelemenin kendisi gözlemlenebilir. Çoğu gerçek telefonda az şey değişir.</string>
+    <string name="spoof_group_developer">Geliştirici seçenekleri</string>
+    <string name="spoof_developer_switch">Geliştirici seçeneklerini gizle</string>
+    <string name="spoof_developer_note">Yalnızca Full sürümüne özel Xposed özelliği: bu uygulamaya Geliştirici seçenekleri, ADB ve USB hata ayıklamanın kapalı olduğunu söyler. Önce uygulamayı LSPosed/Vector kapsamına ekleyin. CatSmoker ve Shizuku etkilenmez.</string>
     <string name="spoof_group_build">Derleme Bilgisi</string>
     <string name="spoof_action_roll_build">Derleme Bilgisini Rastgelele</string>
     <string name="spoof_field_android_version">Android Sürümü</string>

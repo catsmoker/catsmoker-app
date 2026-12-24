@@ -190,6 +190,13 @@ object ProfileRenderer {
             addProp(XposedConfig.KEY_EMULATOR_HIDE, "1")
         }
 
+        // Full variant only: report Developer Options / ADB as disabled to this package. Explicit
+        // opt-in, off by default — one of our own keys, read only by the developer-options hooks
+        // (see XposedConfig.KEY_HIDE_DEVELOPER_OPTIONS for what it does and does not cover).
+        if (profile.hideDeveloperOptions) {
+            addProp(XposedConfig.KEY_HIDE_DEVELOPER_OPTIONS, "1")
+        }
+
         // IDs
         addProp("ro.serialno", profile.serialNumber)
         addProp("ro.bootloader", profile.bootloader)

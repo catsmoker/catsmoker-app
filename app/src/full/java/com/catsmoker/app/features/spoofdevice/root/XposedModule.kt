@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.catsmoker.app.screens.spoofing.games.monsterhunter.hookMonsterHunterGpm
 import com.catsmoker.app.screens.spoofing.hooks.AndroidIdDerivation
+import com.catsmoker.app.screens.spoofing.hooks.DeveloperOptionsSpoof
 import com.catsmoker.app.screens.spoofing.hooks.EmulatorArtifacts
 import com.catsmoker.app.screens.spoofing.hooks.GetPropInterceptor
 import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
@@ -306,6 +307,7 @@ class XposedModule : IXposedHookLoadPackage {
         hookDisplayRefreshRate()
         hookEmulatorArtifacts()
         hookHardwareFacts(classLoader)
+        hookDeveloperOptions(classLoader)
         hookMonsterHunterGpm(classLoader, packageName, props, TAG)
         GetPropInterceptor(lookup = ::lookupProp, properties = { props }).install()
     }
@@ -586,14 +588,24 @@ class XposedModule : IXposedHookLoadPackage {
         if (sysPropClass == null || !hookedSystemPropertiesClasses.add(sysPropClass)) return
         val hook = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
-                val key = param.args.getOrNull(0) as? String ?: return
-                val spoofed = lookupProp(key) ?: return
-                val method = param.method as? Method
-                param.result = when (method?.returnType) {
-                    Boolean::class.javaPrimitiveType -> spoofed.equals("true", true) || spoofed == "1"
-                    Int::class.javaPrimitiveType -> spoofed.toIntOrNull() ?: param.result
-                    Long::class.javaPrimitiveType -> spoofed.toLongOrNull() ?: param.result
-                    else -> spoofed
+                try {
+                    val key = param.args.getOrNull(0) as? String ?: return
+                    val method = param.method as? Method
+                    val returnType = method?.returnType
+                    // Developer Options / ADB hiding (full variant only): the USB / adbd properties
+                    // are answered as disabled before the profile lookup, because they are not
+                    // part of any profile — they are a gate the user turned on for this package.
+                    if (developerOptionsHidden()) {
+                        val hidden = DeveloperOptionsSpoof.propAnswer(key, param.result as? String)
+                        if (hidden != null) {
+                            param.result = coercePropResult(hidden, returnType, param.result)
+                            return
+                        }
+                    }
+                    val spoofed = lookupProp(key) ?: return
+                    param.result = coercePropResult(spoofed, returnType, param.result)
+                } catch (t: Throwable) {
+                    XposedBridge.log("$TAG: SystemProperties hook failed: ${t.message}")
                 }
             }
         }
@@ -606,7 +618,35 @@ class XposedModule : IXposedHookLoadPackage {
             XposedHelpers.findAndHookMethod(sysPropClass, "getBoolean", String::class.java, Boolean::class.java, hook)
         } catch (_: Throwable) {
         }
+
+        // The native entry points behind those getters. Some platform readers call them directly
+        // (and the reference project hooks them too), so they are covered with the same body;
+        // a native method that cannot be hooked is a miss, never a crash.
+        for (nativeName in NATIVE_SYSTEM_PROPERTIES_METHODS) {
+            try {
+                XposedBridge.hookAllMethods(sysPropClass, nativeName, hook)
+            } catch (_: Throwable) {
+            }
+        }
     }
+
+    /**
+     * Coerces a spoofed property string into whatever primitive the hooked getter returns.
+     *
+     * `getInt`/`getLong`/`getBoolean` answer their own types; a value that cannot be parsed
+     * falls back to the platform's real answer instead of crashing the target.
+     */
+    private fun coercePropResult(value: String, returnType: Class<*>?, fallback: Any?): Any? =
+        when (returnType) {
+            Boolean::class.javaPrimitiveType -> value.equals("true", true) || value == "1"
+            Int::class.javaPrimitiveType -> value.toIntOrNull() ?: fallback
+            Long::class.javaPrimitiveType -> value.toLongOrNull() ?: fallback
+            else -> value
+        }
+
+    /** True when this target package's profile carries the full-variant developer-options gate. */
+    private fun developerOptionsHidden(): Boolean =
+        XposedConfig.isDeveloperOptionsHidden(props)
 
     /**
      * Spoofs `glGetString(GL_VENDOR)` / `glGetString(GL_RENDERER)` for the game's hardware checks.
@@ -742,6 +782,89 @@ class XposedModule : IXposedHookLoadPackage {
         try {
             XposedBridge.hookAllMethods(Display::class.java, "getSupportedRefreshRates", ratesHook)
         } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * Hides Developer Options and ADB debugging from the target package (full variant only).
+     *
+     * Reference: `xfqwdsj/IAmNotADeveloper`. The Settings getters of Global/Secure/System answer
+     * `0` / `"0"` for `development_settings_enabled`, `adb_enabled` and `adb_wifi_enabled`, and
+     * `Settings$NameValueCache` is hooked too because the typed getters read through it — without
+     * that second hook a `getInt`-shaped read would still see the real value. Every install is
+     * guarded and every call is wrapped in try/catch: an API-level difference is a missed hook,
+     * never a crash in the game.
+     *
+     * The hooks read the profile on each call, so they are pass-throughs until the user enables
+     * the option for this package and go inert again when it is switched off or the package is
+     * un-assigned. Packages with no profile (CatSmoker, Shizuku, root managers, system apps) never
+     * have these hooks installed at all.
+     */
+    private fun hookDeveloperOptions(classLoader: ClassLoader) {
+        val hook = object : XC_MethodHook() {
+            override fun afterHookedMethod(param: MethodHookParam) {
+                try {
+                    if (!developerOptionsHidden()) return
+                    val name = param.args.filterIsInstance<String>().firstOrNull() ?: return
+                    if (!DeveloperOptionsSpoof.isSettingsKey(name)) return
+                    param.result = DeveloperOptionsSpoof.settingsAnswer(param.method as? Method)
+                } catch (t: Throwable) {
+                    XposedBridge.log("$TAG: developer-options Settings hook failed: ${t.message}")
+                }
+            }
+        }
+
+        for (className in SETTINGS_CLASSES) {
+            val cls = XposedHelpers.findClassIfExists(className, classLoader) ?: continue
+            try {
+                XposedHelpers.findAndHookMethod(cls, "getString", ContentResolver::class.java, String::class.java, hook)
+            } catch (_: Throwable) {
+            }
+            try {
+                XposedHelpers.findAndHookMethod(
+                    cls, "getString", ContentResolver::class.java, String::class.java, String::class.java, hook
+                )
+            } catch (_: Throwable) {
+            }
+            try {
+                XposedHelpers.findAndHookMethod(
+                    cls, "getInt", ContentResolver::class.java, String::class.java, Int::class.javaPrimitiveType, hook
+                )
+            } catch (_: Throwable) {
+            }
+            try {
+                XposedHelpers.findAndHookMethod(
+                    cls, "getLong", ContentResolver::class.java, String::class.java, Long::class.javaPrimitiveType, hook
+                )
+            } catch (_: Throwable) {
+            }
+            try {
+                XposedHelpers.findAndHookMethod(
+                    cls, "getFloat", ContentResolver::class.java, String::class.java, Float::class.javaPrimitiveType, hook
+                )
+            } catch (_: Throwable) {
+            }
+            // Some platforms expose per-user getters directly on the Settings classes.
+            for (perUser in PER_USER_SETTINGS_GETTERS) {
+                try {
+                    XposedBridge.hookAllMethods(cls, perUser, hook)
+                } catch (_: Throwable) {
+                }
+            }
+        }
+
+        // NameValueCache backs every typed getter; hook it so the key interception is complete
+        // even when a reader bypasses the static helpers.
+        val nameValueCache = XposedHelpers.findClassIfExists(
+            "android.provider.Settings\$NameValueCache", classLoader
+        )
+        if (nameValueCache != null) {
+            for (method in PER_USER_SETTINGS_GETTERS) {
+                try {
+                    XposedBridge.hookAllMethods(nameValueCache, method, hook)
+                } catch (_: Throwable) {
+                }
+            }
         }
     }
 
@@ -1396,6 +1519,28 @@ class XposedModule : IXposedHookLoadPackage {
         val SEM_SYSTEM_PROPERTIES_CLASSES = listOf(
             "android.os.SemSystemProperties",
             "com.samsung.android.os.SemSystemProperties"
+        )
+
+        /** Settings namespaces whose getters answer Developer Options / ADB as disabled. */
+        val SETTINGS_CLASSES = listOf(
+            "android.provider.Settings\$Global",
+            "android.provider.Settings\$Secure",
+            "android.provider.Settings\$System"
+        )
+
+        /** Per-user getter names on Settings classes and Settings$NameValueCache. */
+        val PER_USER_SETTINGS_GETTERS = listOf(
+            "getStringForUser",
+            "getIntForUser",
+            "getLongForUser"
+        )
+
+        /** Native property entry points behind SystemProperties.get*, hooked by name. */
+        val NATIVE_SYSTEM_PROPERTIES_METHODS = listOf(
+            "native_get",
+            "native_get_int",
+            "native_get_long",
+            "native_get_boolean"
         )
 
         /** `AppSetIdInfo.SCOPE_APP`, inlined because the GMS class is not on our classpath. */

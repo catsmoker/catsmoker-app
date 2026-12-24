@@ -114,6 +114,9 @@
     <string name="spoof_group_emulator">ردپاهای شبیه‌ساز</string>
     <string name="spoof_emulator_switch">پنهان کردن فایل‌های شبیه‌ساز</string>
     <string name="spoof_emulator_note">به فایل‌های دستگاه qemu/goldfish/ranchu/vbox پاسخ می‌دهد که وجود ندارند و آن‌ها را از فهرست‌ها حذف می‌کند. فقط probes جاوا — خواندن‌های native واقعی باقی می‌مانند و خود فیلتر کردن قابل مشاهده است. تغییرات کمی روی اکثر تلفن‌های واقعی ایجاد می‌کند.</string>
+    <string name="spoof_group_developer">گزینه‌های توسعه‌دهنده</string>
+    <string name="spoof_developer_switch">مخفی کردن گزینه‌های توسعه‌دهنده</string>
+    <string name="spoof_developer_note">ویژگی Xposed فقط در نسخه Full: به این برنامه می‌گوید گزینه‌های توسعه‌دهنده، ADB و اشکال‌زدایی USB خاموش‌اند. ابتدا برنامه را در محدوده LSPosed/Vector قرار دهید. CatSmoker و Shizuku تحت تأثیر نیستند.</string>
     <string name="spoof_group_build">اطلاعات ساخت</string>
     <string name="spoof_action_roll_build">اطلاعات ساخت Roll</string>
     <string name="spoof_field_android_version">نسخه اندروید</string>

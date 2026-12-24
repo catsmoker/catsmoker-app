@@ -114,6 +114,9 @@
     <string name="spoof_group_emulator">模拟器痕迹</string>
     <string name="spoof_emulator_switch">隐藏模拟器文件</string>
     <string name="spoof_emulator_note">将 qemu/goldfish/ranchu/vbox 设备文件报告为不存在并从列表中移除。仅覆盖 Java 探测——原生读取仍为真实值，且过滤行为本身可被察觉。在大多数真机上几乎无影响。</string>
+    <string name="spoof_group_developer">开发者选项</string>
+    <string name="spoof_developer_switch">隐藏开发者选项</string>
+    <string name="spoof_developer_note">仅 Full 版本的 Xposed 功能：告知此应用开发者选项、ADB 和 USB 调试已关闭。请先将应用加入 LSPosed/Vector 作用域。CatSmoker 和 Shizuku 不受影响。</string>
     <string name="spoof_group_build">构建信息</string>
     <string name="spoof_action_roll_build">随机生成构建信息</string>
     <string name="spoof_field_android_version">Android 版本</string>

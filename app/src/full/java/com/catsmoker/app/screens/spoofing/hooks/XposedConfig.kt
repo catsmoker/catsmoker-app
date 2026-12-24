@@ -260,6 +260,23 @@ object XposedConfig {
     const val KEY_EMULATOR_HIDE = "emulator.hide"
 
     /**
+     * Whether the module hides Developer Options / ADB from the target (full variant only).
+     *
+     * One of our own profile keys: nothing `ro.`-shaped backs it, so [SYSTEM_PROPERTY_PREFIXES]
+     * already keeps it out of the property store and out of any `getprop` dump. When set, the
+     * module answers the target's `Settings.Global` / `Settings.Secure` / `Settings.System` and
+     * `android.os.SystemProperties` reads for the developer/ADB keys as disabled — see
+     * [DeveloperOptionsSpoof]. Absent key = no developer-options interception at all, today's
+     * behavior. This never affects CatSmoker, Shizuku, the root manager or any package without
+     * a profile that carries it.
+     */
+    const val KEY_HIDE_DEVELOPER_OPTIONS = "developer.hide"
+
+    /** True when a rendered profile asks the module to hide Developer Options for its package. */
+    fun isDeveloperOptionsHidden(props: Map<String, String>): Boolean =
+        isFlagEnabled(props[KEY_HIDE_DEVELOPER_OPTIONS])
+
+    /**
      * CPU core count a user-declared hardware fact answers (M117); 0/absent = real value.
      *
      * One of our own keys, read only by the module's hardware-fact hooks (see

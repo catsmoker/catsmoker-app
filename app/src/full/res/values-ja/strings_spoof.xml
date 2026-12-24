@@ -118,6 +118,9 @@
     <string name="spoof_group_emulator">エミュレータ痕跡</string>
     <string name="spoof_emulator_switch">エミュレータファイルを隠す</string>
     <string name="spoof_emulator_note">qemu/goldfish/ranchu/vbox デバイスファイルを「存在しない」として回答し、一覧から除外。Javaプローブのみ — ネイティブ読み取りは実測のまま、フィルタリング自体は観測可能。ほとんどの実機では変化はわずか。</string>
+    <string name="spoof_group_developer">開発者向けオプション</string>
+    <string name="spoof_developer_switch">開発者向けオプションを隠す</string>
+    <string name="spoof_developer_note">Full 版専用の Xposed 機能: このアプリに開発者向けオプション、ADB、USB デバッグがオフであると伝えます。先にアプリを LSPosed/Vector のスコープに追加してください。CatSmoker と Shizuku には影響しません。</string>
     <string name="spoof_group_build">ビルド情報</string>
     <string name="spoof_action_roll_build">ビルド情報をランダム生成</string>
     <string name="spoof_field_android_version">Androidバージョン</string>

@@ -114,6 +114,9 @@
     <string name="spoof_group_emulator">एमुलेटर निशान</string>
     <string name="spoof_emulator_switch">एमुलेटर फ़ाइलें छिपाएँ</string>
     <string name="spoof_emulator_note">qemu/goldfish/ranchu/vbox डिवाइस फ़ाइलों को अनुपस्थित बताता है और सूचियों से हटाता है। केवल Java प्रोब — नेटिव पठन असली रहते हैं, और फ़िल्टरिंग स्वयं दिखाई देती है। अधिकतर असली फ़ोन पर बहुत कम बदलता है।</string>
+    <string name="spoof_group_developer">डेवलपर विकल्प</string>
+    <string name="spoof_developer_switch">डेवलपर विकल्प छिपाएँ</string>
+    <string name="spoof_developer_note">केवल Full के लिए Xposed सुविधा: इस ऐप को बताती है कि डेवलपर विकल्प, ADB और USB डिबगिंग बंद हैं। पहले ऐप को LSPosed/Vector के दायरे में जोड़ें। CatSmoker और Shizuku प्रभावित नहीं होते।</string>
     <string name="spoof_group_build">बिल्ड जानकारी</string>
     <string name="spoof_action_roll_build">बिल्ड जानकारी रोल करें</string>
     <string name="spoof_field_android_version">Android संस्करण</string>

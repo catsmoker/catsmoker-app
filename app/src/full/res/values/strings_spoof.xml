@@ -119,6 +119,9 @@
     <string name="spoof_group_emulator">Emulator Traces</string>
     <string name="spoof_emulator_switch">Hide emulator files</string>
     <string name="spoof_emulator_note">Answers qemu/goldfish/ranchu/vbox device files as missing and drops them from listings. Java probes only — native reads stay real, and the filtering itself is observable. Little changes on most real phones.</string>
+    <string name="spoof_group_developer">Developer Options</string>
+    <string name="spoof_developer_switch">Hide Developer Options</string>
+    <string name="spoof_developer_note">Full-only Xposed feature: tells this app Developer Options, ADB and USB debugging are off. Scope the app in LSPosed/Vector first. CatSmoker and Shizuku are unaffected.</string>
     <string name="spoof_group_build">Build Info</string>
     <string name="spoof_action_roll_build">Roll Build Info</string>
     <string name="spoof_field_android_version">Android Version</string>

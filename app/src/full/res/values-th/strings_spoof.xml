@@ -113,6 +113,9 @@
     <string name="spoof_group_emulator">ร่องรอยอีมูเลเตอร์</string>
     <string name="spoof_emulator_switch">ซ่อนไฟล์อีมูเลเตอร์</string>
     <string name="spoof_emulator_note">ตอบไฟล์อุปกรณ์ qemu/goldfish/ranchu/vbox ว่าไม่มีและลบออกจากรายการ เฉพาะการตรวจแบบ Java — การอ่านแบบเนทีฟยังเป็นของจริง และการกรองเองก็สังเกตได้ เปลี่ยนแปลงน้อยบนโทรศัพท์จริงส่วนใหญ่</string>
+    <string name="spoof_group_developer">ตัวเลือกนักพัฒนา</string>
+    <string name="spoof_developer_switch">ซ่อนตัวเลือกนักพัฒนา</string>
+    <string name="spoof_developer_note">ฟีเจอร์ Xposed เฉพาะรุ่น Full: บอกแอปนี้ว่าตัวเลือกนักพัฒนา, ADB และการดีบัก USB ปิดอยู่ เพิ่มแอปในขอบเขต LSPosed/Vector ก่อน CatSmoker และ Shizuku ไม่ได้รับผลกระทบ</string>
     <string name="spoof_group_build">ข้อมูลบิลด์</string>
     <string name="spoof_action_roll_build">สุ่มข้อมูลบิลด์</string>
     <string name="spoof_field_android_version">เวอร์ชัน Android</string>

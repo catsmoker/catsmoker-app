@@ -116,6 +116,9 @@
     <string name="spoof_group_emulator">Ślady emulatora</string>
     <string name="spoof_emulator_switch">Ukryj pliki emulatora</string>
     <string name="spoof_emulator_note">Odpowiada na pliki urządzeń qemu/goldfish/ranchu/vbox jako brakujące i usuwa je z list. Tylko sondy Java — odczyty natywne pozostają rzeczywiste, a samo filtrowanie jest obserwowalne. Mało zmian na większości prawdziwych telefonów.</string>
+    <string name="spoof_group_developer">Opcje programisty</string>
+    <string name="spoof_developer_switch">Ukryj opcje programisty</string>
+    <string name="spoof_developer_note">Funkcja Xposed tylko w wariancie Full: informuje tę aplikację, że opcje programisty, ADB i debugowanie USB są wyłączone. Najpierw dodaj aplikację do zakresu LSPosed/Vector. CatSmoker i Shizuku pozostają bez zmian.</string>
     <string name="spoof_group_build">Informacje o kompilacji</string>
     <string name="spoof_action_roll_build">Zwiń informacje o kompilacji</string>
     <string name="spoof_field_android_version">Wersja Androida</string>
