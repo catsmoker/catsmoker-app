@@ -31,7 +31,11 @@
 
 ---
 
-*Every number below is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
+*Every number in both tables is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
+
+## File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
+
+*The main results, available in both editions. **CatSmoker Full includes everything in this table** — the same FPS gains — plus extra root/Xposed features (Device Spoofing, see the second table).*
 
 | Game | Menu Cap | Stock FPS | CatSmoker | Method |
 |---|---|---|---|---|
@@ -40,9 +44,9 @@
 | **Genshin Impact** | 60 | 33–41 | **50** | CatSmoker Gaming Mode |
 | **Honkai: Star Rail** | 60 | 43 | **44** | CatSmoker Gaming Mode |
 
-### Device Spoofing (Full edition)
+## Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering)
 
-Spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows:
+*Device Spoofing **alone**, with no File Engineering config tweaks, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows. These numbers were measured on menu/title screens, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (~51 fps, blocked by a Link Account dialog) and Honkai: Star Rail's static Title screen (23 fps).*
 
 | Game | Scene | Measured FPS | Notes |
 |---|---|---|---|
