@@ -29,7 +29,6 @@ enum class GameType(val displayName: String, val shortLabel: String, val variant
     PUBG_FLASH("PUBG Mobile Flash", "PUBG Flash", "Flash"),
     PUBG_LITE("PUBG Mobile Lite", "PUBG Lite", "Lite"),
     PUBG_BETA("PUBG Mobile Beta", "PUBG Beta", "Beta"),
-    HSR("Honkai: Star Rail", "HSR", embeddedEditor = true),
     WUWA("Wuthering Waves", "WuWa", embeddedEditor = true),
     GRID("GRID Autosport", "GRID", embeddedEditor = true),
     GRID_LEGENDS("GRID Legends: Deluxe Edition", "GRID Legends", embeddedEditor = true),

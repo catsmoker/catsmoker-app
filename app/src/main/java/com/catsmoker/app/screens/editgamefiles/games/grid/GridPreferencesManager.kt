@@ -22,13 +22,12 @@ import kotlinx.coroutines.withContext
  * backup-then-write-then-read-back choreography every other game-file editor here uses.
  *
  * The feature's reason to exist is the reference README's own headline: *no root required*.
- * Unlike the HSR editor — whose settings hide in `/data/data` behind a root-only wall —
  * Feral games keep this file in `Android/data/…/files/feral_app_support/`, which Android 11+
  * restricts even for SAF; a provider grant is usable only where the device actually permits
  * it. No SAF bypass is assumed. The channel set here is deliberate:
  *
- * - **Root / Shizuku shell** ([ShellRunner]) — the same `cp` staging `HsrGameManager` and
- *   the WuWa deployer use; also the only channel that can `am force-stop` the game first.
+ * - **Root / Shizuku shell** ([ShellRunner]) — the same `cp` staging the WuWa deployer
+ *   uses; also the only channel that can `am force-stop` the game first.
  * - **SAF** — the no-root path itself. The user picks the game's `Android/data` folder once
  *   (the same persisted grant the custom-upload flow stores under the game's package name);
  *   the edit reads the current file through the provider, and writes it back through the
@@ -36,7 +35,7 @@ import kotlinx.coroutines.withContext
  *   of pretending, because a running GRID overwrites this file from memory on exit and
  *   would clobber the edit.
  *
- * Divergences from `HsrGameManager`, all forced by the file rather than taste: this file is
+ * Divergences from the WuWa deployer's pattern, all forced by the file rather than taste: this file is
  * shared state, not a per-package blob, so backups key on the package with the file's own
  * name; and verification is byte-level — the written file is read back and compared against
  * the exact bytes pushed, since a registry XML's binary blobs leave no room for a

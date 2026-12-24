@@ -13,7 +13,6 @@
     <string name="gf_restore_backup_note">تُحفظ نسخة من الملف الحالي قبل الاستعادة، لذا يمكن التراجع عن الاستعادة.</string>
     <string name="gf_restore_confirm_title">هل تريد تجاهل التغييرات غير المحفوظة؟</string>
     <string name="gf_restore_confirm_body">استعادة أحدث نسخة احتياطية تستبدل الملف الحالي وتغييراتك غير المحفوظة. هل تريد المتابعة؟</string>
-    <string name="gf_hsr_res_presets_note">تكتب هذه الإعدادات عرض وارتفاع شاشة اللعبة. شريط جودة الدقة أعلاه إعداد عرض منفصل.</string>
     <!-- Editor undo/redo: buttons plus the dirty line. -->
     <string name="gf_undo">تراجع</string>
     <string name="gf_redo">إعادة</string>
@@ -32,7 +31,6 @@
     <string name="gf_failed_stage_detail">فشل (%1$s): %2$s</string>
     <string name="gf_restore_failed_stage">فشلت الاستعادة (%1$s): %2$s</string>
     <string name="gf_restore_failed_detail">فشلت الاستعادة: %1$s</string>
-    <string name="gf_off">إيقاف</string>
 
     <!-- EditGameFilesScreen -->
     <string name="gf_edit_files_subtitle">عدّل الإعدادات وملفات الحفظ.</string>
@@ -197,34 +195,6 @@
     <string name="gf_grid_folder_grant_lost">تعذر الاحتفاظ بإذن ذلك المجلد — حاول اختياره مجددا.</string>
 
     <!-- HSR screen -->
-    <string name="gf_hsr_fps_body">خيارات معدل الإطارات في اللعبة محدودة بفئة الجهاز؛ هذا يكتب القيمة مباشرة. يتم الضبط على مخصص (الجودة 0) حتى لا تستبدل اللعبة المنزلقات أدناه بإعداد مسبق.</string>
-    <string name="gf_render_scale_sync">مقياس العرض والمزامنة</string>
-    <string name="gf_hsr_render_scale">مقياس العرض</string>
-    <string name="gf_hsr_render_caption">أقل من 1.00 يعرض المشهد ثلاثي الأبعاد بدقة أقل ثم يرفعها — أرخص FPS متاح. أعلى من 1.00 هو رفع مفرط للعينات.</string>
-    <string name="gf_hsr_vsync">VSync</string>
-    <string name="gf_hsr_vsync_caption">إيقافه قد يرفع FPS وقد يضيف تمزقا</string>
-    <string name="gf_hsr_pso">إحماء شيدر PSO</string>
-    <string name="gf_hsr_pso_caption">يترجم الشيدرات مقدما — تحميل أول أطول وتقطيع أقل</string>
-    <string name="gf_hsr_q_resolution">الدقة</string>
-    <string name="gf_hsr_q_shadow">الظلال</string>
-    <string name="gf_hsr_q_light">الإضاءة</string>
-    <string name="gf_hsr_q_character">الشخصيات</string>
-    <string name="gf_hsr_q_environment">البيئة</string>
-    <string name="gf_hsr_q_reflection">الانعكاسات</string>
-    <string name="gf_hsr_q_sfx">SFX</string>
-    <string name="gf_hsr_q_bloom">التوهج</string>
-    <string name="gf_hsr_q_very_low">منخفض جدا</string>
-    <string name="gf_hsr_q_low">منخفض</string>
-    <string name="gf_hsr_q_medium">متوسط</string>
-    <string name="gf_hsr_q_high">عالٍ</string>
-    <string name="gf_hsr_q_very_high">عالٍ جدا</string>
-    <string name="gf_hsr_q_ultra">فائق</string>
-    <string name="gf_hsr_q_unknown">غير معروف</string>
-    <string name="gf_hsr_sfx_invalid">غير صالح</string>
-    <string name="gf_hsr_sfx_note">يستخدم SFX مقياسا مزاحا (1–5، حيث 1 هو منخفض جدا) — اللعبة تُصفّر القيمة 0، لذا تُثبت على 1.</string>
-    <string name="gf_hsr_preset_title">إعدادات مسبقة بنقرة واحدة</string>
-    <string name="gf_hsr_q_tier">طبقة الجودة</string>
-    <string name="gf_hsr_preset_body">نقاط انطلاق من المرجع — كل منزلق يبقى قابلا للتعديل بعدها.</string>
     <plurals name="gf_hsr_pending_count">
         <item quantity="zero">• التغييرات المعلّقة: %1$d</item>
         <item quantity="one">• التغييرات المعلّقة: %1$d</item>
@@ -233,53 +203,8 @@
         <item quantity="many">• %1$d تغييرًا معلّقًا</item>
         <item quantity="other">• التغييرات المعلّقة: %1$d</item>
     </plurals>
-    <string name="gf_hsr_external_changed">غيّرت اللعبة هذه الإعدادات خارج المحرر — حمّل التحديث القيم الجديدة.</string>
-    <string name="gf_hidden_upscaling">ترقية خفية</string>
-    <string name="gf_hsr_hidden_body">معاملات محرك Unity التي لا تعرضها شاشة إعدادات اللعبة. تبقى كما هي ما لم تغيرها هنا.</string>
-    <string name="gf_hsr_metalfx">MetalFX Super Resolution</string>
-    <string name="gf_hsr_metalfx_caption">تجريبي — قد يسبب عيوبا على وحدات Snapdragon/Mali</string>
-    <string name="gf_hsr_halfres">شفافيات بنصف الدقة</string>
-    <string name="gf_hsr_halfres_caption">يعرض الهندسة الشفافة بنصف الدقة</string>
-    <string name="gf_hsr_dlss">جودة DLSS</string>
-    <string name="gf_hsr_dlss_quality">الجودة</string>
-    <string name="gf_hsr_dlss_balanced">متوازن</string>
-    <string name="gf_hsr_dlss_performance">الأداء</string>
-    <string name="gf_hsr_dlss_ultra">أداء فائق</string>
-    <string name="gf_hsr_self_shadow">ظل ذاتي</string>
-    <string name="gf_hsr_particle">نعومة ذيل الجسيمات</string>
-    <string name="gf_anti_aliasing">منع التعرج</string>
-    <string name="gf_res_decoupling">فصل الدقة</string>
-    <string name="gf_hsr_current_res">الحالي: %1$dx%2$d. يشغّل اللعبة بدقة داخلية ثابتة بغض النظر عن الشاشة.</string>
-    <string name="gf_game_prefs">تفضيلات اللعبة</string>
-    <string name="gf_hsr_prefs_body">نفس الملف ومفاتيح مختلفة: اللغة والقوائم السوداء ووسائل الراحة. كتابة لغة لا توفرها قائمة المنطقة هو الهدف — تُكتب القيمة مباشرة.</string>
-    <string name="gf_hsr_text_lang">لغة النص</string>
-    <string name="gf_hsr_voice_lang">لغة الصوت</string>
-    <string name="gf_hsr_unknown_lang">غير معروف</string>
-    <string name="gf_hsr_autobattle">القتال التلقائي</string>
-    <string name="gf_hsr_autobattle_known">يتذكر اختيارك الأخير في اللعبة</string>
-    <string name="gf_hsr_autobattle_missing">ليس في الملف بعد — غيّره في اللعبة مرة واحدة أولا</string>
-    <string name="gf_hsr_speedup">التسريع عند الفتح</string>
-    <string name="gf_hsr_speedup_known">إعداد لكل مستخدم للحساب المسجل</string>
-    <string name="gf_hsr_speedup_missing">يحتاج معرّف مستخدم مسجل في الملف</string>
-    <string name="gf_hsr_skipped_scenes">مشاهد متخطاة (%1$d)</string>
-    <string name="gf_hsr_skipped_voice">أصوات متخطاة (%1$d)</string>
-    <string name="gf_hsr_root_title">يتطلب ROOT</string>
-    <string name="gf_hsr_root_body">تحفظ Honkai: Star Rail إعدادات الرسومات في تخزينها الخاص الذي لا يقرأه ولا يكتبه إلا shell الروت. يعمل Shizuku بصلاحية shell ولا يصل إلى /data/data لتطبيق آخر، فلا يوجد مسار بدون روت لهذه الميزة.</string>
-    <string name="gf_hsr_missing_body">لم يتم العثور على تثبيت Honkai: Star Rail — لا المتغيرات الخمسة المعروفة (Global وCN وTW/HK/MO وCognosphere وSamsung) ولا فحص ديناميكي. ثبّت اللعبة وشغّلها مرة واحدة لتكتب ملف الإعدادات.</string>
-    <string name="gf_hsr_settings_title">ملف الإعدادات غير موجود</string>
-    <string name="gf_hsr_settings_body">اللعبة مثبتة لكن لم يتم العثور على playerprefs.xml في أي مكان معروف. شغّل اللعبة مرة واحدة لتنشئ الملف ثم حدّث.</string>
-    <string name="gf_hsr_format_title">صيغة ملف غير متوقعة</string>
-    <string name="gf_hsr_format_body">قُرئ ملف الإعدادات لكنه لم يحتو كتلة رسومات Unity المتوقعة (%1$s). ربما غيّر تحديث اللعبة الصيغة — يرفض هذا المحرر التخمين بدلا من كتابة ملف لا يستطيع تحليله.</string>
 
     <!-- HSR view model -->
-    <string name="gf_hsr_stopped_first">توقفت اللعبة أولا،\u0020</string>
-    <string name="gf_hsr_verified">تم التحقق — إعادة القراءة مطابقة</string>
-    <string name="gf_hsr_not_verified">كُتب لكن لم يتم التحقق: %1$s</string>
-    <string name="gf_hsr_backup_taken">أُخذت نسخة %1$s</string>
-    <string name="gf_hsr_no_backup">لا ملف سابق لنسخه</string>
-    <string name="gf_hsr_prefs_verified">تم تطبيق التفضيلات والتحقق منها.</string>
-    <string name="gf_hsr_gfx_verified">تم التطبيق والتحقق.</string>
-    <string name="gf_hsr_readback_off">تم التطبيق لكن إعادة القراءة مختلفة — انظر التقرير.</string>
 
     <!-- WuWa screen -->
     <string name="gf_wuwa_not_installed_body">Wuthering Waves غير مثبتة على هذا الجهاز — الحزمة %1$s غير موجودة. ثبّت اللعبة وشغّلها مرة واحدة لتكتب ملفات الإعدادات ثم عد إلى هنا.</string>
@@ -562,7 +487,6 @@
     </plurals>
     <string name="gf_tuner_round_done">نُشرت الجولة %1$d — العب جلسة ثم انقر قياس.</string>
     <string name="gf_tuner_stopped_toast">توقف الضبط التلقائي: %1$s</string>
-    <string name="gf_hsr_standalone_title">رسومات HSR</string>
     <string name="gf_wuwa_cache_btn">مسح ذاكرة التظليل</string>
     <string name="gf_wuwa_cache_caption">يحذف files/UE4Game/ProgramBinaryCache وVulkanProgramBinaryCache ثم يوقف اللعبة قسريًا لإعادة تجميع التظليل عند التشغيل التالي. يتطلب صلاحية root أو Shizuku؛ توقع تقطعًا في أول تشغيل.</string>
     <string name="gf_wuwa_cache_cleaning">جارٍ مسح ذاكرة التظليل…</string>
@@ -587,7 +511,6 @@
     <string name="gf_tab_switches">مفاتيح التبديل</string>
     <string name="gf_tab_advanced">متقدم</string>
     <string name="gf_tab_tools">الأدوات</string>
-    <string name="gf_tab_prefs">التفضيلات</string>
 
 
 

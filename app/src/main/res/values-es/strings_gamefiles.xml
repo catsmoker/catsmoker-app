@@ -13,7 +13,6 @@
     <string name="gf_restore_backup_note">Se guarda una copia del archivo actual antes de restaurar, así que la restauración es reversible.</string>
     <string name="gf_restore_confirm_title">¿Descartar los cambios sin guardar?</string>
     <string name="gf_restore_confirm_body">Restaurar la copia más reciente reemplaza el archivo actual y tus cambios sin guardar. ¿Continuar?</string>
-    <string name="gf_hsr_res_presets_note">Ajustan el ancho y el alto de pantalla del juego. El control de calidad de resolución de arriba es un ajuste de renderizado distinto.</string>
     <!-- Editor undo/redo: buttons plus the dirty line. -->
     <string name="gf_undo">Deshacer</string>
     <string name="gf_redo">Rehacer</string>
@@ -32,7 +31,6 @@
     <string name="gf_failed_stage_detail">falló (%1$s): %2$s</string>
     <string name="gf_restore_failed_stage">falló la restauración (%1$s): %2$s</string>
     <string name="gf_restore_failed_detail">Falló la restauración: %1$s</string>
-    <string name="gf_off">Desactivado</string>
 
     <!-- EditGameFilesScreen -->
     <string name="gf_edit_files_subtitle">Modifica la configuración y las partidas guardadas.</string>
@@ -197,85 +195,12 @@
     <string name="gf_grid_folder_grant_lost">Ese permiso de carpeta no se pudo conservar — elígela de nuevo.</string>
 
     <!-- HSR screen -->
-    <string name="gf_hsr_fps_body">Las opciones de frecuencia de cuadros del juego están limitadas por el nivel del dispositivo; esto escribe el valor directamente. Se fija en Personalizado (calidad 0) para que el juego no sobrescriba los deslizadores con un preajuste.</string>
-    <string name="gf_render_scale_sync">ESCALA DE RENDERIZADO Y SINCRONIZACIÓN</string>
-    <string name="gf_hsr_render_scale">Escala de renderizado</string>
-    <string name="gf_hsr_render_caption">Por debajo de 1.00 renderiza la escena 3D a menor resolución y la reescala — los FPS más baratos que hay. Por encima de 1.00 es supermuestreo.</string>
-    <string name="gf_hsr_vsync">VSync</string>
-    <string name="gf_hsr_vsync_caption">Desactivarlo puede subir los FPS y añadir tearing</string>
-    <string name="gf_hsr_pso">Precompilación PSO de sombreadores</string>
-    <string name="gf_hsr_pso_caption">Compila los sombreadores por adelantado — primera carga más larga, menos tirones</string>
-    <string name="gf_hsr_q_resolution">Resolución</string>
-    <string name="gf_hsr_q_shadow">Sombras</string>
-    <string name="gf_hsr_q_light">Iluminación</string>
-    <string name="gf_hsr_q_character">Personajes</string>
-    <string name="gf_hsr_q_environment">Entorno</string>
-    <string name="gf_hsr_q_reflection">Reflejos</string>
-    <string name="gf_hsr_q_sfx">SFX</string>
-    <string name="gf_hsr_q_bloom">Bloom</string>
-    <string name="gf_hsr_q_very_low">Muy bajo</string>
-    <string name="gf_hsr_q_low">Bajo</string>
-    <string name="gf_hsr_q_medium">Medio</string>
-    <string name="gf_hsr_q_high">Alto</string>
-    <string name="gf_hsr_q_very_high">Muy alto</string>
-    <string name="gf_hsr_q_ultra">Ultra</string>
-    <string name="gf_hsr_q_unknown">Desconocido</string>
-    <string name="gf_hsr_sfx_invalid">Inválido</string>
-    <string name="gf_hsr_sfx_note">SFX usa una escala desplazada (1–5, donde 1 es Muy bajo) — el juego restablece un 0, así que se limita a 1.</string>
-    <string name="gf_hsr_preset_title">PREAJUSTES DE UN TOQUE</string>
-    <string name="gf_hsr_q_tier">Nivel de calidad</string>
-    <string name="gf_hsr_preset_body">Puntos de partida de la referencia — cada deslizador sigue ajustable.</string>
     <plurals name="gf_hsr_pending_count">
         <item quantity="one">• %1$d pendiente</item>
         <item quantity="other">• %1$d pendientes</item>
     </plurals>
-    <string name="gf_hsr_external_changed">El juego cambió estos ajustes fuera del editor — Actualizar cargó los nuevos valores.</string>
-    <string name="gf_hidden_upscaling">REESCALADO OCULTO</string>
-    <string name="gf_hsr_hidden_body">Parámetros del motor Unity que la pantalla de ajustes del juego no muestra. Se conservan intactos salvo que los cambies aquí.</string>
-    <string name="gf_hsr_metalfx">MetalFX Super Resolution</string>
-    <string name="gf_hsr_metalfx_caption">Experimental — puede causar artefactos en GPUs Snapdragon/Mali</string>
-    <string name="gf_hsr_halfres">Transparencias a media resolución</string>
-    <string name="gf_hsr_halfres_caption">Renderiza la geometría transparente a media resolución</string>
-    <string name="gf_hsr_dlss">Calidad DLSS</string>
-    <string name="gf_hsr_dlss_quality">Calidad</string>
-    <string name="gf_hsr_dlss_balanced">Equilibrado</string>
-    <string name="gf_hsr_dlss_performance">Rendimiento</string>
-    <string name="gf_hsr_dlss_ultra">Rendimiento ultra</string>
-    <string name="gf_hsr_self_shadow">Sombras propias</string>
-    <string name="gf_hsr_particle">Suavidad de estelas de partículas</string>
-    <string name="gf_anti_aliasing">ANTIALIASING</string>
-    <string name="gf_res_decoupling">DESACOPLE DE RESOLUCIÓN</string>
-    <string name="gf_hsr_current_res">Actual: %1$dx%2$d. Ejecuta el juego a una resolución interna fija sin importar el panel.</string>
-    <string name="gf_game_prefs">PREFERENCIAS DEL JUEGO</string>
-    <string name="gf_hsr_prefs_body">Mismo archivo, distintas claves: idioma, listas negras y comodidades de batalla. Escribir un idioma que el menú de la región no ofrece es la idea — el valor se escribe directamente.</string>
-    <string name="gf_hsr_text_lang">Idioma del texto</string>
-    <string name="gf_hsr_voice_lang">Idioma de la voz</string>
-    <string name="gf_hsr_unknown_lang">Desconocido</string>
-    <string name="gf_hsr_autobattle">Batalla automática</string>
-    <string name="gf_hsr_autobattle_known">Recuerda tu última elección en el juego</string>
-    <string name="gf_hsr_autobattle_missing">Aún no está en el archivo — cámbialo en el juego una vez primero</string>
-    <string name="gf_hsr_speedup">Aceleración al abrir</string>
-    <string name="gf_hsr_speedup_known">Ajuste por usuario de la cuenta activa</string>
-    <string name="gf_hsr_speedup_missing">Necesita un id de usuario activo en el archivo</string>
-    <string name="gf_hsr_skipped_scenes">Cinemáticas omitidas (%1$d)</string>
-    <string name="gf_hsr_skipped_voice">Voces omitidas (%1$d)</string>
-    <string name="gf_hsr_root_title">SE REQUIERE ROOT</string>
-    <string name="gf_hsr_root_body">Honkai: Star Rail guarda sus ajustes gráficos en su almacenamiento privado, que solo un shell root puede leer y escribir. Shizuku corre con uid shell y no puede llegar a /data/data de otra app, así que no hay vía sin root para esta función.</string>
-    <string name="gf_hsr_missing_body">No se encontró instalación de Honkai: Star Rail — ni las cinco variantes conocidas (Global, CN, TW/HK/MO, Cognosphere, Samsung) ni un escaneo dinámico. Instala el juego y ejecútalo una vez para que escriba su archivo de ajustes.</string>
-    <string name="gf_hsr_settings_title">ARCHIVO DE AJUSTES NO ENCONTRADO</string>
-    <string name="gf_hsr_settings_body">El juego está instalado, pero no se encontró su playerprefs.xml en ninguna ubicación conocida. Ejecuta el juego una vez para que cree el archivo y actualiza.</string>
-    <string name="gf_hsr_format_title">FORMATO DE ARCHIVO INESPERADO</string>
-    <string name="gf_hsr_format_body">El archivo de ajustes se leyó pero no contenía el bloque gráfico Unity esperado (%1$s). Una actualización del juego pudo cambiar el formato — este editor se niega a adivinar antes que escribir un archivo que no puede interpretar.</string>
 
     <!-- HSR view model -->
-    <string name="gf_hsr_stopped_first">juego detenido primero,\u0020</string>
-    <string name="gf_hsr_verified">verificado — la relectura coincide</string>
-    <string name="gf_hsr_not_verified">escrito pero NO verificado: %1$s</string>
-    <string name="gf_hsr_backup_taken">copia %1$s guardada</string>
-    <string name="gf_hsr_no_backup">no había archivo previo que copiar</string>
-    <string name="gf_hsr_prefs_verified">Preferencias aplicadas y verificadas.</string>
-    <string name="gf_hsr_gfx_verified">Aplicado y verificado.</string>
-    <string name="gf_hsr_readback_off">Aplicado, pero la relectura no coincide — mira el informe.</string>
 
     <!-- WuWa screen -->
     <string name="gf_wuwa_not_installed_body">Wuthering Waves no está instalado en este dispositivo — paquete %1$s no encontrado. Instala el juego y ejecútalo una vez para que escriba sus archivos de configuración, y vuelve aquí.</string>
@@ -502,7 +427,6 @@
     </plurals>
     <string name="gf_tuner_round_done">Ronda %1$d desplegada — juega una sesión y toca Medir.</string>
     <string name="gf_tuner_stopped_toast">Auto-tune detenido: %1$s</string>
-    <string name="gf_hsr_standalone_title">Gráficos de HSR</string>
     <string name="gf_wuwa_cache_btn">BORRAR CACHÉ DE SHADERS</string>
     <string name="gf_wuwa_cache_caption">Elimina files/UE4Game/ProgramBinaryCache y VulkanProgramBinaryCache y fuerza la detención del juego para que la próxima partida recompile los shaders. Requiere root o Shizuku; habrá tirones en el primer arranque.</string>
     <string name="gf_wuwa_cache_cleaning">Borrando caché de shaders…</string>
@@ -527,7 +451,6 @@
     <string name="gf_tab_switches">Interruptores</string>
     <string name="gf_tab_advanced">Avanzado</string>
     <string name="gf_tab_tools">Herramientas</string>
-    <string name="gf_tab_prefs">Preferencias</string>
     <string name="gf_render_style">ESTILO DE RENDERIZADO</string>
     <string name="gf_profile_user_settings">Audio y agua</string>
     <string name="gf_usercustom_fps_synced">Límite de FPS de UserCustom.ini sincronizado</string>

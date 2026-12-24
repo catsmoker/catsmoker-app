@@ -29,8 +29,8 @@ import kotlinx.coroutines.withContext
  * Deploys generated WuWa config files to the game's UE4 config directory over the app's two
  * write channels, and keeps the game's own tamper monitor in sync.
  *
- * Choreography is the house pattern from [com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager]
- * crossed with `reference/gamingtools/WuWa-Config-Android-main/config/ConfigManager.kt` +
+ * Choreography follows the house root-deploy pattern crossed with
+ * `reference/gamingtools/WuWa-Config-Android-main/config/ConfigManager.kt` +
  * `config/HashMonitor.kt`, all read in full before this file was written:
  *
  *  - the game is force-stopped first (a running game rewrites its configs from memory on

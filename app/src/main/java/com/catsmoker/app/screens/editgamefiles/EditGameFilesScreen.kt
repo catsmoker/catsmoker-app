@@ -43,7 +43,6 @@ import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateRoute
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgExportPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgSavePatcher
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserCustom
-import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGraphicsRoute
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigRoute
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
@@ -292,7 +291,6 @@ fun EditGameFilesScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
                     when (definition.implementation) {
-                    FileEngineeringImplementation.STAR_RAIL -> HsrGraphicsEmbedded()
                     FileEngineeringImplementation.WUTHERING_WAVES -> WuwaConfigEmbedded()
                     FileEngineeringImplementation.GRID_AUTOSPORT -> GridEmbedded()
                     FileEngineeringImplementation.ONESTATE -> OneStateEmbedded()
@@ -604,11 +602,6 @@ fun EditGameFilesPreview() {
  * File Engineering screen's own decision — the editor features stay agnostic about where they
  * are embedded.
  */
-/** Honkai: Star Rail's editor, embedded in File Engineering. */
-@Composable
-internal fun HsrGraphicsEmbedded() {
-    HsrGraphicsRoute(onBack = null)
-}
 /** Wuthering Waves' config generator, embedded in File Engineering. */
 @Composable
 internal fun WuwaConfigEmbedded() {

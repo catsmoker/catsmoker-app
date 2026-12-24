@@ -2,11 +2,10 @@ package com.catsmoker.app.screens.editgamefiles
 
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridPreferences
 import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateConfigManager
-import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigManager
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 
-enum class FileEngineeringImplementation { PROFILE, STAR_RAIL, WUTHERING_WAVES, GRID_AUTOSPORT, SCOPED_CONFIG, ONESTATE }
+enum class FileEngineeringImplementation { PROFILE, WUTHERING_WAVES, GRID_AUTOSPORT, SCOPED_CONFIG, ONESTATE }
 enum class FileEngineeringAccess { ROOT, SHIZUKU, DOCUMENT }
 enum class FileEngineeringReadiness { IMPLEMENTED_UNVERIFIED, PRELIMINARY, BLOCKED }
 enum class FileEngineeringCapability { PROFILES, EDIT_EXISTING, BACKUP_RESTORE, IMPORT, GENERATE, TEST_FLAG }
@@ -35,10 +34,6 @@ internal val fileEngineeringGames: Map<GameType, FileEngineeringGame> = buildLis
             FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
             "GVAS IntProperty patches require a recognized existing save; regional/version layouts can differ."))
     }
-    add(FileEngineeringGame(GameType.HSR, HsrGameManager.KNOWN_PACKAGES.map { it.first }, FileEngineeringImplementation.STAR_RAIL,
-        setOf(FileEngineeringCapability.EDIT_EXISTING, FileEngineeringCapability.BACKUP_RESTORE),
-        setOf(FileEngineeringAccess.ROOT), FileEngineeringReadiness.IMPLEMENTED_UNVERIFIED,
-        "Private PlayerPrefs requires root. Flat-format clients have no proven FPS field; only their existing supported fields are editable."))
     add(FileEngineeringGame(GameType.WUWA, listOf(WuwaConfigManager.PACKAGE), FileEngineeringImplementation.WUTHERING_WAVES,
         setOf(FileEngineeringCapability.GENERATE, FileEngineeringCapability.IMPORT, FileEngineeringCapability.BACKUP_RESTORE),
         setOf(FileEngineeringAccess.ROOT, FileEngineeringAccess.SHIZUKU, FileEngineeringAccess.DOCUMENT),

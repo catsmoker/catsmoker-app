@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Screen state for the GRID Autosport graphics editor. Mirrors [com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGraphicsUiState]'s
- * shape: null settings until a read succeeds, with load failures rendered as their own card
+ * Screen state for the GRID Autosport graphics editor: null settings until a read succeeds,
+ * with load failures rendered as their own card
  * so "not loaded yet", "cannot load", and "loaded and editable" stay visibly different.
  */
 data class GridUiState(

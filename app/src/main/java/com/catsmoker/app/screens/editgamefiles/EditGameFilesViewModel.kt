@@ -36,7 +36,6 @@ import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserCustomLock
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUserSettings
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgUploadPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgWriteGuard
-import com.catsmoker.app.screens.editgamefiles.games.starrail.HsrGameManager
 import com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigManager
 import com.catsmoker.app.platform.storage.SafGrants
 import com.catsmoker.app.screens.editgamefiles.model.GameConfig
@@ -69,7 +68,6 @@ import kotlinx.coroutines.withContext
 class EditGameFilesViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val shellRunner: ShellRunner,
-    private val hsrGameManager: HsrGameManager,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -305,10 +303,7 @@ class EditGameFilesViewModel @Inject constructor(
      *
      * Package ownership: every game's package set has one owner. Profile games and Genshin
      * carry theirs in [gameConfigs]; WuWa's and GRID's live as constants in their editors
-     * ([WuwaConfigManager.PACKAGE], [GridPreferences.PACKAGE]); HSR's five variants live only
-     * in [HsrGameManager] — the manager answers the probe itself. The root-only dynamic sweep
-     * (HSR store variants beyond the known five) stays the editor's load-time probe; a variant
-     * found only there shows "unknown" here rather than a false "not installed".
+     * ([WuwaConfigManager.PACKAGE], [GridPreferences.PACKAGE]).
      */
     private var installProbeJob: Job? = null
 
