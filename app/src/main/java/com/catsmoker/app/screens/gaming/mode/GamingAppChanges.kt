@@ -44,7 +44,7 @@ internal class GamingAppChanges(
             check(prefs.commitRecoveryRecord { putStringSet("affected_pkgs", pending.toSet()) }) {
                 "Could not persist the Gaming Mode suspension record"
             }
-            val result = shellRunner.execPrivilegedSafeResult(*PrivilegeCommands.suspendArgs(pkg), identity = identity)
+            val result = execSuspendCommand(*PrivilegeCommands.suspendArgs(pkg), identity = identity)
             if (result == null) {
                 // The channel went away. Keep this attempt, but don't journal more packages.
                 suspendFailures += freshTargets.size - index
@@ -92,7 +92,7 @@ internal class GamingAppChanges(
         val observed = buildMap {
             if (identity != null) {
                 for (pkg in recorded.sorted()) {
-                    val result = shellRunner.execPrivilegedSafeResult(
+                    val result = execSuspendCommand(
                         *PrivilegeCommands.unsuspendArgs(pkg), identity = identity
                     ) ?: break
                     val state = SuspendVerdict.reportedState(pkg, result.exitCode, result.stdout)
@@ -151,6 +151,24 @@ internal class GamingAppChanges(
         } else null
         return result?.let { SuspendVerdict.reportedState(pkg, it.exitCode, it.stdout) }
     }
+
+    /**
+     * Runs a suspend/unsuspend as the **shell UID (2000)**, never as root.
+     *
+     * Android records the caller of `pm suspend` as the suspending actor. When the root uid (0)
+     * issues it, that actor resolves to the literal `"root"`, and AOSP's SuspendedAppActivity
+     * then throws `IllegalArgumentException: Package root does not exist!` inside
+     * `UsageStatsManager.reportUserInteraction("root")` when the user taps its OK button.
+     * Running the same command as `com.android.shell` records a real package instead, so the
+     * dialog is well-formed. Shizuku is used when it is a shell session, otherwise `su 2000`
+     * through the root channel; callers' recorded [identity] stays the fallback.
+     */
+    private suspend fun execSuspendCommand(
+        vararg args: String,
+        identity: PrivilegedIdentity?
+    ) = shellRunner.execPrivilegedSafeResult(*args, identity = PrivilegedIdentity.SHELL)
+        ?: shellRunner.execAsShellViaRoot(*args)
+        ?: shellRunner.execPrivilegedSafeResult(*args, identity = identity)
 
     fun saveSuspensions(pending: Set<String>) = prefs.edit {
         if (pending.isEmpty()) remove("affected_pkgs") else putStringSet("affected_pkgs", pending)
