@@ -33,9 +33,9 @@
 
 *Every number in all three tables is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
 
-## File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
+## Table 1 — File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
 
-*The main results, available in both editions. **CatSmoker Full includes everything in this table** — the same FPS gains — plus extra root/Xposed features (Device Spoofing, see Table 2).*
+*The main results, available in both editions. **CatSmoker Full includes everything in Table 1** — the same FPS gains — plus extra root/Xposed features (Device Spoofing, see Table 2).*
 
 | Game Name | Menu Cap | Stock FPS | CatSmoker |
 |---|---|---|---|
@@ -44,9 +44,11 @@
 | **Genshin Impact** | 60 | 33–41 | **50** |
 | **Honkai: Star Rail** | 60 | 43 | **44** |
 
-**Notes:** PUBG Mobile (Global) and One State RP were measured with **File Engineering**; Genshin Impact and Honkai: Star Rail were measured with **CatSmoker Gaming Mode** — both are capped at 60 FPS by their own client engine on Android (Genshin's own cap; HSR requests a 60 Hz display frame-rate override even when its config asks for 120 FPS).
+**Notes:**
+- PUBG Mobile (Global) and One State RP were measured with **File Engineering**; Genshin Impact and Honkai: Star Rail were measured with **CatSmoker Gaming Mode**.
+- Genshin Impact and Honkai: Star Rail are capped at 60 FPS by their own client engine on Android (Genshin's own cap; HSR requests a 60 Hz display frame-rate override even when its config asks for 120 FPS).
 
-## Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
+## Table 2 — Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
 
 *Device Spoofing **alone**, with no File Engineering config tweaks and no Gaming Mode, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows.*
 
@@ -55,20 +57,21 @@
 | **PUBG Mobile (Global)** | 60 | 62 | **51** |
 | **Honkai: Star Rail** | 60 | 43 | 23 |
 
-**Notes:** These numbers were measured on non-match menu/title screens, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (761 frames / 15 s; the game requests a 60 Hz display override; the Lobby is blocked by a "Link Account" dialog) and Honkai: Star Rail's static Title screen (341 frames / 15 s; the 60 Hz override is unchanged by spoofing).
+**Notes:** These numbers were measured on non-match **menu/title screens**, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (761 frames / 15 s; the game requests a 60 Hz display override; the Lobby is blocked by a "Link Account" dialog) and Honkai: Star Rail's static Title screen (341 frames / 15 s; the 60 Hz override is unchanged by spoofing).
 
-## Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
+## Table 3 — Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
 
 *All available layers active together, spoofed to the **ASUS ROG Phone 9 Pro** preset, same SurfaceFlinger 15 s windows.*
 
 | Game Name | Menu Cap | Stock FPS | CatSmoker |
 |---|---|---|---|
-| **PUBG Mobile (Global)** | 60 | 62 | **45–60** |
-| **Honkai: Star Rail** | 60 | 43 | **33** |
+| **PUBG Mobile (Global)** | 60 | 62 | **46–66** |
+| **Honkai: Star Rail** | 60 | 43 | **30** |
 
 **Notes:**
-- **PUBG Mobile (Global):** File Engineering's "Unlock 120 FPS" profile was **refused** on this device — the Save Editor reported *"This save does not carry the fields for this setting"* (the POCO's `Active.sav` no longer carries the verified GVAS `BattleFPS` layout). The measured row is therefore **Gaming Mode + Device Spoofing without File Engineering**: in-match (pre-game spawn island) 717 / 676 / 896 frames per 15 s, 60 Hz display override.
-- **Honkai: Star Rail:** Gaming Mode + Device Spoofing (File Engineering = N/A, its File Engineering editor was removed): 494 / 494 / 493 frames per 15 s in the in-world combat-tutorial scene, 60 Hz display override.
+- **PUBG Mobile (Global):** File Engineering ("Unlock 120 FPS", Global) + Gaming Mode + Device Spoofing. Entered an **Erangel — Unranked, TPP, 4-player squad match** on the spawn island: **694 / 854 / 982 frames per 15 s** (≈ 46–66 FPS), with the 120 FPS display override from Gaming Mode's game intervention. Vector injected into the game after temporarily removing `com.tencent.ig` from the Magisk DenyList (`CatsmokerLSP: spoofing com.tencent.ig as ASUSAI2501B`). Pre-match Lobby on the same stack: 456 / 458 / 455 frames per 15 s (≈ 30 FPS).
+- **Honkai: Star Rail:** Gaming Mode + Device Spoofing (File Engineering = N/A, its File Engineering editor was removed). In the **in-world combat-tutorial scene**: **446 / 443 / 446 frames per 15 s** (≈ 29.7 FPS), client-locked 60 Hz display override.
+- Spoofing scope and Gaming Mode were restored to stock after the run; the measurements were taken with the layers applied exactly as described.
 
 ## Notes
 
@@ -77,3 +80,4 @@
 - **Honkai: Star Rail is capped at 60 FPS by its own client engine on Android.** It requests a 60 Hz display frame-rate override even when its config asks for 120 FPS, so its gain is measured under **CatSmoker Gaming Mode** (43 FPS stock → 44 FPS in the same in-world scene). Its File Engineering editor was removed.
 - **Device Spoofing (Full edition only).** CatSmoker **Full** (GitHub) also ships Device Spoofing, which can unlock higher graphics/FPS tiers on restricted devices where the game itself supports them. It is omitted from the Play Store edition for store policy reasons. It cannot raise a hard client-side cap (such as Genshin Impact's 60 FPS) or push a GPU past its own limit.
 - **PUBG Mobile: New State (`com.pubg.newstate`) cannot be benchmarked on this test device.** Its own integrity check (`rgivpiq`) aborts the process at startup on rooted Magisk/LineageOS environments, before any spoofing or file hook can run.
+- **Fortnite (`com.epicgames.fortnite`) cannot be benchmarked on this test device.** Matchmaking fails at Epic's anti-cheat (`libeac.so`, `FailedAnticheat code 0:11`) on rooted/custom-ROM LineageOS regardless of Gaming Mode or Device Spoofing; the same failure occurs with no layers active. Gaming Mode's suspend sweep does not touch Fortnite (it is the active game while playing) and both the RedMagic 10S Pro and ASUS ROG Phone 9 Pro spoof presets loaded the lobby without crashing.
