@@ -150,10 +150,7 @@ The Google Play version is available now.
 CatSmoker supports 50+ games, including:
 
 - PUBG Mobile (all supported variants)
-- Genshin Impact
-- Honkai: Star Rail
-- Wuthering Waves
-- GRID Autosport
+- One state
 - And many more.
 
 Request a game through [GitHub Issues](https://github.com/catsmoker/catsmoker-app/issues), [Discord](https://discord.com/invite/HQC5BwcXtS), or [Telegram](https://t.me/CATSM0KER).

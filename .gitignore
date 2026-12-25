@@ -89,6 +89,7 @@ $RECYCLE.BIN/
 # Kept ignored even where a path is retired (.ai/, .claude/, .opencode/): a
 # reappearance there must never be able to reach a commit.
 .scratch
+.freepi
 AGENTS.md
 TODO.md
 PROFILE_MODEL_BRIEF.md

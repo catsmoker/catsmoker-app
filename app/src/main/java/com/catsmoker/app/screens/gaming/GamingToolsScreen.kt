@@ -922,11 +922,6 @@ fun GamingToolsScreen(
                     cacheCard()
                 }
             }
-            if (!isBusy && !isActive && !isGamingSessionOpen &&
-                !uiState.isOverlayRunning && !uiState.isCrosshairRunning && uiState.optimizingGamePkg == null
-            ) {
-                GamingToolsBanner(modifier = Modifier.padding(top = CatsmokerSpacing.SectionGap))
-            }
         }
         val performance: @Composable (Boolean) -> Unit = { wide ->
             val boosterCard: @Composable () -> Unit = {
@@ -1456,6 +1451,18 @@ fun GamingToolsScreen(
                             GamingSection.OVERLAYS -> overlays(twoColumn)
                             GamingSection.NETWORK -> network(twoColumn)
                             GamingSection.MAINTENANCE -> maintenance()
+                        }
+                        // One banner slot for every tab, drawn last so it always sits under the
+                        // section's own cards and scrolls with them: the place it had on Profile
+                        // alone. Keeping it here (rather than in seven lambdas) is what makes the
+                        // placement, spacing and visibility rule identical on all of them.
+                        // While Gaming Mode is changing state or an overlay/crosshair is live the
+                        // screen is reporting on something running, so the banner stays away.
+                        if (!isBusy && !isActive && !isGamingSessionOpen &&
+                            !uiState.isOverlayRunning && !uiState.isCrosshairRunning &&
+                            uiState.optimizingGamePkg == null
+                        ) {
+                            GamingToolsBanner(modifier = Modifier.padding(top = CatsmokerSpacing.SectionGap))
                         }
                     }
                 }
