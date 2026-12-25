@@ -98,7 +98,9 @@ app/build/outputs/apk/playstore/debug/
 
 Release builds are minified (`isMinifyEnabled = true`, `isShrinkResources = true`).
 Without a gitignored `signing.properties` (`storeFile`, `storePassword`, `keyAlias`,
-`keyPassword`) they stay debug-signed so any clone still builds.
+`keyPassword`) they stay debug-signed so any clone still builds. Play Store release
+tasks (`assemblePlaystoreRelease`, `bundlePlaystoreRelease`) are the exception: they
+fail fast until the upload keystore is configured.
 
 App bundles (`:app:bundleFullRelease`, `:app:bundlePlaystoreRelease`) also work: ABI
 splits switch off automatically when a bundle task is requested because a bundle
@@ -128,7 +130,7 @@ warning is advisory and does not block publishing.
 | File / property | Purpose |
 | --- | --- |
 | `app/google-services.json` | Required for both flavors; same Firebase project. Copy from a trusted checkout. |
-| `signing.properties` | Optional production keystore (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Missing ⇒ debug-signed release. |
+| `signing.properties` | Optional production keystore (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; template: `signing.properties.example`). Missing ⇒ debug-signed release; `verifyPlaystoreReleaseSigning` blocks Play release builds without it. Values still set to `CHANGE_ME` count as unset. Keep the keystore outside the repo and point `storeFile` at it with forward slashes. |
 | `local.properties` | Optional `sdk.dir`, `NOTHING_API_KEY` and the full-flavor `STARTIO_APP_ID`; never commit this file. |
 | `secrets.properties` | Git-ignored Play AdMob units (template: `secrets.properties.example`). Required by Play release builds. |
 | `STARTIO_APP_ID` | Full release Start.io app ID. |

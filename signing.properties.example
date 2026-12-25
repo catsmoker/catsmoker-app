@@ -1,0 +1,28 @@
+# Template for the git-ignored signing.properties at the repository root.
+#
+#   cp signing.properties.example signing.properties
+#
+# then fill in the four values below. Do NOT commit signing.properties, and never
+# copy the keystore (.jks / .keystore / .p12) into this repository — keep it
+# somewhere outside the working tree and point storeFile at it.
+#
+# Paths: use forward slashes on Windows too (F:/keys/upload.jks). A backslash in a
+# .properties file is an escape character, and an unescaped one silently eats the
+# next character.
+#
+# Anything left as CHANGE_ME counts as unset: the release build then falls back to
+# AGP's debug signing for the `full` flavor, and verifyPlaystoreReleaseSigning
+# blocks assemblePlaystoreRelease / bundlePlaystoreRelease so a Play Store artifact
+# can never leave the machine debug-signed.
+
+# Absolute path to the upload keystore (keep it outside the repo).
+storeFile=F:/keys/upload-keystore.jks
+
+# Keystore password.
+storePassword=CHANGE_ME
+
+# Key alias inside the keystore.
+keyAlias=CHANGE_ME
+
+# Password for that key (often the same as storePassword).
+keyPassword=CHANGE_ME

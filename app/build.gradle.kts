@@ -26,7 +26,11 @@ if (signingPropsFile.exists()) {
     signingPropsFile.inputStream().use { signingProps.load(it) }
 }
 val signingKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
-val hasReleaseSigning = signingKeys.all { !signingProps.getProperty(it).isNullOrBlank() }
+// A value that still carries the template's CHANGE_ME placeholder is treated as unset, so
+// an untouched signing.properties can never reach AGP as a half-filled signing config.
+fun signingValue(key: String): String? =
+    signingProps.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("CHANGE_ME") }
+val hasReleaseSigning = signingKeys.all { signingValue(it) != null }
 if (!hasReleaseSigning) {
     logger.warn("signing.properties missing or incomplete — release defaults to debug signing.")
 }
@@ -37,7 +41,7 @@ val injectedSigningKeys = listOf("store.file", "store.password", "key.alias", "k
 val effectiveReleaseAlias = if (injectedSigningKeys.values.all { !it.orNull.isNullOrBlank() }) {
     injectedSigningKeys.getValue("key.alias").get()
 } else if (hasReleaseSigning) {
-    signingProps.getProperty("keyAlias")
+    signingValue("keyAlias")
 } else {
     null
 }
@@ -170,10 +174,10 @@ android {
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {
-                storeFile = file(signingProps.getProperty("storeFile"))
-                storePassword = signingProps.getProperty("storePassword")
-                keyAlias = signingProps.getProperty("keyAlias")
-                keyPassword = signingProps.getProperty("keyPassword")
+                storeFile = file(signingValue("storeFile")!!)
+                storePassword = signingValue("storePassword")
+                keyAlias = signingValue("keyAlias")
+                keyPassword = signingValue("keyPassword")
             }
         }
     }
@@ -356,6 +360,42 @@ androidComponents.onVariants { variant ->
                         "generatePlaystoreReleaseBuildConfig",
                     )
                 }.configureEach { dependsOn(guard) }
+
+                // A Play Store release must never leave the build debug-signed: the upload key
+                // lives only in the git-ignored signing.properties (template:
+                // signing.properties.example). Play rejects a debug-signed bundle, and a
+                // debug-signed artifact hitting real ad units is invalid traffic.
+                val signingProblems = buildList {
+                    if (!signingPropsFile.exists()) {
+                        add("signing.properties is missing at the repository root")
+                    } else {
+                        signingKeys.forEach { key ->
+                            val value = signingValue(key)
+                            when {
+                                value == null -> add(
+                                    "$key is missing, empty or still CHANGE_ME in signing.properties"
+                                )
+                                key == "storeFile" && !rootProject.file(value).isFile ->
+                                    add("storeFile points at a file that does not exist: $value")
+                                key == "keyAlias" && value.equals("androiddebugkey", ignoreCase = true) ->
+                                    add("keyAlias is the debug key, not the upload key")
+                            }
+                        }
+                    }
+                }
+                val signingGuard = tasks.register<PlaystoreReleaseSigningGuard>(
+                    "verifyPlaystoreReleaseSigning"
+                ) {
+                    group = "verification"
+                    description = "Fail a Play release build that would ship debug-signed"
+                    this.problems.set(signingProblems)
+                }
+                tasks.matching {
+                    it.name in setOf(
+                        "assemblePlaystoreRelease", "bundlePlaystoreRelease",
+                        "packagePlaystoreRelease", "signPlaystoreReleaseBundle",
+                    )
+                }.configureEach { dependsOn(signingGuard) }
             }
         }
     }
@@ -504,6 +544,22 @@ abstract class DistributionAuditTask : DefaultTask() {
         directory.resolve("artifacts.txt").writeText(
             runtimeFiles.files.map { it.absolutePath }.sorted().joinToString("\n", postfix = "\n")
         )
+    }
+}
+
+abstract class PlaystoreReleaseSigningGuard : DefaultTask() {
+    @get:Input
+    abstract val problems: ListProperty<String>
+
+    @TaskAction
+    fun verify() {
+        val issues = problems.get()
+        check(issues.isEmpty()) {
+            "Play release build blocked — the upload keystore is not configured:\n" +
+                issues.joinToString("\n") { "  - $it" } +
+                "\nFill in signing.properties at the repository root (see " +
+                "signing.properties.example). The keystore itself stays outside the repository."
+        }
     }
 }
 
