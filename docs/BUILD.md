@@ -129,9 +129,10 @@ warning is advisory and does not block publishing.
 | --- | --- |
 | `app/google-services.json` | Required for both flavors; same Firebase project. Copy from a trusted checkout. |
 | `signing.properties` | Optional production keystore (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Missing ⇒ debug-signed release. |
-| `local.properties` | Optional `sdk.dir`, ad IDs and `NOTHING_API_KEY`; never commit this file. |
+| `local.properties` | Optional `sdk.dir`, `NOTHING_API_KEY` and the full-flavor `STARTIO_APP_ID`; never commit this file. |
+| `secrets.properties` | Git-ignored Play AdMob units (template: `secrets.properties.example`). Required by Play release builds. |
 | `STARTIO_APP_ID` | Full release Start.io app ID. |
-| `ADMOB_APP_ID`, `ADMOB_BANNER_ID` | Play release AdMob application and base banner IDs. |
+| `ADMOB_APP_ID`, `ADMOB_BANNER_ID` | Play release AdMob application and Home banner IDs, from `secrets.properties`.
 | `ADMOB_HOME_PORTRAIT_BANNER_ID`, `ADMOB_HOME_EXPANDED_BANNER_ID`, `ADMOB_HOME_LANDSCAPE_BANNER_ID` | Optional Home banner placements; unset placements silently reuse `ADMOB_BANNER_ID`. |
 | `ADMOB_GAMING_TOOLS_BANNER_ID`, `ADMOB_ABOUT_BANNER_ID` | Optional Gaming Tools/About banner placements; missing values log a Gradle warning and reuse `ADMOB_BANNER_ID`. |
 | `ADMOB_TEST_DEVICE_ID` | Test-build AdMob device hash. A production build always compiles an empty value; use `-PadsTestDevice=<hash>` for a one-off diagnostic build against a production unit. |
@@ -139,24 +140,25 @@ warning is advisory and does not block publishing.
 
 ### Ad IDs and signing
 
-Ad IDs follow the signing key, not the build type:
+Ads follow the build type per flavor:
 
-- Only a release build signed with the production keystore (`signing.properties` or
-  Android Studio's signed-build wizard) compiles the production IDs from
-  `local.properties`. Everything else — debug builds and release builds that fell
-  back to the debug key — serves platform test IDs.
+- **Play (AdMob)** reads `secrets.properties` for release builds and compiles Google's
+  sample units for every debug build, so a test build can never request a real ad.
+  `verifyPlaystoreReleaseAdsSecrets` fails a Play release build when
+  `secrets.properties` is missing or still contains the sample publisher
+  `3940256099942544`. Unset Home placement banner IDs reuse `ADMOB_BANNER_ID`.
+- **Full (Start.io)** still follows the signing key: only a release build signed with
+  the production keystore (`signing.properties` or Android Studio's signed-build
+  wizard) compiles `STARTIO_APP_ID`; everything else serves the test app ID
+  `205489527`. A production build missing the key logs a Gradle warning and falls
+  back to the test ID.
 - A debug-signed build hitting a real ad unit is invalid traffic and can lose the ad
   account. Never ship an unsigned/debug-signed build to users.
-- A production build missing a required key logs a Gradle warning and falls back to
-  the test ID for that placement, so a shipping APK cannot point at an unconfigured
-  unit. Unset Home placement banner IDs reuse `ADMOB_BANNER_ID` silently; unset
-  Gaming Tools/About banner IDs also reuse it but log a warning. The shared unit is
-  valid, just less granular.
 
 | Build | Full (Start.io) | Play (AdMob) |
 | --- | --- | --- |
 | debug, either key | test app ID `205489527` | Google demo units `ca-app-pub-3940256099942544/*` |
-| release + production key | `STARTIO_APP_ID` | `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, and the placement/optional keys above |
+| release + production key | `STARTIO_APP_ID` | `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_GAMING_TOOLS_BANNER_ID`, `ADMOB_ABOUT_BANNER_ID` from `secrets.properties` |
 
 ### Privacy and consent dependencies
 

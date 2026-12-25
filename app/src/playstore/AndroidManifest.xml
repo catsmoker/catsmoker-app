@@ -2,9 +2,9 @@
 <!--
     Play Store variant additions. Merged with src/main/AndroidManifest.xml:
     AdMob App ID. The ID comes from the ADMOB_APP_ID manifest
-    placeholder (Google's sample test ID by default, overridden via
-    ADMOB_APP_ID in local.properties). Missing exactly this tag crashes the
-    app with "Missing application ID".
+    placeholder (Google's sample test ID on debug builds; the real unit for
+    release builds, read from the git-ignored secrets.properties). Missing
+    exactly this tag crashes the app with "Missing application ID".
 
     Deliberately absent here (Play policy, 2026-10-31): MANAGE_EXTERNAL_STORAGE
     and the VpnFirewallService. Google Play rejected both as non-core for this

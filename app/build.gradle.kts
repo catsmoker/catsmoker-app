@@ -50,6 +50,26 @@ if (adsPropertiesFile.exists()) {
     adsPropertiesFile.inputStream().use { adsProperties.load(it) }
 }
 
+// Real AdMob ad units live only in the git-ignored secrets.properties at the repo root
+// (tracked template: secrets.properties.example). Play *release* builds compile these and
+// fail fast when the file is absent or still holds Google's sample publisher; every debug
+// build compiles Google's sample units regardless, so testing can never serve a real ad.
+val secretsProperties = Properties()
+val secretsPropertiesFile = rootProject.file("secrets.properties")
+if (secretsPropertiesFile.exists()) {
+    secretsPropertiesFile.inputStream().use { secretsProperties.load(it) }
+}
+fun secretProperty(key: String): String? =
+    secretsProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+
+val GOOGLE_TEST_ADS_PUBLISHER = "3940256099942544"
+val ADMOB_TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+val ADMOB_TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
+// Keys a Play release build cannot do without. The Home placements inherit ADMOB_BANNER_ID.
+val adMobReleaseKeys = listOf(
+    "ADMOB_APP_ID", "ADMOB_BANNER_ID", "ADMOB_GAMING_TOOLS_BANNER_ID", "ADMOB_ABOUT_BANNER_ID",
+)
+
 android {
     namespace = "com.catsmoker.app"
     compileSdk = 37
@@ -247,11 +267,10 @@ androidComponents.onVariants { variant ->
         GenerateAppFunctionAssets::assetsDirectory,
     )
 
-    // One rule, and the signing decides it: a release build made with the production keystore
-    // serves the IDs configured in local.properties; every other build — debug, and a release build
-    // that fell back to AGP's debug key — serves the platform's own test IDs. The fallback must not
-    // depend on the build type alone: a debug-signed build hitting a real unit is invalid traffic,
-    // the one way to get an AdMob or Start.io account closed.
+    // Start.io (full flavor) still follows the signing key: only a release build made with the
+    // production keystore serves the ID from local.properties; every other build — debug, and a
+    // release build that fell back to AGP's debug key — serves the platform's test ID.
+    // The Play flavor's AdMob units follow the build type instead (see the playstore branch).
     val useProductionAds = variant.buildType == "release" && releaseUsesProductionSigning
     fun adId(key: String, testId: String): String =
         if (useProductionAds) {
@@ -269,46 +288,75 @@ androidComponents.onVariants { variant ->
     fun adField(key: String, id: String) {
         requireNotNull(variant.buildConfigFields).put(key, BuildConfigField("String", "\"$id\"", null))
     }
-    /**
-     * A placement unit that is allowed to be absent: it inherits [bannerId] rather than warning.
-     * Only the Home banner key is a required config; splitting reporting per placement must not
-     * turn an existing `local.properties` into a build warning, and an unconfigured placement that
-     * silently shares the Home unit is still correct — just less granular in the reports.
-     */
-    fun placementAdField(key: String, bannerId: String) {
-        val configured = if (useProductionAds) {
-            adsProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
-        } else {
-            null
-        }
-        adField(key, configured ?: bannerId)
-    }
-
     when (variant.productFlavors.single { it.first == "distribution" }.second) {
         "full" -> adField("STARTIO_APP_ID", adId("STARTIO_APP_ID", "205489527"))
         "playstore" -> {
+            // Play ads follow the build type, not the signing key: debug always compiles Google's
+            // sample units, release compiles the real units from secrets.properties and is
+            // blocked by PlaystoreReleaseAdsGuard when they are missing or still the samples.
+            val isPlayRelease = variant.buildType == "release"
+            fun playAdId(key: String, testId: String): String =
+                if (isPlayRelease) secretProperty(key) ?: testId else testId
+            fun playField(key: String, id: String) =
+                requireNotNull(variant.buildConfigFields).put(key, BuildConfigField("String", "\"$id\"", null))
+
             variant.manifestPlaceholders.put(
                 "ADMOB_APP_ID",
-                adId("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
+                playAdId("ADMOB_APP_ID", ADMOB_TEST_APP_ID)
             )
-            val bannerId = adId("ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/6300978111")
-            adField("ADMOB_BANNER_ID", bannerId)
-            placementAdField("ADMOB_HOME_PORTRAIT_BANNER_ID", bannerId)
-            placementAdField("ADMOB_HOME_EXPANDED_BANNER_ID", bannerId)
-            placementAdField("ADMOB_HOME_LANDSCAPE_BANNER_ID", bannerId)
-            adField("ADMOB_GAMING_TOOLS_BANNER_ID", adId("ADMOB_GAMING_TOOLS_BANNER_ID", bannerId))
-            adField("ADMOB_ABOUT_BANNER_ID", adId("ADMOB_ABOUT_BANNER_ID", bannerId))
-            // Not an ad unit: the device hash AdMob prints in logcat. Empty on a production build
+            val bannerId = playAdId("ADMOB_BANNER_ID", ADMOB_TEST_BANNER_ID)
+            playField("ADMOB_BANNER_ID", bannerId)
+            // Optional per-placement Home units; an unset one inherits the Home banner unit.
+            listOf(
+                "ADMOB_HOME_PORTRAIT_BANNER_ID",
+                "ADMOB_HOME_EXPANDED_BANNER_ID",
+                "ADMOB_HOME_LANDSCAPE_BANNER_ID",
+            ).forEach { key ->
+                val configured = if (isPlayRelease) secretProperty(key) else null
+                playField(key, configured ?: bannerId)
+            }
+            playField("ADMOB_GAMING_TOOLS_BANNER_ID", playAdId("ADMOB_GAMING_TOOLS_BANNER_ID", bannerId))
+            playField("ADMOB_ABOUT_BANNER_ID", playAdId("ADMOB_ABOUT_BANNER_ID", bannerId))
+            // Not an ad unit: the device hash AdMob prints in logcat. Empty on a release build
             // on purpose — a shipped APK must not carry a developer's device registration. A
-            // diagnostic build opts in explicitly with -PadsTestDevice=<hash>, which works for any
-            // signing, so a production unit can be checked on a phone without touching
-            // local.properties and without shipping the hash.
-            adField(
+            // diagnostic build opts in explicitly with -PadsTestDevice=<hash>, so a production
+            // unit can be checked on a phone without shipping the hash.
+            playField(
                 "ADMOB_TEST_DEVICE_ID",
                 providers.gradleProperty("adsTestDevice").orNull?.trim()?.takeIf { it.isNotEmpty() }
-                    ?: if (useProductionAds) ""
-                    else adsProperties.getProperty("ADMOB_TEST_DEVICE_ID")?.trim().orEmpty()
+                    ?: if (isPlayRelease) ""
+                    else secretsProperties.getProperty("ADMOB_TEST_DEVICE_ID")?.trim()
+                        ?: adsProperties.getProperty("ADMOB_TEST_DEVICE_ID")?.trim().orEmpty()
             )
+
+            if (isPlayRelease) {
+                val problems = buildList {
+                    if (!secretsPropertiesFile.exists()) {
+                        add("secrets.properties is missing at the repository root")
+                    } else {
+                        adMobReleaseKeys.forEach { key ->
+                            val value = secretProperty(key)
+                            when {
+                                value == null -> add("$key is missing from secrets.properties")
+                                GOOGLE_TEST_ADS_PUBLISHER in value ->
+                                    add("$key is still Google's sample unit ($value)")
+                            }
+                        }
+                    }
+                }
+                val guard = tasks.register<PlaystoreReleaseAdsGuard>("verifyPlaystoreReleaseAdsSecrets") {
+                    group = "verification"
+                    description = "Fail a Play release build whose real AdMob units are missing"
+                    this.problems.set(problems)
+                }
+                tasks.matching {
+                    it.name in setOf(
+                        "check", "assemblePlaystoreRelease", "bundlePlaystoreRelease",
+                        "prePlaystoreReleaseBuild", "processPlaystoreReleaseMainManifest",
+                        "generatePlaystoreReleaseBuildConfig",
+                    )
+                }.configureEach { dependsOn(guard) }
+            }
         }
     }
 }
@@ -456,6 +504,22 @@ abstract class DistributionAuditTask : DefaultTask() {
         directory.resolve("artifacts.txt").writeText(
             runtimeFiles.files.map { it.absolutePath }.sorted().joinToString("\n", postfix = "\n")
         )
+    }
+}
+
+abstract class PlaystoreReleaseAdsGuard : DefaultTask() {
+    @get:Input
+    abstract val problems: ListProperty<String>
+
+    @TaskAction
+    fun verify() {
+        val issues = problems.get()
+        check(issues.isEmpty()) {
+            "Play release build blocked — real AdMob ad units are required:\n" +
+                issues.joinToString("\n") { "  - $it" } +
+                "\nAdd the real units to the git-ignored secrets.properties at the repository " +
+                "root (see secrets.properties.example)."
+        }
     }
 }
 
