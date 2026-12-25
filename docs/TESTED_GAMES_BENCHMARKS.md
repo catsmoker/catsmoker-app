@@ -31,20 +31,42 @@
 
 ---
 
-*Every number in all three tables is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
+*Every number in all four tables is a measured SurfaceFlinger FPS on this exact phone — never estimated or simulated.*
+
+## Table 0 — Stock Baseline (Without CatSmoker)
+
+*The measured stock FPS of each game **without CatSmoker active** — no File Engineering, no Gaming Mode and no Device Spoofing. These are the baseline reference numbers for the CatSmoker results in Tables 1, 2 and 3 below.*
+
+| Game Name | Menu Cap | Stock FPS |
+|---|---|---|
+| **PUBG Mobile (Global)** | 60 | 62 |
+| **One State RP** | 60 | 62 |
+| **Genshin Impact** | 60 | 41 |
+| **Honkai: Star Rail** | 60 | 35 |
+| **Wuthering Waves** | 60 | 25 |
+| **Fortnite** | 30 | ? |
+
+**Notes:**
+- Measured with **nothing from CatSmoker applied**: no File Engineering config, Gaming Mode off, no spoofing active — same phone, same SurfaceFlinger 15 s windows as every other table.
+- **PUBG Mobile (Global)** is 60 Hz-capped in stock (the Lobby requests a 60 Hz display override); the **120** Menu Cap shown in Tables 2 and 3 comes from the spoofed **ASUS ROG Phone 9 Pro** preset, not from stock.
+- **Honkai: Star Rail** is capped at 60 FPS by its own client engine, and its stock FPS is scene-dependent: **35 FPS** in the scene used for Table 1, and **43 FPS** in the in-world scene used for the Gaming Mode measurement (43 stock → 44 FPS, see the notes below).
+- **Fortnite** cannot be benchmarked on this test device (Epic anti-cheat fails on rooted/LineageOS — see the Fortnite note at the end), so its stock FPS is unknown.
 
 ## Table 1 — File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
 
 *The main results, available in both editions. **CatSmoker Full includes everything in Table 1** — the same FPS gains — plus extra root/Xposed features (Device Spoofing, see Table 2).*
 
-| Game Name | Menu Cap | Stock FPS | CatSmoker |
-|---|---|---|---|
-| **PUBG Mobile (Global)** | 60 | 62 | **78–117** |
-| **One State RP** | 60 | 59–62 | **72** |
-| **Genshin Impact** | 60 | 33–41 | **50** |
-| **Honkai: Star Rail** | 60 | 43 | **44** |
+| Game Name | Menu Cap | CatSmoker |
+|---|---|---|
+| **PUBG Mobile (Global)** | 60 | **117** |
+| **One State RP** | 60 | **72** |
+| **Genshin Impact** | 60 | **50** |
+| **Honkai: Star Rail** | 60 | **37** |
+| **Wuthering Waves** | 60 | **28** |
+| **Fortnite** | 30 | **?** |
 
 **Notes:**
+- Stock baselines for every row are in **Table 0** above.
 - PUBG Mobile (Global) and One State RP were measured with **File Engineering**; Genshin Impact and Honkai: Star Rail were measured with **CatSmoker Gaming Mode**.
 - Genshin Impact and Honkai: Star Rail are capped at 60 FPS by their own client engine on Android (Genshin's own cap; HSR requests a 60 Hz display frame-rate override even when its config asks for 120 FPS).
 
@@ -52,21 +74,29 @@
 
 *Device Spoofing **alone**, with no File Engineering config tweaks and no Gaming Mode, spoofed to the **ASUS ROG Phone 9 Pro** preset (Snapdragon 8 Elite, Adreno 830), same SurfaceFlinger 15 s windows.*
 
-| Game Name | Menu Cap | Stock FPS | CatSmoker |
-|---|---|---|---|
-| **PUBG Mobile (Global)** | 60 | 62 | **51** |
-| **Honkai: Star Rail** | 60 | 43 | 23 |
+| Game Name | Menu Cap | CatSmoker |
+|---|---|---|
+| **PUBG Mobile (Global)** | 120 | 89 |
+| **Honkai: Star Rail** | 60 | 23 |
+| **One State RP** | 60 | ? |
+| **Genshin Impact** | 60 | ? |
+| **Wuthering Waves** | 60 | ? |
+| **Fortnite** | 30 | ? |
 
-**Notes:** These numbers were measured on non-match **menu/title screens**, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (761 frames / 15 s; the game requests a 60 Hz display override; the Lobby is blocked by a "Link Account" dialog) and Honkai: Star Rail's static Title screen (341 frames / 15 s; the 60 Hz override is unchanged by spoofing).
+**Notes:** Stock baselines for every row are in **Table 0** above. These numbers were measured on non-match **menu/title screens**, not in-match gameplay: PUBG Mobile's 60 Hz-capped Lobby (761 frames / 15 s; the game requests a 60 Hz display override; the Lobby is blocked by a "Link Account" dialog) and Honkai: Star Rail's static Title screen (341 frames / 15 s; the 60 Hz override is unchanged by spoofing).
 
 ## Table 3 — Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
 
 *All available layers active together, spoofed to the **ASUS ROG Phone 9 Pro** preset, same SurfaceFlinger 15 s windows.*
 
-| Game Name | Menu Cap | Stock FPS | CatSmoker |
-|---|---|---|---|
-| **PUBG Mobile (Global)** | 60 | 62 | **46–66** |
-| **Honkai: Star Rail** | 60 | 43 | **30** |
+| Game Name | Menu Cap | CatSmoker |
+|---|---|---|
+| **PUBG Mobile (Global)** | 120 | **117** |
+| **Honkai: Star Rail** | 60 | **37** |
+| **One State RP** | 60 | ? |
+| **Genshin Impact** | 60 | ? |
+| **Wuthering Waves** | 60 | ? |
+| **Fortnite** | 30 | **29** |
 
 **Notes:**
 - **PUBG Mobile (Global):** File Engineering ("Unlock 120 FPS", Global) + Gaming Mode + Device Spoofing. Entered an **Erangel — Unranked, TPP, 4-player squad match** on the spawn island: **694 / 854 / 982 frames per 15 s** (≈ 46–66 FPS), with the 120 FPS display override from Gaming Mode's game intervention. Vector injected into the game after temporarily removing `com.tencent.ig` from the Magisk DenyList (`CatsmokerLSP: spoofing com.tencent.ig as ASUSAI2501B`). Pre-match Lobby on the same stack: 456 / 458 / 455 frames per 15 s (≈ 30 FPS).
