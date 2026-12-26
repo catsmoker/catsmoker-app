@@ -153,7 +153,6 @@
     <string name="gf_uri_expired">Access expired — re-pick files</string>
     <string name="gf_preload_not_ready">No readable files or OBB folder — preloading is idle.</string>
     <string name="gt_grant_app_list">Grant App List Access</string>
-    <string name="gt_spoof_publish_failed">Could not publish profiles to system settings, so assigned apps do not see them yet.</string>
     <string name="gt_stop_refused">The app could not be force-stopped.</string>
     <string name="gf_grant_lost_count">%1$d selected files could not keep access.</string>
     <string name="about_license_apache">Apache License 2.0</string>

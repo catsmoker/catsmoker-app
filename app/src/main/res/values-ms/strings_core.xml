@@ -130,7 +130,6 @@
     <string name="gf_uri_expired">Akses tamat — pilih semula fail</string>
     <string name="gf_preload_not_ready">Tiada fail atau folder OBB yang boleh dibaca — pemuatan awal tidak aktif.</string>
     <string name="gt_grant_app_list">Berikan Akses Senarai Apl</string>
-    <string name="gt_spoof_publish_failed">Profil tidak dapat diterbitkan ke tetapan sistem, jadi apl yang ditetapkan belum dapat melihatnya.</string>
     <string name="gt_stop_refused">Apl tidak dapat dihentikan secara paksa.</string>
     <string name="gf_grant_lost_count">%1$d fail yang dipilih tidak dapat mengekalkan akses.</string>
     <string name="core_root_manager_magisk">Magisk</string>

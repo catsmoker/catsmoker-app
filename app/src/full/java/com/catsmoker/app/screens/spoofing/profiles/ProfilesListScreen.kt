@@ -32,6 +32,9 @@ import com.catsmoker.app.screens.spoofing.components.SpoofProfileSharing
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
+import com.catsmoker.app.ui.components.BlurredAlertDialog
+import com.catsmoker.app.ui.components.BlurredDropdownMenu
+import com.catsmoker.app.ui.components.BlurredExposedDropdownMenu
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
@@ -177,7 +180,7 @@ fun ProfilesListScreen(
     }
 
     pendingDelete?.let { entry ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.spoof_dialog_delete_title, entry.name)) },
             text = { Text(stringResource(R.string.spoof_dialog_delete_text)) },
@@ -215,7 +218,7 @@ fun ProfilesListScreen(
     }
 
     importError?.let { reason ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { importError = null },
             title = { Text(stringResource(R.string.spoof_import_invalid_title)) },
             text = { Text(reason) },
@@ -263,7 +266,7 @@ private fun ProfileRow(
                     IconButton(onClick = { showMenuState = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.core_desc_more))
                     }
-                    DropdownMenu(expanded = showMenuState, onDismissRequest = { showMenuState = false }) {
+                    BlurredDropdownMenu(expanded = showMenuState, onDismissRequest = { showMenuState = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.spoof_action_share)) },
                             onClick = { showMenuState = false; onShare() }
@@ -302,7 +305,7 @@ private fun CreateProfileDialog(
     var pendingDeletePreset by remember { mutableStateOf<DevicePreset?>(null) }
     val hint = stringResource(R.string.spoof_editor_preset_hint)
 
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.spoof_dialog_new)) },
         text = {
@@ -326,7 +329,7 @@ private fun CreateProfileDialog(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                         modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
-                    ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    BlurredExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                         PresetSelectorMenu(
                             presets = presets,
                             hint = hint,
@@ -384,7 +387,7 @@ private fun ImportPreviewDialog(
     onImportPreset: (String) -> Unit
 ) {
     var chosenName by remember(preview) { mutableStateOf(preview.name) }
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.spoof_import_title)) },
         text = {

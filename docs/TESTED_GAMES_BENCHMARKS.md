@@ -48,6 +48,7 @@
 | **Honkai: Star Rail** | 60 | 35 |
 | **Wuthering Waves** | 60 | ? |
 | **Fortnite** | 30 | ? |
+| **MHOutlanders** | ? | **** |
 
 ## Table 1 — File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
 
@@ -61,6 +62,7 @@
 | **Honkai: Star Rail** | 60 | **37** |
 | **Wuthering Waves** | 60 | **?** |
 | **Fortnite** | 30 | **?** |
+| **MHOutlanders** | ? | **** |
 
 ## Table 2 — Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
 
@@ -74,6 +76,7 @@
 | **Genshin Impact** | 60 | **?** |
 | **Wuthering Waves** | 60 | **?** |
 | **Fortnite** | 30 | **?** |
+| **MHOutlanders** | ? | **** |
 
 ## Table 3 — Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
 
@@ -87,6 +90,7 @@
 | **Genshin Impact** | 60 | **?** |
 | **Wuthering Waves** | 60 | **40** |
 | **Fortnite** | 30 | **30** |
+| **MHOutlanders** | ? | **** |
 
 ## Notes
 

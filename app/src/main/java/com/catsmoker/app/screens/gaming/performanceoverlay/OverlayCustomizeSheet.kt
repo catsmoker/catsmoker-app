@@ -22,16 +22,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FilterCenterFocus
 import androidx.compose.material.icons.filled.OpenWith
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.catsmoker.app.ui.components.BlurredAlertDialog
+import com.catsmoker.app.ui.components.BlurredModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,7 +109,7 @@ internal fun OverlayCustomizeSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    BlurredModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text(
                 stringResource(R.string.gt_overlay_customize),
@@ -505,7 +505,7 @@ private fun PaletteDialog(
     onDismiss: () -> Unit,
     onPick: (Int) -> Unit
 ) {
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(slot.labelRes)) },
         text = {

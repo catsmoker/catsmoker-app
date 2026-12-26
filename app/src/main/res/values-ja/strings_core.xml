@@ -155,7 +155,6 @@
     <string name="gf_uri_expired">アクセス期限切れ — ファイルを選び直してください</string>
     <string name="gf_preload_not_ready">読み取り可能なファイルや OBB フォルダがありません — プリロードは停止中です。</string>
     <string name="gt_grant_app_list">アプリ一覧へのアクセスを許可</string>
-    <string name="gt_spoof_publish_failed">プロファイルをシステム設定に書き込めませんでした。割り当てたアプリにはまだ反映されていません。</string>
     <string name="gt_stop_refused">アプリを強制停止できませんでした。</string>
     <string name="gf_grant_lost_count">選択した %1$d 件のファイルのアクセスを保持できませんでした。</string>
     <string name="about_license_apache">Apache ライセンス 2.0</string>

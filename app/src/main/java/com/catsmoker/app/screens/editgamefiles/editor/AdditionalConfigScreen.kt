@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import com.catsmoker.app.screens.editgamefiles.model.ConfigControl
 import com.catsmoker.app.screens.editgamefiles.model.ConfigField
 import com.catsmoker.app.screens.editgamefiles.model.ConfigUnit
 import com.catsmoker.app.screens.editgamefiles.storage.AdditionalConfigStorage
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 
@@ -139,7 +139,7 @@ fun AdditionalConfigRoute(
         }
     }
     confirmation?.let { restore ->
-        AlertDialog(onDismissRequest = { confirmation = null },
+        BlurredAlertDialog(onDismissRequest = { confirmation = null },
             title = { Text(stringResource(if (restore) R.string.ce_restore else R.string.ce_apply)) },
             text = {
                 Column(

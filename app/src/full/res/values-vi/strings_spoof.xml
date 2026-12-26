@@ -253,4 +253,5 @@
     <string name="spoof_action_dismiss">Bỏ qua</string>
     <string name="core_desc_save">Lưu</string>
     <string name="core_desc_random">Tạo giá trị ngẫu nhiên</string>
+    <string name="gt_spoof_publish_failed">Không thể công bố hồ sơ tới cài đặt hệ thống, nên các ứng dụng được gán chưa thấy chúng.</string>
 </resources>

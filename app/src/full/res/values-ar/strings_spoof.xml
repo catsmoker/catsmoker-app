@@ -269,4 +269,5 @@
     <string name="spoof_action_dismiss">إغلاق</string>
     <string name="core_desc_save">حفظ</string>
     <string name="core_desc_random">إنشاء قيمة عشوائية</string>
+    <string name="gt_spoof_publish_failed">تعذر نشر الملفات إلى إعدادات النظام، لذا لن تراها التطبيقات المعينة بعد.</string>
 </resources>

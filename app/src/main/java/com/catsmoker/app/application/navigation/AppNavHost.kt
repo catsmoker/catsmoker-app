@@ -14,7 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.createGraph
 import androidx.navigation.navArgument
 import com.catsmoker.app.screens.about.AboutRoute
-import com.catsmoker.app.screens.donate.DonateRoute
 import com.catsmoker.app.screens.editgamefiles.EditGameFilesRoute
 import com.catsmoker.app.screens.gaming.GamingToolsRoute
 import com.catsmoker.app.screens.gaming.crosshair.CrosshairLibraryRoute
@@ -99,6 +98,8 @@ fun AppNavHost(
             // Variant destinations: full links the spoof graph, playstore links an empty
             // block with the same FQN — src/main never imports spoof classes directly.
             spoofGraph(navController)
+            // Donate is full-only (external payment links); the Play graph omits it.
+            donateGraph(navController)
             composable(Routes.ABOUT) {
                 AboutRoute(
                     onBack = { navController.popBackStack() },
@@ -132,9 +133,6 @@ fun AppNavHost(
             }
             composable(Routes.LOGS) {
                 LogsRoute(onBack = { navController.popBackStack() })
-            }
-            composable(Routes.DONATE) {
-                DonateRoute(onBack = { navController.popBackStack() })
             }
         }
     }

@@ -130,7 +130,6 @@
     <string name="gf_uri_expired">訪問已過期 — 請重新選擇檔案</string>
     <string name="gf_preload_not_ready">沒有可讀檔案或 OBB 資料夾 — 預載入處於空閒狀態。</string>
     <string name="gt_grant_app_list">授予應用列表訪問許可權</string>
-    <string name="gt_spoof_publish_failed">無法將配置寫入系統設定，因此已分配的應用尚未生效。</string>
     <string name="gt_stop_refused">無法強制停止該應用。</string>
     <string name="gf_grant_lost_count">有 %1$d 個所選檔案無法保留訪問許可權。</string>
     <string name="core_root_manager_magisk">Magisk</string>

@@ -262,4 +262,5 @@
     <string name="spoof_action_dismiss">Закрыть</string>
     <string name="core_desc_save">Сохранить</string>
     <string name="core_desc_random">Сгенерировать случайное значение</string>
+    <string name="gt_spoof_publish_failed">Не удалось опубликовать профили в системных настройках, поэтому назначенные приложения их пока не видят.</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Pembelian sekali sahaja</string>
     <string name="sys_rate_app_title">Nilai Aplikasi</string>
     <string name="sys_rate_app_summary">Nilai di Google Play</string>
+    <string name="sys_share_app_summary">Kongsi di Google Play</string>
 </resources>

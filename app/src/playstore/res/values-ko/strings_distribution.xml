@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">일회성 구매</string>
     <string name="sys_rate_app_title">앱 평가</string>
     <string name="sys_rate_app_summary">Google Play에서 평가</string>
+    <string name="sys_share_app_summary">Google Play에서 공유</string>
 </resources>

@@ -65,6 +65,11 @@ class GameAutomation @Inject constructor(
     fun parse(intent: Intent): AutomationProtocol.Request? = runCatching {
         if (intent.action != AutomationProtocol.ACTION || intent.data != null ||
             intent.clipData != null || intent.selector != null || intent.type != null) return null
+        // Explicit delivery to one of the two documented components only. Both are exported for
+        // Tasker/MacroDroid/adb; pinning the component here keeps any other route — another
+        // component of this app, or an implicit resolution — from carrying a request.
+        val component = intent.component?.className ?: return null
+        if (component != AutomationProtocol.RECEIVER && component != AutomationProtocol.ACTIVITY) return null
         val extras = intent.extras ?: return null
         if (extras.keySet().any { it !in AutomationProtocol.keys || extras.getString(it) == null }) return null
         if (!access.accepts(extras.getString("token")) || !consented()) return null

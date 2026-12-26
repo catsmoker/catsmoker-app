@@ -253,4 +253,5 @@
     <string name="spoof_action_dismiss">닫기</string>
     <string name="core_desc_save">저장</string>
     <string name="core_desc_random">임의 값 생성</string>
+    <string name="gt_spoof_publish_failed">시스템 설정에 프로필을 게시할 수 없어 지정된 앱이 아직 이를 보지 못합니다.</string>
 </resources>

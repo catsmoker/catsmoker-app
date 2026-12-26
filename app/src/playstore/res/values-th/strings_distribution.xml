@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">ซื้อครั้งเดียว</string>
     <string name="sys_rate_app_title">ให้คะแนนแอป</string>
     <string name="sys_rate_app_summary">ให้คะแนนบน Google Play</string>
+    <string name="sys_share_app_summary">แชร์บน Google Play</string>
 </resources>

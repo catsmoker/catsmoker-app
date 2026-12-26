@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.defaultMinSize
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.screens.editgamefiles.editor.rememberEditorTab
 import com.catsmoker.app.screens.editgamefiles.editor.EditorTabSpec
@@ -458,7 +459,7 @@ fun GridScreen(
     }
 
     if (showRestoreConfirm) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { showRestoreConfirm = false },
             title = { Text(stringResource(R.string.gf_restore_confirm_title)) },
             text = { Text(stringResource(R.string.gf_restore_confirm_body)) },

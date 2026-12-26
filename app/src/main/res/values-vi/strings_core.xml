@@ -130,7 +130,6 @@
     <string name="gf_uri_expired">Quyền truy cập đã hết hạn — chọn lại tệp</string>
     <string name="gf_preload_not_ready">Không có tệp đọc được hoặc thư mục OBB — tải sẵn đang nhàn rỗi.</string>
     <string name="gt_grant_app_list">Cấp quyền danh sách ứng dụng</string>
-    <string name="gt_spoof_publish_failed">Không thể công bố hồ sơ tới cài đặt hệ thống, nên các ứng dụng được gán chưa thấy chúng.</string>
     <string name="gt_stop_refused">Không thể buộc dừng ứng dụng.</string>
     <string name="gf_grant_lost_count">%1$d tệp đã chọn không giữ được quyền truy cập.</string>
     <string name="core_root_manager_magisk">Magisk</string>

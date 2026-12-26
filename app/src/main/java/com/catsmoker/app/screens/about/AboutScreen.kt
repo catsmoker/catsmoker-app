@@ -241,11 +241,9 @@ fun AboutScreen(
                         external = true,
                         onClick = { openUrl(telegramUrl) }
                     )
-                    AboutRow(
-                        title = stringResource(R.string.donate_title),
-                        imageVector = Icons.Default.Favorite,
-                        onClick = onDonate
-                    )
+                    // Donate is a full-only destination: the Play build's row is a no-op shim
+                    // (no external payment links on Google Play).
+                    DistributionDonateRow(onDonate)
                 }
 
                 // ---------------------------------------------------------------------------
@@ -332,7 +330,7 @@ fun AboutScreen(
  * [clickable]); the icon is decorative, so the title is the only thing announced.
  */
 @Composable
-private fun AboutRow(
+internal fun AboutRow(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

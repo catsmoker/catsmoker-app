@@ -2,6 +2,7 @@ package com.catsmoker.app.screens.logs
 
 import com.catsmoker.app.R
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -125,6 +126,9 @@ class LogsViewModel @Inject constructor(
                 type = "application/zip"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, subject)
+                // ClipData carries the URI to the share sheet; without it the chooser cannot read
+                // the stream type for a preview and logs a ChooserPreview warning.
+                clipData = ClipData.newUri(context.contentResolver, subject, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -195,6 +199,11 @@ class LogsViewModel @Inject constructor(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.core_logs_share_title))
+                    clipData = ClipData.newUri(
+                        context.contentResolver,
+                        context.getString(R.string.core_logs_share_title),
+                        uri
+                    )
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }

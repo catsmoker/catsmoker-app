@@ -1,0 +1,7 @@
+<resources>
+    <!-- Play wording: this build ships no VPN-based network block. Values match the
+         two requirement-gate strings that stay in main; the gate resolves them as
+         UNSUPPORTED on Play and no screen renders them. -->
+    <string name="gt_vpn_title">Non disponibile in questa versione</string>
+    <string name="gt_vpn_sub">Questa versione non include questa funzione.</string>
+</resources>

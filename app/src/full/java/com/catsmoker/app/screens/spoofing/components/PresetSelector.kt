@@ -5,7 +5,6 @@ import com.catsmoker.app.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.CatsmokerButton
 
 /**
@@ -134,7 +134,7 @@ fun PresetDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.spoof_dialog_delete_preset_title, preset.displayName.trim())) },
         text = { Text(stringResource(R.string.spoof_dialog_delete_preset_text)) },

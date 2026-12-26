@@ -55,7 +55,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -77,6 +76,8 @@ import com.catsmoker.app.application.startup.AppVersionTracker
 import com.catsmoker.app.application.startup.ReleaseNotesEntry
 import com.catsmoker.app.application.startup.ReleaseNotesRepository
 import com.catsmoker.app.application.startup.StartupScreen
+import com.catsmoker.app.ui.components.BlurredDialog
+import com.catsmoker.app.ui.components.PopupBlurHost
 import com.catsmoker.app.ui.components.WhatsNewDialog
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -231,25 +232,43 @@ class MainActivity : ComponentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                if (!showStartup && showWhatsNewDialog && !isFinishing && whatsNewEntry != null) {
-                    WhatsNewDialog(entry = whatsNewEntry!!, onDismiss = closeWhatsNewDialog)
-                } else if (!showStartup && showSupportDialog && !isFinishing) {
-                    LaunchedEffect(Unit) { markSupportDialogShown(launchCount()) }
-                    SupportDeveloperDialog(
-                        neverAskChecked = neverAskChecked,
-                        showNeverAsk = showNeverAskOption(supportPromptState()),
-                        onNeverAskChange = { neverAskChecked = it },
-                        onStar = {
-                            if (DistributionSupportAction.open(this@MainActivity)) {
+                PopupBlurHost(modifier = Modifier.fillMaxSize()) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        if (showStartup) {
+                            StartupScreen(onFinished = { showStartup = false })
+                        } else {
+                            AppNavHost(
+                                navController = navController,
+                                startDestination = startDestination,
+                                restoreRoute = restoreRoute,
+                            )
+                            DistributionPrivacyGate()
+                        }
+                    }
+
+                    if (!showStartup && showWhatsNewDialog && !isFinishing && whatsNewEntry != null) {
+                        WhatsNewDialog(entry = whatsNewEntry!!, onDismiss = closeWhatsNewDialog)
+                    } else if (!showStartup && showSupportDialog && !isFinishing) {
+                        LaunchedEffect(Unit) { markSupportDialogShown(launchCount()) }
+                        SupportDeveloperDialog(
+                            neverAskChecked = neverAskChecked,
+                            showNeverAsk = showNeverAskOption(supportPromptState()),
+                            onNeverAskChange = { neverAskChecked = it },
+                            onStar = {
+                                if (DistributionSupportAction.open(this@MainActivity)) {
+                                    closeSupportDialog()
+                                }
+                            },
+                            onDonate = {
                                 closeSupportDialog()
-                            }
-                        },
-                        onDonate = {
-                            closeSupportDialog()
-                            navController.navigate(Routes.DONATE)
-                        },
-                        onDismiss = { closeSupportDialog() },
-                    )
+                                navController.navigate(Routes.DONATE)
+                            },
+                            onDismiss = { closeSupportDialog() },
+                        )
+                    }
                 }
 
                 LaunchedEffect(showStartup) {
@@ -267,22 +286,6 @@ class MainActivity : ComponentActivity() {
                         }
                         delay(500.milliseconds)
                         (application as? CatsmokerApp)?.initDeferredTasks()
-                    }
-                }
-
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    if (showStartup) {
-                        StartupScreen(onFinished = { showStartup = false })
-                    } else {
-                        AppNavHost(
-                            navController = navController,
-                            startDestination = startDestination,
-                            restoreRoute = restoreRoute,
-                        )
-                        DistributionPrivacyGate()
                     }
                 }
             }
@@ -382,7 +385,7 @@ private fun SupportDeveloperDialog(
     onDonate: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Dialog(
+    BlurredDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

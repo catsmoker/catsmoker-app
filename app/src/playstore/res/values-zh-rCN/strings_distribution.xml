@@ -8,4 +8,5 @@
     <string name="sys_remove_ads_summary">一次性购买</string>
     <string name="sys_rate_app_title">评分应用</string>
     <string name="sys_rate_app_summary">在 Google Play 上评分</string>
+    <string name="sys_share_app_summary">在 Google Play 上分享</string>
 </resources>

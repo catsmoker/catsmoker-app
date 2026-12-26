@@ -34,6 +34,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.editgamefiles.storage.PUBG_VARIANTS
 import com.catsmoker.app.screens.editgamefiles.storage.installSortRank
@@ -355,7 +356,7 @@ internal fun GamePickerDialog(
     val rows = (listOf(Triple(GameType.PUBG_GLOBAL, pubgDot, true)) +
         otherGroup.map { Triple(it, installedGames[it], false) })
         .sortedBy { installSortRank(it.second) }
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.gf_choose_game_title)) },
         text = {

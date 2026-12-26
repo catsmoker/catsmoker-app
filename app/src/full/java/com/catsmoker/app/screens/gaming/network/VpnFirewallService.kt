@@ -55,6 +55,12 @@ class VpnFirewallService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            // teardown() first, not only in onDestroy: while the tunnel exists Android keeps the
+            // VpnService bound (so it can call onRevoke), and a bound service is not destroyed by
+            // stopSelf() — onDestroy would never run, the tun would stay open and the switch would
+            // stay on. Closing the descriptor is what actually lifts the block.
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            teardown()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -74,6 +80,7 @@ class VpnFirewallService : VpnService() {
             stopSelf()
             return START_NOT_STICKY
         }
+
 
         try {
             establishTunnel(targets)

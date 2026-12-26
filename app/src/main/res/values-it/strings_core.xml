@@ -131,7 +131,6 @@
     <string name="gf_uri_expired">Accesso scaduto — seleziona nuovamente i file</string>
     <string name="gf_preload_not_ready">Nessun file leggibile o cartella OBB — il precaricamento è inattivo.</string>
     <string name="gt_grant_app_list">Concedi accesso alla lista delle app</string>
-    <string name="gt_spoof_publish_failed">Impossibile pubblicare i profili nelle impostazioni di sistema, quindi le app assegnate non li vedono ancora.</string>
     <string name="gt_stop_refused">Impossibile forzare l\'arresto dell\'app.</string>
     <string name="gf_grant_lost_count">%1$d file selezionati non possono mantenere l\'accesso.</string>
     <string name="core_root_manager_magisk">Magisk</string>

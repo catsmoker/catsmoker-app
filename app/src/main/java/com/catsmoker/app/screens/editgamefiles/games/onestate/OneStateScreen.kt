@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -619,7 +619,7 @@ private fun OneStateMethodDialog(
     onDismiss: () -> Unit,
     onChoose: (OneStateConfigManager.AccessMethod) -> Unit,
 ) {
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -745,7 +745,7 @@ private fun OneStateRetryNotice(
  */
 @Composable
 private fun OneStateInfoDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.onestate_info_title)) },
         text = {

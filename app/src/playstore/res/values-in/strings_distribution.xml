@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Pembelian sekali bayar</string>
     <string name="sys_rate_app_title">Beri Rating Aplikasi</string>
     <string name="sys_rate_app_summary">Beri rating di Google Play</string>
+    <string name="sys_share_app_summary">Bagikan di Google Play</string>
 </resources>

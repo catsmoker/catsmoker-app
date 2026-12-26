@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">خرید یک‌باره</string>
     <string name="sys_rate_app_title">امتیاز به برنامه</string>
     <string name="sys_rate_app_summary">امتیاز در Google Play</string>
+    <string name="sys_share_app_summary">اشتراک‌گذاری در Google Play</string>
 </resources>

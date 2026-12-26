@@ -51,6 +51,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.GameInfo
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import java.io.File
 
 @Composable
@@ -63,7 +64,7 @@ fun AppPickerDialog(
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
 
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(titleRes)) }, text = {
+    BlurredAlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(titleRes)) }, text = {
         Column {
             OutlinedTextField(
                 value = searchQuery,

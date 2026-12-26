@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SectionLabel
@@ -58,7 +59,7 @@ internal fun DistributionUpdateSettings() {
     SectionLabel(stringResource(R.string.sys_section_updates), accent = true)
     UpdatesCard(state, viewModel)
     state.updateDialog?.let { dialog ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = viewModel::dismissUpdateDialog,
             title = { Text(stringResource(R.string.sys_update_available, dialog.tagName),
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },

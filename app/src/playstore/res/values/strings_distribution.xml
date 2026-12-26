@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">One-time purchase</string>
     <string name="sys_rate_app_title">Rate App</string>
     <string name="sys_rate_app_summary">Rate on Google Play</string>
+    <string name="sys_share_app_summary">Share on Google Play</string>
 </resources>

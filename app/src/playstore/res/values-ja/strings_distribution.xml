@@ -8,4 +8,5 @@
     <string name="sys_remove_ads_summary">買い切り購入</string>
     <string name="sys_rate_app_title">アプリを評価</string>
     <string name="sys_rate_app_summary">Google Playで評価</string>
+    <string name="sys_share_app_summary">Google Play で共有</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">एक बार की खरीद</string>
     <string name="sys_rate_app_title">ऐप को रेट करें</string>
     <string name="sys_rate_app_summary">Google Play पर रेट करें</string>
+    <string name="sys_share_app_summary">Google Play पर साझा करें</string>
 </resources>

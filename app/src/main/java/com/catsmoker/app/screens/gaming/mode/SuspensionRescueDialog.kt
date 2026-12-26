@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.catsmoker.app.R
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 internal sealed interface SuspensionRescueDialogState {
     data object Scanning : SuspensionRescueDialogState
@@ -52,7 +52,7 @@ internal fun SuspensionRescueDialog(
     var selected by remember(state) { mutableStateOf(emptySet<String>()) }
     var search by rememberSaveable { mutableStateOf("") }
     val restoring = state == SuspensionRescueDialogState.Restoring
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = { if (!restoring) onDismiss() },
         title = { Text(stringResource(R.string.gt_gm_rescue_title)) },
         text = {

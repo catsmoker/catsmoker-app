@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,7 +68,7 @@ fun SettingsRoute(
     val context = LocalContext.current
     var showAnalyticsConsent by remember { mutableStateOf(false) }
     if (showAnalyticsConsent) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { showAnalyticsConsent = false },
             title = { Text(stringResource(R.string.sys_analytics_title)) },
             text = {
@@ -360,7 +361,7 @@ fun SettingsScreen(
     }
 
     if (themeDialog) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { themeDialog = false },
             title = { Text(stringResource(R.string.sys_theme_title)) },
             text = {

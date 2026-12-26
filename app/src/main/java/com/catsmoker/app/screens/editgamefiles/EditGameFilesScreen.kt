@@ -34,6 +34,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.screens.editgamefiles.EditGameFilesViewModel
 import com.catsmoker.app.screens.editgamefiles.editor.DeployBar
 import com.catsmoker.app.screens.editgamefiles.editor.DeployHost
@@ -363,7 +364,7 @@ fun EditGameFilesScreen(
         }
     }
     if (uiState.showMethodChooser) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = onDismissChooser,
             title = { Text(stringResource(R.string.gf_choose_method_title)) },
             text = {
@@ -401,7 +402,7 @@ fun EditGameFilesScreen(
     }
     if (uiState.showReplaceConfirm) {
         val preview = uiState.profilePreview
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = onDismissReplaceConfirm,
             icon = {
                 Icon(
@@ -438,7 +439,7 @@ fun EditGameFilesScreen(
         )
     }
     if (uiState.showResetChooser) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = onDismissResetChooser,
             title = { Text(stringResource(R.string.gf_reset_save_title)) },
             text = { Text(stringResource(R.string.gf_reset_save_body, uiState.configFileLabel ?: stringResource(R.string.gf_the_save_file))) },
@@ -455,7 +456,7 @@ fun EditGameFilesScreen(
         )
     }
     if (uiState.showBackupDialog) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = onDismissBackupDialog,
             title = { Text(stringResource(R.string.gf_restore_backup_title)) },
             text = {
@@ -497,7 +498,7 @@ fun EditGameFilesScreen(
         )
     }
     if (uiState.showRestoreChooser) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = onDismissRestoreChooser,
             title = { Text(stringResource(R.string.gf_restore_via_title)) },
             text = { Text(stringResource(R.string.gf_restore_via_body)) },

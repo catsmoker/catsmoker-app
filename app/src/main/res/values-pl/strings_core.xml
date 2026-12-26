@@ -133,7 +133,6 @@
     <string name="gf_uri_expired">Dostęp wygasł — wybierz pliki ponownie</string>
     <string name="gf_preload_not_ready">Brak czytelnych plików lub folderu OBB — wstępne ładowanie jest wstrzymane.</string>
     <string name="gt_grant_app_list">Nadaj dostęp do listy aplikacji</string>
-    <string name="gt_spoof_publish_failed">Nie można było opublikować profili w ustawieniach systemu, więc przypisane aplikacje jeszcze ich nie widzą.</string>
     <string name="gt_stop_refused">Nie można zakończyć działania aplikacji.</string>
     <string name="gf_grant_lost_count">%1$d wybrane pliki nie mogły zachować dostępu.</string>
     <string name="core_root_manager_magisk">Magisk</string>

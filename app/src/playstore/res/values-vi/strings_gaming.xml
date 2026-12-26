@@ -3,4 +3,5 @@
     <string name="gt_tool_net_sub">Hạn chế dữ liệu nền của ứng dụng khác trên mạng tính phí.</string>
     <string name="gt_net_what_1">Điều khiển này hạn chế dữ liệu nền của ứng dụng khác trên mạng tính phí, kể cả Wi-Fi tính phí. Ứng dụng tiền cảnh và ứng dụng được miễn Trình tiết kiệm dữ liệu vẫn dùng được kết nối. Nó không dành riêng toàn bộ kết nối cho trò chơi của bạn.</string>
     <string name="gt_net_unmetered">Mạng này không tính phí, nên Trình tiết kiệm dữ liệu không hạn chế lưu lượng nền ở đây.</string>
+    <string name="gt_dns_vpn_note">Đang có bộ lọc mạng hoạt động. Khi bật, nó sẽ chọn máy chủ DNS thay thế, nên thay đổi ở đây sẽ không có tác dụng cho đến khi bạn tắt nó.</string>
 </resources>

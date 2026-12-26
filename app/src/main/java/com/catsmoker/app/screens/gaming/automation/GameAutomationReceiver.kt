@@ -19,6 +19,15 @@ import javax.inject.Inject
 class GameAutomationReceiver : BroadcastReceiver() {
     @Inject lateinit var automation: GameAutomation
     override fun onReceive(context: Context, intent: Intent) {
+        // Cheap rejection first: an explicit broadcast that does not even carry the documented
+        // action cannot be a request, so it never reaches the token/extras validation below.
+        if (intent.action != AutomationProtocol.ACTION) {
+            if (isOrderedBroadcast) {
+                resultCode = 0
+                resultData = GameAutomation.response("denied")
+            }
+            return
+        }
         val request = automation.parse(intent)
         val result = when {
             request == null -> GameAutomation.response("denied")

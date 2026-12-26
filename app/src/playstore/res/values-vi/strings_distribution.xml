@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Mua một lần</string>
     <string name="sys_rate_app_title">Đánh giá ứng dụng</string>
     <string name="sys_rate_app_summary">Đánh giá trên Google Play</string>
+    <string name="sys_share_app_summary">Chia sẻ trên Google Play</string>
 </resources>

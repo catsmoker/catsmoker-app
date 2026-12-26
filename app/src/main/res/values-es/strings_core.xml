@@ -155,7 +155,6 @@
     <string name="gf_uri_expired">Acceso caducado: vuelve a elegir los archivos</string>
     <string name="gf_preload_not_ready">No hay archivos legibles ni carpeta OBB: la precarga está inactiva.</string>
     <string name="gt_grant_app_list">Conceder acceso a la lista de apps</string>
-    <string name="gt_spoof_publish_failed">No se pudieron publicar los perfiles en los ajustes del sistema, así que las apps asignadas aún no los ven.</string>
     <string name="gt_stop_refused">No se pudo forzar la detención de la app.</string>
     <string name="gf_grant_lost_count">No se pudo conservar el acceso a %1$d archivos seleccionados.</string>
     <string name="about_license_apache">Licencia Apache 2.0</string>

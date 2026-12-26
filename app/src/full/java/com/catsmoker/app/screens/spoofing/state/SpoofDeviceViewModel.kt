@@ -4,6 +4,7 @@ import com.catsmoker.app.BuildConfig
 
 import com.catsmoker.app.R
 
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -714,6 +715,9 @@ class SpoofDeviceViewModel @Inject constructor(
                     type = SpoofProfileSharing.EXPORT_MIME_TYPE
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_SUBJECT, entry.name)
+                    // ClipData carries the URI to the share sheet; without it the chooser cannot
+                    // read the stream type for a preview and logs a ChooserPreview warning.
+                    clipData = ClipData.newUri(context.contentResolver, entry.name, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }

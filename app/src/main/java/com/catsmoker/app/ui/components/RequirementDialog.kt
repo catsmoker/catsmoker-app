@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -242,7 +241,7 @@ fun RequirementDialog(
         requester.reevaluate()
     }
 
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = { requester.dismiss() },
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {

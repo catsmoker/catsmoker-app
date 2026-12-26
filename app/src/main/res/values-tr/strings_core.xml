@@ -131,7 +131,6 @@
     <string name="gf_uri_expired">Erişimin süresi doldu — dosyaları yeniden seçin</string>
     <string name="gf_preload_not_ready">Okunabilir dosya veya OBB klasörü yok — ön yükleme boşta.</string>
     <string name="gt_grant_app_list">Uygulama Listesi Erişimi Ver</string>
-    <string name="gt_spoof_publish_failed">Profiller sistem ayarlarına yayımlanamadı, bu yüzden atanan uygulamalar henüz onları görmüyor.</string>
     <string name="gt_stop_refused">Uygulama zorla durdurulamadı.</string>
     <string name="gf_grant_lost_count">%1$d seçili dosya erişimi koruyamadı.</string>
     <string name="core_root_manager_magisk">Magisk</string>

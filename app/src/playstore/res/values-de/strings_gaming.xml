@@ -3,4 +3,5 @@
     <string name="gt_tool_net_sub">Hintergrunddaten anderer Apps in getakteten Netzwerken einschränken.</string>
     <string name="gt_net_what_1">Dieses Element beschränkt die Hintergrunddaten anderer Apps in getakteten Netzwerken, einschließlich getaktetem WLAN. Apps im Vordergrund und Apps, die vom Datensparen ausgenommen sind, können die Verbindung weiter nutzen. Es reserviert nicht die ganze Verbindung für Ihr Spiel.</string>
     <string name="gt_net_unmetered">Dieses Netzwerk ist ungetaktet, daher beschränkt Datensparen hier keinen Hintergrundverkehr.</string>
+    <string name="gt_dns_vpn_note">Ein Netzwerkfilter ist aktiv. Solange er eingeschaltet ist, wählt er den DNS-Server, daher bewirken Änderungen hier nichts, bis Sie ihn ausschalten.</string>
 </resources>

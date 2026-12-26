@@ -131,7 +131,6 @@
     <string name="gf_uri_expired">एक्सेस समाप्त — फ़ाइलें दोबारा चुनें</string>
     <string name="gf_preload_not_ready">कोई पढ़ने योग्य फ़ाइल या OBB फ़ोल्डर नहीं — प्रीलोडिंग निष्क्रिय है।</string>
     <string name="gt_grant_app_list">ऐप सूची एक्सेस दें</string>
-    <string name="gt_spoof_publish_failed">प्रोफ़ाइल सिस्टम सेटिंग्स में प्रकाशित नहीं हो सके, इसलिए असाइन किए ऐप उन्हें अभी नहीं देखते।</string>
     <string name="gt_stop_refused">ऐप को ज़बरदस्ती बंद नहीं किया जा सका।</string>
     <string name="gf_grant_lost_count">चयनित %1$d फ़ाइलें एक्सेस नहीं रख सकीं।</string>
     <string name="core_root_manager_magisk">Magisk</string>

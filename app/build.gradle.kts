@@ -261,15 +261,19 @@ android {
 
 androidComponents.onVariants { variant ->
     val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
-    // KSP emits this as a JVM resource. Register it as an Android asset for bundle discovery.
-    val appFunctionAssets = tasks.register<GenerateAppFunctionAssets>("generate${variantName}AppFunctionAssets") {
-        dependsOn("ksp${variantName}Kotlin")
-        metadata.set(layout.buildDirectory.file("generated/ksp/${variant.name}/resources/assets/$appFunctionMetadataFileName"))
+    // AppFunctions is a full-only feature (its service declaration is in src/full's manifest),
+    // so only the full variant has the KSP-generated metadata to register as an asset.
+    if (variant.productFlavors.single { it.first == "distribution" }.second == "full") {
+        // KSP emits this as a JVM resource. Register it as an Android asset for bundle discovery.
+        val appFunctionAssets = tasks.register<GenerateAppFunctionAssets>("generate${variantName}AppFunctionAssets") {
+            dependsOn("ksp${variantName}Kotlin")
+            metadata.set(layout.buildDirectory.file("generated/ksp/${variant.name}/resources/assets/$appFunctionMetadataFileName"))
+        }
+        requireNotNull(variant.sources.assets).addGeneratedSourceDirectory(
+            appFunctionAssets,
+            GenerateAppFunctionAssets::assetsDirectory,
+        )
     }
-    requireNotNull(variant.sources.assets).addGeneratedSourceDirectory(
-        appFunctionAssets,
-        GenerateAppFunctionAssets::assetsDirectory,
-    )
 
     // Start.io (full flavor) still follows the signing key: only a release build made with the
     // production keystore serves the ID from local.properties; every other build — debug, and a
@@ -447,8 +451,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.tasks)
 
     // --- AppFunctions (Android 16+ on-device AI agent tools) ---
-    implementation(libs.appfunc)
-    ksp(libs.appfunccompiler)
+    // Full distribution only: the service declaration lives in src/full/AndroidManifest.xml, so the
+    // Play build neither compiles the library/processor nor ships the generated assets.
+    add("fullImplementation", libs.appfunc)
+    add("kspFull", libs.appfunccompiler)
 
     // --- JSON ---
     implementation(libs.gson)

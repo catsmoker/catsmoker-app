@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.catsmoker.app.R
+import com.catsmoker.app.ui.components.BlurredDropdownMenu
 
 /**
  * One game in "Your Games": a launcher-style icon tile whose popup carries the three actions.
@@ -109,7 +110,7 @@ fun GameLibraryTile(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            DropdownMenu(expanded = isMenuOpen, onDismissRequest = onDismissMenu) {
+            BlurredDropdownMenu(expanded = isMenuOpen, onDismissRequest = onDismissMenu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.gt_library_launch)) },
                     leadingIcon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },

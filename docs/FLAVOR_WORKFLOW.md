@@ -41,8 +41,10 @@ implementation; the Play implementation returns unavailable without those APIs.
 Play uses SAF/MediaStore for files and Data Saver
 (`cmd netpolicy`, root/Shizuku) for network blocking.
 
-The Play manifest also explicitly removes `VpnFirewallService` during manifest
-merging, keeping it out of every Play build without changing the full variant.
+The Play build never sees the `VpnFirewallService` declaration in the first place: the service
+lives in `src/full/AndroidManifest.xml`, which is only merged into the `full` variant — there is
+no `tools:node="remove"` involved. The same applies to the other full-only components
+(`SpoofConfigProvider`, `CatsmokerAppFunctionService`, the Start.io receivers/providers).
 Existing uploads are not changed by source edits: replace affected artifacts in
 each Google Play release track with a newly built Play bundle.
 

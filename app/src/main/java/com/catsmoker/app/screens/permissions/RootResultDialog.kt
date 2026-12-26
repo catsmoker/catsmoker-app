@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +31,7 @@ import androidx.compose.foundation.background
 import com.catsmoker.app.R
 import com.catsmoker.app.platform.shell.RootManager
 import com.catsmoker.app.platform.shell.RootRequestResult
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.CatsmokerButton
 
 /**
@@ -61,7 +61,7 @@ internal fun RootResultDialog(
     var detailsOpen by remember(result) { mutableStateOf(false) }
     val body = rootFailureMessage(result)
 
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.core_root_dialog_title)) },
         text = {

@@ -62,12 +62,15 @@ class SettingsViewModel @Inject constructor(
         _uiState.update { it.copy(analyticsEnabled = enabled) }
     }
 
-    /** Shares the installed APK, not an update downloaded from another distribution. */
+    /**
+     * Shares this app: the installed APK on the full build, the Google Play listing on Play.
+     * The flavor shim owns which one; neither is an update downloaded from elsewhere.
+     */
     fun onShareApp() {
         if (_uiState.value.isSharingApk) return
         _uiState.update { it.copy(isSharingApk = true) }
         viewModelScope.launch {
-            val outcome = AppApkSharer.share(context, context.getString(R.string.sys_share_app_title))
+            val outcome = DistributionAppShare.share(context, context.getString(R.string.sys_share_app_title))
             _uiState.update { it.copy(isSharingApk = false) }
             when (outcome) {
                 is ApkShareOutcome.Shared -> if (outcome.splitApks) {

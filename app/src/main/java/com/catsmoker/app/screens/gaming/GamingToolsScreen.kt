@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -563,7 +564,7 @@ fun GamingToolsRoute(
         )
     }
     if (uiState.showAggressiveCleanWarning) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = viewModel::dismissAggressiveCleanWarning,
             title = { Text(stringResource(R.string.gt_dialog_aggressive_title)) },
             text = { Text(stringResource(R.string.gt_dialog_aggressive_text)) },
@@ -576,7 +577,7 @@ fun GamingToolsRoute(
     // aspect ratio the panel does not have, a size above native, or an unreadable panel — so the
     // dialog states the actual hazard rather than a generic "are you sure".
     uiState.resWarning?.let { warning ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = viewModel::dismissResWarning,
             title = { Text(stringResource(R.string.gt_dialog_res_title)) },
             text = { Text(warning) },

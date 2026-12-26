@@ -3,4 +3,5 @@
     <string name="gt_tool_net_sub">Batasi data latar belakang aplikasi lain pada jaringan berkuota.</string>
     <string name="gt_net_what_1">Kontrol ini membatasi data latar belakang aplikasi lain pada jaringan berkuota, termasuk Wi-Fi berkuota. Aplikasi di latar depan dan aplikasi yang dikecualikan dari Penghemat Data tetap dapat memakai koneksi. Fitur ini tidak memesan seluruh koneksi untuk game Anda.</string>
     <string name="gt_net_unmetered">Jaringan ini tidak berkuota, jadi Penghemat Data tidak membatasi lalu lintas latar belakang di sini.</string>
+    <string name="gt_dns_vpn_note">Ada filter jaringan yang aktif. Selama aktif, ia yang memilih server DNS, jadi perubahan di sini tidak akan berpengaruh sampai Anda mematikannya.</string>
 </resources>

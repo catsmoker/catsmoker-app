@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Zakup jednorazowy</string>
     <string name="sys_rate_app_title">Oceń aplikację</string>
     <string name="sys_rate_app_summary">Oceń w Google Play</string>
+    <string name="sys_share_app_summary">Udostępnij w Google Play</string>
 </resources>

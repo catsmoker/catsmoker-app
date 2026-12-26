@@ -262,4 +262,5 @@
     <string name="spoof_action_dismiss">Odrzuć</string>
     <string name="core_desc_save">Zapisz</string>
     <string name="core_desc_random">Wygeneruj losową wartość</string>
+    <string name="gt_spoof_publish_failed">Nie można było opublikować profili w ustawieniach systemu, więc przypisane aplikacje jeszcze ich nie widzą.</string>
 </resources>

@@ -256,4 +256,5 @@
     <string name="spoof_action_dismiss">رد کردن</string>
     <string name="core_desc_save">ذخیره</string>
     <string name="core_desc_random">تولید مقدار تصادفی</string>
+    <string name="gt_spoof_publish_failed">امکان انتشار پروفایل‌ها به تنظیمات سیستم وجود نداشت، بنابراین برنامه‌های اختصاص‌یافته هنوز آنها را نمی‌بینند.</string>
 </resources>

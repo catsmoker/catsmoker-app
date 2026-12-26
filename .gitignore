@@ -90,6 +90,7 @@ $RECYCLE.BIN/
 # reappearance there must never be able to reach a commit.
 .scratch
 .freepi
+.uitest
 AGENTS.md
 TODO.md
 PROFILE_MODEL_BRIEF.md

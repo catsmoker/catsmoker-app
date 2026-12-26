@@ -33,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.application.navigation.SpoofRoutes
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.screens.spoofing.state.RootProvider
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.screens.spoofing.state.SpoofMethodConflict
@@ -478,7 +479,7 @@ fun SpoofDeviceScreen(
     // The exclusivity gate for the Magisk direction: Confirm starts the
     // generation the tap asked for; anything else drops it silently.
     if (confirmGenerate) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { confirmGenerate = false },
             title = { Text(stringResource(R.string.spoof_method_confirm_generate_title)) },
             text = { Text(stringResource(R.string.spoof_method_confirm_generate_body)) },

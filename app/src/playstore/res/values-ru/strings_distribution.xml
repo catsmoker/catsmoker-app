@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Разовая покупка</string>
     <string name="sys_rate_app_title">Оценить приложение</string>
     <string name="sys_rate_app_summary">Оценить в Google Play</string>
+    <string name="sys_share_app_summary">Поделиться в Google Play</string>
 </resources>

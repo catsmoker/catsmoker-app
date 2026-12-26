@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.catsmoker.app.ui.components.BlurredAlertDialog
+import com.catsmoker.app.ui.components.BlurredDropdownMenu
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.theme.LogTerminalBackground
 import com.catsmoker.app.ui.theme.logLineColor
@@ -90,7 +92,7 @@ fun LogsScreen(
     }
 
     if (showClearConfirm) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { showClearConfirm = false },
             title = { Text(stringResource(R.string.logs_clear_title)) },
             text = { Text(stringResource(R.string.logs_clear_body)) },
@@ -126,7 +128,7 @@ fun LogsScreen(
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                BlurredDropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.logs_copy)) },
                         leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },

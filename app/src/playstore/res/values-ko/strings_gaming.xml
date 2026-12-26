@@ -3,4 +3,5 @@
     <string name="gt_tool_net_sub">종량제 네트워크에서 다른 앱의 백그라운드 데이터를 제한합니다.</string>
     <string name="gt_net_what_1">이 제어는 종량제 Wi-Fi를 포함한 종량제 네트워크에서 다른 앱의 백그라운드 데이터를 제한합니다. 포그라운드 앱과 데이터 절약 예외 앱은 연결을 계속 사용할 수 있습니다. 연결 전체를 게임에 예약하지는 않습니다.</string>
     <string name="gt_net_unmetered">이 네트워크는 종량제가 아니므로 데이터 절약이 여기서 백그라운드 트래픽을 제한하지 않습니다.</string>
+    <string name="gt_dns_vpn_note">네트워크 필터가 활성화되어 있습니다. 켜져 있는 동안에는 DNS 서버를 필터가 선택하므로, 끌 때까지 여기서의 변경 사항은 적용되지 않습니다.</string>
 </resources>

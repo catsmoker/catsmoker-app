@@ -293,16 +293,18 @@ class CrosshairOverlayService : Service() {
         val view = buildMark()
         refreshDragBounds()
         val stored = clampToDisplay(positionStore.offsetX, positionStore.offsetY)
+        val markFlags = flagsFor(moveMode = isMoveMode)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            flagsFor(moveMode = isMoveMode),
+            markFlags,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.CENTER
             x = stored.first
             y = stored.second
+            alpha = alphaFor(markFlags)
         }
 
         attachDragHandler(view)
@@ -371,6 +373,16 @@ class CrosshairOverlayService : Service() {
         return if (moveMode) base else base or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
     }
 
+    /**
+     * Window alpha paired with [flagsFor].
+     *
+     * A `FLAG_NOT_TOUCHABLE` window left at the default alpha of 1.0 is clamped to 0.80 by
+     * WindowManager, which logs a warning on every layout pass. Declaring the same 0.80 keeps the
+     * mark's appearance explicit and the log quiet; move mode stays fully opaque.
+     */
+    private fun alphaFor(flags: Int): Float =
+        if (flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0) NOT_TOUCHABLE_ALPHA else 1f
+
     private fun setMoveMode(enabled: Boolean) {
         if (isMoveMode == enabled) return
         val manager = windowManager
@@ -380,9 +392,11 @@ class CrosshairOverlayService : Service() {
             stopSelf()
             return
         }
+        val updatedFlags = flagsFor(moveMode = enabled)
         val updated = WindowManager.LayoutParams().apply {
             copyFrom(params)
-            flags = flagsFor(moveMode = enabled)
+            flags = updatedFlags
+            alpha = alphaFor(updatedFlags)
         }
         if (runCatching { manager.updateViewLayout(view, updated) }.isFailure) {
             // A failed exit may leave a touchable overlay over the game.
@@ -1005,6 +1019,9 @@ class CrosshairOverlayService : Service() {
 
     companion object {
         private const val TAG = "CrosshairOverlay"
+
+        /** Alpha for a window that passes touches through; matches the cap WindowManager applies. */
+        private const val NOT_TOUCHABLE_ALPHA = 0.8f
 
         var isRunning = false
 

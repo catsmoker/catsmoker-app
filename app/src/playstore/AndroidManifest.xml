@@ -9,6 +9,8 @@
     Deliberately absent here (Play policy, 2026-10-31): MANAGE_EXTERNAL_STORAGE
     and the VpnFirewallService. Google Play rejected both as non-core for this
     app; the full GitHub build declares them in src/full/AndroidManifest.xml.
+    This manifest does not remove them either — the full-only manifest is
+    simply not part of the Play manifest merge, so nothing is ever declared.
     This variant uses SAF/MediaStore for files and Data Saver for network
     blocking, with root/Shizuku still handling app-data cleaning.
 -->

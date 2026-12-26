@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
@@ -56,6 +55,8 @@ import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.GameSettings
 import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.gaming.components.gamingOperationLabel
+import com.catsmoker.app.ui.components.BlurredAlertDialog
+import com.catsmoker.app.ui.components.BlurredDialog
 import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.NoticeTone
@@ -147,7 +148,7 @@ fun AutomationDialog(
     val receipt = remember(delivery) { JSONObject(delivery) }
     val error = result.optString("error").takeIf { it.isNotBlank() && it != "null" }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    BlurredDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
@@ -441,7 +442,7 @@ fun AutomationDialog(
     }
 
     confirm?.let { action ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { confirm = null },
             title = {
                 Text(

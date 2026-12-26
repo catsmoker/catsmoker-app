@@ -39,6 +39,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
 import com.catsmoker.app.screens.gaming.components.CollapsibleExplainer
+import com.catsmoker.app.ui.components.BlurredModalBottomSheet
 import com.catsmoker.app.ui.components.CardHeading
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
@@ -1211,7 +1212,7 @@ private fun WuwaDeploySheet(
     onDismiss: () -> Unit,
     onDeploy: (WuwaDeployChannel) -> Unit
 ) {
-    ModalBottomSheet(
+    BlurredModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,

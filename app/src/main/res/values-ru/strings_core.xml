@@ -133,7 +133,6 @@
     <string name="gf_uri_expired">Доступ истёк — выберите файлы заново</string>
     <string name="gf_preload_not_ready">Нет читаемых файлов или папки OBB — предзагрузка неактивна.</string>
     <string name="gt_grant_app_list">Предоставить доступ к списку приложений</string>
-    <string name="gt_spoof_publish_failed">Не удалось опубликовать профили в системных настройках, поэтому назначенные приложения их пока не видят.</string>
     <string name="gt_stop_refused">Не удалось принудительно остановить приложение.</string>
     <string name="gf_grant_lost_count">%1$d выбранных файлов не сохранили доступ.</string>
     <string name="core_root_manager_magisk">Magisk</string>

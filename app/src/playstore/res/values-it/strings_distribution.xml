@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Acquisto una tantum</string>
     <string name="sys_rate_app_title">Valuta l\'App</string>
     <string name="sys_rate_app_summary">Valuta su Google Play</string>
+    <string name="sys_share_app_summary">Condividi su Google Play</string>
 </resources>

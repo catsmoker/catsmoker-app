@@ -2,6 +2,7 @@ package com.catsmoker.app.screens.settings
 
 import com.catsmoker.app.BuildConfig
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -65,20 +66,6 @@ internal object SharedApkFiles {
     }
 }
 
-/** What an "Share App" attempt did, so the screen reports exactly one message. */
-internal sealed interface ApkShareOutcome {
-
-    /**
-     * The chooser was opened. [splitApks] is true when the installed build is split (an App
-     * Bundle or per-ABI install): the shared file is the base APK only, so it may not
-     * install on its own — the caller says so instead of letting the receiver find out.
-     */
-    data class Shared(val splitApks: Boolean) : ApkShareOutcome
-
-    /** Copy, FileProvider lookup or `startActivity` failed; nothing was shared. */
-    data object Failed : ApkShareOutcome
-}
-
 /**
  * Shares the installed APK as a file through the share sheet.
  *
@@ -125,6 +112,9 @@ internal object AppApkSharer {
             type = MIME_APK
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, chooserTitle)
+            // ClipData carries the URI to the share sheet; without it the chooser cannot read the
+            // stream type for a preview and logs a ChooserPreview warning.
+            clipData = ClipData.newUri(context.contentResolver, chooserTitle, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

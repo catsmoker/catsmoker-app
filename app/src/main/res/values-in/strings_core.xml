@@ -130,7 +130,6 @@
     <string name="gf_uri_expired">Akses kedaluwarsa — pilih ulang file</string>
     <string name="gf_preload_not_ready">Tidak ada file atau folder OBB yang dapat dibaca — pramuat menganggur.</string>
     <string name="gt_grant_app_list">Beri Akses Daftar Aplikasi</string>
-    <string name="gt_spoof_publish_failed">Tidak dapat menerbitkan profil ke setelan sistem, jadi aplikasi yang ditetapkan belum melihatnya.</string>
     <string name="gt_stop_refused">Aplikasi tidak dapat dihentikan paksa.</string>
     <string name="gf_grant_lost_count">%1$d file terpilih tidak dapat mempertahankan akses.</string>
     <string name="core_root_manager_magisk">Magisk</string>

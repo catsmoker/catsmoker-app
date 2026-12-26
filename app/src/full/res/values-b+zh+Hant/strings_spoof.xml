@@ -253,4 +253,5 @@
     <string name="spoof_action_dismiss">關閉</string>
     <string name="core_desc_save">儲存</string>
     <string name="core_desc_random">生成隨機值</string>
+    <string name="gt_spoof_publish_failed">無法將配置寫入系統設定，因此已分配的應用尚未生效。</string>
 </resources>

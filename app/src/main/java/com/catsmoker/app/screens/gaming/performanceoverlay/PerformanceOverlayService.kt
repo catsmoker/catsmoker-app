@@ -246,16 +246,18 @@ class PerformanceOverlayService : Service() {
         // is the difference between a background that fits its rows and one that keeps the width of
         // whatever was measured first.
         view.onLayoutInvalidated = { relayout() }
+        val initialFlags = flagsFor(moveMode = isMoveMode, touchable = metricPrefs.enabled().isEmpty())
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            flagsFor(moveMode = isMoveMode, touchable = metricPrefs.enabled().isEmpty()),
+            initialFlags,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = positionStore.x
             y = positionStore.y
+            alpha = alphaFor(initialFlags)
         }
         // addView can throw (a revoked draw-over-apps grant, a window-type refusal); the window is
         // only recorded once it is actually attached, so the toggle's label never lies about it.
@@ -333,6 +335,7 @@ class PerformanceOverlayService : Service() {
         val updated = WindowManager.LayoutParams().apply {
             copyFrom(params)
             this.flags = flags
+            alpha = alphaFor(flags)
         }
         // A rejected layout update leaves the mode as it was; the next rebuild retries and the rows
         // themselves already reflect the selection.
@@ -472,13 +475,26 @@ class PerformanceOverlayService : Service() {
         return base or if (moveMode || touchable) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
     }
 
+    /**
+     * Window alpha paired with [flagsFor].
+     *
+     * A `FLAG_NOT_TOUCHABLE` window left at the default alpha of 1.0 is clamped to 0.80 by
+     * WindowManager, which logs a warning on every layout pass. Declaring the same 0.80 keeps the
+     * readout's appearance explicit and the log quiet; a touchable window (move mode, or the
+     * placeholder pill) stays fully opaque.
+     */
+    private fun alphaFor(flags: Int): Float =
+        if (flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0) NOT_TOUCHABLE_ALPHA else 1f
+
     private fun setMoveMode(enabled: Boolean): Boolean {
         if (isMoveMode == enabled) return true
         val view = overlayView ?: return false
         val params = overlayParams ?: return false
+        val updatedFlags = flagsFor(moveMode = enabled, touchable = enabledMetrics.isEmpty())
         val updated = WindowManager.LayoutParams().apply {
             copyFrom(params)
-            flags = flagsFor(moveMode = enabled, touchable = enabledMetrics.isEmpty())
+            flags = updatedFlags
+            alpha = alphaFor(updatedFlags)
         }
         if (runCatching { checkNotNull(windowManager).updateViewLayout(view, updated) }.isFailure) {
             stopSelf()
@@ -717,6 +733,9 @@ class PerformanceOverlayService : Service() {
     }
 
     companion object {
+        /** Alpha for a window that passes touches through; matches the cap WindowManager applies. */
+        private const val NOT_TOUCHABLE_ALPHA = 0.8f
+
         var isRunning = false
 
         /** Whether the readout is currently taking touches. Mirrored to the UI so the card can say so. */

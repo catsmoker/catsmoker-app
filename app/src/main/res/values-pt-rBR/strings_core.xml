@@ -155,7 +155,6 @@
     <string name="gf_uri_expired">Acesso expirado — selecione os arquivos novamente</string>
     <string name="gf_preload_not_ready">Nenhum arquivo legível ou pasta OBB — o pré-carregamento está ocioso.</string>
     <string name="gt_grant_app_list">Conceder acesso à lista de apps</string>
-    <string name="gt_spoof_publish_failed">Não foi possível publicar os perfis nas configurações do sistema, então os apps atribuídos ainda não os veem.</string>
     <string name="gt_stop_refused">Não foi possível forçar a parada do app.</string>
     <string name="gf_grant_lost_count">Não foi possível manter o acesso a %1$d arquivos selecionados.</string>
     <string name="about_license_apache">Licença Apache 2.0</string>

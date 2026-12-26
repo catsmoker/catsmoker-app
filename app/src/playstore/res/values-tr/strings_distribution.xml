@@ -9,4 +9,5 @@
     <string name="sys_remove_ads_summary">Tek seferlik satın alma</string>
     <string name="sys_rate_app_title">Uygulamayı değerlendir</string>
     <string name="sys_rate_app_summary">Google Play\'de değerlendir</string>
+    <string name="sys_share_app_summary">Google Play\'de paylaş</string>
 </resources>

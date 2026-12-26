@@ -133,7 +133,6 @@
     <string name="gf_uri_expired">Доступ закінчився — оберіть файли повторно</string>
     <string name="gf_preload_not_ready">Немає читабельних файлів або папки OBB — попереднє завантаження бездіяльне.</string>
     <string name="gt_grant_app_list">Надати доступ до списку додатків</string>
-    <string name="gt_spoof_publish_failed">Неможливо опублікувати профілі в системних налаштуваннях, тому призначені програми ще не бачать їх.</string>
     <string name="gt_stop_refused">Неможливо примусово зупинити програму.</string>
     <string name="gf_grant_lost_count">Неможливо зберегти доступ до %1$d вибраних файлів.</string>
     <string name="core_root_manager_magisk">Magisk</string>

@@ -16,6 +16,13 @@ object AutomationProtocol {
     const val ACTION = "com.catsmoker.app.GAME_AUTOMATION"
     const val APP_PACKAGE = "com.catsmoker.app"
     const val RECEIVER = "$APP_PACKAGE.screens.gaming.automation.GameAutomationReceiver"
+
+    /**
+     * The only two components that may carry a request. Both are exported because Tasker,
+     * MacroDroid and adb deliver explicitly to them; a request that arrives through anything
+     * else is rejected before the token is even looked at.
+     */
+    const val ACTIVITY = "$APP_PACKAGE.screens.gaming.automation.GameAutomationActivity"
     const val VERSION = 2
 
     val keys = setOf("token", "operation", "game", "request_id", "hz")

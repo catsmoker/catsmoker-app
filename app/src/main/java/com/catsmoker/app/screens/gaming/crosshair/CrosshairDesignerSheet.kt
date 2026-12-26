@@ -26,17 +26,17 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FilterCenterFocus
 import androidx.compose.material.icons.filled.OpenWith
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.catsmoker.app.ui.components.BlurredAlertDialog
+import com.catsmoker.app.ui.components.BlurredModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,7 +99,7 @@ internal fun CrosshairDesignerSheet(
     var tab by rememberSaveable { mutableStateOf(DesignerTab.Appearance) }
     val defaultDesignName = stringResource(R.string.gt_crosshair_design_default_name)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    BlurredModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text(
                 stringResource(R.string.gt_crosshair_designer),
@@ -744,7 +744,7 @@ internal fun CrosshairEffect.label(): Int = when (this) {
 @Composable
 internal fun CrosshairCodeDialog(title: String, code: String, onDismiss: () -> Unit) {
     val clipboard = LocalClipboardManager.current
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -786,7 +786,7 @@ internal fun CrosshairCodeDialog(title: String, code: String, onDismiss: () -> U
 internal fun CrosshairCodeImportDialog(onApply: (String) -> Boolean, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.gt_crosshair_share_paste)) },
         text = {

@@ -33,6 +33,8 @@ import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
 import com.catsmoker.app.screens.spoofing.data.repository.ProfileToggleFields
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
+import com.catsmoker.app.ui.components.BlurredAlertDialog
+import com.catsmoker.app.ui.components.BlurredExposedDropdownMenu
 import com.catsmoker.app.screens.spoofing.profileeditor.RandomGenerator
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.ui.components.CatsmokerButton
@@ -129,7 +131,7 @@ fun ProfileEditorScreen(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedPresets) },
                         modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
-                    ExposedDropdownMenu(
+                    BlurredExposedDropdownMenu(
                         expanded = expandedPresets,
                         onDismissRequest = { expandedPresets = false }
                     ) {
@@ -163,7 +165,7 @@ fun ProfileEditorScreen(
             }
 
             if (showSavePresetDialog) {
-                AlertDialog(
+                BlurredAlertDialog(
                     onDismissRequest = { showSavePresetDialog = false },
                     title = { Text(stringResource(R.string.spoof_dialog_save_preset)) },
                     text = {

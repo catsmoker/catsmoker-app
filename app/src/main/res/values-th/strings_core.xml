@@ -130,7 +130,6 @@
     <string name="gf_uri_expired">การเข้าถึงหมดอายุ — เลือกไฟล์อีกครั้ง</string>
     <string name="gf_preload_not_ready">ไม่มีไฟล์ที่อ่านได้หรือโฟลเดอร์ OBB — การโหลดล่วงหน้าไม่ทำงาน</string>
     <string name="gt_grant_app_list">อนุญาตการเข้าถึงรายการแอป</string>
-    <string name="gt_spoof_publish_failed">ไม่สามารถเผยแพร่โปรไฟล์ในการตั้งค่าระบบ แอปที่กำหนดจึงยังไม่เห็น</string>
     <string name="gt_stop_refused">ไม่สามารถบังคับหยุดแอปได้</string>
     <string name="gf_grant_lost_count">ไฟล์ที่เลือก %1$d ไฟล์ไม่สามารถรักษาการเข้าถึงไว้ได้</string>
     <string name="core_root_manager_magisk">Magisk</string>

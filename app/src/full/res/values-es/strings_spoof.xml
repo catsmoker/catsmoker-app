@@ -257,4 +257,5 @@
     <string name="spoof_action_dismiss">Cerrar</string>
     <string name="core_desc_save">Guardar</string>
     <string name="core_desc_random">Generar valor aleatorio</string>
+    <string name="gt_spoof_publish_failed">No se pudieron publicar los perfiles en los ajustes del sistema, así que las apps asignadas aún no los ven.</string>
 </resources>

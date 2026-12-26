@@ -159,7 +159,6 @@
     <string name="gf_uri_expired">انتهت الصلاحية — أعد اختيار الملفات</string>
     <string name="gf_preload_not_ready">لا توجد ملفات مقروءة أو مجلد OBB — التحميل المسبق متوقف.</string>
     <string name="gt_grant_app_list">منح الوصول لقائمة التطبيقات</string>
-    <string name="gt_spoof_publish_failed">تعذر نشر الملفات إلى إعدادات النظام، لذا لن تراها التطبيقات المعينة بعد.</string>
     <string name="gt_stop_refused">تعذر إيقاف التطبيق قسراً.</string>
     <string name="gf_grant_lost_count">تعذر الاحتفاظ بالوصول إلى %1$d من الملفات المحددة.</string>
     <string name="about_license_apache">رخصة Apache 2.0</string>

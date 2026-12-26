@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.screens.spoofing.state.SpoofMethodConflict
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.screens.spoofing.components.SpoofInventoryGateCard
 import com.catsmoker.app.ui.components.SectionCard
@@ -138,7 +139,7 @@ fun AppAssignmentScreen(
     // Confirming commits the pending assignment; anything else drops it and
     // closes the picker too, so no half-chosen state lingers.
     pendingAssign?.let { pending ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = {
                 pendingAssign = null
                 selectedApp = null
@@ -165,7 +166,7 @@ fun AppAssignmentScreen(
     // Xposed manager and drops the pending assignment (the user asked to fix the cause
     // first, so nothing is written behind their back).
     pendingXposedAssign?.let { pending ->
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = {
                 pendingXposedAssign = null
                 selectedApp = null
@@ -238,7 +239,7 @@ private fun AssignProfileDialog(
         else -> null
     }
 
-    AlertDialog(
+    BlurredAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.spoof_assign_title, app.label)) },
         text = {
@@ -416,7 +417,7 @@ private fun ForceStopButton(
     }
 
     if (confirming) {
-        AlertDialog(
+        BlurredAlertDialog(
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(R.string.spoof_force_stop_confirm_title, appLabel)) },
             text = { Text(stringResource(R.string.spoof_force_stop_confirm_body)) },

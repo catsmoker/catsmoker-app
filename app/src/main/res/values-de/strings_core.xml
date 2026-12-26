@@ -131,7 +131,6 @@
     <string name="gf_uri_expired">Zugriff abgelaufen — Dateien neu auswählen</string>
     <string name="gf_preload_not_ready">Keine lesbaren Dateien oder kein OBB-Ordner — Vorladen ist inaktiv.</string>
     <string name="gt_grant_app_list">App-Listenzugriff erteilen</string>
-    <string name="gt_spoof_publish_failed">Profile konnten nicht in die Systemeinstellungen veröffentlicht werden, daher sehen zugewiesene Apps sie noch nicht.</string>
     <string name="gt_stop_refused">Die App konnte nicht zwangsweise beendet werden.</string>
     <string name="gf_grant_lost_count">%1$d ausgewählte Dateien konnten den Zugriff nicht behalten.</string>
     <string name="core_root_manager_magisk">Magisk</string>

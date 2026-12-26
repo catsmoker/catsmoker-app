@@ -131,7 +131,6 @@
     <string name="gf_uri_expired">دسترسی منقضی شده — دوباره فایل‌ها را انتخاب کنید</string>
     <string name="gf_preload_not_ready">هیچ فایل قابل خواندن یا پوشه OBB وجود ندارد — پیش‌بارگذاری بیکار است.</string>
     <string name="gt_grant_app_list">اعطای دسترسی به فهرست برنامه‌ها</string>
-    <string name="gt_spoof_publish_failed">امکان انتشار پروفایل‌ها به تنظیمات سیستم وجود نداشت، بنابراین برنامه‌های اختصاص‌یافته هنوز آنها را نمی‌بینند.</string>
     <string name="gt_stop_refused">برنامه نتوانست به‌طور اجباری متوقف شود.</string>
     <string name="gf_grant_lost_count">دسترسی به %1$d فایل انتخاب‌شده امکان‌پذیر نبود.</string>
     <string name="core_root_manager_magisk">Magisk</string>
