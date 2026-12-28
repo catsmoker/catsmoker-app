@@ -218,6 +218,6 @@
     <string name="onestate_saf_folder_missing">Pick the OneState RP configs folder once so SAF can reach graphics-config-cache.json.</string>
     <string name="dash_live_surface">Live surface</string>
 
-    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_note">Note: For high frame-rate uncaps, enable Universal Unity FPS Uncap in Spoofing &amp; Hooks.</string>
     <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
 </resources>

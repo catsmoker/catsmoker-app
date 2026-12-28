@@ -201,16 +201,16 @@ never silently changes another.
 ### The consent rule for memory hooks
 
 Every memory hook is a user toggle, OFF by default, persisted to a `Settings.Global` flag
-(`MemoryHooks.kt`: `catsmoker_hook_<id>`) because the module runs inside the target game's own
+(`MemoryHooks.kt`) because the module runs inside the target game's own
 process and cannot read this app's private preferences. `XposedModule.reload()` installs a hook
-only when the package matches **and** its flag is `"1"`; a disabled hook logs that it is disabled
+only when the package passes the system-package and Safe Mode gates **and** its global flag (`catsmoker_unity_fps_enabled` or `catsmoker_unreal_hook_enabled`) is `"1"`; a disabled hook logs that it is disabled
 and installs nothing. An app being in the Xposed scope is not consent. A spoof profile assignment
-is not consent for a memory hook either.
+is not consent for a memory hook either. Safe Mode skips both device spoofing and universal memory hooks for excluded apps.
 
-| Hook | Package | What it does | Toggle |
+| Universal Hook | Global Flag | What it does | Toggle |
 |---|---|---|---|
-| `MONSTER_HUNTER_GPM` | `com.tencent.mhadv` | Forces Tencent GPM device level 6 / quality tier 7 | Spoofing & Hooks → Engine & Memory Hooks |
-| `ONE_STATE_UNITY_FPS` | `com.Chillgaming.oneState` | Raises the Unity frame-rate cap to the panel peak | Spoofing & Hooks → Engine & Memory Hooks |
+| **Universal Unity FPS Uncap** | `catsmoker_unity_fps_enabled` / `catsmoker_unity_fps_target` | Raises Unity's target frame rate (90 / 120 / Unlimited) | Spoofing & Hooks → Engine & Memory Hooks |
+| **Unreal Tencent GPM Tier Unlock** | `catsmoker_unreal_hook_enabled` | Forces Tencent GPM device level 6 / quality tier 7 for UE4/UE5 | Spoofing & Hooks → Engine & Memory Hooks |
 
 `UnityFrameRateDelivery` also runs for any package with an assigned spoof profile (raise-only,
 inside that game's process); that is the Device Identity pillar's own frame-rate delivery, and the

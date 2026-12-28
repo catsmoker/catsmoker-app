@@ -13,10 +13,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.provider.Settings
 import androidx.core.net.toUri
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
 import com.catsmoker.app.screens.spoofing.hooks.MemoryHooks
 import com.catsmoker.app.screens.spoofing.hooks.UniversalHookGate
+import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -167,20 +169,33 @@ class SpoofConfigProvider : ContentProvider() {
         val pm = context?.packageManager
         val packages = runCatching { pm?.getPackagesForUid(callingUid) }
             .getOrNull().orEmpty().filter { it.isNotBlank() }.toSet()
+        val resolver = context?.contentResolver
         val universalHooksOn = runCatching {
-            val resolver = context?.contentResolver ?: return@runCatching false
+            if (resolver == null) return@runCatching false
             MemoryHooks.isUnityFpsEnabled(resolver) || MemoryHooks.isUnrealHookEnabled(resolver)
         }.getOrDefault(false)
+        val safeModePackages = runCatching {
+            val data = runBlocking { getRepository().loadData() }
+            UniversalHookGate.parseSafeModePackages(data.globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES])
+        }.getOrElse {
+            runCatching {
+                val fromGlobal = resolver?.let {
+                    Settings.Global.getString(it, XposedConfig.KEY_GLOBAL_SAFE_MODE_PACKAGES)
+                }
+                UniversalHookGate.parseSafeModePackages(fromGlobal)
+            }.getOrDefault(emptySet())
+        }
         return isModuleApkCallerAuthorized(
             callingUid = callingUid,
             ourUid = Process.myUid(),
             callerPackages = packages,
             universalHookEnabled = universalHooksOn,
+            safeModePackages = safeModePackages,
             isTargetable = { pkg ->
                 val systemFlagged = runCatching {
                     ((pm?.getApplicationInfo(pkg, 0)?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0
                 }.getOrNull()
-                UniversalHookGate.isTargetable(pkg, systemFlagged)
+                UniversalHookGate.isTargetable(pkg, systemFlagged, safeModePackages = safeModePackages)
             }
         ) { pkg ->
             runBlocking { getRepository().getProfileForPackage(pkg) != null }
@@ -223,19 +238,21 @@ internal fun resolvePackageNameForTest(
     return resolvePackageNameForUid(uidPackages, callingPackage, explicitPackage)
 }
 
-/** Own UID is always allowed; a foreign UID needs an assigned package or an enabled universal hook. */
+/** Own UID is always allowed; a foreign UID needs an eligible (non-Safe-Mode) assigned or hookable package. */
 internal fun isModuleApkCallerAuthorized(
     callingUid: Int,
     ourUid: Int,
     callerPackages: Set<String>,
     universalHookEnabled: Boolean = false,
+    safeModePackages: Set<String> = emptySet(),
     isTargetable: (String) -> Boolean = { false },
     hasAssignedProfile: (String) -> Boolean
 ): Boolean {
     if (callingUid == ourUid) return true
-    if (callerPackages.isEmpty()) return false
-    if (callerPackages.any(hasAssignedProfile)) return true
-    return universalHookEnabled && callerPackages.any(isTargetable)
+    val eligiblePackages = callerPackages.filterNot { it in safeModePackages }
+    if (eligiblePackages.isEmpty()) return false
+    if (eligiblePackages.any(hasAssignedProfile)) return true
+    return universalHookEnabled && eligiblePackages.any(isTargetable)
 }
 
 /** Pure UID-package-set decision shared by the provider and its JVM tests. */

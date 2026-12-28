@@ -111,11 +111,9 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         MemoryHooksRoute(
             uiState = uiState,
-            onToggleHook = viewModel::setHookEnabled,
             onToggleUnityFps = viewModel::setUnityFpsEnabled,
             onSelectUnityFpsTarget = viewModel::setUnityFpsTarget,
             onToggleUnrealHook = viewModel::setUnrealHookEnabled,
-            onNavigate = { navController.navigate(it) },
             onBack = { navController.popBackStack() }
         )
     }

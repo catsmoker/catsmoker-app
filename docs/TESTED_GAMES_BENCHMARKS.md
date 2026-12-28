@@ -2,16 +2,13 @@
 
 > **Support status (updated for Spoofing & Hooks):** the FPS tables below measure File
 > Engineering, Gaming Mode and Device Identity (profile spoofing). They do **not** measure the
-> Engine & Memory Hooks, which are separate opt-in switches under **Spoofing & Hooks → Engine &
+> Universal Engine & Memory Hooks, which are separate opt-in switches under **Spoofing & Hooks → Engine &
 > Memory Hooks** (requires LSPosed):
 >
-> | Game | Memory hook | Status in the tables |
-> |---|---|---|
-> | **MHOutlanders** (`com.tencent.mhadv`) | Force Level 6/7 GPM quality tier | Hook implemented, **not benchmarked** — no File Engineering target |
-> | **Delta Force Mobile (Global)** (`com.proxima.dfm`) | Force Level 6/7 GPM quality tier | Hook implemented, **not benchmarked** — no File Engineering target; **ACE ban risk** |
-> | **OneState RP** (`com.Chillgaming.oneState`) | Unity frame-rate uncap (120 FPS) | Hook implemented, **not benchmarked** |
+> 1. **Universal Unity FPS Uncap** (`catsmoker_unity_fps_enabled`) — raises Unity frame rate (90 / 120 / Unlimited) engine-wide for 64-bit IL2CPP games.
+> 2. **Unreal Tencent GPM Tier Unlock** (`catsmoker_unreal_hook_enabled`) — forces Tencent GPM device level 6 / quality tier 7 for Unreal games shipping GPM thunks (Monster Hunter Outlanders, Delta Force Mobile, etc.; **ACE ban risk**).
 >
-> A `?` in a table means “not measured”, never “not supported”. No hook is on by default.
+> A `?` in a table means “not measured”, never “not supported”. No hook is on by default. Safe Mode skips both device spoofing and universal memory hooks.
 >
 > **Tencent GPM tier unlock (UE4 & UE5).** The hook probes both host class descriptors —
 > `com.epicgames.unreal.GameActivity` (UE5) and `com.epicgames.ue4.GameActivity` (UE4, verified

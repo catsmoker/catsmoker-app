@@ -82,6 +82,15 @@ object XposedConfig {
     const val KEY_SAFE_MODE_PACKAGES = "safe_mode.packages"
 
     /**
+     * `Settings.Global` copy of the Safe Mode package list (comma-separated, sanitized).
+     *
+     * Mirrors [KEY_SAFE_MODE_PACKAGES] so the Xposed module can read it in a single non-blocking
+     * `Settings.Global.getString` call before loading any profile or installing universal memory
+     * hooks — covering apps that have no spoof profile assigned at all.
+     */
+    const val KEY_GLOBAL_SAFE_MODE_PACKAGES = "catsmoker_safe_mode_packages"
+
+    /**
      * Key inside a rendered profile listing packages that keep the real Android version only.
      *
      * The reference's `safe_mode.packages` IS its version-only list (`shouldBypassVersionSpoof`);

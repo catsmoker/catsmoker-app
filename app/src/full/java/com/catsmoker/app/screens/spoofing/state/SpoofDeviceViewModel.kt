@@ -33,6 +33,7 @@ import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
 import com.catsmoker.app.screens.spoofing.hooks.MemoryHooks
+import com.catsmoker.app.screens.spoofing.hooks.UniversalHookGate
 import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.catsmoker.app.screens.spoofing.tools.MagiskModuleBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -159,11 +160,6 @@ class SpoofDeviceViewModel @Inject constructor(
         val versionBypassPackages: Set<String> = emptySet(),
         val applyScreenMetrics: Boolean = false,
         /**
-         * Engine & Memory Hook switches, one per [MemoryHooks.Hook]. All false until the user
-         * turns one on — no hook has a default-on state.
-         */
-        val hookToggles: Map<MemoryHooks.Hook, Boolean> = MemoryHooks.Hook.entries.associateWith { false },
-        /**
          * Universal Unity FPS uncap, for every game rather than one package. Off until the user
          * switches it on, like every other memory hook.
          */
@@ -179,6 +175,10 @@ class SpoofDeviceViewModel @Inject constructor(
          */
         val unrealHookEnabled: Boolean = false
     ) {
+        /** Active universal engine hook count (`0..2`) for the hub summary card. */
+        val activeUniversalHookCount: Int
+            get() = MemoryHooks.activeUniversalHookCount(unityFpsEnabled, unrealHookEnabled)
+
         /**
          * Whether Xposed is active for CatSmoker, as one property instead of a per-caller
          * computation.
@@ -229,7 +229,6 @@ class SpoofDeviceViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 inventoryConsent = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY),
-                hookToggles = readHookToggles(),
                 unityFpsEnabled = hookPrefs.getBoolean(MemoryHooks.PREF_UNITY_FPS_ENABLED, false),
                 unityFpsTarget = MemoryHooks.normalizeUnityFpsTarget(
                     hookPrefs.getInt(MemoryHooks.PREF_UNITY_FPS_TARGET, MemoryHooks.UNITY_FPS_DEFAULT_TARGET)
@@ -316,9 +315,9 @@ class SpoofDeviceViewModel @Inject constructor(
         }
     }
 
-    /** Both per-package lists split the same way the reference does, so either side writes identically. */
+    /** Both per-package lists parse through the same pure validator/deduplicator as the Xposed module. */
     private fun parsePackageList(raw: String?): Set<String> =
-        raw?.split(',', '\n')?.map(String::trim)?.filter(String::isNotEmpty)?.toSet() ?: emptySet()
+        UniversalHookGate.parseSafeModePackages(raw)
 
     /**
      * Runs a store mutation and reports a persistence failure rather than letting the UI imply the
@@ -1231,11 +1230,12 @@ class SpoofDeviceViewModel @Inject constructor(
                 if (packages.isEmpty()) {
                     globals.remove(key)
                 } else {
-                    globals[key] = packages.joinToString(",")
+                    globals[key] = UniversalHookGate.formatSafeModePackages(packages)
                 }
                 current.copy(globalProperties = globals)
             }
-            // Both lists ride along inside every rendered profile, so the hooks need the republish.
+            // Both lists ride inside rendered profiles and Safe Mode is also published to
+            // Settings.Global so universal memory hooks respect it without profile parsing.
             if (saved) syncXposedConfig()
         }
     }
@@ -1502,44 +1502,13 @@ class SpoofDeviceViewModel @Inject constructor(
         return candidates.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
     }
 
-    /** The switches as the app-side store holds them; missing = off, the only safe default. */
-    private fun readHookToggles(): Map<MemoryHooks.Hook, Boolean> =
-        MemoryHooks.Hook.entries.associateWith { hook -> hookPrefs.getBoolean(hook.id, false) }
-
-    /**
-     * Switches one Engine & Memory Hook on or off.
-     *
-     * The app-side preference is the UI's source of truth and is written first; the
-     * `Settings.Global` flag is what the module inside the game's process actually reads, and it
-     * needs shell rights — the same write channel as the spoof config. A publish that cannot land
-     * is reported instead of leaving the user with a switch that looks on while the game sees
-     * nothing, and the running target is told to reload either way so a turn-off takes effect too.
-     */
-    fun setHookEnabled(hook: MemoryHooks.Hook, enabled: Boolean) {
-        hookPrefs.edit(commit = true) { putBoolean(hook.id, enabled) }
-        _uiState.update { it.copy(hookToggles = it.hookToggles + (hook to enabled)) }
-        viewModelScope.launch(Dispatchers.IO) {
-            val value = if (enabled) "1" else "0"
-            val result = shellRunner.execSafeResult(
-                "settings", "put", "global", hook.globalKey, value
-            )
-            val landed = result.isSuccess && runCatching {
-                android.provider.Settings.Global.getString(context.contentResolver, hook.globalKey)
-            }.getOrNull() == value
-            if (!landed) {
-                _toasts.tryEmit(context.getString(R.string.spoof_hook_publish_failed))
-            }
-            context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
-        }
-    }
-
     /**
      * Switches the universal Unity FPS uncap on or off.
      *
-     * Same channel as [setHookEnabled]: the app-side preference is the UI's source of truth and
-     * lands first, then the `Settings.Global` flag the module reads from inside every game
-     * process. A publish that cannot land is reported instead of leaving a switch that looks on
-     * while no game sees it, and running targets are told to reload either way.
+     * The app-side preference is the UI's source of truth and lands first, then the
+     * `Settings.Global` flag the module reads from inside every game process. A publish that
+     * cannot land is reported instead of leaving a switch that looks on while no game sees it,
+     * and running targets are told to reload either way.
      */
     fun setUnityFpsEnabled(enabled: Boolean) {
         hookPrefs.edit(commit = true) { putBoolean(MemoryHooks.PREF_UNITY_FPS_ENABLED, enabled) }
@@ -1577,9 +1546,9 @@ class SpoofDeviceViewModel @Inject constructor(
     }
 
     /**
-     * Publishes one memory-hook flag to `Settings.Global`, verifies it landed and tells every
-     * running target to reload. A write that cannot land is reported instead of leaving a switch
-     * that looks on while no game sees it — the same honesty rule [setHookEnabled] follows.
+     * Publishes one memory-hook flag to `Settings.Global`, ensures the Safe Mode package list is
+     * synced too (in case it predated this build), verifies the write landed, and tells every
+     * running target to reload.
      */
     private fun publishMemoryFlag(key: String, value: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -1589,6 +1558,9 @@ class SpoofDeviceViewModel @Inject constructor(
             }.getOrNull() == value
             if (!landed) {
                 _toasts.tryEmit(context.getString(R.string.spoof_hook_publish_failed))
+            } else if (shellRunner.hasPrivilege()) {
+                val safeRaw = repository.loadData().globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES]
+                putGlobalSafeModePackages(safeRaw)
             }
             context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
         }
@@ -1645,6 +1617,7 @@ class SpoofDeviceViewModel @Inject constructor(
 
             if (rendered != null) writeStringToBoth(XposedConfig.KEY_DEVICE_PROPS, rendered)
 
+            val safeModeRaw = data.globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES]
             if (shellRunner.hasPrivilege()) {
                 var allLanded = putGlobalBase64(XposedConfig.KEY_GLOBAL_PROFILES_B64, sections)
                 // The legacy channel's target list stays assignment-only on purpose: that channel
@@ -1657,6 +1630,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 if (rendered != null) {
                     allLanded = putGlobalBase64(XposedConfig.KEY_GLOBAL_DEVICE_PROPS_B64, rendered) && allLanded
                 }
+                allLanded = putGlobalSafeModePackages(safeModeRaw) && allLanded
                 // The published state is the writes that actually landed, never the attempt.
                 _uiState.update {
                     it.copy(
@@ -1666,10 +1640,9 @@ class SpoofDeviceViewModel @Inject constructor(
                 }
                 // repository.save() already broadcast, but that was before these writes landed.
                 context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
-            } else if (sections.isNotEmpty()) {
-                // Assignments exist but no privilege channel can publish them: hooks in target
-                // apps will never receive the config, so spoofing silently does nothing. Tell
-                // the user instead of leaving them to wonder (see F-01 in the audit report).
+            } else if (sections.isNotEmpty() || !safeModeRaw.isNullOrBlank()) {
+                // Assignments or Safe Mode entries exist but no privilege channel can publish them:
+                // hooks in target apps will never receive the config or exclusion list.
                 _uiState.update { it.copy(configPublishStatus = ConfigPublishStatus.NO_PRIVILEGE) }
                 _toasts.tryEmit(context.getString(R.string.spoof_error_privilege_required))
             }
@@ -1701,6 +1674,37 @@ class SpoofDeviceViewModel @Inject constructor(
      * write that never landed. The same key is read by the hooks and by XposedModule, so a
      * successful read-back is the same view of the setting they will get.
      */
+    /**
+     * Publishes the sanitized Safe Mode package list to `Settings.Global` as plain CSV (or deletes
+     * the key when empty), skipping the shell write if the live global already matches.
+     */
+    private suspend fun putGlobalSafeModePackages(raw: String?): Boolean {
+        val key = XposedConfig.KEY_GLOBAL_SAFE_MODE_PACKAGES
+        val formatted = UniversalHookGate.formatSafeModePackages(
+            UniversalHookGate.parseSafeModePackages(raw)
+        )
+        val current = runCatching {
+            android.provider.Settings.Global.getString(context.contentResolver, key)
+        }.getOrNull()
+        if (formatted.isEmpty()) {
+            if (current.isNullOrEmpty()) return true
+            val result = shellRunner.execSafeResult("settings", "delete", "global", key)
+            val cleared = result.isSuccess && runCatching {
+                android.provider.Settings.Global.getString(context.contentResolver, key)
+            }.getOrNull().isNullOrEmpty()
+            if (!cleared) _toasts.tryEmit(context.getString(R.string.spoof_error_publish, key))
+            return cleared
+        }
+        if (current == formatted) return true
+        val result = shellRunner.execSafeResult("settings", "put", "global", key, formatted)
+        val stored = if (result.isSuccess) {
+            runCatching { android.provider.Settings.Global.getString(context.contentResolver, key) }.getOrNull()
+        } else null
+        val landed = result.isSuccess && stored == formatted
+        if (!landed) _toasts.tryEmit(context.getString(R.string.spoof_error_publish, key))
+        return landed
+    }
+
     private suspend fun putGlobalBase64(key: String, value: String): Boolean {
         val encoded = Base64.encodeToString(value.toByteArray(), Base64.NO_WRAP)
         val result = shellRunner.execSafeResult("settings", "put", "global", key, encoded)

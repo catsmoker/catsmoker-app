@@ -456,7 +456,7 @@ fun SpoofDeviceScreen(
                     title = stringResource(R.string.spoof_menu_hooks),
                     subtitle = stringResource(
                         R.string.spoof_menu_hooks_active,
-                        uiState.hookToggles.count { it.value }
+                        uiState.activeUniversalHookCount
                     ),
                     badge = stringResource(R.string.spoof_hooks_requires_xposed),
                     icon = Icons.Default.Bolt,

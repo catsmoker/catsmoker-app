@@ -25,11 +25,6 @@ class MemoryHooksTest {
 
     @Test
     fun globalKeysAreDistinctAndPrefixed() {
-        // Per-hook consent keys share GLOBAL_KEY_PREFIX; the two universal keys are their own
-        // catsmoker_-prefixed names, and nothing may collide.
-        for (hook in MemoryHooks.Hook.entries) {
-            assertTrue(hook.globalKey.startsWith(MemoryHooks.GLOBAL_KEY_PREFIX))
-        }
         for (key in listOf(
             MemoryHooks.UNITY_FPS_ENABLED_KEY,
             MemoryHooks.UNITY_FPS_TARGET_KEY,
@@ -37,8 +32,7 @@ class MemoryHooksTest {
         )) {
             assertTrue("$key must be catsmoker_-prefixed", key.startsWith("catsmoker_"))
         }
-        val all = MemoryHooks.Hook.entries.map { it.globalKey } +
-            listOf(MemoryHooks.UNITY_FPS_ENABLED_KEY, MemoryHooks.UNITY_FPS_TARGET_KEY, MemoryHooks.UNREAL_HOOK_ENABLED_KEY)
+        val all = listOf(MemoryHooks.UNITY_FPS_ENABLED_KEY, MemoryHooks.UNITY_FPS_TARGET_KEY, MemoryHooks.UNREAL_HOOK_ENABLED_KEY)
         assertEquals(all.size, all.distinct().size)
     }
 
@@ -77,16 +71,10 @@ class MemoryHooksTest {
     }
 
     @Test
-    fun hookAddressingMatchesOnlyItsOwnPackage() {
-        assertEquals(
-            MemoryHooks.Hook.ONE_STATE_UNITY_FPS,
-            MemoryHooks.hookForPackage("com.Chillgaming.oneState")
-        )
-        assertEquals(
-            MemoryHooks.Hook.MONSTER_HUNTER_GPM,
-            MemoryHooks.hookForPackage("com.tencent.mhadv")
-        )
-        assertEquals(null, MemoryHooks.hookForPackage("com.example.game"))
-        assertEquals(null, MemoryHooks.hookForPackage(""))
+    fun activeUniversalHookCountReflectsBothSwitches() {
+        assertEquals(0, MemoryHooks.activeUniversalHookCount(false, false))
+        assertEquals(1, MemoryHooks.activeUniversalHookCount(true, false))
+        assertEquals(1, MemoryHooks.activeUniversalHookCount(false, true))
+        assertEquals(2, MemoryHooks.activeUniversalHookCount(true, true))
     }
 }

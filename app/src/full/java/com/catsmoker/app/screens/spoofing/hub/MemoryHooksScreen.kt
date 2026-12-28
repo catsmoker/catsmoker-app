@@ -2,7 +2,6 @@ package com.catsmoker.app.screens.spoofing.hub
 
 import com.catsmoker.app.R
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,8 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,42 +38,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
-import com.catsmoker.app.application.navigation.Routes
 import com.catsmoker.app.ui.components.BlurredAlertDialog
-import com.catsmoker.app.platform.apps.GameEngine
-import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.spoofing.hooks.MemoryHooks
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 
 /**
- * Dedicated Engine & Memory Hooks screen: one switch per runtime hook.
+ * Dedicated Engine & Memory Hooks screen: universal engine hooks.
  *
  * Every switch is OFF until the user turns it on, and only the switch flips a hook — the row
  * itself is not clickable, so a scroll or a tap on the description cannot switch a hook on.
- * Each row shows the game's real launcher icon (falling back to a generic pad when the game is
- * not installed) and a "Game Tools & Info" button that opens the detail dialog.
- *
- * Above the per-game rows sits the **Universal Engine Tools** section: hooks that apply to any
- * game the module is loaded into, so the user does not have to wait for a per-game patch.
  */
 @Composable
 fun MemoryHooksRoute(
     uiState: SpoofDeviceViewModel.UiState,
-    onToggleHook: (MemoryHooks.Hook, Boolean) -> Unit,
     onToggleUnityFps: (Boolean) -> Unit,
     onSelectUnityFpsTarget: (Int) -> Unit,
     onToggleUnrealHook: (Boolean) -> Unit,
-    onNavigate: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var infoHook by remember { mutableStateOf<MemoryHooks.Hook?>(null) }
     var showUnityInfo by remember { mutableStateOf(false) }
     var showUnrealInfo by remember { mutableStateOf(false) }
 
@@ -105,77 +87,7 @@ fun MemoryHooksRoute(
                     onInfo = { showUnrealInfo = true }
                 )
             }
-            SectionHeader(stringResource(R.string.spoof_hook_games_section_title))
-            SectionCard(contentPadding = 12.dp) {
-                MemoryHookRow(
-                    hook = MemoryHooks.Hook.MONSTER_HUNTER_GPM,
-                    engine = GameEngine.UNREAL,
-                    title = stringResource(R.string.spoof_hook_mh_title),
-                    subtitle = stringResource(R.string.spoof_hook_mh_desc),
-                    checked = uiState.hookToggles[MemoryHooks.Hook.MONSTER_HUNTER_GPM] == true,
-                    onCheckedChange = { onToggleHook(MemoryHooks.Hook.MONSTER_HUNTER_GPM, it) },
-                    onInfo = { infoHook = MemoryHooks.Hook.MONSTER_HUNTER_GPM }
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                MemoryHookRow(
-                    hook = MemoryHooks.Hook.ONE_STATE_UNITY_FPS,
-                    engine = GameEngine.UNITY,
-                    title = stringResource(R.string.spoof_hook_onestate_title),
-                    subtitle = stringResource(R.string.spoof_hook_onestate_desc),
-                    checked = uiState.hookToggles[MemoryHooks.Hook.ONE_STATE_UNITY_FPS] == true,
-                    onCheckedChange = { onToggleHook(MemoryHooks.Hook.ONE_STATE_UNITY_FPS, it) },
-                    onInfo = { infoHook = MemoryHooks.Hook.ONE_STATE_UNITY_FPS }
-                )
-            }
         }
-    }
-
-    // Extended context plus the cross-link into File Engineering for the one game that has a disk
-    // editor. The link carries the game (`Routes.editGameFiles("ONESTATE")`) so it opens that
-    // game's editor straight away — landing on the picker list would make the user hunt for the
-    // game they came from. Monster Hunter Outlanders is hook-only: it has no disk editor, so its
-    // dialog has nothing to cross-link to.
-    infoHook?.let { hook ->
-        val fileEngineeringRoute = when (hook) {
-            MemoryHooks.Hook.ONE_STATE_UNITY_FPS -> Routes.editGameFiles(GameType.ONESTATE.name)
-            MemoryHooks.Hook.MONSTER_HUNTER_GPM -> null
-        }
-        BlurredAlertDialog(
-            onDismissRequest = { infoHook = null },
-            title = {
-                Text(
-                    stringResource(
-                        if (hook == MemoryHooks.Hook.ONE_STATE_UNITY_FPS) R.string.spoof_hook_onestate_title
-                        else R.string.spoof_hook_mh_title
-                    )
-                )
-            },
-            text = {
-                Text(
-                    stringResource(
-                        if (hook == MemoryHooks.Hook.ONE_STATE_UNITY_FPS) R.string.spoof_hook_onestate_note
-                        else R.string.spoof_hook_mh_info
-                    )
-                )
-            },
-            // Only a hook whose game has a File Engineering editor offers the cross-link; the
-            // others drop the button instead of navigating to an empty screen.
-            confirmButton = {
-                if (fileEngineeringRoute != null) {
-                    TextButton(onClick = {
-                        infoHook = null
-                        onNavigate(fileEngineeringRoute)
-                    }) {
-                        Text(stringResource(R.string.spoof_hook_open_file_engineering))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { infoHook = null }) {
-                    Text(stringResource(R.string.spoof_action_dismiss))
-                }
-            }
-        )
     }
 
     // Explains what the switch actually changes inside the game's process: the engine's own
@@ -310,8 +222,7 @@ private fun unityFpsLabel(targetFps: Int): String = when (targetFps) {
 }
 
 /**
- * The Unreal Tencent GPM/PerfSight tier-unlock card. One switch and an info button: the tier the
- * hook forces is a constant, so there is nothing to configure besides on/off.
+ * The Unreal Tencent GPM/PerfSight tier-unlock card. One switch and an info button.
  */
 @Composable
 private fun UniversalUnrealCard(
@@ -360,120 +271,5 @@ private fun UniversalUnrealCard(
         }
         Spacer(modifier = Modifier.width(4.dp))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-/** Coloured engine chip: Unity on the tertiary pair, Unreal on the secondary pair. */
-@Composable
-private fun EngineBadge(engine: GameEngine) {
-    val container = when (engine) {
-        GameEngine.UNITY -> MaterialTheme.colorScheme.tertiaryContainer
-        GameEngine.UNREAL -> MaterialTheme.colorScheme.secondaryContainer
-    }
-    val content = when (engine) {
-        GameEngine.UNITY -> MaterialTheme.colorScheme.onTertiaryContainer
-        GameEngine.UNREAL -> MaterialTheme.colorScheme.onSecondaryContainer
-    }
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(container)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Text(
-            text = stringResource(
-                if (engine == GameEngine.UNITY) R.string.spoof_hook_badge_unity
-                else R.string.spoof_hook_badge_unreal
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = content
-        )
-    }
-}
-
-/**
- * One Engine & Memory Hook row: the game's icon, title + engine badge + short subtitle, an action
- * button that opens the tools/info dialog, and the Material switch.
- *
- * The row itself is not clickable on purpose — the switch is the only affordance that changes
- * state, so a scroll or a stray tap on the description cannot flip a hook on.
- */
-@Composable
-private fun MemoryHookRow(
-    hook: MemoryHooks.Hook,
-    engine: GameEngine,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    onInfo: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        GameAppIcon(packageName = hook.packageName)
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            EngineBadge(engine = engine)
-        }
-        FilledTonalIconButton(onClick = onInfo, modifier = Modifier.size(36.dp)) {
-            Icon(
-                Icons.Default.Tune,
-                contentDescription = stringResource(R.string.spoof_hook_info_action),
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(modifier = Modifier.width(4.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-/**
- * The target game's real launcher icon, clipped to a rounded square. Falls back to a generic
- * gamepad when the game is not installed (or the package manager cannot answer).
- */
-@Composable
-private fun GameAppIcon(packageName: String) {
-    val context = LocalContext.current
-    val bitmap = remember(packageName) {
-        runCatching {
-            context.packageManager.getApplicationIcon(packageName).toBitmap().asImageBitmap()
-        }.getOrNull()
-    }
-    val shape = RoundedCornerShape(10.dp)
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            modifier = Modifier.size(40.dp).clip(shape)
-        )
-    } else {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Default.SportsEsports,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
-        }
     }
 }

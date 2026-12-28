@@ -1,17 +1,17 @@
 package com.catsmoker.app.screens.spoofing.hooks
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Full-only: pins the system/OEM/own-package deny list of the universal engine hooks
- * ([XposedModule.universalHookTargetable] delegates here).
+ * Full-only: pins the system/OEM/own-package deny list and Safe Mode filtering of the universal engine hooks.
  */
 class UniversalHookGateTest {
 
-    private fun targetable(packageName: String, systemFlagged: Boolean? = false) =
-        UniversalHookGate.isTargetable(packageName, systemFlagged)
+    private fun targetable(packageName: String, systemFlagged: Boolean? = false, safeModePackages: Set<String> = emptySet()) =
+        UniversalHookGate.isTargetable(packageName, systemFlagged, safeModePackages = safeModePackages)
 
     @Test
     fun ownPackageIsAlwaysBlocked() {
@@ -91,8 +91,24 @@ class UniversalHookGateTest {
     }
 
     @Test
+    fun safeModeBlocksUniversalHooksWhileNonSafeGamesPass() {
+        val safeMode = setOf("com.Chillgaming.oneState", "com.tencent.mhadv")
+        assertFalse("Safe mode package must be blocked", targetable("com.Chillgaming.oneState", false, safeModePackages = safeMode))
+        assertFalse("Safe mode package must be blocked", targetable("com.tencent.mhadv", false, safeModePackages = safeMode))
+        assertTrue("Non-safe package must pass", targetable("com.supercell.clashroyale", false, safeModePackages = safeMode))
+    }
+
+    @Test
+    fun parseSafeModePackagesHandlesEdgeCases() {
+        val raw = "com.foo.bar, com.baz.qux\n com.foo.bar \n invalid-pkg ,, com.valid.app "
+        val parsed = UniversalHookGate.parseSafeModePackages(raw)
+        assertEquals(setOf("com.foo.bar", "com.baz.qux", "com.valid.app"), parsed)
+        assertEquals(emptySet<String>(), UniversalHookGate.parseSafeModePackages(null))
+        assertEquals(emptySet<String>(), UniversalHookGate.parseSafeModePackages(""))
+    }
+
+    @Test
     fun failedPackageManagerLookupFallsBackToTheNameGates() {
-        // systemFlagged = null means the PM lookup failed: normal games pass, denied names do not.
         assertTrue(targetable("com.supercell.clashroyale", systemFlagged = null))
         assertFalse(targetable("com.android.systemui", systemFlagged = null))
         assertFalse(targetable("com.google.android.gms", systemFlagged = null))
