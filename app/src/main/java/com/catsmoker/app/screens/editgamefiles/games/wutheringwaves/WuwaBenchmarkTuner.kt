@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import com.catsmoker.app.format.ignoreFailure
 
 /**
@@ -116,7 +117,7 @@ object WuwaBenchmarkTuner {
      * temp-sibling-then-rename so a crash mid-save never leaves a truncated state file.
      */
     fun saveState(state: TunerState, storeFile: File) = saveState(state, storeFile) { staged, target ->
-        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
     }
 
     internal fun saveState(state: TunerState, storeFile: File, publish: (File, File) -> Unit) {

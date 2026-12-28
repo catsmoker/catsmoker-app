@@ -18,9 +18,10 @@ import javax.inject.Singleton
  *   black) before confirmation, and the next launch must roll it back instead of adopting it.
  * @param displayModes the modes switched, keyed by `DisplayManager` display id. Kept per
  *   display because an external monitor and the phone panel are restored independently.
- * @param forcedPacesetter the forced pacesetter display id that existed before, if any.
- * @param dexHighResolution legacy marker for a DeX filter write; old versions stored an
- *   assumed value here. It can identify an unknown original state, never authorize a write.
+ * @param forcedPacesetter legacy restore field for a pre-M9 Samsung pacesetter override, if any;
+ *   the current probe/planner never writes it.
+ * @param dexHighResolution legacy restore marker for an old DeX filter write; old versions stored
+ *   an assumed value here. It can identify an unknown original state, never authorize a write.
  */
 data class DisplaySnapshot(
     val minRefreshRate: String? = null,

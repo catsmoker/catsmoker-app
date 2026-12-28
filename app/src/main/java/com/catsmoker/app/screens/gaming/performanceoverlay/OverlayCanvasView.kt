@@ -68,6 +68,7 @@ class OverlayCanvasView(context: Context) : View(context) {
         set(value) {
             if (field == value) return
             field = value
+            layoutDirty = true
             requestLayout()
             invalidate()
         }

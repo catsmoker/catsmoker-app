@@ -28,7 +28,6 @@
         <package android:name="com.pubg.imobile" />
         <package android:name="com.rekoo.pubgm" />
         <package android:name="com.feralinteractive.gridas" />
-        <package android:name="com.roblox.client" />
         <package android:name="com.feralinteractive.gridlegends_android" />
         <package android:name="com.feralinteractive.alienisolation_android" />
         <package android:name="com.feralinteractive.saintsrow3_android" />

@@ -27,6 +27,7 @@
 -keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$StoreData { *; }
 -keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$ProfileEntry { *; }
 -keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$RateCandidate { *; }
+-keep class com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository$UserPreset { *; }
 -keepclassmembers class com.catsmoker.app.screens.spoofing.data.model.DeviceProfile {
     <fields>;
     <init>();

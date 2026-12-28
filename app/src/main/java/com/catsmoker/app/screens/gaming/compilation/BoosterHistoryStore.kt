@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import com.catsmoker.app.format.ignoreFailure
 
 /**
@@ -46,7 +47,7 @@ data class BoosterRun(
 class BoosterHistoryStore internal constructor(
     private val file: File,
     private val publish: (File, File) -> Unit = { staged, target ->
-        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
     }
 ) {
 

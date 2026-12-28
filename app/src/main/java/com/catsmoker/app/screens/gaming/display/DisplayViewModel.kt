@@ -111,9 +111,12 @@ class DisplayViewModel @Inject constructor(
     fun restore() {
         _ui.update { it.copy(busy = true) }
         viewModelScope.launch {
-            engine.restore()
-            engine.refresh()
-            _ui.update { it.copy(busy = false) }
+            try {
+                engine.restore()
+                engine.refresh()
+            } finally {
+                _ui.update { it.copy(busy = false) }
+            }
         }
     }
 

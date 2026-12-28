@@ -21,26 +21,7 @@ enum class DisplayBackend {
      * The public-in-shape route to a *mode* (not just a preference), gated on
      * `ACCESS_SURFACE_FLINGER`, which the shell UID holds and an ordinary app does not.
      */
-    DISPLAY_MODE_SPECS,
-
-    /**
-     * Samsung's `forcePacesetter` / `resetForcedPacesetter`.
-     *
-     * Not in AOSP: Samsung adds it to `android.gui.ISurfaceComposer`, so the transaction
-     * numbers exist only on its firmware and are discovered rather than assumed.
-     */
-    SAMSUNG_PACESETTER,
-
-    /** Samsung DeX's `enableHighResolutionsForExternalDesktop` timing filter. */
-    SAMSUNG_DEX_HIGH_RES,
-
-    /**
-     * Qualcomm's `vendor.qti.hardware.display.config.IDisplayConfig`.
-     *
-     * Can start an external display in another of its own modes. Snapdragon only, and the
-     * service name and interface version differ between vendor branches.
-     */
-    QTI_DISPLAY_CONFIG
+    DISPLAY_MODE_SPECS
 }
 
 /**
@@ -59,8 +40,9 @@ enum class DisplayBackend {
  *   "show refresh rate" overlay) is gated on `HARDWARE_TEST`, which is `signature` only.
  *   The shell UID does **not** hold it, so that family is genuinely out of reach without
  *   root/system, however hidden the API is.
- * - Samsung's pacesetter calls ride the same `ACCESS_SURFACE_FLINGER` check as the rest of
- *   the composer interface: reachable from `shell` where the firmware has them.
+ *
+ * Legacy Samsung pacesetter/DeX restore is handled only for snapshots written by older builds;
+ * those mechanisms are not part of the current probe, planner or capability matrix.
  */
 object UidMatrix {
 
@@ -83,16 +65,6 @@ object UidMatrix {
             mechanism = "setDesiredDisplayModeSpecs",
             app = false, shell = true, system = true, root = true,
             note = "ACCESS_SURFACE_FLINGER; held by com.android.shell"
-        ),
-        Row(
-            mechanism = "forcePacesetter (Samsung)",
-            app = false, shell = true, system = true, root = true,
-            note = "same composer access; firmware must define the call"
-        ),
-        Row(
-            mechanism = "enableHighResolutionsForExternalDesktop",
-            app = false, shell = true, system = true, root = true,
-            note = "Samsung multi-tasking service; DeX only"
         ),
         Row(
             mechanism = "SurfaceFlinger debug backdoor (1000+)",

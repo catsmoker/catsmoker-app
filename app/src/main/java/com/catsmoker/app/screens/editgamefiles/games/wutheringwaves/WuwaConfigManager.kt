@@ -161,28 +161,16 @@ class WuwaConfigManager @Inject constructor(
         }
 
         override suspend fun writeBytes(path: String, bytes: ByteArray): WriteOutcome {
-            val temp = withContext(Dispatchers.IO) {
-                File.createTempFile("wuwa_push_", null, tempDir)
-            }
-            return try {
-                temp.writeBytes(bytes)
-                val cp = shellRunner.execSafeResult("cp", "-f", temp.absolutePath, path)
-                when {
-                    !cp.isSuccess -> WriteOutcome(
-                        pushed = false, verified = false,
-                        detail = enrichScopedStorageError(cp.text.ifBlank { "cp exited ${cp.exitCode}" })
+            val result = shellRunner.writeFileAtomically(path, bytes)
+            return if (!result.isSuccess) {
+                WriteOutcome(
+                    pushed = false, verified = false,
+                    detail = enrichScopedStorageError(
+                        result.text.ifBlank { "atomic write exited ${result.exitCode}" }
                     )
-                    else -> {
-                        val verified = verifyPushedBytes(temp.absolutePath, path)
-                        WriteOutcome(
-                            pushed = true, verified = verified,
-                            detail = if (verified) "pushed, md5 matches"
-                            else "pushed but NOT verified — read-back disagrees"
-                        )
-                    }
-                }
-            } finally {
-                temp.delete()
+                )
+            } else {
+                WriteOutcome(pushed = true, verified = true, detail = "pushed, md5 matches")
             }
         }
     }
@@ -945,14 +933,6 @@ class WuwaConfigManager @Inject constructor(
         }
     }
 
-
-    /** md5 the pushed temp and the destination *on the device* and compare the digests. */
-    private suspend fun verifyPushedBytes(tempPath: String, destPath: String): Boolean {
-        val r = shellRunner.execSafeResult("md5sum", tempPath, destPath)
-        if (!r.isSuccess) return false
-        val digests = r.stdout.lines().mapNotNull { it.trim().split(Regex("\\s+")).firstOrNull() }
-        return digests.size >= 2 && digests[0] == digests[1]
-    }
 
     private suspend fun readFileViaChannel(channel: DeviceChannel): String {
         val r = channel.run("cat", HASH_MONITOR_PATH)

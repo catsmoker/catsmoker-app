@@ -136,7 +136,7 @@ Hilt modules install into the singleton component. The main modules are:
 | --- | --- |
 | `application/di/EngineModule.kt` | Singletons `MetricsEngine` (with `ShellRunner`, refresh-rate provider, diagnostics and `GamingModeObservation` active package) and `GamingEngine` (shell, background-data restrictor, game interventions, suspend stores, refresh controller, `GameSettingsStore`, observation) |
 | `application/di/ServiceModule.kt` | Singletons `AudioBoostController`, `AudioBackendProvider` and `LogcatStreamer` |
-| `integrations/ads/PlayReviewModule.kt` | Play review flow adapter |
+| `playstore: integrations/ads/PlayReviewModule.kt`; `full: integrations/ads/NoOpInAppReviewManager.kt` | Play review flow adapter (Play compiles the real one; Full compiles the no-op) |
 
 `ServiceModule`'s `AudioBackendProvider` selects an audio backend per operation: a
 privileged Shizuku/root `UserService` backend when available, otherwise the app-UID

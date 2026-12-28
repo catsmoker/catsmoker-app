@@ -19,8 +19,7 @@ import org.json.JSONObject
  * the hidden APIs are reachable without any exemption trick.
  *
  * Nothing here is attempted when the prerequisite is missing. A device without root or Shizuku
- * gets `shellProcess = false` and one reason; a Samsung without the pacesetter symbols gets
- * `pacesetter = false`; an ordinary phone gets both false and keeps the settings backend. The
+ * gets `shellProcess = false` and one reason; an ordinary phone keeps the settings backend. The
  * probe runs the child once and caches the answer, because it is a property of the firmware.
  */
 @Singleton
@@ -55,9 +54,6 @@ class VariantDisplayBackend @Inject constructor(
         val probe = DisplayProbe(
             shellProcess = reply.optString("result") == "ok",
             modeSpecs = reply.optBoolean("modeSpecs", false),
-            pacesetter = reply.optBoolean("pacesetter", false),
-            pacesetterReadback = reply.optBoolean("schedulerDump", false),
-            qtiDisplayConfig = reply.optBoolean("qtiDisplayConfig", false),
             uid = reply.optInt("uid", -1).takeIf { it > 0 },
             reason = reply.optString("reason").takeIf { it.isNotBlank() }
         )
@@ -83,12 +79,8 @@ class VariantDisplayBackend @Inject constructor(
     }
 
     /**
-     * Makes [displayId] the display whose vsync applications render against, or clears the
-     * override when [displayId] is null.
-     *
-     * This is what makes a monitor's rate the *application's* rate in DeX: apps pace off the
-     * pacesetter display, so choosing the monitor is the difference between "the monitor runs
-     * at 120 Hz" and "the app renders at 120 Hz".
+     * Legacy restore path only: clears/re-pins a Samsung pacesetter forced by a pre-M9 build.
+     * Current probe/planner/capability paths never select or advertise this backend.
      */
     suspend fun setPacesetter(displayId: Long?): BackendOutcome = withContext(Dispatchers.IO) {
         val reply = if (displayId == null) run("pacesetter", "reset")

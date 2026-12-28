@@ -123,7 +123,7 @@ object LocaleHelper {
         // alive so the caller can report it instead of exiting with nothing to return to.
         val mainHandler = Handler(Looper.getMainLooper())
         Thread({
-            ignoreFailure { runner?.cancelPendingWork() }
+            runBoundedTeardown(RESTART_TEARDOWN_TIMEOUT_MS) { runner?.cancelPendingWork() }
             mainHandler.post {
                 val started = runCatching { appContext.startActivity(launch) }.isSuccess
                 if (started) {
@@ -149,6 +149,29 @@ object LocaleHelper {
         val route = intent?.getStringExtra(EXTRA_RESTORE_ROUTE) ?: return null
         intent.removeExtra(EXTRA_RESTORE_ROUTE)
         return route
+    }
+
+    /** Maximum time a language restart waits for shell/root teardown before launching anyway. */
+    const val RESTART_TEARDOWN_TIMEOUT_MS = 1_500L
+
+    /**
+     * Runs [teardown] on a daemon worker and waits at most [timeoutMs]. A wedged root `su`
+     * command must not keep the restart from posting the relaunch; the abandoned daemon dies
+     * with the process once the new activity starts.
+     */
+    internal fun runBoundedTeardown(timeoutMs: Long, teardown: () -> Unit) {
+        val worker = Thread({ ignoreFailure { teardown() } }, "catsmoker-restart-teardown").apply {
+            isDaemon = true
+        }
+        if (runCatching { worker.start() }.isFailure) {
+            ignoreFailure { teardown() }
+            return
+        }
+        try {
+            worker.join(timeoutMs)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
     }
 
     const val EXTRA_LANGUAGE_RESTART = "com.catsmoker.app.extra.LANGUAGE_RESTART"

@@ -17,6 +17,9 @@ import com.catsmoker.app.format.ignoreFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.collections.LinkedHashMap
 
 /**
@@ -46,6 +49,14 @@ class AudioBoostController(private val context: Context) {
     private val audioManager: AudioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var dynamicsProcessing: DynamicsProcessing? = null
     private val handler = Handler(Looper.getMainLooper())
+
+    // Every state mutation below runs on this one daemon thread. Device callbacks arrive on the
+    // main handler, and UI/startup callers can come from any dispatcher; both are queued here so
+    // applyBoost/setEqBand/onOutputChanged can never race or tear down each other's effect.
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "catsmoker-audio-boost").apply { isDaemon = true }
+    }
+    private val closed = AtomicBoolean(false)
 
     private var currentLevel = 0
     private var currentEqPreset = EqPreset.Flat
@@ -91,18 +102,29 @@ class AudioBoostController(private val context: Context) {
     val effectsAttached: StateFlow<Boolean?> = _effectsAttached.asStateFlow()
 
     private val deviceCallback = object : AudioDeviceCallback() {
-        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = onOutputChanged()
-        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = onOutputChanged()
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = submit { onOutputChangedInternal() }
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = submit { onOutputChangedInternal() }
     }
 
     init {
-        audioManager.registerAudioDeviceCallback(deviceCallback, handler)
-        _outputDevice.value = describeActiveOutput()
-        _outputProfileKey.value = deriveProfileKey()
-        loadProfileForCurrentOutput()
+        submit {
+            audioManager.registerAudioDeviceCallback(deviceCallback, handler)
+            _outputDevice.value = describeActiveOutput()
+            _outputProfileKey.value = deriveProfileKey()
+            loadProfileForCurrentOutput()
+        }
     }
 
-    private fun onOutputChanged() {
+    private fun submit(block: () -> Unit) {
+        if (closed.get()) return
+        try {
+            executor.execute { if (!released) block() }
+        } catch (_: RejectedExecutionException) {
+            // Already released; nothing to apply.
+        }
+    }
+
+    private fun onOutputChangedInternal() {
         if (released) return
         _outputDevice.value = describeActiveOutput()
         val newKey = deriveProfileKey()
@@ -165,6 +187,10 @@ class AudioBoostController(private val context: Context) {
      *   instance still occupies a slot in the global chain, so "off" with flat EQ means nothing is attached.
      */
     fun applyBoost(level: Int) {
+        submit { applyBoostInternal(level) }
+    }
+
+    private fun applyBoostInternal(level: Int) {
         if (released) return
         currentLevel = level.coerceIn(0, MAX_LEVEL)
 
@@ -208,12 +234,14 @@ class AudioBoostController(private val context: Context) {
      * Sets the EQ preset and applies it immediately if the effect is active.
      */
     fun setEqPreset(preset: EqPreset) {
-        currentEqPreset = preset
-        currentEqGains = preset.gains.copyOf()
-        _eqPreset.value = preset
-        _eqGains.value = currentEqGains.copyOf()
-        saveProfileForCurrentOutput()
-        reattachForBands()
+        submit {
+            currentEqPreset = preset
+            currentEqGains = preset.gains.copyOf()
+            _eqPreset.value = preset
+            _eqGains.value = currentEqGains.copyOf()
+            saveProfileForCurrentOutput()
+            reattachForBands()
+        }
     }
 
     /**
@@ -226,19 +254,21 @@ class AudioBoostController(private val context: Context) {
     fun setEqBand(bandIndex: Int, gainCentiDb: Int) {
         if (bandIndex !in 0 until EQ_BAND_COUNT) return
         val clamped = clampEqGainCentiDb(gainCentiDb)
-        if (currentEqGains[bandIndex] == clamped) return
+        submit {
+            if (currentEqGains[bandIndex] == clamped) return@submit
 
-        // Seed Custom from the active preset on the first band change after a preset selection.
-        // This ensures dragging a band doesn't reset other bands to zero.
-        if (currentEqPreset != EqPreset.Custom) {
-            currentEqPreset = EqPreset.Custom
-            _eqPreset.value = EqPreset.Custom
+            // Seed Custom from the active preset on the first band change after a preset selection.
+            // This ensures dragging a band doesn't reset other bands to zero.
+            if (currentEqPreset != EqPreset.Custom) {
+                currentEqPreset = EqPreset.Custom
+                _eqPreset.value = EqPreset.Custom
+            }
+
+            currentEqGains[bandIndex] = clamped
+            _eqGains.value = currentEqGains.copyOf()
+            saveProfileForCurrentOutput()
+            reattachForBands()
         }
-
-        currentEqGains[bandIndex] = clamped
-        _eqGains.value = currentEqGains.copyOf()
-        saveProfileForCurrentOutput()
-        reattachForBands()
     }
 
     /**
@@ -247,14 +277,17 @@ class AudioBoostController(private val context: Context) {
      */
     fun setAllEqBands(gainsCentiDb: IntArray) {
         if (gainsCentiDb.size != EQ_BAND_COUNT) return
-        for (i in 0 until EQ_BAND_COUNT) {
-            currentEqGains[i] = clampEqGainCentiDb(gainsCentiDb[i])
+        val copy = gainsCentiDb.copyOf()
+        submit {
+            for (i in 0 until EQ_BAND_COUNT) {
+                currentEqGains[i] = clampEqGainCentiDb(copy[i])
+            }
+            currentEqPreset = EqPreset.Custom
+            _eqPreset.value = EqPreset.Custom
+            _eqGains.value = currentEqGains.copyOf()
+            saveProfileForCurrentOutput()
+            reattachForBands()
         }
-        currentEqPreset = EqPreset.Custom
-        _eqPreset.value = EqPreset.Custom
-        _eqGains.value = currentEqGains.copyOf()
-        saveProfileForCurrentOutput()
-        reattachForBands()
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
@@ -404,9 +437,20 @@ class AudioBoostController(private val context: Context) {
      * meant to outlive every screen in the process.
      */
     fun release() {
-        released = true
-        ignoreFailure { audioManager.unregisterAudioDeviceCallback(deviceCallback) }
-        teardownEffects()
+        if (!closed.compareAndSet(false, true)) return
+        try {
+            executor.execute {
+                try {
+                    released = true
+                    ignoreFailure { audioManager.unregisterAudioDeviceCallback(deviceCallback) }
+                    teardownEffects()
+                } finally {
+                    executor.shutdown()
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            executor.shutdown()
+        }
     }
 
     private fun describeActiveOutput(): String? = try {

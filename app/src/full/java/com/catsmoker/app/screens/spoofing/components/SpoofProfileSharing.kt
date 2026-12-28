@@ -128,18 +128,15 @@ object SpoofProfileSharing {
         }
         val profileEl = obj.get("profile")?.takeIf { it.isJsonObject }
             ?: return ImportResult.Invalid("Invalid Catsmoker profile: configuration is missing.")
-        val profile = try {
+        val rawProfile = try {
             gson.fromJson(profileEl, DeviceProfile::class.java) ?: DeviceProfile()
         } catch (_: Exception) {
             return ImportResult.Invalid("Invalid Catsmoker profile: configuration is corrupted.")
         }
-        // Gson bypasses the constructor: an export written before the switches existed (or a
-        // hand-edited file) can leave `disabledFields` null or carry non-string elements.
-        // Normalize before anything reads it — validation and the preview never see a null set.
-        profile.disabledFields = DeviceProfile.normalizeDisabledFields(profile.disabledFields)
-        // Same null problem for the M146 seed (a String field Gson can leave null despite the
-        // non-null type); validation and the preview read the normalized value.
-        profile.androidIdSeed = DeviceProfile.normalizeAndroidIdSeed(profile.androidIdSeed)
+        // Gson bypasses the constructor: an export written before the switch/seed fields existed
+        // (or a hand-edited file) can leave any String/Set field null despite its non-null type.
+        // Normalize every field and apply fallbacks before validation or preview render.
+        val profile = DeviceProfile.normalized(rawProfile)
         val fieldError = validateProfile(profile)
         if (fieldError != null) return ImportResult.Invalid(fieldError)
 
@@ -150,7 +147,7 @@ object SpoofProfileSharing {
             ImportPreview(
                 name = name,
                 sourcePresetId = sourcePresetId,
-                profile = profile.apply { applyFallbacks() }
+                profile = profile
             )
         )
     }

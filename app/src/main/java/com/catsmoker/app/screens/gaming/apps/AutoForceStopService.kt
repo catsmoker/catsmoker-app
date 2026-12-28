@@ -172,6 +172,8 @@ class AutoForceStopService : Service() {
             }
 
             val now = System.currentTimeMillis()
+            val cutoff = now - KillCooldown.COOLDOWN_MS
+            lastKills.entries.removeAll { it.value < cutoff }
             val current = queryLatestForegroundPackage(usageStatsManager, lastEventTime, now)
             lastEventTime = now
 

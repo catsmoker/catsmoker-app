@@ -1023,9 +1023,11 @@ class CrosshairOverlayService : Service() {
         /** Alpha for a window that passes touches through; matches the cap WindowManager applies. */
         private const val NOT_TOUCHABLE_ALPHA = 0.8f
 
+        @Volatile
         var isRunning = false
 
         /** Whether the overlay is currently taking touches. Mirrored to the UI so the switch can say so. */
+        @Volatile
         var isInMoveMode = false
 
         const val ACTION_CROSSHAIR_SERVICE_STARTED = "com.catsmoker.app.CROSSHAIR_STARTED"

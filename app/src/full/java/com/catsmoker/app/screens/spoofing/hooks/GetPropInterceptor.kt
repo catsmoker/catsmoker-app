@@ -1,5 +1,7 @@
 package com.catsmoker.app.screens.spoofing.hooks
 
+import com.catsmoker.app.platform.io.MAX_COMMAND_OUTPUT_BYTES
+import com.catsmoker.app.platform.io.drainBoundedBytes
 import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedHelpers
@@ -233,7 +235,9 @@ internal class GetPropInterceptor(
         if (stream == null) return ""
         val out = StringBuilder()
         val drainer = Thread {
-            ignoreFailure { out.append(stream.readBytes().toString(Charsets.UTF_8)) }
+            ignoreFailure {
+                out.append(stream.drainBoundedBytes(MAX_COMMAND_OUTPUT_BYTES).toString(Charsets.UTF_8))
+            }
         }.apply { isDaemon = true; start() }
         drainer.join(COMMAND_TIMEOUT_MILLIS)
         if (drainer.isAlive) {

@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -31,7 +32,7 @@ class WuwaCommunityPackStore internal constructor(
 ) {
 
     constructor(storeFile: File) : this(storeFile, { staged, target ->
-        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+        Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
     })
 
     constructor(context: Context) : this(File(context.filesDir, FILE_NAME))

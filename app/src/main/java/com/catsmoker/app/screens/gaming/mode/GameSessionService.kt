@@ -17,6 +17,7 @@ import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.system.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import org.json.JSONObject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +69,7 @@ class GameSessionService : Service() {
         private const val NOTIF_ID = 106
         private const val POLL_INTERVAL_MS = 3000L
         private const val REQUEST_STOP = 0
+        private val RESTORE_SUCCESS_CODES = setOf("restored", "nothing_to_restore")
 
         /** Delivered by the notification's Stop button and by [stop]; stopSelf() answers it. */
         const val ACTION_STOP = "com.catsmoker.app.action.STOP_GAME_SESSION"
@@ -201,23 +203,49 @@ class GameSessionService : Service() {
                 continue
             }
 
-            when (val action = sessionManager.onForeground(current)) {
+            when (val action = sessionManager.decide(current)) {
                 is GameSessionDecider.Action.Start -> {
                     automation.prepareFromUi(action.pkg).await()
-                    postStatus(if (gamingEngine.state.value is GamingModeState.Active)
-                        getString(R.string.gt_svc_session_active, action.pkg)
-                    else getString(R.string.gt_svc_session_watching))
+                    if (gamingEngine.state.value is GamingModeState.Active) {
+                        sessionManager.commit(action)
+                        postStatus(getString(R.string.gt_svc_session_active, action.pkg))
+                    } else {
+                        // No holder was committed; drop any tentative record without arming the
+                        // user-stop veto so the next sighting can retry honestly.
+                        sessionManager.release()
+                        postStatus(getString(R.string.gt_svc_session_watching))
+                    }
                 }
                 is GameSessionDecider.Action.Stop -> {
-                    automation.restoreFromUi().await()
-                    postStatus(getString(R.string.gt_svc_session_watching))
+                    val response = automation.restoreFromUi().await()
+                    val restored = automationResultCode(response) in RESTORE_SUCCESS_CODES ||
+                        gamingEngine.state.value is GamingModeState.Idle
+                    if (restored) sessionManager.commit(action)
+                    val active = sessionManager.sessionActivePkg.value
+                    postStatus(
+                        if (active != null && gamingEngine.state.value !is GamingModeState.Idle)
+                            getString(R.string.gt_svc_session_active, active)
+                        else getString(R.string.gt_svc_session_watching)
+                    )
                 }
                 is GameSessionDecider.Action.Switch -> {
-                    automation.restoreFromUi().await()
+                    val restoreResponse = automation.restoreFromUi().await()
+                    val restoreCode = automationResultCode(restoreResponse)
+                    if (restoreCode !in RESTORE_SUCCESS_CODES) {
+                        if (gamingEngine.state.value is GamingModeState.Idle) sessionManager.release()
+                        postStatus(getString(R.string.gt_svc_session_watching))
+                        continue
+                    }
                     automation.prepareFromUi(action.to).await()
-                    postStatus(if (gamingEngine.state.value is GamingModeState.Active)
-                        getString(R.string.gt_svc_session_active, action.to)
-                    else getString(R.string.gt_svc_session_watching))
+                    if (gamingEngine.state.value is GamingModeState.Active) {
+                        sessionManager.commit(action)
+                        postStatus(getString(R.string.gt_svc_session_active, action.to))
+                    } else {
+                        // The old session was already restored; clear its holder without the
+                        // false user-stop veto and let the next tick retry the new game.
+                        if (gamingEngine.state.value is GamingModeState.Idle) sessionManager.release()
+                        postStatus(getString(R.string.gt_svc_session_watching))
+                    }
                 }
                 GameSessionDecider.Action.Noop -> {
                     val active = sessionManager.sessionActivePkg.value
@@ -229,6 +257,9 @@ class GameSessionService : Service() {
             }
         }
     }
+
+    private fun automationResultCode(response: String): String =
+        runCatching { JSONObject(response).optString("result") }.getOrDefault("")
 
     private fun hasUsageAccess(): Boolean = ForegroundWatcher.hasUsageAccess(this)
 

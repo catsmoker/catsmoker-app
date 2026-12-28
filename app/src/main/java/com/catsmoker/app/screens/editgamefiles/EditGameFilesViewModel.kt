@@ -2164,10 +2164,6 @@ class EditGameFilesViewModel @Inject constructor(
         val root = Environment.getExternalStorageDirectory().path
         val destDir = root + target.directory.trimEnd('/')
         val targetPath = "$destDir/${target.fileName}"
-        val tempFile = File(
-            context.externalCacheDir ?: context.cacheDir,
-            "Custom_${target.fileName}"
-        )
         return try {
             check(shellRunner.execSafeResult("test", "-d", "$root/Android/data/${config.packageName}").isSuccess) {
                 "The game's data directory is missing or inaccessible. Run the game first."
@@ -2197,26 +2193,18 @@ class EditGameFilesViewModel @Inject constructor(
                 return false
             }
             check(shellRunner.execSafeResult("mkdir", "-p", destDir).isSuccess) { "The target directory is not writable." }
-            tempFile.writeBytes(payload)
-            val copy = shellRunner.execSafeResult("cp", "-f", tempFile.absolutePath, targetPath)
-            if (!copy.isSuccess) {
+            // Atomic stage + fsync + owner/mode + rename + read-back verification is shared
+            // with every other privileged config writer.
+            val write = shellRunner.writeFileAtomically(targetPath, payload)
+            if (!write.isSuccess) {
                 withContext(Dispatchers.Main) {
                     showSnackbar(
                         context.getString(
                             R.string.gf_cp_failed,
-                            copy.exitCode,
-                            copy.stderr.ifBlank { context.getString(R.string.gf_no_output) }
+                            write.exitCode,
+                            write.stderr.ifBlank { context.getString(R.string.gf_no_output) }
                         )
                     )
-                }
-                return false
-            }
-            // The copy's exit code is not the report: read the destination back and compare
-            // the actual bytes before claiming success.
-            val readBack = shellRunner.readFileDirect(targetPath, forceBind = true)
-            if (readBack == null || !readBack.contentEquals(payload)) {
-                withContext(Dispatchers.Main) {
-                    showSnackbar(context.getString(R.string.gf_upload_verify_failed, targetPath))
                 }
                 return false
             }
@@ -2233,8 +2221,6 @@ class EditGameFilesViewModel @Inject constructor(
                 )
             }
             false
-        } finally {
-            tempFile.delete()
         }
     }
 

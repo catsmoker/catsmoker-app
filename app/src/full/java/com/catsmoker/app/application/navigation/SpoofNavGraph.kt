@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -26,6 +27,9 @@ import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
  * `hiltViewModel(parentEntry)` — preserved from the pre-flavor AppNavHost.
  */
 fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
+    fun parentEntryOrSelf(child: NavBackStackEntry): NavBackStackEntry =
+        runCatching { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }.getOrNull() ?: child
+
     composable(SpoofRoutes.SPOOF_DEVICE) {
         SpoofRoute(
             onNavigate = { navController.navigate(it) },
@@ -33,7 +37,7 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
         )
     }
     composable(SpoofRoutes.SPOOF_PROFILES) { backStackEntry ->
-        val parentEntry = remember(backStackEntry) { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }
+        val parentEntry = remember(backStackEntry) { parentEntryOrSelf(backStackEntry) }
         val viewModel: SpoofDeviceViewModel = hiltViewModel(parentEntry)
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         ProfilesListScreen(
@@ -55,7 +59,7 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
     }
     composable(SpoofRoutes.SPOOF_EDITOR) { backStackEntry ->
         val profileId = backStackEntry.arguments?.getString("profileId") ?: return@composable
-        val parentEntry = remember(backStackEntry) { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }
+        val parentEntry = remember(backStackEntry) { parentEntryOrSelf(backStackEntry) }
         val viewModel: SpoofDeviceViewModel = hiltViewModel(parentEntry)
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         ProfileEditorScreen(
@@ -71,8 +75,8 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
             onBack = { navController.popBackStack() }
         )
     }
-    composable(SpoofRoutes.SPOOF_APPS) {
-        val parentEntry = remember(it) { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }
+    composable(SpoofRoutes.SPOOF_APPS) { backStackEntry ->
+        val parentEntry = remember(backStackEntry) { parentEntryOrSelf(backStackEntry) }
         val viewModel: SpoofDeviceViewModel = hiltViewModel(parentEntry)
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         AppAssignmentScreen(
@@ -84,8 +88,8 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
             onBack = { navController.popBackStack() }
         )
     }
-    composable(SpoofRoutes.SPOOF_SAFE_MODE) {
-        val parentEntry = remember(it) { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }
+    composable(SpoofRoutes.SPOOF_SAFE_MODE) { backStackEntry ->
+        val parentEntry = remember(backStackEntry) { parentEntryOrSelf(backStackEntry) }
         val viewModel: SpoofDeviceViewModel = hiltViewModel(parentEntry)
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         SafeModeScreen(
@@ -102,10 +106,7 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
         // at all — `getBackStackEntry` would throw there. Fall back to the hooks entry itself:
         // the switches live in preferences and the module reads the globals, so a fresh view
         // model shows the same state.
-        val owner = remember(backStackEntry) {
-            runCatching { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }
-                .getOrNull() ?: backStackEntry
-        }
+        val owner = remember(backStackEntry) { parentEntryOrSelf(backStackEntry) }
         val viewModel: SpoofDeviceViewModel = hiltViewModel(owner)
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         MemoryHooksRoute(

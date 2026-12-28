@@ -2,6 +2,7 @@ package com.catsmoker.app.system.config
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.database.MatrixCursor
@@ -12,6 +13,8 @@ import android.os.ParcelFileDescriptor
 import android.os.Process
 import androidx.core.net.toUri
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
+import com.catsmoker.app.screens.spoofing.hooks.MemoryHooks
+import com.catsmoker.app.screens.spoofing.hooks.UniversalHookGate
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -67,8 +70,9 @@ class SpoofConfigProvider : ContentProvider() {
             // The Xposed module extracts its native bridge from this APK while running in a
             // target process. Xposed may load module code from memory, so the
             // module cannot always derive the path from its classloader; this is the
-            // authoritative answer. Expose it only to our own UID and UIDs with an assigned
-            // profile, never to arbitrary installed callers.
+            // authoritative answer. Expose it to our own UID, UIDs with an assigned profile,
+            // and packages the user's enabled universal hooks may target, never arbitrary
+            // installed callers.
             if (!isModuleApkAuthorized()) return null
             val sourceDir = context?.applicationInfo?.sourceDir ?: return null
             return Bundle().apply { putString(COLUMN_APK, sourceDir) }
@@ -134,9 +138,25 @@ class SpoofConfigProvider : ContentProvider() {
     private fun isModuleApkAuthorized(): Boolean {
         val callingUid = Binder.getCallingUid()
         if (callingUid == Process.myUid()) return true
-        val packages = runCatching { context?.packageManager?.getPackagesForUid(callingUid) }
+        val pm = context?.packageManager
+        val packages = runCatching { pm?.getPackagesForUid(callingUid) }
             .getOrNull().orEmpty().filter { it.isNotBlank() }.toSet()
-        return isModuleApkCallerAuthorized(callingUid, Process.myUid(), packages) { pkg ->
+        val universalHooksOn = runCatching {
+            val resolver = context?.contentResolver ?: return@runCatching false
+            MemoryHooks.isUnityFpsEnabled(resolver) || MemoryHooks.isUnrealHookEnabled(resolver)
+        }.getOrDefault(false)
+        return isModuleApkCallerAuthorized(
+            callingUid = callingUid,
+            ourUid = Process.myUid(),
+            callerPackages = packages,
+            universalHookEnabled = universalHooksOn,
+            isTargetable = { pkg ->
+                val systemFlagged = runCatching {
+                    ((pm?.getApplicationInfo(pkg, 0)?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0
+                }.getOrNull()
+                UniversalHookGate.isTargetable(pkg, systemFlagged)
+            }
+        ) { pkg ->
             runBlocking { getRepository().getProfileForPackage(pkg) != null }
         }
     }
@@ -177,15 +197,19 @@ internal fun resolvePackageNameForTest(
     return resolvePackageNameForUid(uidPackages, callingPackage, explicitPackage)
 }
 
-/** Own UID is always allowed; a foreign UID needs an assigned package for this helper. */
+/** Own UID is always allowed; a foreign UID needs an assigned package or an enabled universal hook. */
 internal fun isModuleApkCallerAuthorized(
     callingUid: Int,
     ourUid: Int,
     callerPackages: Set<String>,
+    universalHookEnabled: Boolean = false,
+    isTargetable: (String) -> Boolean = { false },
     hasAssignedProfile: (String) -> Boolean
 ): Boolean {
     if (callingUid == ourUid) return true
-    return callerPackages.isNotEmpty() && callerPackages.any(hasAssignedProfile)
+    if (callerPackages.isEmpty()) return false
+    if (callerPackages.any(hasAssignedProfile)) return true
+    return universalHookEnabled && callerPackages.any(isTargetable)
 }
 
 /** Pure UID-package-set decision shared by the provider and its JVM tests. */

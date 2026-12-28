@@ -92,6 +92,15 @@ import com.catsmoker.app.screens.gaming.mode.PointerSpeed
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal const val MAX_RES_LOG_ENTRIES = 50
+
+/** Appends one resolution log line and keeps only the newest [limit] entries. */
+internal fun appendResLog(
+    current: List<String>,
+    entry: String,
+    limit: Int = MAX_RES_LOG_ENTRIES
+): List<String> = (current + entry).takeLast(limit.coerceAtLeast(0))
+
 @HiltViewModel
 class GamingToolsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -365,6 +374,8 @@ class GamingToolsViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    private var syncGamesJob: Job? = null
+    private var syncGamesGeneration = 0
 
     private val _suspensionRescue = MutableStateFlow<SuspensionRescueDialogState?>(null)
     internal val suspensionRescue = _suspensionRescue.asStateFlow()
@@ -495,7 +506,8 @@ class GamingToolsViewModel @Inject constructor(
         viewModelScope.launch { refreshDexoptScheduleState() }
         viewModelScope.launch { refreshCleanScheduleState() }
         val startupBoostLevel = _uiState.value.boostLevel
-        viewModelScope.launch(Dispatchers.IO) {
+        // AudioBoostController confines its own state to one serial thread; no IO dispatch needed.
+        viewModelScope.launch {
             audioBoostController.applyBoost(startupBoostLevel)
         }
 
@@ -706,6 +718,9 @@ class GamingToolsViewModel @Inject constructor(
     // ---- Game library ----
 
     fun syncGames() {
+        syncGamesGeneration++
+        syncGamesJob?.cancel()
+        syncGamesJob = null
         if (!com.catsmoker.app.application.privacy.GamingAccessConsent.allows(context,
                 com.catsmoker.app.application.privacy.GamingAccessConsent.INVENTORY)) {
             _uiState.update { it.copy(games = emptyList(), allApps = emptyList(), anglePkg = null) }
@@ -714,7 +729,8 @@ class GamingToolsViewModel @Inject constructor(
             gameSessionManager.setGames(emptySet())
             return
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        val generation = syncGamesGeneration
+        syncGamesJob = viewModelScope.launch(Dispatchers.IO) {
             val pm = context.packageManager
             val userAdded = appPrefs.getStringSet("user_games", emptySet()) ?: emptySet()
             val removedGames = appPrefs.getStringSet("removed_games", emptySet()) ?: emptySet()
@@ -741,6 +757,7 @@ class GamingToolsViewModel @Inject constructor(
             val games = GameLibraryOrdering.ordered(newGames, libraryRecentOrder,
                 { it.packageName }, { it.appName })
             withContext(Dispatchers.Main) {
+                if (generation != syncGamesGeneration) return@withContext
                 if (!com.catsmoker.app.application.privacy.GamingAccessConsent.allows(context,
                         com.catsmoker.app.application.privacy.GamingAccessConsent.INVENTORY)) return@withContext
                 _uiState.update { it.copy(games = games) }
@@ -2457,7 +2474,7 @@ class GamingToolsViewModel @Inject constructor(
 
     private fun logRes(m: String) {
         val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
-        _uiState.update { it.copy(resLog = it.resLog + "[$time] $m") }
+        _uiState.update { it.copy(resLog = appendResLog(it.resLog, "[$time] $m")) }
     }
 
     private companion object {

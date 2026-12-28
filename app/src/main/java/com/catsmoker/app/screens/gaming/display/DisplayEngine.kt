@@ -226,7 +226,9 @@ class DisplayEngine @Inject constructor(
             }
         }
 
-        // The pacesetter override is last-in first-out: clear it before the modes settle.
+        // Legacy restore path only: pre-M9 snapshots could record a Samsung pacesetter override.
+        // The current probe/planner never selects it, but an old pending snapshot must still be
+        // able to clear or re-pin it. Last-in first-out: clear it before the modes settle.
         var pacesetterRestored = true
         if (snapshot.needsPacesetterRestore) {
             val pacesetter = backend.setPacesetter(snapshot.forcedPacesetter)
@@ -237,6 +239,8 @@ class DisplayEngine @Inject constructor(
                 else -> "pacesetter: repinned to ${snapshot.forcedPacesetter}"
             }
         }
+        // Legacy marker only: never written by the current planner; old snapshots with an
+        // unknown original DeX value stay honest instead of guessing a restore.
         if (snapshot.dexHighResolution != null) {
             details += "DeX high refresh: original value was never recorded; setting left unchanged"
         }

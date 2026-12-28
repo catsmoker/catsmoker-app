@@ -122,18 +122,21 @@ class GameSessionManager @Inject constructor(
     }
 
     /**
-     * Applies one foreground sighting. Returns the decided action so the service — the only
-     * caller with the engine — can execute it, then records the new session holder.
+     * Decides the action for one foreground sighting without recording anything. The monitor
+     * service commits only after the engine reports the activation/restore succeeded, so a
+     * refused prepare never leaves a stale holder that turns into a false user-stop veto.
      */
-    fun onForeground(foregroundPkg: String?): GameSessionDecider.Action {
-        val action = GameSessionDecider.decide(foregroundPkg, getGames(), _sessionActivePkg.value)
+    fun decide(foregroundPkg: String?): GameSessionDecider.Action =
+        GameSessionDecider.decide(foregroundPkg, getGames(), _sessionActivePkg.value)
+
+    /** Records the holder for a transition the engine actually completed. */
+    fun commit(action: GameSessionDecider.Action) {
         when (action) {
             is GameSessionDecider.Action.Start -> _sessionActivePkg.value = action.pkg
             is GameSessionDecider.Action.Stop -> _sessionActivePkg.value = null
             is GameSessionDecider.Action.Switch -> _sessionActivePkg.value = action.to
             GameSessionDecider.Action.Noop -> Unit
         }
-        return action
     }
 
     /**

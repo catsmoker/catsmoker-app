@@ -3,6 +3,9 @@ package com.catsmoker.app.features.editgamefiles.service
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.catsmoker.app.platform.apps.AppDisplayName
+import com.catsmoker.app.platform.io.AtomicFileWriter
+import com.catsmoker.app.platform.io.MAX_COMMAND_OUTPUT_CHARS
+import com.catsmoker.app.platform.io.drainBoundedText
 import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.platform.shell.MAX_SHIZUKU_FILE_BYTES
 
@@ -10,7 +13,6 @@ import com.catsmoker.app.IFileService
 import com.catsmoker.app.shizuku.CommandResult
 
 import java.io.File
-import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 import com.catsmoker.app.format.ignoreFailure
 import org.json.JSONArray
@@ -81,14 +83,18 @@ class FileService : IFileService.Stub {
 
         val stdoutReader = Thread {
             try {
-                process.inputStream.bufferedReader().forEachLine { stdout.append(it).append('\n') }
+                process.inputStream.bufferedReader().use {
+                    stdout.append(it.drainBoundedText(MAX_COMMAND_OUTPUT_CHARS))
+                }
             } catch (_: Exception) {
             }
         }.apply { isDaemon = true; start() }
 
         val stderrReader = Thread {
             try {
-                process.errorStream.bufferedReader().forEachLine { stderr.append(it).append('\n') }
+                process.errorStream.bufferedReader().use {
+                    stderr.append(it.drainBoundedText(MAX_COMMAND_OUTPUT_CHARS))
+                }
             } catch (_: Exception) {
             }
         }.apply { isDaemon = true; start() }
@@ -163,18 +169,7 @@ class FileService : IFileService.Stub {
      */
     override fun writeFile(path: String?, data: ByteArray?): Boolean {
         if (path.isNullOrEmpty() || data == null) return false
-        return try {
-            val file = File(path)
-            file.parentFile?.let { parent -> if (!parent.isDirectory) parent.mkdirs() }
-            FileOutputStream(file).use { out ->
-                out.write(data)
-                out.flush()
-                out.fd.sync()
-            }
-            true
-        } catch (_: Exception) {
-            false
-        }
+        return AtomicFileWriter.write(File(path), data)
     }
 
     override fun fileTransferVersion(): Int = 1

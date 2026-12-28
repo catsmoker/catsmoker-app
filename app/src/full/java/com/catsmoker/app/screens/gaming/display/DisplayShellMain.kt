@@ -62,15 +62,6 @@ object DisplayShellMain {
         out.put("uid", android.os.Process.myUid())
         out.put("modeSpecs", SurfaceControlBridge.isAvailable())
         SurfaceControlBridge.availability().forEach { (name, present) -> out.put(name, present) }
-
-        val codes = SamsungPacesetterCodes.resolve()
-        out.put("pacesetter", codes != null)
-        out.put("pacesetterForceCode", codes?.force ?: -1)
-        out.put("pacesetterResetCode", codes?.reset ?: -1)
-
-        out.put("dexHighRes", DexBridge.highResolutionCall() != null)
-        out.put("qtiDisplayConfig", serviceManager(QTI_SERVICE) != null)
-        out.put("schedulerDump", schedulerForcedPacesetter() != null)
         return out
     }
 
@@ -103,6 +94,11 @@ object DisplayShellMain {
 
     // ------------------------------------------------------------------ pacesetter
 
+    /**
+     * Legacy restore path only (pre-M9 snapshots): current probe/UI no longer advertise Samsung
+     * pacesetter or DeX/QTI backends, but an old saved snapshot that forced a pacesetter still
+     * needs its reset/restore command to work.
+     */
     private fun pacesetter(args: Array<String>): JSONObject {
         val codes = SamsungPacesetterCodes.resolve()
             ?: return report("error", "this firmware has no forcePacesetter call")
@@ -209,6 +205,4 @@ object DisplayShellMain {
         .apply { if (reason != null) put("reason", reason) }
 
     private const val SCHEDULER_FORCED_KEY = "forcedPacesetterDisplayId="
-    /** Qualcomm's display-config service, probed for presence only. */
-    private const val QTI_SERVICE = "vendor.qti.hardware.display.config.IDisplayConfig/default"
 }

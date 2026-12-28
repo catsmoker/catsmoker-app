@@ -353,36 +353,14 @@ class GridPreferencesManager @Inject constructor(
     }
 
     private suspend fun pushViaShell(bytes: ByteArray): Boolean? {
-        val tempDir = context.externalCacheDir ?: context.cacheDir
-        val temp = withContext(Dispatchers.IO) {
-            File.createTempFile("grid_push_", null, tempDir)
+        if (!shellRunner.execSafeResult("test", "-f", absolutePath).isSuccess) return null
+        return shellRunner.writeFileAtomically(absolutePath, bytes).let { result ->
+            if (result.isSuccess) true else null
         }
-        return try {
-            temp.writeBytes(bytes)
-            if (!shellRunner.execSafeResult("test", "-f", absolutePath).isSuccess) return null
-            val cp = shellRunner.execSafeResult("cp", "-f", temp.absolutePath, absolutePath)
-            if (!cp.isSuccess) null
-            else md5MatchesViaShell(temp)
-        } finally {
-            temp.delete()
-        }
-    }
-
-    /** Read-back verification through the shell: the pushed md5 against the file's md5. */
-    private suspend fun md5MatchesViaShell(source: File): Boolean {
-        val local = computeMd5(source.inputStream().use { it.readBoundedBytes(MAX_USER_FILE_BYTES) })
-        val remote = shellRunner.execSafeResult("md5sum", absolutePath)
-            .stdout.trim().substringBefore(' ')
-        return remote.isNotEmpty() && remote == local
     }
 
     private fun safDataRoot(): DocumentFile? = safTreeUri()?.let {
         runCatching { DocumentFile.fromTreeUri(context, it) }.getOrNull()
-    }
-
-    private fun computeMd5(bytes: ByteArray): String {
-        val digest = java.security.MessageDigest.getInstance("MD5").digest(bytes)
-        return digest.joinToString("") { "%02x".format(it) }
     }
 
     /**

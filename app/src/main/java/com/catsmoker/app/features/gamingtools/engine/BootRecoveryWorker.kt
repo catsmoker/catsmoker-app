@@ -11,6 +11,7 @@ import com.catsmoker.app.screens.gaming.mode.GamingModeState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 @HiltWorker
 class BootRecoveryWorker @AssistedInject constructor(
@@ -23,7 +24,10 @@ class BootRecoveryWorker @AssistedInject constructor(
         val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!hasRecoveryRecords(prefs)) return Result.success()
 
-        gamingEngine.state.first { it != GamingModeState.Checking }
+        val ready = withTimeoutOrNull(STATE_WAIT_TIMEOUT_MS) {
+            gamingEngine.state.first { it != GamingModeState.Checking }
+        }
+        if (ready == null) return completionResult(complete = false, attempt = runAttemptCount)
 
         // Startup reconciliation may have confirmed that nothing is left to restore.
         if (!hasRecoveryRecords(prefs)) return Result.success()
@@ -41,11 +45,14 @@ class BootRecoveryWorker @AssistedInject constructor(
     companion object {
         const val UNIQUE_WORK_NAME = "gaming_mode_boot_recovery"
         private const val PREFS_NAME = "gaming_engine_prefs"
+        private const val STATE_WAIT_TIMEOUT_MS = 30_000L
+
+        /** Total WorkManager executions allowed (initial attempt + retries; attempt is 0-based). */
         private const val MAX_RETRIES = 5
 
         internal fun completionResult(complete: Boolean, attempt: Int): Result = when {
             complete -> Result.success()
-            attempt < MAX_RETRIES -> Result.retry()
+            attempt < MAX_RETRIES - 1 -> Result.retry()
             else -> Result.failure()
         }
     }

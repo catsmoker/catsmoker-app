@@ -404,14 +404,21 @@ class XposedModule : IXposedHookLoadPackage {
     private fun installMonsterHunterGpm(classLoader: ClassLoader, packageName: String) {
         if (monsterHunterGpmInstalled) return
         // The Unreal GPM hook covers the same GameActivity thunks with the same values; hooking
-        // them twice makes the final argument order-dependent (setDeviceLevel could see 6 or 7).
+        // them twice makes the final argument order-dependent. Both hooks now rewrite through
+        // UnrealGpmThunkPolicy (setDeviceLevel -> 6, setQuality -> 7).
         if (unrealGpmInstalled && packageName == MH_OUTLANDERS_PACKAGE) {
             monsterHunterGpmInstalled = true
             XposedBridge.log("$TAG: Unreal GPM tier hook already covers $packageName — skipping duplicate MH GPM hook")
             return
         }
-        monsterHunterGpmInstalled = true
-        hookMonsterHunterGpm(classLoader, packageName, TAG)
+        if (hookMonsterHunterGpm(classLoader, packageName, TAG)) {
+            monsterHunterGpmInstalled = true
+            XposedBridge.log("$TAG: ${packageName} - MH GPM tier hook installed")
+        } else {
+            // Leave the guard unset when GameActivity/thunks were not resolvable yet, so a later
+            // reload can retry instead of permanently latching a skipped hook.
+            XposedBridge.log("$TAG: ${packageName} - MH GPM tier hook skipped")
+        }
     }
 
     /**

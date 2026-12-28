@@ -1,5 +1,6 @@
 package com.catsmoker.app.screens.spoofing.games.monsterhunter
 
+import com.catsmoker.app.screens.spoofing.games.unreal.UnrealGpmThunkPolicy
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -24,16 +25,16 @@ import de.robv.android.xposed.XposedHelpers
 const val MH_OUTLANDERS_PACKAGE = "com.tencent.mhadv"
 
 
-internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String, tag: String) {
+internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String, tag: String): Boolean {
     // Only apply to MH Outlanders
-    if (packageName != MH_OUTLANDERS_PACKAGE) return
+    if (packageName != MH_OUTLANDERS_PACKAGE) return false
 
 
     // Target: Unreal GameActivity - all matching GPM thunk methods, int-only signatures.
     val clazz = XposedHelpers.findClassIfExists("com.epicgames.unreal.GameActivity", classLoader)
     if (clazz == null) {
         XposedBridge.log("$tag: GameActivity class not found, GPM hook skipped")
-        return
+        return false
     }
 
     val getterNames = setOf(
@@ -47,14 +48,14 @@ internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String,
     )
     val getterHook = object : XC_MethodHook() {
         override fun afterHookedMethod(param: MethodHookParam) {
-            if (param.result is Int) param.result = 6
+            param.result = UnrealGpmThunkPolicy.rewriteGetterResult(param.result)
         }
     }
-    val setterHook = object : XC_MethodHook() {
-        override fun beforeHookedMethod(param: MethodHookParam) {
-            val args = param.args ?: return
-            for (index in args.indices) {
-                if (args[index] is Int) args[index] = 7
+    val setterHooks = setterNames.associateWith { name ->
+        val tier = requireNotNull(UnrealGpmThunkPolicy.forcedTierForSetter(name))
+        object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                param.args?.let { UnrealGpmThunkPolicy.rewriteSetterArgs(it, tier) }
             }
         }
     }
@@ -67,12 +68,18 @@ internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String,
             method.parameterTypes.any { it == Int::class.javaPrimitiveType }
         if (!isGetter && !isSetter) continue
         try {
-            XposedBridge.hookMethod(method, if (isGetter) getterHook else setterHook)
+            XposedBridge.hookMethod(method, if (isGetter) getterHook else setterHooks.getValue(method.name))
             hooked++
             if (isGetter) {
-                XposedBridge.log("$tag: hooked GameActivity.${method.name} (Int return) -> force level 6")
+                XposedBridge.log(
+                    "$tag: hooked GameActivity.${method.name} (Int return) -> force level " +
+                        UnrealGpmThunkPolicy.FORCED_DEVICE_LEVEL
+                )
             } else {
-                XposedBridge.log("$tag: hooked GameActivity.${method.name} (Int arg) -> force tier 7")
+                XposedBridge.log(
+                    "$tag: hooked GameActivity.${method.name} (Int arg) -> force tier " +
+                        UnrealGpmThunkPolicy.forcedTierForSetter(method.name)
+                )
             }
         } catch (e: Throwable) {
             XposedBridge.log("$tag: failed to hook ${method.name}: ${e.message}")
@@ -81,4 +88,5 @@ internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String,
     if (hooked == 0) {
         XposedBridge.log("$tag: no int GPM thunks found on GameActivity; hook skipped")
     }
+    return hooked > 0
 }

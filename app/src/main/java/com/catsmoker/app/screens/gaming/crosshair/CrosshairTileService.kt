@@ -126,7 +126,7 @@ class CrosshairTileService : TileService() {
     private fun refresh() {
         val tile = qsTile ?: return
         tile.state = if (CrosshairOverlayService.isRunning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = getString(R.string.Gaming_tools_title)
+        tile.label = getString(R.string.gt_tool_crosshair_title)
         tile.icon = Icon.createWithResource(this, R.drawable.ic_crosshair)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = getString(

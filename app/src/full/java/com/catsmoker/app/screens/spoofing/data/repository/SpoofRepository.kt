@@ -652,17 +652,29 @@ class SpoofRepository @Inject constructor(
             val profiles = rawProfiles.orEmpty()
                 .filter { (it as Any?) != null }
                 .filter { entry ->
-                    entry.id.isNotBlank() &&
+                    (entry.id as String?)?.isNotBlank() == true &&
                         (entry.name as Any?) != null &&
                         (entry.profile as Any?) != null
+                }
+                .map { entry ->
+                    entry.copy(
+                        name = (entry.name as String?) ?: "",
+                        profile = DeviceProfile.normalized(entry.profile)
+                    )
                 }
             val rawPresets: List<UserPreset>? = parsed.userPresets
             val userPresets = rawPresets.orEmpty()
                 .filter { (it as Any?) != null }
                 .filter { preset ->
-                    preset.id.isNotBlank() &&
+                    (preset.id as String?)?.isNotBlank() == true &&
                         (preset.name as Any?) != null &&
                         (preset.profile as Any?) != null
+                }
+                .map { preset ->
+                    preset.copy(
+                        name = (preset.name as String?) ?: "",
+                        profile = DeviceProfile.normalized(preset.profile)
+                    )
                 }
             // Gson bypasses constructors and leaves missing collections null; build one fully
             // non-null snapshot before any copy (copy() rejects null defaults).
@@ -699,19 +711,9 @@ class SpoofRepository @Inject constructor(
                     profiles = ensureDefault(out.profiles)
                 )
             }
-            // v4: per-field publish switches. `disabledFields` carries the same Gson-null problem
-            // the rate ladders have, for both profiles and user presets, so it is healed
-            // unconditionally — absence is not tied to a version (a hand-edited v4 file can drop
-            // the key too). `normalizeDisabledFields` also drops non-string elements, the shape a
-            // stripped release dex produces. The M146 seed (`androidIdSeed`, a String Gson can
-            // materialize as null despite the non-null type) heals in the same pass. Then the
-            // marker rolls to 4.
-            val healedProfiles = out.profiles.map { it.copy(profile = healV4Fields(it.profile)) }
-            val presetsBefore: List<UserPreset>? = out.userPresets
-            val healedPresets = (presetsBefore ?: emptyList()).map { it.copy(profile = healV4Fields(it.profile)) }
-            if (healedProfiles != out.profiles || healedPresets != presetsBefore) {
-                out = out.copy(profiles = healedProfiles, userPresets = healedPresets)
-            }
+            // v4: per-field publish switches and the Android-ID seed were normalized for every
+            // profile/preset above (DeviceProfile.normalized), including Gson-null fields from
+            // older or hand-edited JSON, before any renderer can see them. Roll the marker to 4.
             if (out.version < 4) out = out.copy(version = 4)
             if (out.profiles.none(::isDefault)) {
                 out = out.copy(profiles = ensureDefault(out.profiles))
@@ -734,19 +736,5 @@ class SpoofRepository @Inject constructor(
             return RateCandidate(profileId, rateHz)
         }
 
-        /**
-         * The v4 fields as a copy-if-changed step — keeps `repaired` allocations at zero for
-         * stores whose switch sets are already canonical and whose seed is already a string.
-         * Both fields carry the same Gson-null problem despite their non-null types.
-         */
-        private fun healV4Fields(profile: DeviceProfile): DeviceProfile {
-            var healed = profile
-            val rawSwitches: Set<String>? = profile.disabledFields
-            val switches = DeviceProfile.normalizeDisabledFields(rawSwitches)
-            if (switches != rawSwitches) healed = healed.copy(disabledFields = switches)
-            val rawSeed: String? = profile.androidIdSeed
-            val seed = DeviceProfile.normalizeAndroidIdSeed(rawSeed)
-            return if (seed == rawSeed) healed else healed.copy(androidIdSeed = seed)
-        }
     }
 }

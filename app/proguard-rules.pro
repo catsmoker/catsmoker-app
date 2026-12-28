@@ -34,6 +34,15 @@
 -keep class com.catsmoker.app.screens.gaming.mode.GamingOptimizationSnapshot { *; }
 -keep class com.catsmoker.app.screens.gaming.mode.SettingValue { *; }
 
+# Other Gson-persisted models (preset options, benchmark tuner state, imported packs, booster
+# history). Their JSON field names are persisted across app updates, so renaming them on a
+# minified release would silently drop a user's existing saved data.
+-keep class com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaConfigGenerator$Options { *; }
+-keep class com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaBenchmarkTuner$TunerState { *; }
+-keep class com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaBenchmarkTuner$RoundResult { *; }
+-keep class com.catsmoker.app.screens.editgamefiles.games.wutheringwaves.WuwaCommunityPackStore$StoredPack { *; }
+-keep class com.catsmoker.app.screens.gaming.compilation.BoosterRun { *; }
+
 # ShellRunner reflects Shizuku's newProcess(String[], String[], String) — the one-shot
 # remote-shell channel (BattleGrounds_GFX's mechanism) that works when the user-service helper
 # will not start. R8 must not rename/remove the method on the library class. No visibility

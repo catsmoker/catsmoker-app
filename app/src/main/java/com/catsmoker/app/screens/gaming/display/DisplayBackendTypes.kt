@@ -11,9 +11,6 @@ package com.catsmoker.app.screens.gaming.display
 data class DisplayProbe(
     val shellProcess: Boolean = false,
     val modeSpecs: Boolean = false,
-    val pacesetter: Boolean = false,
-    val pacesetterReadback: Boolean = false,
-    val qtiDisplayConfig: Boolean = false,
     val uid: Int? = null,
     val reason: String? = null
 ) {
@@ -21,7 +18,6 @@ data class DisplayProbe(
     val availableBackends: List<DisplayBackend>
         get() = buildList {
             if (modeSpecs) add(DisplayBackend.DISPLAY_MODE_SPECS)
-            if (pacesetter) add(DisplayBackend.SAMSUNG_PACESETTER)
         }
 }
 

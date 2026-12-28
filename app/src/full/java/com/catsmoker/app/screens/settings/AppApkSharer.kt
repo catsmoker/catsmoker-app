@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -52,7 +53,7 @@ internal object SharedApkFiles {
         val target = File(directory, fileName(versionName))
         try {
             source.copyTo(staged)
-            Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE)
+            Files.move(staged.toPath(), target.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
         } finally {
             staged.delete()
             if (!target.isFile) directory.delete()

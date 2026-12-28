@@ -6,6 +6,11 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.catsmoker.app.IFileService
+import com.catsmoker.app.platform.io.AtomicFileWriter
+import com.catsmoker.app.platform.io.MAX_COMMAND_OUTPUT_CHARS
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
+import com.catsmoker.app.platform.io.drainBoundedLines
+import com.catsmoker.app.platform.io.drainBoundedText
 import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.platform.thermal.ThermalReflectMapper
 import com.topjohnwu.superuser.Shell
@@ -299,7 +304,7 @@ class ShellRunner @Inject constructor(
             var output: String? = null
             val reader = Thread {
                 output = runCatching {
-                    process.inputStream.bufferedReader().readCommandOutput(onOutputLine)
+                    process.inputStream.bufferedReader().use { it.readCommandOutput(onOutputLine) }
                 }.getOrNull()
             }.apply { isDaemon = true; start() }
             finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
@@ -333,9 +338,8 @@ class ShellRunner @Inject constructor(
         )
     }
 
-    private fun java.io.BufferedReader.readCommandOutput(onOutputLine: (String) -> Unit): String = useLines { lines ->
-        lines.onEach(onOutputLine).joinToString("\n")
-    }
+    private fun java.io.BufferedReader.readCommandOutput(onOutputLine: (String) -> Unit): String =
+        drainBoundedLines(MAX_COMMAND_OUTPUT_CHARS, onOutputLine)
 
     private fun rootShellOrNull(): Shell? = rootAccess.currentShell()
 
@@ -422,12 +426,16 @@ class ShellRunner @Inject constructor(
             val stdoutCharset = if (preserveStdoutBytes) Charsets.ISO_8859_1 else Charsets.UTF_8
             val stdoutDrainer = Thread {
                 stdout = runCatching {
-                    val reader = stdoutStream.bufferedReader(stdoutCharset)
-                    if (onOutputLine == null) reader.use { it.readText() } else reader.readCommandOutput(onOutputLine)
+                    stdoutStream.bufferedReader(stdoutCharset).use { reader ->
+                        if (onOutputLine == null) reader.drainBoundedText(MAX_COMMAND_OUTPUT_CHARS)
+                        else reader.drainBoundedLines(MAX_COMMAND_OUTPUT_CHARS, onOutputLine)
+                    }
                 }.getOrNull()
             }.apply { isDaemon = true; start() }
             val errDrainer = Thread {
-                stderr = runCatching { stderrStream.bufferedReader(stdoutCharset).use { it.readText() } }.getOrNull()
+                stderr = runCatching {
+                    stderrStream.bufferedReader(stdoutCharset).use { it.drainBoundedText(MAX_COMMAND_OUTPUT_CHARS) }
+                }.getOrNull()
             }.apply { isDaemon = true; start() }
 
             try {
@@ -553,11 +561,79 @@ class ShellRunner @Inject constructor(
      * accumulates in /data/local/tmp.
      */
     private fun writeFileViaRemoteShell(session: ShizukuAccess.Session, path: String, bytes: ByteArray): Boolean? {
-        val stage = "/data/local/tmp/catsmoker_write_${UUID.randomUUID()}.tmp"
-        val command = "umask 077; trap 'rm -f $stage' EXIT; cat > $stage && " +
-            "[ \"\$(wc -c < $stage)\" -eq ${bytes.size} ] && " +
-            joinArgs(arrayOf("cp", "-f", stage, path))
+        val command = AtomicFileWriter.shellCommand("-", path, AtomicFileWriter.md5Hex(bytes))
         return execShizukuRemoteRaw(session, command, bytes)?.isSuccess
+    }
+
+    /**
+     * Replaces [path] atomically through the best privileged channel (root, then Shizuku, then the
+     * app UID), using the shared [AtomicFileWriter] staging/fsync/owner-mode/rename/read-back rule.
+     * The payload is staged in the app cache only where the chosen channel can read that file;
+     * the Shizuku remote-shell path streams the bytes over stdin instead.
+     */
+    suspend fun writeFileAtomically(path: String, bytes: ByteArray): ExecResult = withContext(Dispatchers.IO) {
+        if (bytes.size > MAX_USER_FILE_BYTES) {
+            return@withContext ExecResult(-1, "", "file too large")
+        }
+        val expected = AtomicFileWriter.md5Hex(bytes)
+        val staged = File.createTempFile("catsmoker-atomic-", ".tmp", context.cacheDir).apply {
+            writeBytes(bytes)
+        }
+        try {
+            if (rootAccess.currentShell() == null) {
+                if (shizukuAccessState.value.canExecute) {
+                    withTimeoutOrNull(ROOT_REFRESH_BOUND_MS) { rootAccess.refresh().await() }
+                } else {
+                    rootAccess.refresh().await()
+                }
+            }
+            val rootCommand = AtomicFileWriter.shellCommand(staged.absolutePath, path, expected)
+            val root = rootAccess.useShell { shell ->
+                runCatching {
+                    executeInShell(shell, rootCommand, Backend(Transport.DIRECT_ROOT, 0))
+                }.getOrNull()
+            }
+            if (root != null) {
+                if (!root.isSuccess) Log.w(TAG, "Atomic root write failed (exit ${root.exitCode}): $path")
+                return@withContext root
+            }
+
+            val session = shizukuAccess.verify()?.takeIf { it.canExecute }
+            if (session != null) {
+                val backend = Backend(Transport.SHIZUKU, session.uid)
+                val service = shizukuAccess.helper(session)
+                if (service?.supportsDescriptorTransfer() == true) {
+                    return@withContext try {
+                        val ok = ParcelFileDescriptor.open(staged, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                            service.writeFileFromDescriptor(path, fd, bytes.size)
+                        }
+                        if (ok) ExecResult(0, "", "", backend)
+                        else ExecResult(1, "", "atomic write failed", backend)
+                    } catch (_: Exception) {
+                        shizukuAccess.invalidateHelper(service)
+                        ExecResult.FAILED.copy(backend = backend)
+                    }
+                }
+                val remote = execShizukuRemoteRaw(
+                    session,
+                    AtomicFileWriter.shellCommand("-", path, expected),
+                    bytes
+                )
+                return@withContext (remote ?: ExecResult.FAILED).copy(backend = backend)
+            }
+
+            val app = runCatching {
+                executeInShell(
+                    unprivilegedShell(),
+                    AtomicFileWriter.shellCommand(staged.absolutePath, path, expected),
+                    Backend(Transport.APP, android.os.Process.myUid())
+                )
+            }.getOrNull() ?: ExecResult.FAILED
+            if (!app.isSuccess) Log.w(TAG, "Atomic app-UID write failed (exit ${app.exitCode}): $path")
+            app
+        } finally {
+            staged.delete()
+        }
     }
 
     private suspend fun bindUserService() =

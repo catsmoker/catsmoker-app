@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import com.catsmoker.app.platform.io.drainBoundedBytes
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -447,8 +448,11 @@ object SelfUpdater {
                 throw java.io.IOException("rate limited (HTTP $code)")
             }
             if (code !in 200..299) throw java.io.IOException("HTTP $code")
-            val response = conn.inputStream.bufferedReader().use { it.readText() }
-            JSONArray(response)
+            val bytes = conn.inputStream.use { it.drainBoundedBytes(MAX_RELEASES_RESPONSE_BYTES + 1) }
+            if (bytes.size > MAX_RELEASES_RESPONSE_BYTES) {
+                throw java.io.IOException("release response too large")
+            }
+            JSONArray(String(bytes, Charsets.UTF_8))
         } finally {
             conn.disconnect()
         }
@@ -485,4 +489,7 @@ object SelfUpdater {
 
     /** Release notes kept for the dialog; bodies run to kilobytes. */
     private const val NOTES_MAX_CHARS = 2000
+
+    /** Upper bound for the GitHub releases JSON response, drained to EOF before rejecting. */
+    private const val MAX_RELEASES_RESPONSE_BYTES = 2 * 1024 * 1024
 }

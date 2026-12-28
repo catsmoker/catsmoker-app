@@ -23,9 +23,7 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.nio.charset.StandardCharsets
-import java.util.UUID
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -520,13 +518,28 @@ class OneStateConfigManager @Inject constructor(
             return@withContext if (writeViaSaf(bytes)) ApplyResult(true, "")
             else ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
         }
-        // Textual parent: the path is always absolute, and `File.parentFile` is nullable in a
-        // way that would turn a missing directory into an NPE instead of a reported failure.
-        val parentDir = path.substringBeforeLast('/', "")
+        // The Shizuku binder/service path, its remote-shell fallback and root all use the shared
+        // AtomicFileWriter staging/fsync/owner-mode/rename/read-back rule.
+        if (method == AccessMethod.SHIZUKU) {
+            val direct = shellRunner.writeFileDirect(path, bytes)
+            if (direct == true) {
+                return@withContext if (verifyWritten(path, bytes)) {
+                    ApplyResult(true, "")
+                } else {
+                    ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
+                }
+            }
+        }
 
-        // writeFileDirect handles Shizuku binder, remote shell fallback, and root internally
-        val direct = shellRunner.writeFileDirect(path, bytes)
-        if (direct == true) {
+        // Root fallback (writeFileDirect returns false if the Shizuku channel refused).
+        if (shellRunner.isRootAvailable()) {
+            val result = shellRunner.writeFileAtomically(path, bytes)
+            if (!result.isSuccess) {
+                return@withContext ApplyResult(
+                    false,
+                    appContext.getString(R.string.onestate_cp_failed, result.exitCode)
+                )
+            }
             return@withContext if (verifyWritten(path, bytes)) {
                 ApplyResult(true, "")
             } else {
@@ -534,67 +547,6 @@ class OneStateConfigManager @Inject constructor(
             }
         }
 
-        // Root fallback (writeFileDirect returns false if Shizuku channel refused).
-        if (shellRunner.isRootAvailable()) {
-            val tempFile = File.createTempFile("onestate_write_", ".tmp", appContext.cacheDir)
-            val stagingDir = parentDir.ifEmpty { "/" }
-            var stagedPath: String? = null
-            var moved = false
-            try {
-                tempFile.writeBytes(bytes)
-                val mkdir = shellRunner.execSafeResult("mkdir", "-p", stagingDir)
-                if (!mkdir.isSuccess) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_mkdir_failed, mkdir.exitCode))
-                }
-                // Stage beside the target and rename atomically, matching the other privileged
-                // writers: cp directly over the live file can leave a torn config on interruption.
-                val remoteTemp = "$stagingDir/.onestate_write_${UUID.randomUUID()}.tmp"
-                stagedPath = remoteTemp
-                val cp = shellRunner.execSafeResult("cp", "-f", tempFile.absolutePath, remoteTemp)
-                if (!cp.isSuccess) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, cp.exitCode))
-                }
-                val sync = shellRunner.execSafeResult("sync", remoteTemp)
-                if (!sync.isSuccess) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, sync.exitCode))
-                }
-                val existing = shellRunner.execSafeResult("test", "-f", path).isSuccess
-                val ownerMode = if (existing) {
-                    shellRunner.execSafe("stat", "-c", "%u:%g %a", path).trim()
-                } else {
-                    shellRunner.execSafe("stat", "-c", "%u:%g", stagingDir).trim() + " 660"
-                }
-                if (!Regex("^\\d+:\\d+ \\d+$").matches(ownerMode)) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
-                }
-                val owner = ownerMode.substringBefore(' ')
-                val mode = ownerMode.substringAfter(' ')
-                val chown = shellRunner.execSafeResult("chown", owner, remoteTemp)
-                if (!chown.isSuccess) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, chown.exitCode))
-                }
-                val chmod = shellRunner.execSafeResult("chmod", mode, remoteTemp)
-                if (!chmod.isSuccess) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, chmod.exitCode))
-                }
-                val mv = shellRunner.execSafeResult("mv", "-f", remoteTemp, path)
-                if (!mv.isSuccess) {
-                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, mv.exitCode))
-                }
-                moved = true
-                return@withContext if (verifyWritten(path, bytes)) {
-                    ApplyResult(true, "")
-                } else {
-                    ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
-                }
-            } finally {
-                if (!moved) stagedPath?.let { shellRunner.execSafeResult("rm", "-f", it) }
-                tempFile.delete()
-            }
-        }
-
-        // writeFileDirect returns null when no Shizuku channel answered at all
-        // In that case we already tried root above, so no channel available
         ApplyResult(false, appContext.getString(R.string.onestate_no_write_channel))
     }
 

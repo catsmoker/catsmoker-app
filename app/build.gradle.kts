@@ -38,10 +38,23 @@ if (!hasReleaseSigning) {
 // Android Studio's Generate Signed Bundle/APK wizard can override the DSL signer.
 val injectedSigningKeys = listOf("store.file", "store.password", "key.alias", "key.password")
     .associateWith { providers.gradleProperty("android.injected.signing.$it") }
-val effectiveReleaseAlias = if (injectedSigningKeys.values.all { !it.orNull.isNullOrBlank() }) {
-    injectedSigningKeys.getValue("key.alias").get()
+val injectedSigningComplete = injectedSigningKeys.values.all { !it.orNull.isNullOrBlank() }
+val injectedReleaseStoreFile = injectedSigningKeys.getValue("store.file").orNull?.trim()
+val injectedReleaseAlias = injectedSigningKeys.getValue("key.alias").orNull?.trim()
+// The effective signer follows the same precedence AGP uses: complete injected signing first,
+// then signing.properties. Every release guard and ad-ID decision reads these values so a
+// debug-signed injected build cannot slip past a production-looking signing.properties.
+val effectiveReleaseAlias = if (injectedSigningComplete) {
+    injectedReleaseAlias
 } else if (hasReleaseSigning) {
     signingValue("keyAlias")
+} else {
+    null
+}
+val effectiveReleaseStoreFile = if (injectedSigningComplete) {
+    injectedReleaseStoreFile
+} else if (hasReleaseSigning) {
+    signingValue("storeFile")
 } else {
     null
 }
@@ -49,6 +62,40 @@ val releaseUsesProductionSigning =
     effectiveReleaseAlias != null && !effectiveReleaseAlias.equals("androiddebugkey", ignoreCase = true)
 val allowDebugReleaseSigning =
     providers.gradleProperty("allowDebugReleaseSigning").orNull == "true"
+
+fun releaseSigningProblems(allowDebugSigning: Boolean): List<String> = buildList {
+    fun validate(source: String, alias: String?, storeFile: String?) {
+        if (alias == null) {
+            add("$source: keyAlias is missing")
+        } else if (!allowDebugSigning && alias.equals("androiddebugkey", ignoreCase = true)) {
+            add("$source: keyAlias is the debug key, not the upload key")
+        }
+        if (storeFile == null) {
+            add("$source: storeFile is missing")
+        } else if (!rootProject.file(storeFile).isFile) {
+            add("$source: storeFile points at a file that does not exist: $storeFile")
+        }
+    }
+    when {
+        injectedSigningComplete -> validate(
+            "Android Studio injected signing",
+            effectiveReleaseAlias,
+            effectiveReleaseStoreFile
+        )
+        hasReleaseSigning -> validate(
+            "signing.properties",
+            effectiveReleaseAlias,
+            effectiveReleaseStoreFile
+        )
+        !allowDebugSigning -> add(
+            "no production release signing is configured: supply Android Studio injected signing, " +
+                "fill signing.properties, or pass -PallowDebugReleaseSigning=true for a full debug-signed release"
+        )
+    }
+    if (!releaseUsesProductionSigning && !allowDebugSigning && isEmpty()) {
+        add("release would be signed with the debug key, not a production upload key")
+    }
+}
 
 val adsProperties = Properties()
 val adsPropertiesFile = rootProject.file("local.properties")
@@ -302,14 +349,7 @@ androidComponents.onVariants { variant ->
         "full" -> {
             adField("STARTIO_APP_ID", adId("STARTIO_APP_ID", "205489527"))
             if (variant.buildType == "release") {
-                val signingProblems = buildList {
-                    if (!releaseUsesProductionSigning && !allowDebugReleaseSigning) {
-                        add(
-                            "full release would be signed with the debug key; configure " +
-                                "signing.properties or pass -PallowDebugReleaseSigning=true"
-                        )
-                    }
-                }
+                val signingProblems = releaseSigningProblems(allowDebugReleaseSigning)
                 val guard = tasks.register<FullReleaseSigningGuard>("verifyFullReleaseSigning") {
                     group = "verification"
                     description = "Fail a full release build that would ship debug-signed without explicit opt-in"
@@ -394,24 +434,7 @@ androidComponents.onVariants { variant ->
                 // lives only in the git-ignored signing.properties (template:
                 // signing.properties.example). Play rejects a debug-signed bundle, and a
                 // debug-signed artifact hitting real ad units is invalid traffic.
-                val signingProblems = buildList {
-                    if (!signingPropsFile.exists()) {
-                        add("signing.properties is missing at the repository root")
-                    } else {
-                        signingKeys.forEach { key ->
-                            val value = signingValue(key)
-                            when {
-                                value == null -> add(
-                                    "$key is missing, empty or still CHANGE_ME in signing.properties"
-                                )
-                                key == "storeFile" && !rootProject.file(value).isFile ->
-                                    add("storeFile points at a file that does not exist: $value")
-                                key == "keyAlias" && value.equals("androiddebugkey", ignoreCase = true) ->
-                                    add("keyAlias is the debug key, not the upload key")
-                            }
-                        }
-                    }
-                }
+                val signingProblems = releaseSigningProblems(allowDebugSigning = false)
                 val signingGuard = tasks.register<PlaystoreReleaseSigningGuard>(
                     "verifyPlaystoreReleaseSigning"
                 ) {
@@ -604,8 +627,9 @@ abstract class PlaystoreReleaseSigningGuard : DefaultTask() {
         check(issues.isEmpty()) {
             "Play release build blocked — the upload keystore is not configured:\n" +
                 issues.joinToString("\n") { "  - $it" } +
-                "\nFill in signing.properties at the repository root (see " +
-                "signing.properties.example). The keystore itself stays outside the repository."
+                "\nUse Android Studio's signed-build wizard or fill signing.properties at the " +
+                "repository root (see signing.properties.example). The keystore itself stays " +
+                "outside the repository."
         }
     }
 }
