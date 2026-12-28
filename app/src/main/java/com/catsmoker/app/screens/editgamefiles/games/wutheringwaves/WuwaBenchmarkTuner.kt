@@ -106,9 +106,35 @@ object WuwaBenchmarkTuner {
 
     /** Best-effort like the reference: a corrupt or absent file means "never started". */
     fun loadState(storeFile: File): TunerState? = try {
-        if (!storeFile.exists()) null else gson.fromJson(storeFile.readText(), TunerState::class.java)
+        if (!storeFile.exists()) return null
+        val raw = gson.fromJson(storeFile.readText(), TunerState::class.java) ?: return null
+        val stage: TunerStage? = raw.stage
+        val preset: String? = raw.preset
+        val options: WuwaConfigGenerator.Options? = raw.options
+        val results: List<RoundResult>? = raw.results
+        raw.copy(
+            stage = stage ?: TunerStage.IDLE,
+            preset = preset ?: "balanced",
+            options = normalizeOptions(options),
+            results = results.orEmpty()
+                .filter { (it as Any?) != null }
+                .map { result ->
+                    val resultPreset: String? = result.preset
+                    result.copy(preset = resultPreset ?: "balanced")
+                }
+        )
     } catch (_: Exception) {
         null
+    }
+
+    private fun normalizeOptions(options: WuwaConfigGenerator.Options?): WuwaConfigGenerator.Options {
+        if (options == null) return WuwaConfigGenerator.Options()
+        val mode: WuwaConfigGenerator.GameMode? = options.mode
+        val overrides: Map<String, String>? = options.cvarOverrides
+        return options.copy(
+            mode = mode ?: WuwaConfigGenerator.GameMode.Overworld,
+            cvarOverrides = overrides ?: emptyMap()
+        )
     }
 
     /**

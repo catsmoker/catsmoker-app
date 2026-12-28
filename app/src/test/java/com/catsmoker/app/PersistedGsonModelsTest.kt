@@ -59,6 +59,18 @@ class PersistedGsonModelsTest {
         val parsed = gson.fromJson(tree, WuwaBenchmarkTuner.TunerState::class.java)
 
         assertEquals(original, parsed)
+
+        val partialFile = File.createTempFile("tuner-legacy-", ".json")
+        try {
+            partialFile.writeText("""{"round":3,"options":{}}""")
+            val loaded = WuwaBenchmarkTuner.loadState(partialFile)
+            assertEquals(WuwaBenchmarkTuner.TunerStage.IDLE, loaded?.stage)
+            assertEquals("balanced", loaded?.preset)
+            assertEquals(WuwaConfigGenerator.GameMode.Overworld, loaded?.options?.mode)
+            assertTrue(loaded?.options?.cvarOverrides?.isEmpty() == true)
+        } finally {
+            partialFile.delete()
+        }
     }
 
     @Test
