@@ -17,6 +17,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -112,6 +115,7 @@ import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import java.io.File
 import com.catsmoker.app.ui.components.BlurredAlertDialog
+import kotlinx.coroutines.launch
 
 /**
  * Columns in "Your Games".
@@ -726,11 +730,26 @@ fun GamingToolsScreen(
         uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg }
     }
     val compileTargets = remember(uiState.games, uiState.selectedGamePkg) { uiState.compileTargets }
-    var section by rememberSaveable(initialSectionId) {
-        mutableStateOf(
-            GamingSection.entries.firstOrNull { it.name == initialSectionId } ?: GamingSection.PROFILE
-        )
+    // The workspace's sections are a pager, so a horizontal swipe changes section the way a tap
+    // on the tab strip does. The pager is the one source of truth for "which section is open":
+    // the strip and the wide-window rail read their highlight back from it and write to it with
+    // `animateScrollToPage`, so a tap, a swipe, a tool-search hit and a deep link all end in the
+    // same state. `rememberPagerState` is saveable, so a rotation or process restore keeps the
+    // section the user was on instead of dropping back to Profile.
+    val sectionPagerState = rememberPagerState(
+        initialPage = remember(initialSectionId) {
+            GamingSection.entries.indexOfFirst { it.name == initialSectionId }.coerceAtLeast(0)
+        },
+        pageCount = { GamingSection.entries.size }
+    )
+    val sectionScope = rememberCoroutineScope()
+    val goToSection: (Int) -> Unit = { index ->
+        if (index in GamingSection.entries.indices) {
+            sectionScope.launch { sectionPagerState.animateScrollToPage(index) }
+        }
     }
+    // A page that scrolls out of the viewport is disposed, so each section's scroll offset is
+    // kept here by section name and restored when the user swipes back to it.
     val sectionStates = rememberSaveableStateHolder()
     // The collection is a sheet, opened by an explicit tap on the profile selector. Its own
     // search and popup state live with it, so dismissing the sheet resets them.
@@ -810,7 +829,9 @@ fun GamingToolsScreen(
             com.catsmoker.app.screens.gaming.components.ToolSearchDialog(
                 onDismiss = { showToolSearch = false },
                 onOpenSection = { id ->
-                    GamingSection.entries.firstOrNull { it.name == id }?.let { section = it }
+                    // A search hit names a section rather than an index; animating there reads as
+                    // navigation and keeps the tab strip in step with the page that lands.
+                    goToSection(GamingSection.entries.indexOfFirst { it.name == id })
                 }
             )
         }
@@ -1419,7 +1440,7 @@ fun GamingToolsScreen(
                 SectionTab(id = it.name, label = stringResource(it.tabLabel), icon = it.icon)
             }
             val selectSection: (SectionTab) -> Unit = { picked ->
-                section = GamingSection.entries.first { it.name == picked.id }
+                goToSection(GamingSection.entries.indexOfFirst { it.name == picked.id })
             }
             val contextBar: @Composable () -> Unit = {
                 GamingProfileSelector(
@@ -1447,32 +1468,47 @@ fun GamingToolsScreen(
                 )
             }
             // Keep each section's scroll position independently of the library and navigation.
-            val sectionBody: @Composable (Modifier) -> Unit = { bodyModifier ->
-                sectionStates.SaveableStateProvider(section.name) {
-                    Column(
-                        bodyModifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                            .padding(top = if (compactSectionRail) 0.dp else 8.dp, bottom = 24.dp)
-                    ) {
-                        when (section) {
-                            GamingSection.PROFILE -> profile(wide, twoColumn)
-                            GamingSection.GRAPHICS -> graphics()
-                            GamingSection.PERFORMANCE -> performance(wide)
-                            GamingSection.AUDIO -> audio()
-                            GamingSection.OVERLAYS -> overlays(twoColumn)
-                            GamingSection.NETWORK -> network(twoColumn)
-                            GamingSection.MAINTENANCE -> maintenance()
-                        }
-                        // One banner slot for every tab, drawn last so it always sits under the
-                        // section's own cards and scrolls with them: the place it had on Profile
-                        // alone. Keeping it here (rather than in seven lambdas) is what makes the
-                        // placement, spacing and visibility rule identical on all of them.
-                        // While Gaming Mode is changing state or an overlay/crosshair is live the
-                        // screen is reporting on something running, so the banner stays away.
-                        if (!isBusy && !isActive && !isGamingSessionOpen &&
-                            !uiState.isOverlayRunning && !uiState.isCrosshairRunning &&
-                            uiState.optimizingGamePkg == null
+            val sectionPages: @Composable (Modifier) -> Unit = { bodyModifier ->
+                HorizontalPager(
+                    state = sectionPagerState,
+                    modifier = bodyModifier,
+                    // Only the page on screen (plus the one being dragged into view) composes.
+                    // Several tabs kick off privileged reads when they first appear, so a
+                    // neighbour must not be composed merely because it sits next to the current
+                    // section, nor kept alive after the user swipes away from it.
+                    beyondViewportPageCount = 0,
+                    // Stable keys: a page is identified by its section name, the same value the
+                    // saved scroll state and the tab strip use, so reordering the enum cannot
+                    // hand one section's scroll offset to another.
+                    key = { index -> GamingSection.entries[index].name }
+                ) { index ->
+                    val pageSection = GamingSection.entries[index]
+                    sectionStates.SaveableStateProvider(pageSection.name) {
+                        Column(
+                            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                                .padding(top = if (compactSectionRail) 0.dp else 8.dp, bottom = 24.dp)
                         ) {
-                            GamingToolsBanner(modifier = Modifier.padding(top = CatsmokerSpacing.SectionGap))
+                            when (pageSection) {
+                                GamingSection.PROFILE -> profile(wide, twoColumn)
+                                GamingSection.GRAPHICS -> graphics()
+                                GamingSection.PERFORMANCE -> performance(wide)
+                                GamingSection.AUDIO -> audio()
+                                GamingSection.OVERLAYS -> overlays(twoColumn)
+                                GamingSection.NETWORK -> network(twoColumn)
+                                GamingSection.MAINTENANCE -> maintenance()
+                            }
+                            // One banner slot for every tab, drawn last so it always sits under the
+                            // section's own cards and scrolls with them: the place it had on Profile
+                            // alone. Keeping it here (rather than in seven lambdas) is what makes the
+                            // placement, spacing and visibility rule identical on all of them.
+                            // While Gaming Mode is changing state or an overlay/crosshair is live the
+                            // screen is reporting on something running, so the banner stays away.
+                            if (!isBusy && !isActive && !isGamingSessionOpen &&
+                                !uiState.isOverlayRunning && !uiState.isCrosshairRunning &&
+                                uiState.optimizingGamePkg == null
+                            ) {
+                                GamingToolsBanner(modifier = Modifier.padding(top = CatsmokerSpacing.SectionGap))
+                            }
                         }
                     }
                 }
@@ -1484,31 +1520,80 @@ fun GamingToolsScreen(
                     contextBar()
                     if (sectionRail) {
                         Row(Modifier.weight(1f).fillMaxWidth()) {
-                            SectionRail(
-                                sections = tabs,
-                                selectedId = section.name,
-                                onSelect = selectSection,
+                            SectionRailForPager(
+                                tabs = tabs,
+                                pagerState = sectionPagerState,
+                                onGoToSection = selectSection,
                                 modifier = Modifier.verticalScroll(rememberScrollState())
                                     .padding(top = 8.dp)
                             )
                             VerticalDivider(Modifier.padding(horizontal = 12.dp).fillMaxHeight())
                             Box(Modifier.weight(1f).fillMaxHeight()) {
-                                sectionBody(Modifier.fillMaxHeight())
+                                sectionPages(Modifier.fillMaxSize())
                             }
                         }
                     } else {
-                        SectionTabRow(
-                            sections = tabs,
-                            selectedId = section.name,
-                            onSelect = selectSection
+                        SectionTabRowForPager(
+                            tabs = tabs,
+                            pagerState = sectionPagerState,
+                            onGoToSection = selectSection
                         )
-                        sectionBody(Modifier.weight(1f).padding(top = if (wide) 8.dp else 0.dp))
+                        // fillMaxWidth is stated rather than assumed: the pager is the scrolling
+                        // container, and a pager measured at its content's width would put the
+                        // next section a finger-width away instead of off-screen.
+                        sectionPages(
+                            Modifier.weight(1f).fillMaxWidth().padding(top = if (wide) 8.dp else 0.dp)
+                        )
                     }
                 }
             }
         }
     }
 }
+/**
+ * The phone tab strip, kept in step with the pager in both directions.
+ *
+ * The page currently on screen is read here rather than in the workspace's own body:
+ * `PagerState.currentPage` changes part-way through every drag and every settle animation, so
+ * reading it one scope up would re-run the whole workspace body — all seven content lambdas —
+ * on each of those frames. Selecting a tab animates the pager instead of re-keying the content,
+ * so the outgoing section slides out under the strip that now points at its neighbour.
+ *
+ * The selected id is derived from the same list the strip is drawn from, so a tab highlight can
+ * never name a section that is not on screen.
+ */
+@Composable
+private fun SectionTabRowForPager(
+    tabs: List<SectionTab>,
+    pagerState: PagerState,
+    onGoToSection: (SectionTab) -> Unit
+) {
+    SectionTabRow(
+        sections = tabs,
+        selectedId = tabs.getOrNull(pagerState.currentPage)?.id.orEmpty(),
+        onSelect = onGoToSection
+    )
+}
+
+/**
+ * The wide-window counterpart of [SectionTabRowForPager]: the same one-way read of the pager and
+ * the same contract for the caller — one source of truth, no second copy of the selection.
+ */
+@Composable
+private fun SectionRailForPager(
+    tabs: List<SectionTab>,
+    pagerState: PagerState,
+    onGoToSection: (SectionTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SectionRail(
+        sections = tabs,
+        selectedId = tabs.getOrNull(pagerState.currentPage)?.id.orEmpty(),
+        onSelect = onGoToSection,
+        modifier = modifier
+    )
+}
+
 @Composable
 fun GamingToolsPreview() {
     CatsmokerTheme {
