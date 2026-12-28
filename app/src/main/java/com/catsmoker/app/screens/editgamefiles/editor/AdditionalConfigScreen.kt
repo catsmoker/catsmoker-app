@@ -64,6 +64,7 @@ fun AdditionalConfigRoute(
     var confirmation by remember(game, state.fileIndex) { mutableStateOf<Boolean?>(null) }
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val unavailableMessage = stringResource(R.string.ce_unavailable)
     GameEditorLayout {
         GameEditorSection(file.name) {
             if (spec.files.size > 1) {
@@ -105,7 +106,7 @@ fun AdditionalConfigRoute(
             if (spec.evidenceUrl.isAbsoluteHttpUrl()) {
                 TextButton(onClick = {
                     runCatching { uriHandler.openUri(spec.evidenceUrl) }.onFailure {
-                        Toast.makeText(context, context.getString(R.string.ce_unavailable), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, unavailableMessage, Toast.LENGTH_SHORT).show()
                     }
                 }) {
                     Text(stringResource(R.string.ce_evidence))

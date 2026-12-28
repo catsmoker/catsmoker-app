@@ -33,7 +33,8 @@ object GameSessionDecider {
             activePkg == null && isGame -> Action.Start(foregroundPkg)
             activePkg != null && !isGame -> Action.Stop(activePkg)
             activePkg != null && activePkg != foregroundPkg ->
-                Action.Switch(from = activePkg, to = foregroundPkg)            else -> Action.Noop
+                Action.Switch(from = activePkg, to = foregroundPkg)
+            else -> Action.Noop
         }
     }
 

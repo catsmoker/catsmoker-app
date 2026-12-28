@@ -176,8 +176,8 @@ fun GamingToolsRoute(
     // Configuration-aware: the dialog's title follows the current language, not the one captured
     // when the composition first read LocalContext.
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val gated: (List<FeatureRequirement>, Int, () -> Unit) -> Unit = { reqs, titleRes, action ->
-        requester.request(reqs, resources.getString(titleRes), action)
+    val gated: (List<FeatureRequirement>, Int, () -> Unit) -> Unit = remember(requester, resources) {
+        { reqs, titleRes, action -> requester.request(reqs, resources.getString(titleRes), action) }
     }
     // The Glyph strip mirrors the loading bar on this screen. Once the screen is no longer
     // visible there is nothing left to mirror, so the LEDs are dropped rather than left running
@@ -722,6 +722,10 @@ fun GamingToolsScreen(
         gamingState is GamingModeState.Checking
     LaunchedEffect(Unit) { onSync() }
     val hasPrivilege = uiState.isRooted || uiState.isShizukuActive
+    val selectedGame = remember(uiState.games, uiState.selectedGamePkg) {
+        uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg }
+    }
+    val compileTargets = remember(uiState.games, uiState.selectedGamePkg) { uiState.compileTargets }
     var section by rememberSaveable(initialSectionId) {
         mutableStateOf(
             GamingSection.entries.firstOrNull { it.name == initialSectionId } ?: GamingSection.PROFILE
@@ -747,7 +751,7 @@ fun GamingToolsScreen(
     }
     if (showAutomation) {
         com.catsmoker.app.screens.gaming.automation.AutomationDialog(
-            selectedGame = uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg },
+            selectedGame = selectedGame,
             canApply = hasPrivilege && !isBusy && !isActive && !isGamingSessionOpen && !gamingRecovery.isNeeded,
             batteryExempt = uiState.batteryExempt,
             backendLabel = when {
@@ -810,7 +814,6 @@ fun GamingToolsScreen(
                 }
             )
         }
-        val selectedGame = uiState.games.firstOrNull { it.packageName == uiState.selectedGamePkg }
         val profile: @Composable ColumnScope.(Boolean, Boolean) -> Unit = { wide, twoColumn ->
             // The caption wraps to two lines on a 411 dp phone, where it used to land flush
             // against the GAMING MODE label below it — the two lines of dot-matrix text read as
@@ -968,12 +971,11 @@ fun GamingToolsScreen(
                         state = boosterState,
                         log = boosterLog,
                         history = boosterHistory,
-                        targets = uiState.compileTargets,
+                        targets = compileTargets,
                         scope = uiState.compileScope,
                         // The card names the profile's own game for the This Game scope, so
                         // "this game" is never a label pointing at nothing.
-                        selectedGameName = uiState.games
-                            .firstOrNull { it.packageName == uiState.selectedGamePkg }?.appName,
+                        selectedGameName = selectedGame?.appName,
                         onScopeChange = onCompileScopeChange,
                         scheduleEnabled = uiState.dexoptScheduleEnabled,
                         scheduleIntervalHours = uiState.dexoptIntervalHours,

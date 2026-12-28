@@ -79,6 +79,7 @@ internal object AtomicFileWriter {
             }
             staged = null
             syncDirectory(parent)
+            restoreSelabelBestEffort(absolute)
             verifyBytes(absolute, data)
         } catch (_: Throwable) {
             false
@@ -136,6 +137,7 @@ fi
 sync
 mv -f -- "${'$'}stage" "${'$'}target" || exit 1
 sync
+restorecon "${'$'}target" 2>/dev/null || true
 [ "${'$'}(md5sum "${'$'}target" | cut -d' ' -f1)" = "${'$'}expected" ] || exit 1
 """.trimIndent() + "\n"
 
@@ -153,6 +155,26 @@ sync
         target.inputStream().use { it.readBoundedBytes(expected.size + 1).contentEquals(expected) }
     } catch (_: Throwable) {
         false
+    }
+
+    /** restorecon is best-effort: some filesystems/ROMs do not ship it or forbid relabeling. */
+    private fun restoreSelabelBestEffort(file: File) {
+        if (!isAndroidRuntime) return
+        try {
+            val process = ProcessBuilder("/system/bin/restorecon", file.absolutePath)
+                .redirectErrorStream(true)
+                .start()
+            try {
+                process.inputStream.use { it.drainBoundedBytes(4096) }
+                if (!process.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                    process.destroyForcibly()
+                }
+            } finally {
+                if (process.isAlive) process.destroyForcibly()
+            }
+        } catch (_: Throwable) {
+            // Inherited directory context remains in place when restorecon is unavailable.
+        }
     }
 
     private fun syncDirectory(directory: File) {

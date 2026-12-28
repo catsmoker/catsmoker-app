@@ -123,6 +123,25 @@ val adMobReleaseKeys = listOf(
     "ADMOB_APP_ID", "ADMOB_BANNER_ID", "ADMOB_GAMING_TOOLS_BANNER_ID", "ADMOB_ABOUT_BANNER_ID",
 )
 
+// One ABI vocabulary shared with SelfUpdater's APK-asset matching via BuildConfig.
+val shippedAbiQualifiers = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86", "armeabi", "mips")
+val splitAbiQualifiers = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
+val requestedTaskNames = gradle.startParameter.taskNames.map { it.substringAfterLast(':') }
+val requestedBundleTasks = requestedTaskNames.filter { name ->
+    name == "bundle" || (name.startsWith("bundle") && name.getOrNull(6)?.isUpperCase() == true)
+}
+val requestedApkTasks = requestedTaskNames.filter { name ->
+    name.startsWith("assemble") || name.startsWith("package")
+}
+if (requestedBundleTasks.isNotEmpty() && requestedApkTasks.isNotEmpty()) {
+    throw GradleException(
+        "Cannot combine bundle tasks (${requestedBundleTasks.joinToString(", ")}) with APK tasks " +
+            "(${requestedApkTasks.joinToString(", ")}) in one command: AGP rejects ABI splits beside " +
+            "a bundle. Run them in separate Gradle invocations."
+    )
+}
+
 android {
     namespace = "com.catsmoker.app"
     compileSdk = 37
@@ -172,27 +191,33 @@ android {
         }
         manifestPlaceholders["NOTHING_API_KEY"] =
             nothingProps.getProperty("NOTHING_API_KEY") ?: "test"
+        buildConfigField(
+            "String",
+            "SHIPPED_ABI_QUALIFIERS",
+            "\"${shippedAbiQualifiers.joinToString(",")}\""
+        )
 
         // An app bundle ignores `splits.abi` below and packs whatever this allows, so the
-        // three shipped splits are the floor, not the whole list: Play measured one 32-bit
+        // shipped split list is the floor, not the whole list: Play measured one 32-bit
         // x86 device against the bundle and would not offer it an update once x86 was
         // dropped. Keeping x86 here costs ~6 KB, because the only x86 images are the
         // prebuilt androidx libs — the JNI bridge ships in `full` APKs only — and it keeps
-        // that device updatable. `splits.abi` still declares three, so no x86 split APK is
-        // produced and the arm artifacts are unchanged.
+        // that device updatable. `splits.abi` still declares the split list, so no x86 split
+        // APK is produced and the arm artifacts are unchanged.
         ndk {
-            abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
         }
     }
 
     splits {
         abi {
             // An app bundle carries every ABI in its base module; AGP rejects ABI splits
-            // alongside a bundle ("multiple shrunk-resources files"). Disable splits when a
-            // bundle task is requested so bundleFullRelease/bundlePlaystoreRelease can run.
-            isEnable = !gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+            // alongside a bundle ("multiple shrunk-resources files"). Disable splits only for
+            // exact bundle tasks; mixed APK+bundle commands fail above instead of silently
+            // dropping splits.
+            isEnable = requestedBundleTasks.isEmpty()
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            include(*splitAbiQualifiers.toTypedArray())
             isUniversalApk = true
         }
     }

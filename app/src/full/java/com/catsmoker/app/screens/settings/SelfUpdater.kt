@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import com.catsmoker.app.BuildConfig
 import com.catsmoker.app.platform.io.drainBoundedBytes
 import java.io.File
 import java.io.FileOutputStream
@@ -25,6 +26,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
 import org.json.JSONArray
@@ -49,6 +51,35 @@ import org.json.JSONObject
  * Progress callbacks inherit the IO context; StateFlow.update is thread-safe, but
  * Compose state writes must hop to Main in the caller.
  */
+/**
+ * Whether [name] carries an ABI qualifier as a whole filename token. The qualifier list comes
+ * from the same BuildConfig value the Gradle build uses for `ndk.abiFilters`, so AGP splits
+ * and the updater cannot drift apart. Hyphenated ABIs such as `arm64-v8a` are matched with a
+ * hyphen (or filename end) on both sides, never by a blind substring test.
+ */
+internal fun isAbiQualifiedApkName(
+    name: String,
+    qualifiers: List<String> = BuildConfig.SHIPPED_ABI_QUALIFIERS.split(',').filter { it.isNotBlank() }
+): Boolean {
+    val stem = name.substringBeforeLast('.', name).lowercase(Locale.US)
+    return qualifiers.any { qualifier ->
+        val needle = qualifier.lowercase(Locale.US)
+        var index = stem.indexOf(needle)
+        var matched = false
+        while (index >= 0) {
+            val beforeOk = index == 0 || stem[index - 1] == '-'
+            val end = index + needle.length
+            val afterOk = end == stem.length || stem[end] == '-'
+            if (beforeOk && afterOk) {
+                matched = true
+                break
+            }
+            index = stem.indexOf(needle, index + 1)
+        }
+        matched
+    }
+}
+
 object SelfUpdater {
     const val SUPPORTED = true
 
@@ -165,7 +196,7 @@ object SelfUpdater {
             val name = asset.optString("name")
             if (!name.endsWith(".apk")) continue
             if (firstApk == null) firstApk = asset
-            if (ABI_QUALIFIERS.none { name.contains(it) }) return asset
+            if (!isAbiQualifiedApkName(name)) return asset
         }
         return firstApk
     }
@@ -479,13 +510,6 @@ object SelfUpdater {
 
     /** Headroom above the APK size demanded before downloading. */
     private const val DOWNLOAD_HEADROOM_BYTES = 20L * 1024 * 1024
-
-    /**
-     * ABI markers AGP puts in split APK names (`app-full-arm64-v8a-release.apk`).
-     * An APK without one is the universal build and installs on every device.
-     */
-    private val ABI_QUALIFIERS =
-        listOf("arm64-v8a", "armeabi-v7a", "armeabi", "x86_64", "x86", "mips")
 
     /** Release notes kept for the dialog; bodies run to kilobytes. */
     private const val NOTES_MAX_CHARS = 2000

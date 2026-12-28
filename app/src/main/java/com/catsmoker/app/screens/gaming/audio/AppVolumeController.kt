@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import com.catsmoker.app.screens.gaming.GameSettingsStore
 import com.catsmoker.app.screens.gaming.mode.commitRecoveryRecord
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -57,13 +59,15 @@ class AppVolumeController @Inject internal constructor(
      * Null until the backend reports a state; false once the backend proves it lacks the
      * methods or the Android version cannot support it.
      */
+    private val capabilityScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     internal val supportsAppVolume: StateFlow<Boolean?> = backendProvider.capability
         .map { cap -> supportsAppVolumeFor(cap) }
         .stateIn(
-        scope = kotlinx.coroutines.CoroutineScope(Dispatchers.Default),
-        started = kotlinx.coroutines.flow.SharingStarted.Eagerly,
-        initialValue = null
-    )
+            scope = capabilityScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = null
+        )
 
     internal suspend fun read(pkg: String): AppVolumeState = access(pkg) { target, _ ->
         runBackend(target.uid)

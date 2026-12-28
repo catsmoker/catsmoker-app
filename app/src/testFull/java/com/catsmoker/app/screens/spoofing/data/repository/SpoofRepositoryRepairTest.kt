@@ -99,6 +99,57 @@ class SpoofRepositoryRepairTest {
     }
 
     @Test
+    fun normalizedProfileHasNoNullableStringFieldsAfterGsonEmptyObject() {
+        val parsed = gson.fromJson("{}", DeviceProfile::class.java)
+        val normalized = DeviceProfile.normalized(parsed)
+        DeviceProfile::class.java.declaredFields
+            .filter { it.type == String::class.java }
+            .forEach { field ->
+                field.isAccessible = true
+                assertNotNull("${field.name} must be non-null", field.get(normalized))
+            }
+        assertNotNull(normalized.disabledFields)
+    }
+
+    @Test
+    fun allPersistedSpoofModelsRoundTripWithUnknownExtraFields() {
+        val data = SpoofRepository.StoreData(
+            version = 4,
+            profiles = listOf(
+                SpoofRepository.ProfileEntry(
+                    id = "p1",
+                    name = "Profile",
+                    profile = DeviceProfile(brand = "Google", model = "GM45K").apply { applyFallbacks() }
+                )
+            ),
+            assignments = mapOf("com.game" to "p1"),
+            rateAssignments = mapOf("com.game" to listOf(SpoofRepository.RateCandidate("p1", 120))),
+            globalProperties = mapOf("ro.product.model" to "GM45K"),
+            userPresets = listOf(
+                SpoofRepository.UserPreset(
+                    id = "u1",
+                    name = "Preset",
+                    profile = DeviceProfile(brand = "Google", model = "GM45K").apply { applyFallbacks() },
+                    imported = true
+                )
+            )
+        )
+        val tree = gson.toJsonTree(data).asJsonObject
+        tree.addProperty("futureStoreField", 1)
+        tree.getAsJsonArray("profiles")[0].asJsonObject.addProperty("futureEntryField", true)
+        tree.getAsJsonArray("userPresets")[0].asJsonObject.addProperty("futurePresetField", true)
+        val parsed = SpoofRepository.repaired(
+            gson.fromJson(tree, SpoofRepository.StoreData::class.java)
+        )
+
+        val profile = parsed.profiles.first { it.id == "p1" }
+        assertEquals("GM45K", profile.profile.model)
+        assertEquals(mapOf("com.game" to listOf(SpoofRepository.RateCandidate("p1", 120))), parsed.rateAssignments)
+        assertEquals("u1", parsed.userPresets.single().id)
+        assertTrue(parsed.userPresets.single().imported)
+    }
+
+    @Test
     fun blankAssignmentKeysAndNullValuesAreDropped() {
         val parsed = SpoofRepository.StoreData(
             version = 4,

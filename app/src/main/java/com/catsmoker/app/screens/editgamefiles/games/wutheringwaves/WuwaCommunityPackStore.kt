@@ -79,7 +79,23 @@ class WuwaCommunityPackStore internal constructor(
         if (!storeFile.exists()) return mutableListOf()
         return try {
             val type = object : TypeToken<MutableList<StoredPack>>() {}.type
-            gson.fromJson<MutableList<StoredPack>>(storeFile.readText(), type) ?: mutableListOf()
+            val loaded: List<StoredPack>? = gson.fromJson(storeFile.readText(), type)
+            loaded.orEmpty()
+                .filter { (it as Any?) != null }
+                .mapNotNull { pack ->
+                    val id = (pack.id as String?) ?: return@mapNotNull null
+                    if (id.isBlank()) return@mapNotNull null
+                    val readmes: Map<String, String>? = pack.readmes
+                    val variants: List<WuwaCommunityPack.Variant>? = pack.variants
+                    val unknown: List<String>? = pack.unknownFiles
+                    pack.copy(
+                        id = id,
+                        name = (pack.name as String?) ?: "",
+                        readmes = readmes ?: emptyMap(),
+                        variants = variants ?: emptyList(),
+                        unknownFiles = unknown.orEmpty()
+                    )
+                }.toMutableList()
         } catch (_: Exception) {
             mutableListOf()
         }

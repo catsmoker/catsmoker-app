@@ -77,11 +77,21 @@ internal object NativeSpoofChannel {
      * Never called in CatSmoker's own process: spoof code must never run there.
      */
     fun install(props: Map<String, String>) {
+        if (applyImmediate(props)) applyVulkan(props)
+    }
+
+    /**
+     * Applies the cheap in-memory tables synchronously (no subprocesses), returning true only
+     * when the Vulkan keys need the expensive async probe. Callers on the target's main thread
+     * can therefore publish the property/GL/EGL spoof immediately while keeping the probe off
+     * `Application.attach`.
+     */
+    fun applyImmediate(props: Map<String, String>): Boolean {
         if (!NativeBridge.preloadFromClassLoader()) {
             // No bridge in this process (or no loader that can resolve it). The Java half still
             // spoofs, so this is a capability note, not a failure.
             log("bridge library unavailable — native property/GL hooks stay off")
-            return
+            return false
         }
         val table = PropAliases.expandAliases(props.filterKeys(XposedConfig::isSystemProperty))
         val applied = nativeSetSpoofProps(renderProps(table))
@@ -98,23 +108,25 @@ internal object NativeSpoofChannel {
             props[XposedConfig.KEY_EGL_EXTENSIONS],
             props[XposedConfig.KEY_EGL_CLIENT_APIS]
         )
-        // Vulkan keys are only applied when Vulkan is the live graphics API; on a GLES-only
-        // device they would create a model/GPU disagreement readers can spot (see F-04).
-        // An empty profile clears them without spawning any probe subprocesses.
-        if (props.isEmpty()) {
-            nativeSetVulkanModel(null)
-            nativeSetVulkanVersion(null)
-            nativeSetVulkanIds(0, 0)
-        } else if (isVulkanLive()) {
-            nativeSetVulkanModel(props[XposedConfig.KEY_VULKAN_MODEL])
-            nativeSetVulkanVersion(props[XposedConfig.KEY_VULKAN_VERSION])
-            nativeSetVulkanIds(
-                props[XposedConfig.KEY_VULKAN_VENDOR_ID]?.toIntOrNull() ?: 0,
-                props[XposedConfig.KEY_VULKAN_DEVICE_ID]?.toIntOrNull() ?: 0
-            )
-        } else {
-            log("Vulkan not live — Vulkan spoof keys skipped")
+
+        val needsVulkanProbe = when {
+            !hasVulkanSpoofKeys(props) -> {
+                clearVulkan()
+                false
+            }
+            else -> {
+                val cached = vulkanLiveCache
+                if (cached == null) {
+                    // Do not leave a previous profile's Vulkan values visible while the probe runs.
+                    clearVulkan()
+                    true
+                } else {
+                    applyVulkanFields(props, cached)
+                    false
+                }
+            }
         }
+
         val dropped = if (applied < table.size) " (dropped ${table.size - applied})" else ""
         log("state=${describe(nativeChannelState())} props=$applied/${table.size}$dropped")
 
@@ -123,6 +135,47 @@ internal object NativeSpoofChannel {
         // never a claim that the hook worked.
         if (applied > 0 && table.containsKey(MODEL_KEY)) {
             log("probe $MODEL_KEY src=${table[MODEL_KEY]} seen=${nativeProbeProperty(MODEL_KEY)}")
+        }
+        return needsVulkanProbe
+    }
+
+    /**
+     * Resolves the Vulkan probe and applies the deferred Vulkan fields. [isStillCurrent] lets
+     * the caller drop a stale result when a newer profile arrived while the probe was running.
+     */
+    fun applyVulkan(props: Map<String, String>, isStillCurrent: () -> Boolean = { true }) {
+        if (!hasVulkanSpoofKeys(props)) {
+            if (isStillCurrent()) clearVulkan()
+            return
+        }
+        val live = resolveVulkanLive()
+        if (!isStillCurrent()) return
+        applyVulkanFields(props, live)
+    }
+
+    private fun hasVulkanSpoofKeys(props: Map<String, String>): Boolean =
+        !props[XposedConfig.KEY_VULKAN_MODEL].isNullOrBlank() ||
+            !props[XposedConfig.KEY_VULKAN_VERSION].isNullOrBlank() ||
+            (props[XposedConfig.KEY_VULKAN_VENDOR_ID]?.toIntOrNull() ?: 0) != 0 ||
+            (props[XposedConfig.KEY_VULKAN_DEVICE_ID]?.toIntOrNull() ?: 0) != 0
+
+    private fun clearVulkan() {
+        nativeSetVulkanModel(null)
+        nativeSetVulkanVersion(null)
+        nativeSetVulkanIds(0, 0)
+    }
+
+    private fun applyVulkanFields(props: Map<String, String>, live: Boolean) {
+        if (live) {
+            nativeSetVulkanModel(props[XposedConfig.KEY_VULKAN_MODEL])
+            nativeSetVulkanVersion(props[XposedConfig.KEY_VULKAN_VERSION])
+            nativeSetVulkanIds(
+                props[XposedConfig.KEY_VULKAN_VENDOR_ID]?.toIntOrNull() ?: 0,
+                props[XposedConfig.KEY_VULKAN_DEVICE_ID]?.toIntOrNull() ?: 0
+            )
+        } else {
+            clearVulkan()
+            log("Vulkan not live — Vulkan spoof keys skipped")
         }
     }
 
@@ -212,11 +265,16 @@ internal object NativeSpoofChannel {
      * `ro.hardware.vulkan` prop plus `libvulkan.so` presence. No Vulkan calls are made.
      */
     /** Cached for the life of the process: the graphics HAL cannot change under a running game. */
-    private val vulkanLiveCache: Boolean by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        detectVulkanLive()
-    }
+    @Volatile
+    private var vulkanLiveCache: Boolean? = null
+    private val vulkanProbeLock = Any()
 
-    private fun isVulkanLive(): Boolean = vulkanLiveCache
+    private fun resolveVulkanLive(): Boolean {
+        vulkanLiveCache?.let { return it }
+        return synchronized(vulkanProbeLock) {
+            vulkanLiveCache ?: detectVulkanLive().also { vulkanLiveCache = it }
+        }
+    }
 
     private fun detectVulkanLive(): Boolean {
         // 1. SurfaceFlinger compositor flag.

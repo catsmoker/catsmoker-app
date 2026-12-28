@@ -39,6 +39,7 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 
 /**
@@ -76,21 +77,33 @@ class XposedModule : IXposedHookLoadPackage {
     private var receiverRegistered = false
 
     /**
-     * Native profile installs may probe Vulkan via subprocesses on first use; keep that off the
-     * target app's main thread (Application.attach) with one ordered daemon worker.
+     * Native profile installs publish their cheap in-memory tables synchronously during
+     * Application.attach. Only the expensive Vulkan probe runs on this ordered daemon worker.
      */
-    private val nativeInstallExecutor by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    private val nativeVulkanExecutor by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         Executors.newSingleThreadExecutor { runnable ->
-            Thread(runnable, "$TAG-native").apply { isDaemon = true }
+            Thread(runnable, "$TAG-native-vulkan").apply { isDaemon = true }
         }
     }
+    private val nativeConfigVersion = AtomicLong(0)
 
     private fun installNative(props: Map<String, String>) {
+        val version = nativeConfigVersion.incrementAndGet()
+        val needsVulkanProbe = try {
+            NativeSpoofChannel.applyImmediate(props)
+        } catch (t: Throwable) {
+            XposedBridge.log("$TAG: immediate native spoof failed: ${t.message}")
+            false
+        }
+        if (!needsVulkanProbe) return
         try {
-            nativeInstallExecutor.execute { NativeSpoofChannel.install(props) }
+            nativeVulkanExecutor.execute {
+                if (version != nativeConfigVersion.get()) return@execute
+                NativeSpoofChannel.applyVulkan(props) { version == nativeConfigVersion.get() }
+            }
         } catch (_: Throwable) {
-            // A process that refuses new threads still gets the native half, inline.
-            NativeSpoofChannel.install(props)
+            // Do not fork a probe on the target main thread if a worker cannot be created.
+            XposedBridge.log("$TAG: native Vulkan probe worker unavailable; Vulkan spoof skipped")
         }
     }
 
