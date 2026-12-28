@@ -161,7 +161,7 @@
     <string name="dash_live_surface">السطح الحيّ</string>
 
     <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
-    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <string name="onestate_hooks_open">Open Memory Hooks</string>
     <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
 
 </resources>

@@ -164,11 +164,8 @@
     <string name="spoof_error_force_stop">%1$s को ज़बरदस्ती बंद नहीं कर सके: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s को ज़बरदस्ती बंद करें?</string>
     <string name="spoof_force_stop_confirm_body">ऐप तुरंत बंद हो जाता है। उसमें असंग्रहीत काम खो सकता है।</string>
-    <string name="spoof_safe_subtitle">प्रति-ऐप स्पूफ़ ऑप्ट-आउट: पूरा छोड़ें, या केवल Android संस्करण।</string>
-    <string name="spoof_safe_desc">पूरा छोड़ें: ऐप आपका असली डिवाइस देखता है — कुछ स्पूफ़ नहीं होता। केवल Android संस्करण: संस्करण असली रहता है (क्रैश का सामान्य कारण) जबकि मॉडल और फ़िंगरप्रिंट स्पूफ़ रहते हैं। ऐप दोनों सूचियों में हो तो पूरा छोड़ें जीतता है।</string>
-    <string name="spoof_safe_version_note">केवल संस्करण के साथ, फ़िंगरप्रिंट और बिल्ड id/विवरण फिर भी प्रोफ़ाइल का संस्करण बताते हैं, इसलिए ध्यान से देखने वाले को दोनों अलग दिख सकते हैं।</string>
-    <string name="spoof_safe_full">पूरा छोड़ें</string>
-    <string name="spoof_safe_version">Android संस्करण असली रखें</string>
+    <string name="spoof_safe_subtitle">प्रति-ऐप स्पूफ़िंग और मेमोरी हुक ऑप्ट-आउट।</string>
+    <string name="spoof_safe_full">सुरक्षित</string>
     <string name="spoof_diag_subtitle">वर्तमान डिवाइस पहचान (स्पूफ़ या असली)।</string>
     <string name="spoof_diag_copy">निदान कॉपी करें</string>
     <string name="spoof_diag_copied">निदान कॉपी हुए</string>
@@ -249,25 +246,16 @@
     <string name="gt_spoof_publish_failed">प्रोफ़ाइल सिस्टम सेटिंग्स में प्रकाशित नहीं हो सके, इसलिए असाइन किए ऐप उन्हें अभी नहीं देखते।</string>
     <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
     <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
-    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
-    <string name="spoof_hook_onestate_title">OneState RP</string>
-    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
-    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
     <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
     <string name="spoof_hook_info_desc">Info</string>
-    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
-    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
 
     <string name="spoof_home_xposed">Xposed</string>
     <string name="spoof_home_module">Module State</string>
     <string name="spoof_menu_hooks">Memory Hooks</string>
     <string name="spoof_menu_hooks_active">%1$d active</string>
 
-    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">इंजन टूल्स</string>
-    <string name="spoof_hook_games_section_title">गेम पैच</string>
     <string name="spoof_unity_fps_title">यूनिवर्सल Unity FPS अनकैप</string>
     <string name="spoof_unity_fps_desc">Unity का आंतरिक लक्ष्य फ़्रेम-रेट बढ़ाता है (64-बिट IL2CPP गेम)।</string>
     <string name="spoof_unity_fps_rate">%1$d FPS</string>

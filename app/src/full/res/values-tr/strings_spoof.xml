@@ -164,11 +164,8 @@
     <string name="spoof_error_force_stop">%1$s zorla durdurulamadı: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s zorla durdurulsun mu?</string>
     <string name="spoof_force_stop_confirm_body">Uygulama hemen kapanır. İçindeki kaydedilmemiş çalışma kaybolabilir.</string>
-    <string name="spoof_safe_subtitle">Uygulama başına taklit muafiyetleri: tam atlama veya yalnızca Android sürümü.</string>
-    <string name="spoof_safe_desc">Tam atlama: uygulama gerçek cihazınızı görür — hiçbir şey taklit edilmez. Yalnızca Android sürümü: sürüm gerçek kalır (genellikle çökmelerin nedeni) model ve parmak izi taklit edilir. Bir uygulama her iki listedeyse tam atlama kazanır.</string>
-    <string name="spoof_safe_version_note">Yalnızca sürüm modunda parmak izi ve derleme kimliği/açıklaması hâlâ profilin sürümünü belirtir, bu yüzden dikkatli bir okuyucu ikisinin çeliştiğini fark edebilir.</string>
-    <string name="spoof_safe_full">Tam atlama</string>
-    <string name="spoof_safe_version">Android sürümünü gerçek bırak</string>
+    <string name="spoof_safe_subtitle">Uygulama başına taklit ve bellek kancası muafiyetleri.</string>
+    <string name="spoof_safe_full">Güvenli</string>
     <string name="spoof_diag_subtitle">Geçerli cihaz kimliği (taklit edilmiş veya gerçek).</string>
     <string name="spoof_diag_copy">Tanılamayı kopyala</string>
     <string name="spoof_diag_copied">Tanılama kopyalandı</string>
@@ -249,25 +246,16 @@
     <string name="gt_spoof_publish_failed">Profiller sistem ayarlarına yayımlanamadı, bu yüzden atanan uygulamalar henüz onları görmüyor.</string>
     <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
     <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
-    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
-    <string name="spoof_hook_onestate_title">OneState RP</string>
-    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
-    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
     <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
     <string name="spoof_hook_info_desc">Info</string>
-    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
-    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
 
     <string name="spoof_home_xposed">Xposed</string>
     <string name="spoof_home_module">Module State</string>
     <string name="spoof_menu_hooks">Memory Hooks</string>
     <string name="spoof_menu_hooks_active">%1$d active</string>
 
-    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Motor Araçları</string>
-    <string name="spoof_hook_games_section_title">Oyun Yamaları</string>
     <string name="spoof_unity_fps_title">Evrensel Unity FPS Sınırını Kaldırma</string>
     <string name="spoof_unity_fps_desc">Unity\'nin dahili hedef kare hızını yükseltir (64 bit IL2CPP oyunları).</string>
     <string name="spoof_unity_fps_rate">%1$d FPS</string>

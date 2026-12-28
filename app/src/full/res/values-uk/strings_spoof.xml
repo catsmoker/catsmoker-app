@@ -166,11 +166,8 @@
     <string name="spoof_error_force_stop">Неможливо примусово зупинити %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">Примусово зупинити %1$s?</string>
     <string name="spoof_force_stop_confirm_body">Додаток закривається відразу. Незбережена робота в ньому може бути втрачена.</string>
-    <string name="spoof_safe_subtitle">Винятки підробки для окремих додатків: повне пропускання або тільки версія Android.</string>
-    <string name="spoof_safe_desc">Повне пропускання: додаток бачить ваш реальний пристрій — нічого не підроблено. Тільки версія Android: версія залишається реальною (звичайна причина аварій), тоді як модель і відбиток залишаються підробленими. Повне пропускання перемагає, якщо додаток знаходиться в обох списках.</string>
-    <string name="spoof_safe_version_note">З опцією тільки версії відбиток і ідентифікатор/опис збірки все ще вказують версію профілю, тож обидва можуть не збігатися для уважного читача.</string>
-    <string name="spoof_safe_full">Повне пропускання</string>
-    <string name="spoof_safe_version">Зберегти реальну версію Android</string>
+    <string name="spoof_safe_subtitle">Винятки підробки та хуків пам\'яті для додатків.</string>
+    <string name="spoof_safe_full">Безпечно</string>
     <string name="spoof_diag_subtitle">Поточна ідентичність пристрою (підроблена або реальна).</string>
     <string name="spoof_diag_copy">Копіювати діагностику</string>
     <string name="spoof_diag_copied">Діагностика скопійована</string>
@@ -255,25 +252,16 @@
     <string name="gt_spoof_publish_failed">Неможливо опублікувати профілі в системних налаштуваннях, тому призначені програми ще не бачать їх.</string>
     <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
     <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
-    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
-    <string name="spoof_hook_onestate_title">OneState RP</string>
-    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
-    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
     <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
     <string name="spoof_hook_info_desc">Info</string>
-    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
-    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
 
     <string name="spoof_home_xposed">Xposed</string>
     <string name="spoof_home_module">Module State</string>
     <string name="spoof_menu_hooks">Memory Hooks</string>
     <string name="spoof_menu_hooks_active">%1$d active</string>
 
-    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Інструменти рушія</string>
-    <string name="spoof_hook_games_section_title">Патчі для ігор</string>
     <string name="spoof_unity_fps_title">Універсальне зняття ліміту FPS у Unity</string>
     <string name="spoof_unity_fps_desc">Підвищує внутрішній цільовий frame rate Unity (ігри на 64-бітному IL2CPP).</string>
     <string name="spoof_unity_fps_rate">%1$d FPS</string>

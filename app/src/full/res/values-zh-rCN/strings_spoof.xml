@@ -164,11 +164,8 @@
     <string name="spoof_error_force_stop">无法强制停止 %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">强制停止 %1$s？</string>
     <string name="spoof_force_stop_confirm_body">应用会立即关闭，未保存的内容可能丢失。</string>
-    <string name="spoof_safe_subtitle">按应用跳过伪装：完全跳过或仅保留 Android 版本。</string>
-    <string name="spoof_safe_desc">完全跳过：应用看到你的真实设备，不做任何伪装。仅保留 Android 版本：版本保持真实（常见的崩溃原因），型号与指纹仍被伪装。若应用同时出现在两个列表中，完全跳过优先。</string>
-    <string name="spoof_safe_version_note">使用“仅保留 Android 版本”时，指纹与构建 ID/描述仍带有配置文件的版本信息，仔细比对可能发现两者不一致。</string>
-    <string name="spoof_safe_full">完全跳过</string>
-    <string name="spoof_safe_version">保留真实 Android 版本</string>
+    <string name="spoof_safe_subtitle">按应用跳过伪装与内存钩子。</string>
+    <string name="spoof_safe_full">安全</string>
     <string name="spoof_diag_subtitle">当前设备身份（伪装或真实）。</string>
     <string name="spoof_diag_copy">复制诊断信息</string>
     <string name="spoof_diag_copied">诊断信息已复制</string>
@@ -247,25 +244,16 @@
     <string name="gt_spoof_publish_failed">无法将配置写入系统设置，因此已分配的应用尚未生效。</string>
     <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
     <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
-    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
-    <string name="spoof_hook_onestate_title">OneState RP</string>
-    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
-    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
     <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
     <string name="spoof_hook_info_desc">Info</string>
-    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
-    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
 
     <string name="spoof_home_xposed">Xposed</string>
     <string name="spoof_home_module">Module State</string>
     <string name="spoof_menu_hooks">Memory Hooks</string>
     <string name="spoof_menu_hooks_active">%1$d active</string>
 
-    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">引擎工具</string>
-    <string name="spoof_hook_games_section_title">游戏补丁</string>
     <string name="spoof_unity_fps_title">通用 Unity 帧率解锁</string>
     <string name="spoof_unity_fps_desc">提升 Unity 内部目标帧率（64 位 IL2CPP 游戏）。</string>
     <string name="spoof_unity_fps_rate">%1$d FPS</string>

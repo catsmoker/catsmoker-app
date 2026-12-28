@@ -163,11 +163,8 @@
     <string name="spoof_error_force_stop">%1$s을(를) 강제 중지할 수 없습니다: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s을(를) 강제 중지할까요?</string>
     <string name="spoof_force_stop_confirm_body">앱이 즉시 닫힙니다. 저장되지 않은 작업이 사라질 수 있습니다.</string>
-    <string name="spoof_safe_subtitle">앱별 스푸핑 예외: 완전 건너뛰기 또는 Android 버전만.</string>
-    <string name="spoof_safe_desc">완전 건너뛰기: 앱이 실제 기기를 봅니다 — 아무것도 스푸핑되지 않습니다. Android 버전만: 버전은 실제로 유지되고(충돌의 흔한 원인) 모델과 지문은 스푸핑됩니다. 앱이 두 목록에 있으면 완전 건너뛰기가 우선합니다.</string>
-    <string name="spoof_safe_version_note">버전만 모드에서는 지문과 빌드 ID/설명이 여전히 프로필의 버전을 가리키므로 주의 깊은 독자가 둘이 다르다는 것을 알 수 있습니다.</string>
-    <string name="spoof_safe_full">완전 건너뛰기</string>
-    <string name="spoof_safe_version">Android 버전을 실제로 유지</string>
+    <string name="spoof_safe_subtitle">앱별 스푸핑 및 메모리 훅 예외.</string>
+    <string name="spoof_safe_full">안전</string>
     <string name="spoof_diag_subtitle">현재 기기 ID(스푸핑 또는 실제).</string>
     <string name="spoof_diag_copy">진단 복사</string>
     <string name="spoof_diag_copied">진단을 복사했습니다</string>
@@ -246,25 +243,16 @@
     <string name="gt_spoof_publish_failed">시스템 설정에 프로필을 게시할 수 없어 지정된 앱이 아직 이를 보지 못합니다.</string>
     <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
     <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
-    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
-    <string name="spoof_hook_onestate_title">OneState RP</string>
-    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
-    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
     <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
     <string name="spoof_hook_info_desc">Info</string>
-    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
-    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
 
     <string name="spoof_home_xposed">Xposed</string>
     <string name="spoof_home_module">Module State</string>
     <string name="spoof_menu_hooks">Memory Hooks</string>
     <string name="spoof_menu_hooks_active">%1$d active</string>
 
-    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">엔진 도구</string>
-    <string name="spoof_hook_games_section_title">게임 패치</string>
     <string name="spoof_unity_fps_title">Unity FPS 상한 범용 해제</string>
     <string name="spoof_unity_fps_desc">Unity의 내부 목표 프레임 레이트를 올립니다(64비트 IL2CPP 게임).</string>
     <string name="spoof_unity_fps_rate">%1$d FPS</string>

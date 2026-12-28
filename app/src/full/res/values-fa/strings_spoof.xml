@@ -164,11 +164,8 @@
     <string name="spoof_error_force_stop">نمی‌توان متوقف‌سازی اجباری %1$s را انجام داد: %2$s</string>
     <string name="spoof_force_stop_confirm_title">آیا می‌خواهید %1$s را مجبور به توقف کنید؟</string>
     <string name="spoof_force_stop_confirm_body">برنامه فوراً بسته می‌شود. کار ذخیره نشده در آن ممکن است از دست برود.</string>
-    <string name="spoof_safe_subtitle">کنار گذاشتن تقلب در هر برنامه: حذف کامل، یا فقط نسخه اندروید.</string>
-    <string name="spoof_safe_desc">حذف کامل: برنامه دستگاه واقعی شما را می‌بیند — هیچ چیزی جعل نمی‌شود. فقط نسخه اندروید: نسخه واقعی باقی می‌ماند (علت معمول کرش‌ها) در حالی که مدل و اثر انگشت جعل شده باقی می‌مانند. حذف کامل پیروز می‌شود اگر برنامه‌ای در هر دو لیست باشد.</string>
-    <string name="spoof_safe_version_note">با فقط نسخه، اثر انگشت و شناسه/توضیح ساخت هنوز نسخه پروفایل را نشان می‌دهند، بنابراین برای یک خواننده دقیق هر دو ممکن است متفاوت باشند.</string>
-    <string name="spoof_safe_full">حذف کامل</string>
-    <string name="spoof_safe_version">نگه داشتن نسخه اصلی اندروید</string>
+    <string name="spoof_safe_subtitle">استثنائات جعل و قلاب‌های حافظه برای هر برنامه.</string>
+    <string name="spoof_safe_full">ایمن</string>
     <string name="spoof_diag_subtitle">هویت فعلی دستگاه (جعلی یا واقعی).</string>
     <string name="spoof_diag_copy">کپی کردن تشخیص‌ها</string>
     <string name="spoof_diag_copied">تشخیص‌ها کپی شد</string>
@@ -249,25 +246,16 @@
     <string name="gt_spoof_publish_failed">امکان انتشار پروفایل‌ها به تنظیمات سیستم وجود نداشت، بنابراین برنامه‌های اختصاص‌یافته هنوز آنها را نمی‌بینند.</string>
     <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
     <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
-    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
-    <string name="spoof_hook_onestate_title">OneState RP</string>
-    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
-    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
     <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
     <string name="spoof_hook_info_desc">Info</string>
-    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
-    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
 
     <string name="spoof_home_xposed">Xposed</string>
     <string name="spoof_home_module">Module State</string>
     <string name="spoof_menu_hooks">Memory Hooks</string>
     <string name="spoof_menu_hooks_active">%1$d active</string>
 
-    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">ابزارهای موتور</string>
-    <string name="spoof_hook_games_section_title">وصله‌های بازی</string>
     <string name="spoof_unity_fps_title">حذف محدودیت فریم‌ریت Unity به‌صورت عمومی</string>
     <string name="spoof_unity_fps_desc">نرخ فریم هدف داخلی Unity را بالا می‌برد (بازی‌های IL2CPP ۶۴بیتی).</string>
     <string name="spoof_unity_fps_rate">%1$d فریم بر ثانیه</string>

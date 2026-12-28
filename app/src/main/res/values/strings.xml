@@ -219,5 +219,5 @@
     <string name="dash_live_surface">Live surface</string>
 
     <string name="onestate_hooks_note">Note: For high frame-rate uncaps, enable Universal Unity FPS Uncap in Spoofing &amp; Hooks.</string>
-    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <string name="onestate_hooks_open">Open Memory Hooks</string>
 </resources>

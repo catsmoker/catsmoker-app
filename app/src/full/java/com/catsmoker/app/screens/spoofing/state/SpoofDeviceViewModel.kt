@@ -1205,37 +1205,45 @@ class SpoofDeviceViewModel @Inject constructor(
 
     // --- Global Config ---
 
-    fun toggleSafeMode(packageName: String, enabled: Boolean) =
-        toggleGlobalPackageList(XposedConfig.KEY_SAFE_MODE_PACKAGES, packageName, enabled)
-
     /**
-     * Packages that keep the real Android version while the rest of the profile stays spoofed
-     * (M113). Independent of safe mode; when both list a package the module resolves safe mode
-     * first, and the screen text states that precedence.
+     * The single Safe Mode switch: ON is a full skip (device spoofing and the universal memory
+     * hooks are both skipped), OFF is normal spoofing.
+     *
+     * The retired "keep Android version real" list has no UI any more. A package left in it by an
+     * older build still works — the module keeps honouring the list — and is cleared the first
+     * time this toggle touches that package, so the two can never disagree and no legacy entry
+     * needs a migration.
      */
-    fun toggleVersionBypass(packageName: String, enabled: Boolean) =
-        toggleGlobalPackageList(XposedConfig.KEY_VERSION_BYPASS_PACKAGES, packageName, enabled)
-
-    /** One package list lives under one `globalProperties` key; both toggles share this writer. */
-    private fun toggleGlobalPackageList(key: String, packageName: String, enabled: Boolean) {
+    fun toggleSafeMode(packageName: String, enabled: Boolean) {
         viewModelScope.launch {
             val saved = mutateStore { current ->
-                val packages = parsePackageList(current.globalProperties[key]).toMutableSet()
+                val safePackages = parsePackageList(current.globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES]).toMutableSet()
+                val versionPackages = parsePackageList(current.globalProperties[XposedConfig.KEY_VERSION_BYPASS_PACKAGES]).toMutableSet()
 
-                if (enabled) packages.add(packageName) else packages.remove(packageName)
+                if (enabled) {
+                    safePackages.add(packageName)
+                } else {
+                    safePackages.remove(packageName)
+                }
+                versionPackages.remove(packageName)
 
                 val globals = LinkedHashMap(current.globalProperties)
-                // Dropping the key when nothing is listed keeps the rendered config clean, the same
-                // way the reference's updateSafeModePackages does.
-                if (packages.isEmpty()) {
-                    globals.remove(key)
+                if (safePackages.isEmpty()) {
+                    globals.remove(XposedConfig.KEY_SAFE_MODE_PACKAGES)
                 } else {
-                    globals[key] = UniversalHookGate.formatSafeModePackages(packages)
+                    globals[XposedConfig.KEY_SAFE_MODE_PACKAGES] = UniversalHookGate.formatSafeModePackages(safePackages)
+                }
+                if (versionPackages.isEmpty()) {
+                    globals.remove(XposedConfig.KEY_VERSION_BYPASS_PACKAGES)
+                } else {
+                    globals[XposedConfig.KEY_VERSION_BYPASS_PACKAGES] = UniversalHookGate.formatSafeModePackages(versionPackages)
                 }
                 current.copy(globalProperties = globals)
             }
-            // Both lists ride inside rendered profiles and Safe Mode is also published to
-            // Settings.Global so universal memory hooks respect it without profile parsing.
+            // The list rides inside rendered profiles *and* is published to Settings.Global on its
+            // own, so the universal memory hooks can respect it without the module parsing any
+            // profile. syncXposedConfig() publishes both; it is the same path this toggle always
+            // took, so nothing about the published config is left stale by the rewrite.
             if (saved) syncXposedConfig()
         }
     }
