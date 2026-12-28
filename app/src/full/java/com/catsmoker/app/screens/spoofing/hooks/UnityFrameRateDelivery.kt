@@ -244,6 +244,7 @@ object UnityFrameRateDelivery {
      */
     private fun findOwnApk(context: Context): String? {
         ignoreFailure {
+            if (!SpoofConfigProvider.isVisibleTo(context)) return@ignoreFailure
             val bundle = context.contentResolver.call(
                 SpoofConfigProvider.CONFIG_URI,
                 SpoofConfigProvider.METHOD_GET_MODULE_APK,

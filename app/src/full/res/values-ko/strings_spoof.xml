@@ -274,7 +274,7 @@
     <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
     <string name="spoof_unreal_title">Unreal Tencent GPM 등급 잠금 해제</string>
     <string name="spoof_unreal_desc">Tencent GPM을 포함한 Unreal 게임에서 기기 등급을 강제합니다.</string>
-    <string name="spoof_unreal_info">Tencent의 GPM/PerfSight SDK를 통합한 Unreal Engine 게임 전용입니다(예: Monster Hunter Outlanders). 해당 빌드는 GameActivity에 비표준 기기 등급 함수(AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality)를 추가하며 클라우드 QCC 프로필에서 응답합니다. 일반 단말에서 이 조회가 실패하면 게임은 잠긴 등급으로 되돌아갑니다. 이 스위치를 켜면 CatSmoker가 해당 함수를 최고값(기기 등급 6, setQuality 인자 7)으로 강제합니다. 표준 UE4/UE5 게임에는 이런 함수가 없어 전혀 건드리지 않습니다. 디스크의 어떤 것도 바뀌지 않으며, 스위치를 끄면 후크가 중지됩니다. Xposed 매니저에서 CatSmoker 모듈을 활성화하고 게임을 모듈 스코프에 넣어야 합니다.</string>
+    <string name="spoof_unreal_info">Tencent의 GPM/PerfSight SDK를 통합한 Unreal Engine 게임 전용입니다(예: Monster Hunter Outlanders, Delta Force Mobile). 해당 빌드는 GameActivity — com.epicgames.unreal.GameActivity(UE5) 또는 com.epicgames.ue4.GameActivity(UE4) — 에 비표준 기기 등급 함수(AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality)를 추가하며 클라우드 QCC 프로필에서 응답합니다. 일반 단말에서 이 조회가 실패하면 게임은 잠긴 등급으로 되돌아갑니다. 이 스위치를 켜면 CatSmoker가 해당 함수를 최상위 값(기기 등급 6, setQuality 인수 7)으로 강제합니다. 일반 UE4/UE5 게임에는 이러한 함수가 없으며 전혀 건드리지 않습니다. 안티치트 경고: 이러한 타이틀은 Tencent ACE로 보호될 수 있습니다(Delta Force에는 libanogs.so 포함). 메모리 후크는 탐지될 수 있으며 계정이 플래그되거나 제재될 수 있습니다. 사용에 따른 책임은 사용자에게 있습니다. 디스크에는 아무것도 변경되지 않으며, 스위치를 끄면 후크가 중지됩니다. Xposed 관리자에서 CatSmoker 모듈을 활성화하고 게임을 모듈 범위에 포함해야 합니다.</string>
 
 
 </resources>

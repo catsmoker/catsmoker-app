@@ -8,9 +8,16 @@
 > | Game | Memory hook | Status in the tables |
 > |---|---|---|
 > | **MHOutlanders** (`com.tencent.mhadv`) | Force Level 6/7 GPM quality tier | Hook implemented, **not benchmarked** — no File Engineering target |
+> | **Delta Force Mobile (Global)** (`com.proxima.dfm`) | Force Level 6/7 GPM quality tier | Hook implemented, **not benchmarked** — no File Engineering target; **ACE ban risk** |
 > | **OneState RP** (`com.Chillgaming.oneState`) | Unity frame-rate uncap (120 FPS) | Hook implemented, **not benchmarked** |
 >
-> A `?` in a table means “not measured”, never “not supported”. Neither hook is on by default.
+> A `?` in a table means “not measured”, never “not supported”. No hook is on by default.
+>
+> **Tencent GPM tier unlock (UE4 & UE5).** The hook probes both host class descriptors —
+> `com.epicgames.unreal.GameActivity` (UE5) and `com.epicgames.ue4.GameActivity` (UE4, verified
+> on Delta Force Mobile) — and installs only where the Tencent GPM/PerfSight thunks actually exist.
+> Vanilla UE4/UE5 titles are untouched. **Anti-cheat warning:** GPM/PerfSight titles are often
+> protected by Tencent **ACE** (`libanogs.so`); memory hooks are detectable — use at your own risk.
 
 **CatSmoker Version:** v2.1.1 (versionCode 22)
 
@@ -64,6 +71,7 @@
 | **Honkai: Star Rail** | 60 | 35 |
 | **Wuthering Waves** | 60 | ? |
 | **Fortnite** | 30 | ? |
+| **Delta Force Mobile (Global)** | ? | ? |
 | **MHOutlanders** | ? | **?** |
 
 ## Table 1 — File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
@@ -78,6 +86,7 @@
 | **Honkai: Star Rail** | 60 | **37** |
 | **Wuthering Waves** | 60 | **?** |
 | **Fortnite** | 30 | **?** |
+| **Delta Force Mobile (Global)** | ? | **?** |
 | **MHOutlanders** | ? | **?** |
 
 ## Table 2 — Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
@@ -92,6 +101,7 @@
 | **Genshin Impact** | 60 | **?** |
 | **Wuthering Waves** | 60 | **?** |
 | **Fortnite** | 30 | **?** |
+| **Delta Force Mobile (Global)** | ? | **?** |
 | **MHOutlanders** | ? | **?** |
 
 ## Table 3 — Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
@@ -106,6 +116,7 @@
 | **Genshin Impact** | 60 | **?** |
 | **Wuthering Waves** | 60 | **40** |
 | **Fortnite** | 30 | **30** |
+| **Delta Force Mobile (Global)** | ? | **?** |
 | **MHOutlanders** | ? | **?** |
 
 ## Notes
@@ -120,6 +131,21 @@
 - **Device Spoofing (Full edition only).** Omitted from the Play Store edition for store policy reasons. Spoofing to presets such as **ASUS ROG Phone 9 Pro** unlocks higher graphics/FPS menu tiers where supported (raising **PUBG Mobile (Global)**'s Menu Cap from `60` in stock/Table 1 to `120` in Tables 2 and 3), though it cannot bypass hard client-side caps or GPU limits.
 - **PUBG Mobile: New State (`com.pubg.newstate`)** is omitted from the tables because its integrity check (`rgivpiq`) aborts startup on rooted Magisk/LineageOS environments before any spoofing or file hook can run.
 - **Fortnite (`com.epicgames.fortnite`)** cannot be benchmarked **in-match** on this device because matchmaking fails at Epic's anti-cheat (`libeac.so`, `FailedAnticheat code 0:11`) on rooted/custom-ROM LineageOS regardless of Gaming Mode or Device Spoofing (the same failure occurs with no layers active). Both the RedMagic 10S Pro and ASUS ROG Phone 9 Pro spoof presets load the 30 FPS-capped lobby without crashing.
+
+### Delta Force Mobile (Global) — `com.proxima.dfm`
+
+- **Title.** Delta Force Mobile (Global) — TiMi / Level Infinite, Unreal Engine 4 (`libUE4.so`).
+- **Supported method: Device Spoofing only.** `com.proxima.dfm` is already in the Full edition's Xposed scope array (`app/src/full/res/values/spoof_scope.xml`). Use an existing verified preset — **ASUS ROG Phone 9 Pro** or **REDMAGIC 10S Pro** (see Table 2/Table 3) — and keep **GPU / CPU-memory spoofing OFF** if ACE appears sensitive to it; only `Build.MODEL`-class property spoofing is recommended.
+- **Ban-risk warning.** The title is protected by Tencent **Anti-Cheat Expert (ACE)** (the installed APK ships `libanogs.so` and ACE runtime files). Xposed/LSPosed/memory hooks and `.ini` edits are prohibited — use Device Spoofing **at your own risk**.
+- **Memory hook status.** The Unreal Tencent GPM tier unlock resolves Delta Force's UE4 host class (`com.epicgames.ue4.GameActivity`) in addition to the UE5 host (`com.epicgames.unreal.GameActivity`). It is **OFF by default** and unverified in-match — only enable it on an alt account at your own risk.
+- **Live POCO test result (`M2007J20CG`, Android 15, Vector 2.2, hook enabled for test only):**
+  - All 5 UE4 GPM thunks on `com.epicgames.ue4.GameActivity` hooked cleanly: `getDeviceLevelByQcc`, `getDeviceLevelByString`, and `getDeviceLevelSyncFromServerByQcc` → `6`; `setDeviceLevel` → `6`; `setQuality` arg `0` → `7` (`setQuality(II)` rewrites only the tier slot; `setTargetFramerate` is deliberately left alone).
+  - Delta Force stayed alive with **0 crashes / 0 ANRs** through the login screen.
+  - The lobby / graphics menu could **not** be reached (geo-blocked: *"unavailable in your country/region"*).
+  - Runtime invocation of the 5 thunks is not yet logged, `apm_qcc_cache_sp.xml` stayed `level6 = 2`, and the QCC CDN returned `404`.
+  - Logcat showed `E ActivityThread: Failed to find provider info for com.catsmoker.app.configprovider` because Android 11+ package visibility hides CatSmoker from `com.proxima.dfm` (`targetSdk=36`, no `<queries>` or `QUERY_ALL_PACKAGES`); `forceQueryable` stays `false` deliberately, and `Settings.Global` (`catsmoker_lsposed_*_b64`) is the readable fallback channel. `SpoofConfigProvider.isVisibleTo(context)` now skips the hidden `contentResolver.call` to silence that error.
+- **Menu cap / FPS: `?`** — not measured on this device yet; no numbers are claimed.
+- **Quick UX tip.** Set the phone display to **120 Hz**, lower the in-game graphics preset to **Smooth/Standard** to expose the 120 FPS option, and download the HD pack.
 
 ### Table 0 — Stock Baseline
 

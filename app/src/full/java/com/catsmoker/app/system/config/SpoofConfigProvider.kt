@@ -2,12 +2,14 @@ package com.catsmoker.app.system.config
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import android.os.Binder
+import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.Process
@@ -34,6 +36,30 @@ class SpoofConfigProvider : ContentProvider() {
         const val METHOD_GET_MODULE_APK = "get_module_apk"
         const val COLUMN_APK = "apk"
         const val QUERY_PACKAGE = "package"
+
+        /**
+         * Returns true when this provider is visible to [context]'s package under API 30+
+         * package-visibility filtering.
+         *
+         * Calling `contentResolver.call(CONFIG_URI, ...)` directly from an app that lacks
+         * `<queries>` for CatSmoker makes `ActivityThread.acquireProvider` log
+         * `E ActivityThread: Failed to find provider info for com.catsmoker.app.configprovider`
+         * before throwing `IllegalArgumentException`. Checking `resolveContentProvider` first
+         * fails silently so callers fall straight through to the `Settings.Global` fallback (and
+         * keeps CatSmoker out of `forceQueryable`).
+         */
+        @Suppress("DEPRECATION")
+        fun isVisibleTo(context: Context): Boolean = try {
+            val pm = context.packageManager ?: return false
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.resolveContentProvider(AUTHORITY, PackageManager.ComponentInfoFlags.of(0))
+            } else {
+                pm.resolveContentProvider(AUTHORITY, 0)
+            }
+            info != null
+        } catch (_: Throwable) {
+            false
+        }
     }
 
     @EntryPoint

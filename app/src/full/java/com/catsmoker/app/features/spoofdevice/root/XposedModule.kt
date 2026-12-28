@@ -351,8 +351,15 @@ class XposedModule : IXposedHookLoadPackage {
         return derived
     }
 
-    /** Freshest source, but package-visibility filtering hides our authority from most apps. */
+    /**
+     * Freshest source, when package-visibility filtering lets the target app see our authority.
+     * Most apps on API 30+ cannot (we deliberately keep `forceQueryable` false), so
+     * [SpoofConfigProvider.isVisibleTo] skips the doomed `contentResolver.call` that would make
+     * `ActivityThread` log `Failed to find provider info` and falls straight through to
+     * `Settings.Global`.
+     */
     private fun queryProvider(context: Context, packageName: String): String? = try {
+        if (!SpoofConfigProvider.isVisibleTo(context)) return null
         context.contentResolver.call(
             SpoofConfigProvider.CONFIG_URI,
             SpoofConfigProvider.METHOD_GET_CONFIG,

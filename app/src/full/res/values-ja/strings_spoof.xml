@@ -285,7 +285,7 @@
     <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
     <string name="spoof_unreal_title">Unreal Tencent GPM ティア解除</string>
     <string name="spoof_unreal_desc">Tencent GPM を組み込んだ Unreal ゲームでデバイスティアを強制します。</string>
-    <string name="spoof_unreal_info">Tencent の GPM/PerfSight SDK を組み込んだ Unreal Engine ゲーム専用です（例：Monster Hunter Outlanders）。これらのビルドは GameActivity に非標準のデバイスレベル関数（AndroidThunkJava_getDeviceLevel*、setDeviceLevel、setQuality）を追加し、クラウドの QCC プロファイルから回答します。通常の端末でその照会が失敗すると、ゲームはロックされたティアへ戻ります。このスイッチをオンにすると、CatSmoker はそれらの関数を最高値（デバイスレベル 6、setQuality の引数 7）に強制します。標準の UE4/UE5 ゲームにはこれらの関数がなく、まったく変更されません。ディスク上のデータは変更されず、スイッチをオフにするとフックが止まります。Xposed マネージャーで CatSmoker モジュールを有効にし、そのゲームをモジュールのスコープに入れる必要があります。</string>
+    <string name="spoof_unreal_info">Tencent の GPM/PerfSight SDK を組み込んだ Unreal Engine ゲーム専用です（例：Monster Hunter Outlanders、Delta Force Mobile）。これらのビルドは GameActivity — com.epicgames.unreal.GameActivity（UE5）または com.epicgames.ue4.GameActivity（UE4）— に非標準のデバイスレベル関数（AndroidThunkJava_getDeviceLevel*、setDeviceLevel、setQuality）を追加し、クラウドの QCC プロファイルから回答します。通常の端末ではこの照会が失敗すると、ゲームはロックされた段階に戻ります。このスイッチをオンにすると、CatSmoker はそれらの関数を最上位の値（デバイスレベル 6、setQuality の引数 7）に強制します。通常の UE4/UE5 ゲームにはこれらの関数がなく、まったく変更されません。アンチチート警告：これらのタイトルは Tencent ACE で保護されている場合があります（Delta Force には libanogs.so が含まれます）。メモリフックは検出される可能性があり、アカウントがフラグ付けまたは BAN される恐れがあります。自己責任で使用してください。ディスク上の変更はなく、スイッチをオフにするとフックが停止します。Xposed マネージャーで CatSmoker モジュールを有効にし、ゲームをモジュールのスコープに含める必要があります。</string>
 
 
 </resources>

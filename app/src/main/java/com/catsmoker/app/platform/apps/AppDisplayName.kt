@@ -38,6 +38,7 @@ object AppDisplayName {
         "com.tencent.igfit" to "PUBG MOBILE",
         "com.tencent.iglite" to "PUBG MOBILE LITE",
         "com.tencent.tmgp.pubgmhd" to "PUBG MOBILE",
+        "com.proxima.dfm" to "Delta Force",
         "com.pubg.imobile" to "PUBG MOBILE",
         "com.pubg.krmobile" to "PUBG MOBILE",
         "com.pubg.newstate" to "NEW STATE MOBILE",

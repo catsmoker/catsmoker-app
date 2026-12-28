@@ -274,7 +274,7 @@
     <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
     <string name="spoof_unreal_title">Unreal Tencent GPM 等級解鎖</string>
     <string name="spoof_unreal_desc">為整合 Tencent GPM 的 Unreal 遊戲強制裝置等級。</string>
-    <string name="spoof_unreal_info">僅適用於整合騰訊 GPM/PerfSight SDK 的 Unreal Engine 遊戲（例如 Monster Hunter Outlanders）。這些建置會向 GameActivity 加入非標準的裝置等級函式（AndroidThunkJava_getDeviceLevel*、setDeviceLevel、setQuality），它們依雲端 QCC 設定作答；在出廠手機上該查詢失敗時，遊戲會退回被鎖定的等級。開啟此開關後，CatSmoker 會將這些函式強制為最高值（裝置等級 6、setQuality 參數 7）。原版 UE4/UE5 遊戲沒有這些函式，完全不受影響。磁碟上不會有任何變更，關閉開關即停止 Hook。需要在 Xposed 管理員中啟用 CatSmoker 模組，並將遊戲加入模組作用範圍。</string>
+    <string name="spoof_unreal_info">僅適用於整合騰訊 GPM/PerfSight SDK 的 Unreal Engine 遊戲（例如 Monster Hunter Outlanders 與 Delta Force Mobile）。這些建置會向 GameActivity — com.epicgames.unreal.GameActivity（UE5）或 com.epicgames.ue4.GameActivity（UE4）— 加入非標準的裝置等級函式（AndroidThunkJava_getDeviceLevel*、setDeviceLevel、setQuality），它們依雲端 QCC 設定作答；在出廠手機上該查詢失敗時，遊戲會退回被鎖定的等級。開啟此開關後，CatSmoker 會強制這些函式使用最高值（裝置等級 6，setQuality 參數 7）。原版 UE4/UE5 遊戲沒有這些函式，完全不受影響。防作弊警告：此類遊戲可能受騰訊 ACE 保護（Delta Force 內含 libanogs.so）— 記憶體掛鉤可能被偵測並導致帳號被檢舉或封禁；請自行承擔風險。磁碟上不會有任何變更，關閉開關即可停止掛鉤。需要在 Xposed 管理器中啟用 CatSmoker 模組，並將遊戲加入模組範圍。</string>
 
 
 </resources>

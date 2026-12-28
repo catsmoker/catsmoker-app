@@ -18,9 +18,13 @@ import de.robv.android.xposed.XposedHelpers
  * com.tencent.mhadv whether or not the user assigned a profile to the game, exactly like
  * OneState RP's Unity frame-rate delivery.
  *
- * Target methods (from libUnreal.so / classes.dex):
- * - AndroidThunkJava_getDeviceLevelByQcc / ByString / SyncFromServerByQcc / setDeviceLevel / setQuality (in GameActivity)
+ * Target methods (from libUE4.so / classes.dex):
+ * - AndroidThunkJava_getDeviceLevelByQcc / ByString / SyncFromServerByQcc / setDeviceLevel / setQuality
+ *   (declared on `GameActivity`, probed on both host descriptors via [UnrealGpmThunkPolicy.GAME_ACTIVITY_CLASSES])
  * - Native: GPMHelper::SetDeviceLevel (not hookable from Java)
+ *
+ * Anti-cheat: titles using Tencent GPM/PerfSight may be protected by Tencent ACE (`libanogs.so`).
+ * Memory hooks are detectable — this hook is OFF by default and opt-in at the user's own risk.
  */
 const val MH_OUTLANDERS_PACKAGE = "com.tencent.mhadv"
 
@@ -29,11 +33,22 @@ internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String,
     // Only apply to MH Outlanders
     if (packageName != MH_OUTLANDERS_PACKAGE) return false
 
-
-    // Target: Unreal GameActivity - all matching GPM thunk methods, int-only signatures.
-    val clazz = XposedHelpers.findClassIfExists("com.epicgames.unreal.GameActivity", classLoader)
+    // Target: Unreal GameActivity (UE5 `com.epicgames.unreal.GameActivity` or UE4
+    // `com.epicgames.ue4.GameActivity`) — probe both, install on the first that exists.
+    var clazz: Class<*>? = null
+    var hostName: String? = null
+    for (candidate in UnrealGpmThunkPolicy.GAME_ACTIVITY_CLASSES) {
+        val found = XposedHelpers.findClassIfExists(candidate, classLoader)
+        if (found != null) {
+            clazz = found
+            hostName = candidate
+            break
+        }
+    }
     if (clazz == null) {
-        XposedBridge.log("$tag: GameActivity class not found, GPM hook skipped")
+        XposedBridge.log(
+            "$tag: GameActivity class not found (${UnrealGpmThunkPolicy.GAME_ACTIVITY_CLASSES.joinToString(" / ")}), GPM hook skipped"
+        )
         return false
     }
 
@@ -53,9 +68,11 @@ internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String,
     }
     val setterHooks = setterNames.associateWith { name ->
         val tier = requireNotNull(UnrealGpmThunkPolicy.forcedTierForSetter(name))
+        val argIndex = UnrealGpmThunkPolicy.setterArgIndex(name)
+            ?: UnrealGpmThunkPolicy.SETTER_TIER_ARG_INDEX
         object : XC_MethodHook() {
             override fun beforeHookedMethod(param: MethodHookParam) {
-                param.args?.let { UnrealGpmThunkPolicy.rewriteSetterArgs(it, tier) }
+                param.args?.let { UnrealGpmThunkPolicy.rewriteSetterArgs(it, tier, argIndex) }
             }
         }
     }
@@ -72,12 +89,12 @@ internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String,
             hooked++
             if (isGetter) {
                 XposedBridge.log(
-                    "$tag: hooked GameActivity.${method.name} (Int return) -> force level " +
+                    "$tag: hooked $hostName.${method.name} (Int return) -> force level " +
                         UnrealGpmThunkPolicy.FORCED_DEVICE_LEVEL
                 )
             } else {
                 XposedBridge.log(
-                    "$tag: hooked GameActivity.${method.name} (Int arg) -> force tier " +
+                    "$tag: hooked $hostName.${method.name} (Int arg) -> force tier " +
                         UnrealGpmThunkPolicy.forcedTierForSetter(method.name)
                 )
             }
