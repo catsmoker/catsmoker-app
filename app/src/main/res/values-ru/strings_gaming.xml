@@ -816,6 +816,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Телефон не подтвердил, какие именно, поэтому это то, что записало приложение.</string>
     <string name="gt_gm_restore">Восстановить приложения</string>
+    <string name="gt_gm_force_clear">Принудительно остановить / сбросить сеанс</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">Восстановлено %1$d приложение и %2$d фоновое ограничение</item>
         <item quantity="few">Восстановлено %1$d приложения и %2$d фоновых ограничения</item>
@@ -918,7 +919,6 @@
     <string name="gt_overlay_font_size">Размер текста</string>
     <string name="gt_overlay_row_spacing">Расстояние между строками</string>
     <string name="gt_overlay_bg_opacity">Непрозрачность фона</string>
-    <string name="gt_overlay_bg_color">Цвет фона</string>
     <string name="gt_overlay_text_shadow">Обводка текста</string>
     <string name="gt_overlay_palette">Цвета</string>
     <string name="gt_overlay_color_labels">Подписи</string>
@@ -965,7 +965,6 @@
     <string name="gt_pointer_fewer">Меньше значений</string>
     <string name="gt_pointer_back_to_stock">Вернуть стандарт</string>
     <string name="gt_pointer_stored">Сохранено: %1$s</string>
-    <string name="gt_eng_auto_clean">Очистка кэшей и освобождение памяти</string>
     <string name="gt_eng_un_dnd_consent">Отключение уведомлений — вы не согласились на «Не беспокоить» в Игровом режиме</string>
     <string name="gt_eng_un_suspend_consent">Заморозка фоновых приложений — доступ к списку приложений выключен</string>
 </resources>

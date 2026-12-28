@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">Mở khóa 120 FPS</string>
     <string name="gf_profile_tablet">Chế độ máy tính bảng (rộng)</string>
     <string name="gf_profile_user_custom">Đồ họa tối đa</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_shizuku_denied">Quyền Shizuku bị từ chối.</string>
     <string name="gf_not_pubg_save">Tệp không giống bản lưu PUBG (thiếu header GVAS).</string>
     <string name="gf_pick_tier_first">Chọn mức tốc độ khung hoặc chất lượng kết xuất trước.</string>
@@ -499,4 +498,6 @@
     <string name="gf_pubg_info_p5">Đo trên v4.7.0 tại sảnh chờ, chỉ bằng Shizuku: khi khởi chạy PUBG giữ LobbyFPS = 8 trong Active.sav nhưng đưa FPSLevel về 4, khôi phục SettingConfig_Slot.sav về giá trị gốc và tạo lại UserCustom.ini (các CVar r.PUBGDeviceFPS* bị mất). Khi tắt cmd game, sảnh vẫn 62,4 FPS bất kể tệp thế nào; với cmd game set --fps 120 sảnh chạy 78–117 FPS (tùy banner sảnh chờ), giống nhau với tệp gốc và tệp đã sửa. Khóa chỉ đọc cần root; /sdcard bỏ qua chmod.</string>
     <string name="gf_more_actions">Hành động khác</string>
     <string name="gf_save_info_q">Nó sửa gì</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

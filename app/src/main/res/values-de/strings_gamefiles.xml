@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">120 FPS entsperren</string>
     <string name="gf_profile_tablet">Tablet-Ansicht (breit)</string>
     <string name="gf_profile_user_custom">Maximale Grafik</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (Root)</string>
     <string name="gf_shizuku_denied">Shizuku-Berechtigung abgelehnt.</string>
     <string name="gf_not_pubg_save">Die Datei sieht nicht wie ein PUBG-Spielstand aus (GVAS-Header fehlt).</string>
     <string name="gf_pick_tier_first">Wählen Sie zuerst eine Bildraten- oder Renderqualitätsstufe.</string>
@@ -514,4 +513,6 @@
     <string name="gf_pubg_info_p5">Mit v4.7.0 in der Lobby gemessen, nur mit Shizuku: beim Start behält PUBG LobbyFPS = 8 in Active.sav, setzt FPSLevel aber auf 4 zurück, stellt SettingConfig_Slot.sav auf den Originalstand wieder her und erzeugt UserCustom.ini neu (die r.PUBGDeviceFPS*-CVars fallen weg). Ohne cmd game blieb die Lobby bei 62,4 FPS, egal was in den Dateien stand; mit cmd game set --fps 120 lief sie mit 78–117 FPS (abhängig vom Lobby-Banner), mit Original- wie mit geänderten Dateien. Die Schreibsperre braucht Root; /sdcard ignoriert chmod.</string>
     <string name="gf_more_actions">Weitere Aktionen</string>
     <string name="gf_save_info_q">Was es ändert</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

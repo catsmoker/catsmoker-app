@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">Xposed मॉड्यूल लोड हुआ — मैनेजर अक्षम</string>
     <string name="spoof_home_xposed_absent">कोई Xposed फ़्रेमवर्क नहीं मिला</string>
     <string name="spoof_home_xposed_unknown">Xposed स्थिति अज्ञात</string>
-    <string name="spoof_home_xposed_active_detail">%1$s स्कोप के ऐप के लिए चालू किया गया</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s अक्षम किया गया</string>
-    <string name="spoof_home_xposed_unknown_detail">%1$s मैनेजर स्थिति अज्ञात</string>
-    <string name="spoof_home_xposed_loaded_nopriv">निष्पादन देखा गया — फ़्रेमवर्क विवरण के लिए root चाहिए</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s मैनेजर में अक्षम है, पर लोड देखा गया — बदलाव से पहले शुरू हुआ प्रोसेस अब भी हुक हो सकता है।</string>
-    <string name="spoof_home_xposed_nopriv">फ़्रेमवर्क जाँच के लिए root चाहिए — नीचे कुछ भी सत्यापित नहीं हुआ</string>
-    <string name="spoof_home_xposed_nofw">कोई Xposed फ़्रेमवर्क नहीं मिला</string>
     <string name="spoof_home_xposed_unverified">चालू — लोड सत्यापित नहीं</string>
-    <string name="spoof_home_xposed_loads_seen">लक्ष्य लोड देखे गए</string>
-    <string name="spoof_home_xposed_own_load_seen">अपने-प्रोसेस का लोड देखा गया</string>
-    <string name="spoof_home_xposed_load_pending">अभी कोई लक्ष्य लोड नहीं देखा गया</string>
-    <string name="spoof_home_xposed_scope_count">मैनेजर स्कोप में ऐप: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">मैनेजर स्कोप खाली है — मॉड्यूल के लिए कोई ऐप चालू नहीं है।</string>
+    <string name="spoof_home_xposed_restart_required">Xposed मैनेजर में सक्रिय है (लागू करने के लिए पुनः आरंभ आवश्यक)</string>
+    <string name="spoof_action_restart_app">ऐप पुनः आरंभ करें</string>
     <string name="spoof_home_management">प्रबंधन</string>
-    <string name="spoof_home_advanced">उन्नत टूल</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">प्रोफ़ाइल</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d पहचान</item>
@@ -51,17 +41,19 @@
     <string name="spoof_magisk_title">Magisk मॉड्यूल जनरेटर</string>
     <string name="spoof_magisk_building">ZIP बनाया जा रहा है…</string>
     <string name="spoof_magisk_desc">आपकी पहली प्रोफ़ाइल की फ़्लैश करने योग्य ZIP। इसमें केवल मॉडल पहचान होती है — इसे न्यूनतम रखा गया है ताकि फ़्लैश डिवाइस को बूट-लूप न करे। यह डिवाइस-व्यापी लागू होता है, इसलिए सेफ़ मोड अपवाद लागू नहीं होते। रीबूट के बाद मॉड्यूल बताता है कि कौन सी प्रॉपर्टी वास्तव में लागू हुईं, और उसका एक्शन बटन WebUI खोलता है। इस ऐप की अपनी APK साथ जाती है, ताकि मॉड्यूल ऐप के हटने के बाद उसे बहाल कर सके।</string>
+    <string name="spoof_magisk_xposed_blocked_title">टकराव मिला: Xposed सक्रिय है</string>
+    <string name="spoof_magisk_xposed_blocked_body">Xposed और Magisk स्पूफ़ मॉड्यूल दोनों साथ चलाने से सिस्टम टकराव होते हैं। Magisk मॉड्यूल बनाने और उपयोग करने से पहले आपको अपने Xposed मैनेजर (जैसे LSPosed) में CatSmoker को अक्षम करना होगा।</string>
+    <string name="spoof_magisk_xposed_open_manager">Xposed मैनेजर खोलें</string>
+    <string name="spoof_magisk_select_title">प्रोफ़ाइल चुनें</string>
+    <string name="spoof_magisk_select_search">प्रोफ़ाइल खोजें</string>
+    <string name="spoof_magisk_select_notice">सूचना: एक समय पर केवल एक स्पूफ़िंग विधि चुनें (Magisk या Xposed)। दोनों को कभी सक्रिय न करें।</string>
+    <string name="spoof_magisk_generate_save">बनाएँ और सहेजें</string>
+    <string name="spoof_magisk_saved_success">Magisk मॉड्यूल सफलतापूर्वक सहेजा गया।</string>
     <string name="spoof_root_manager_title">Root मैनेजर खोलें</string>
-    <string name="spoof_root_manager_desc">Magisk/KernelSU/APatch तक पहुँच।</string>
-    <string name="spoof_root_manager_need">root एक्सेस चाहिए।</string>
     <string name="spoof_method_magisk_installed">Catsmoker मॉड्यूल इंस्टॉल है</string>
-    <string name="spoof_method_magisk_installed_sub">आपके root मैनेजर में इंस्टॉल और चालू है; यह बूट पर पहचान लागू करता है।</string>
     <string name="spoof_method_magisk_disabled">Catsmoker मॉड्यूल अक्षम है</string>
-    <string name="spoof_method_magisk_disabled_sub">इंस्टॉल है पर आपके root मैनेजर में अक्षम है, इसलिए कुछ नहीं बदलता।</string>
     <string name="spoof_method_magisk_absent">कोई मॉड्यूल इंस्टॉल नहीं</string>
-    <string name="spoof_method_magisk_absent_sub">इस डिवाइस पर अलग से इंस्टॉल किया Catsmoker मॉड्यूल नहीं मिला।</string>
     <string name="spoof_method_magisk_unknown">मॉड्यूल स्थिति अज्ञात (जाँचने के लिए root चाहिए)</string>
-    <string name="spoof_method_magisk_unknown_sub">अलग से इंस्टॉल Catsmoker मॉड्यूल है या नहीं, यह जाँचने के लिए root दें।</string>
     <string name="spoof_method_conflict_title">एक साथ दो स्पूफ़िंग तरीके</string>
     <string name="spoof_method_conflict_body">Catsmoker मॉड्यूल इंस्टॉल है और Vector में हमारा इंटीग्रेशन चालू है। दोनों डिवाइस पहचान बदलते हैं, इसलिए Catsmoker केवल अपना Vector इंटीग्रेशन Vector के CLI से बंद करता है और फिर मैनेजर पंक्ति सत्यापित करता है। चल रहे गेम रीस्टार्ट होने तक पुराना इंजेक्शन रखते हैं।</string>
     <string name="spoof_method_conflict_failed">Vector मैनेजर अब भी हमारा इंटीग्रेशन चालू बताता है। और कुछ नहीं बदला।</string>
@@ -70,8 +62,6 @@
     <string name="spoof_method_conflict_disable_failed">Vector इंटीग्रेशन अक्षम हुआ, यह सत्यापित नहीं हो सका। Vector खोलें और वहाँ Catsmoker मॉड्यूल अक्षम करें, फिर रीफ़्रेश करें।</string>
     <string name="spoof_method_confirm_assign_title">Catsmoker मॉड्यूल इंस्टॉल रहते असाइन करें?</string>
     <string name="spoof_method_confirm_assign_body">अलग से इंस्टॉल Catsmoker मॉड्यूल पहचान डिवाइस-व्यापी लागू करता है। Xposed प्रोफ़ाइल भी असाइन करने का अर्थ दो तरीके पहचान बदलेंगे। Catsmoker मॉड्यूल इंस्टॉल और सत्यापित होने के बाद अपना Vector इंटीग्रेशन बंद कर देगा; जारी रखें?</string>
-    <string name="spoof_method_confirm_generate_title">Xposed उपयोग में रहते जनरेट करें?</string>
-    <string name="spoof_method_confirm_generate_body">Xposed प्रोफ़ाइल असाइन हैं या मॉड्यूल लोड है। जनरेट किया मॉड्यूल आपके फ़्लैश करने और रीबूट करने के बाद ही प्रभावी होता है; इंस्टॉल होने पर Catsmoker केवल अपना Vector इंटीग्रेशन बंद करेगा ताकि दोनों साथ सक्रिय न रहें। जारी रखें?</string>
     <string name="spoof_method_use_anyway">फिर भी उपयोग करें</string>
     <string name="spoof_profiles_title">स्पूफ़ प्रोफ़ाइल</string>
     <string name="spoof_profiles_subtitle">अपनी वर्चुअल डिवाइस पहचान प्रबंधित करें।</string>
@@ -200,6 +190,7 @@
     <string name="spoof_error_write_failed">लेखन विफल</string>
     <string name="spoof_root_available">root एक्सेस उपलब्ध है</string>
     <string name="spoof_root_unavailable">root एक्सेस नहीं</string>
+    <string name="spoof_root_restart_hint">Root अभी भी नहीं दिया गया। KernelSU/APatch के ऐप-प्रोफ़ाइल और माउंट बदलाव केवल नई प्रक्रिया पर लागू होते हैं — बदलने के बाद CatSmoker को पुनः आरंभ करें।</string>
     <string name="spoof_error_name_empty">प्रोफ़ाइल नाम खाली नहीं हो सकता</string>
     <string name="spoof_toast_created">प्रोफ़ाइल \'%1$s\' बना</string>
     <string name="spoof_toast_updated">प्रोफ़ाइल अद्यतन हुआ</string>
@@ -208,7 +199,6 @@
     <string name="spoof_error_last">अंतिम प्रोफ़ाइल हटाई नहीं जा सकती</string>
     <string name="spoof_error_default">डिफ़ॉल्ट प्रोफ़ाइल हटाई नहीं जा सकती</string>
     <string name="spoof_error_rate">फ़्रेम रेट Hz में धनात्मक संख्या होनी चाहिए</string>
-    <string name="spoof_error_no_profile">पहले एक प्रोफ़ाइल बनाएँ</string>
     <string name="spoof_error_no_model">\"%1$s\" में फ़्लैश करने के लिए कोई मॉडल नहीं</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="one">Downloads में \\"%1$s\\" सहेजा (%2$d प्रॉप%3$s%4$s)</item>
@@ -218,9 +208,9 @@
         <item quantity="one">; %1$d बूट सुरक्षा के लिए रोके गए, प्रोसेस में फिर भी लागू</item>
         <item quantity="other">; %1$d बूट सुरक्षा के लिए रोके गए, प्रोसेस में फिर भी लागू</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; रिकवरी के लिए ऐप APK साथ जोड़ा</string>
     <string name="spoof_error_zip">ZIP सहेजना विफल: %1$s</string>
     <string name="spoof_error_no_manager">कोई Root मैनेजर नहीं मिला</string>
+    <string name="spoof_error_no_xposed_manager">कोई Xposed मैनेजर नहीं मिला</string>
     <string name="spoof_error_publish">स्पूफ़ कॉन्फ़िग प्रकाशित नहीं हो सका (%1$s)</string>
     <string name="spoof_error_privilege_required">स्पूफ़ कॉन्फ़िग प्रकाशित नहीं हुआ: लक्ष्य ऐप तक पहुँचने के लिए root या Shizuku चाहिए।</string>
     <string name="spoof_error_vulkan_not_live">Vulkan स्पूफ़ कुंजियाँ सेट हैं पर इस डिवाइस पर Vulkan सक्रिय ग्राफ़िक्स API नहीं है — Vulkan कुंजियाँ छोड़ दी जाएँगी।</string>
@@ -257,4 +247,37 @@
     <string name="core_desc_save">सहेजें</string>
     <string name="core_desc_random">रैंडम मान बनाएँ</string>
     <string name="gt_spoof_publish_failed">प्रोफ़ाइल सिस्टम सेटिंग्स में प्रकाशित नहीं हो सके, इसलिए असाइन किए ऐप उन्हें अभी नहीं देखते।</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">इंजन टूल्स</string>
+    <string name="spoof_hook_games_section_title">गेम पैच</string>
+    <string name="spoof_unity_fps_title">यूनिवर्सल Unity FPS अनकैप</string>
+    <string name="spoof_unity_fps_desc">Unity का आंतरिक लक्ष्य फ़्रेम-रेट बढ़ाता है (64-बिट IL2CPP गेम)।</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">असीमित</string>
+    <string name="spoof_unity_fps_info">Unity गेम इंजन के target frame rate से खुद को सीमित करते हैं, आमतौर पर 120 Hz पैनल पर भी 30 या 60 FPS। यह स्विच चालू होने पर CatSmoker उस मान को गेम की प्रक्रिया के अंदर पढ़ता है और आपके चुने लक्ष्य तक बढ़ाता है — 90, 120 या असीमित — पैनल की अधिकतम रिफ़्रेश दर तक सीमित। यह केवल 64-बिट IL2CPP Unity बिल्ड पर काम करता है: Mono बिल्ड, 32-बिट प्रक्रियाएँ, नेटिव कोड या vSync से FPS सीमित करने वाले गेम, और एंटी-चीट सुरक्षा वाले गेम अछूते रहते हैं। हुक केवल मान बढ़ाता है, इसलिए जो गेम पहले से लक्ष्य पर या उससे ऊपर है वह अपनी दर बनाए रखता है। डिस्क पर कुछ नहीं बदलता, और स्विच बंद करने पर हर गेम के लिए हुक रुक जाता है। इसके लिए Xposed मैनेजर में CatSmoker मॉड्यूल सक्षम और गेम का मॉड्यूल स्कोप में होना ज़रूरी है।</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Unreal Tencent GPM टियर अनलॉक</string>
+    <string name="spoof_unreal_desc">उन Unreal गेम में Tencent GPM डिवाइस टियर बाध्य करता है जिनमें यह मौजूद है।</string>
+    <string name="spoof_unreal_info">केवल उन Unreal Engine गेम के लिए जो Tencent का GPM/PerfSight SDK शामिल करते हैं (जैसे Monster Hunter Outlanders)। वे बिल्ड GameActivity में गैर-मानक डिवाइस-लेवल फ़ंक्शन जोड़ते हैं (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) जो क्लाउड QCC प्रोफ़ाइल से उत्तर देते हैं; स्टॉक फ़ोन पर यह जाँच विफल होने पर गेम लॉक किए गए टियर पर लौट आता है। यह स्विच चालू होने पर CatSmoker उन फ़ंक्शन को शीर्ष मानों पर बाध्य करता है (डिवाइस लेवल 6, setQuality तर्क 7)। सामान्य UE4/UE5 गेम में ये फ़ंक्शन नहीं होते और वे पूरी तरह अछूते रहते हैं। डिस्क पर कुछ नहीं बदलता, और स्विच बंद करने पर हुक रुक जाता है। इसके लिए Xposed मैनेजर में CatSmoker मॉड्यूल सक्षम और गेम का मॉड्यूल स्कोप में होना ज़रूरी है।</string>
+
+
 </resources>

@@ -14,13 +14,20 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @Composable
-internal fun GamingToolsBanner(modifier: Modifier = Modifier) = InlineBanner(modifier)
+internal fun GamingToolsBanner(modifier: Modifier = Modifier) =
+    InlineBanner(AdPlacement.GAMING_TOOLS, modifier)
 
 @Composable
-internal fun AboutBanner(modifier: Modifier = Modifier) = InlineBanner(modifier)
+internal fun AboutBanner(modifier: Modifier = Modifier) =
+    InlineBanner(AdPlacement.ABOUT, modifier)
+
+/** Spoofing & Hooks: pinned bottom banner, full variant only. */
+@Composable
+internal fun SpoofBanner(modifier: Modifier = Modifier) =
+    InlineBanner(AdPlacement.SPOOF_DEVICE, modifier)
 
 @Composable
-private fun InlineBanner(modifier: Modifier) {
+private fun InlineBanner(placement: AdPlacement, modifier: Modifier) {
     if (LocalInspectionMode.current) return
     // Wait until navigation finishes so this banner doesn't overlap Home's.
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -28,7 +35,7 @@ private fun InlineBanner(modifier: Modifier) {
 
     val viewModel: GamingToolsBannerViewModel = hiltViewModel()
     val adsEnabled by viewModel.adsEnabled.collectAsStateWithLifecycle()
-    if (adsEnabled) AdBanner(modifier = modifier)
+    if (adsEnabled) AdBanner(modifier = modifier, placement = placement)
 }
 
 @HiltViewModel

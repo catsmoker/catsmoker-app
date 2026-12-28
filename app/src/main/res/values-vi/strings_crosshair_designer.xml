@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">Hai kiểu hiển thị, chỉ chuyển khi bạn nhấn.</string>
     <string name="gt_crosshair_preset_switch">Chuyển mẫu</string>
     <string name="gt_crosshair_preset_switch_current">Chuyển mẫu (hiện tại: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Diện mạo</string>
-    <string name="gt_crosshair_section_effect">Chuyển động</string>
     <string name="gt_crosshair_size">Kích thước</string>
     <string name="gt_crosshair_opacity">Độ mờ</string>
     <string name="gt_crosshair_rotation">Xoay</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Sang trái</string>
     <string name="gt_crosshair_nudge_right">Sang phải</string>
     <string name="gt_crosshair_designer">Thiết kế</string>
-    <string name="gt_crosshair_designer_sub">Hình dạng và số đo, được vẽ đúng như lớp phủ vẽ.</string>
     <string name="gt_crosshair_designer_reset">Đặt lại hình dạng</string>
     <string name="gt_crosshair_designer_save">Lưu thiết kế</string>
     <string name="gt_crosshair_design_name">Tên thiết kế</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Hình ảnh của tôi</string>
     <string name="gt_crosshair_bundled">Thiết kế có sẵn</string>
     <string name="gt_crosshair_delete">Xóa</string>
-    <string name="gt_crosshair_delete_import_confirm">Xóa bản sao đã nhập này? Hình ảnh gốc vẫn ở nguyên chỗ cũ.</string>
-    <string name="gt_crosshair_delete_failed">Không thể xóa hình ảnh đã nhập. Hãy thử lại.</string>
     <string name="gt_crosshair_source">Nguồn</string>
     <string name="gt_crosshair_source_library">Hình ảnh trong thư viện</string>
     <string name="gt_crosshair_source_imported">Hình ảnh đã nhập</string>

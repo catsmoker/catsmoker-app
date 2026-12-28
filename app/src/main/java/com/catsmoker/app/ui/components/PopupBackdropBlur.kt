@@ -9,9 +9,6 @@ import android.os.PowerManager
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -51,7 +48,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -64,20 +60,37 @@ import androidx.core.content.ContextCompat
 import java.util.function.Consumer
 
 /**
- * Shared visual constants for in-app pop-up background blur and darker-dim fallback.
+ * Shared visual constants for in-app pop-up backdrops.
+ *
+ * The backdrop is the in-process Compose blur ([PopupBlurHost] applies a static
+ * [BlurRadius] with `Modifier.blur`) plus a dim scrim. `FLAG_BLUR_BEHIND` is deliberately not
+ * used: it is a no-op on devices and OEM builds where cross-window blur is unsupported or
+ * disabled, so the background stayed sharp there. The radius is a constant, never animated —
+ * animating it re-ran the render-effect shader every frame, which is what made dismissing a
+ * dialog stutter.
  */
 object PopupBackdropDefaults {
-    val BlurRadius: Dp = 20.dp
+    /** Fixed backdrop blur radius. Static on purpose: no 0 → radius animation, no per-frame shader. */
+    val BlurRadius: Dp = 12.dp
+
+    /** Window dim while the in-process backdrop blur is active behind the dialog. */
     const val DimAmountWithBlur: Float = 0.28f
-    const val DimAmountFallback: Float = 0.65f
+
+    /** Window dim when the blur is unavailable (pre-Android 12, or battery saver on). */
+    const val DimAmountFallback: Float = 0.5f
+
+    /** In-window scrim alpha while the backdrop blur is active. */
     const val ScrimAlphaWithBlur: Float = 0.28f
-    const val ScrimAlphaFallback: Float = 0.65f
-    const val AnimationDurationMs: Int = 180
+
+    /** Standard Material 3 dim: black at half opacity, used when blur is unavailable. */
+    const val ScrimAlphaFallback: Float = 0.5f
 }
 
 /**
- * Reference-counted tracker for background blur applied by [PopupBlurHost] via `Modifier.blur`
- * (`RenderEffect` on API 31+).
+ * Reference-counted tracker for the backdrop [PopupBlurHost] draws behind an open pop-up.
+ *
+ * While any token is held the host applies one fixed-radius `Modifier.blur` to the app content
+ * (Android 12+, battery saver off) and draws the dim scrim.
  *
  * Used for:
  * - Compose `Popup`-based menus (`DropdownMenu`, `ExposedDropdownMenu`), whose popup window only
@@ -197,9 +210,11 @@ fun rememberCrossWindowBlurAvailable(): Boolean {
 }
 
 /**
- * True when in-process `RenderEffect` / `Modifier.blur` can blur the app background content:
- * Android 12+ and battery saver off. Unlike [rememberCrossWindowBlurAvailable], this does not
- * depend on SurfaceFlinger cross-window blur support (`mBlurEnabled`).
+ * True when the OS can render an in-process blur (Android 12+, battery saver off).
+ *
+ * This is the capability [PopupBlurHost] uses for the fixed-radius backdrop blur: unlike
+ * `FLAG_BLUR_BEHIND` it does not depend on the OEM enabling cross-window blur
+ * (`WindowManager.isCrossWindowBlurEnabled`).
  */
 @Composable
 fun rememberPopupBlurAvailable(): Boolean {
@@ -209,8 +224,10 @@ fun rememberPopupBlurAvailable(): Boolean {
 }
 
 /**
- * Adaptive scrim color for in-window overlays and [ModalBottomSheet]: lighter when blur is
- * active, darker when falling back to dim-only (pre-Android 12 or battery saver on).
+ * Scrim for in-window overlays and [BlurredModalBottomSheet]: lighter while the in-process
+ * backdrop blur is behind it, the standard Material 3 dim otherwise.
+ *
+ * Costs no frames either way — it is one flat rectangle, not a blur pass.
  */
 @Composable
 fun popupScrimColor(): Color {
@@ -224,8 +241,15 @@ fun popupScrimColor(): Color {
 }
 
 /**
- * Root wrapper that provides [LocalPopupBlurController] and blurs (API 31+ when battery saver is
- * off) or dims (fallback) its content whenever a registered pop-up is open.
+ * Root wrapper that provides [LocalPopupBlurController], blurs its content and dims it whenever a
+ * registered pop-up is open.
+ *
+ * The blur is one Compose `Modifier.blur` at a **fixed** [PopupBackdropDefaults.BlurRadius] —
+ * never animated from 0 to the radius. Animating the radius recomputed the render effect on every
+ * frame and that shader pass is what made dismissing a dialog lag. With a constant radius the
+ * backdrop switches in and out with the pop-up itself, in the frame the dialog appears, on every
+ * Android 12+ device regardless of whether its OEM enabled cross-window blur. Pre-Android 12 (and
+ * battery saver) falls back to the plain scrim, since `Modifier.blur` is a no-op there.
  */
 @Composable
 fun PopupBlurHost(
@@ -234,26 +258,8 @@ fun PopupBlurHost(
 ) {
     val controller = remember { PopupBlurController() }
     val blurAvailable = rememberPopupBlurAvailable()
-    val blurActive = controller.hasActiveBlur
+    val blurActive = controller.hasActiveBlur && blurAvailable
     val scrimActive = controller.hasActiveScrim
-
-    val targetBlur = if (blurActive && blurAvailable) PopupBackdropDefaults.BlurRadius else 0.dp
-    val targetScrimAlpha = when {
-        !scrimActive -> 0f
-        blurAvailable -> PopupBackdropDefaults.ScrimAlphaWithBlur
-        else -> PopupBackdropDefaults.ScrimAlphaFallback
-    }
-
-    val blurRadius by animateDpAsState(
-        targetValue = targetBlur,
-        animationSpec = tween(durationMillis = PopupBackdropDefaults.AnimationDurationMs),
-        label = "popup_backdrop_blur_radius",
-    )
-    val scrimAlpha by animateFloatAsState(
-        targetValue = targetScrimAlpha,
-        animationSpec = tween(durationMillis = PopupBackdropDefaults.AnimationDurationMs),
-        label = "popup_backdrop_scrim_alpha",
-    )
 
     CompositionLocalProvider(LocalPopupBlurController provides controller) {
         Box(modifier = modifier) {
@@ -261,23 +267,23 @@ fun PopupBlurHost(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (blurRadius > 0.dp) {
+                        if (blurActive) {
                             Modifier.blur(
-                                radius = blurRadius,
+                                radius = PopupBackdropDefaults.BlurRadius,
                                 edgeTreatment = BlurredEdgeTreatment.Rectangle,
                             )
                         } else {
                             Modifier
                         }
-                    ),
+                    )
             ) {
                 content()
             }
-            if (scrimAlpha > 0f) {
+            if (scrimActive) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = scrimAlpha)),
+                        .background(popupScrimColor()),
                 )
             }
         }
@@ -314,63 +320,49 @@ private fun findDialogWindow(view: View): Window? {
 }
 
 /**
- * Applies native `FLAG_BLUR_BEHIND` with `blurBehindRadius` on the enclosing dialog window
- * when running on Android 12+ with cross-window blur enabled and battery saver off.
+ * Registers the enclosing pop-up for the in-process backdrop blur and applies its window dim.
  *
- * When cross-window blur is disabled on the device (e.g., `mBlurEnabled=false`) but we are on
- * Android 12+ with battery saver off, falls back to registering with [PopupBlurHost] so the app
- * background content is blurred with `RenderEffect` (`Modifier.blur`) while the pop-up window
- * stays sharp.
+ * The blur itself is done by [PopupBlurHost], which blurs the app content with one fixed-radius
+ * `Modifier.blur` while this pop-up holds a token. That path renders on every Android 12+ device
+ * — including the OEM builds and configurations where `FLAG_BLUR_BEHIND` is ignored — which is
+ * why the window flag is explicitly cleared here rather than set: asking the compositor for a
+ * second blur behind an already blurred background only doubled the work and the blur.
  *
- * When blur is unavailable (pre-Android 12 or battery saver on), falls back to a darker
- * `dimAmount` and restores the window's prior attributes when disposed.
+ * The window keeps `FLAG_DIM_BEHIND`, lighter while the blur is behind it and at
+ * [PopupBackdropDefaults.DimAmountFallback] when the blur is unavailable (pre-Android 12, or
+ * battery saver on). The previous attributes are restored when the pop-up leaves composition.
  *
  * Set [useWindowDim] to `false` when the host composable already draws its own dim scrim
  * (e.g. [ModalBottomSheet]) so the dim is not applied twice.
  */
 @Composable
-fun ApplyPopupWindowBlur(
-    blurRadius: Dp = PopupBackdropDefaults.BlurRadius,
-    dimAmountWhenBlur: Float = PopupBackdropDefaults.DimAmountWithBlur,
-    dimAmountFallback: Float = PopupBackdropDefaults.DimAmountFallback,
-    useWindowDim: Boolean = true,
-) {
+fun ApplyPopupWindowBlur(useWindowDim: Boolean = true) {
     val view = LocalView.current
-    val crossWindowBlurAvailable = rememberCrossWindowBlurAvailable()
-    val inWindowBlurAvailable = rememberPopupBlurAvailable()
-    val blurRadiusPx = with(LocalDensity.current) { blurRadius.roundToPx() }
+    val blurAvailable = rememberPopupBlurAvailable()
 
-    // If cross-window blur is disabled on the device, use Modifier.blur via PopupBlurHost so
-    // the background is still visibly blurred on Android 12+ devices.
-    if (!crossWindowBlurAvailable && inWindowBlurAvailable) {
+    // Compose `Popup`s already register themselves; dialogs and modal bottom sheets are separate
+    // windows and have to register here so the host blurs the content behind them.
+    if (blurAvailable) {
         RegisterInWindowPopupBlur(drawScrim = false)
     }
 
-    DisposableEffect(
-        view,
-        crossWindowBlurAvailable,
-        inWindowBlurAvailable,
-        blurRadiusPx,
-        dimAmountWhenBlur,
-        dimAmountFallback,
-        useWindowDim,
-    ) {
+    DisposableEffect(view, blurAvailable, useWindowDim) {
         val window = findDialogWindow(view) ?: return@DisposableEffect onDispose {}
         val previousParams = WindowManager.LayoutParams().apply { copyFrom(window.attributes) }
         val params = WindowManager.LayoutParams().apply { copyFrom(window.attributes) }
-        val anyBlurActive = crossWindowBlurAvailable || inWindowBlurAvailable
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && crossWindowBlurAvailable) {
-            params.flags = params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            params.blurBehindRadius = blurRadiusPx
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Cleared on purpose: the backdrop blur is the in-process one (see the KDoc).
             params.flags = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
             params.blurBehindRadius = 0
         }
-
         if (useWindowDim) {
             params.flags = params.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
-            params.dimAmount = if (anyBlurActive) dimAmountWhenBlur else dimAmountFallback
+            params.dimAmount = if (blurAvailable) {
+                PopupBackdropDefaults.DimAmountWithBlur
+            } else {
+                PopupBackdropDefaults.DimAmountFallback
+            }
         } else {
             params.flags = params.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND.inv()
             params.dimAmount = 0f
@@ -388,7 +380,8 @@ fun ApplyPopupWindowBlur(
 }
 
 /**
- * Drop-in replacement for [AlertDialog] that applies [ApplyPopupWindowBlur] to its dialog window.
+ * Drop-in replacement for [AlertDialog] that applies the native hardware window blur
+ * ([ApplyPopupWindowBlur]) to its dialog window.
  */
 @Composable
 fun BlurredAlertDialog(
@@ -410,6 +403,8 @@ fun BlurredAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
+            // Composed inside the dialog's own window, so LocalView is that window's view and the
+            // blur lands on the dialog window itself instead of the activity behind it.
             ApplyPopupWindowBlur()
             confirmButton()
         },

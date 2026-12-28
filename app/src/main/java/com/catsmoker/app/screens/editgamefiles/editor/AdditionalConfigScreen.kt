@@ -1,11 +1,13 @@
 package com.catsmoker.app.screens.editgamefiles.editor
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,10 +36,11 @@ import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.editgamefiles.model.ConfigControl
 import com.catsmoker.app.screens.editgamefiles.model.ConfigField
 import com.catsmoker.app.screens.editgamefiles.model.ConfigUnit
+import com.catsmoker.app.screens.editgamefiles.model.isAbsoluteHttpUrl
 import com.catsmoker.app.screens.editgamefiles.storage.AdditionalConfigStorage
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /** File Engineering owns navigation/scrolling. A keyed VM pins pending work to its original game. */
 @Composable
@@ -58,6 +62,7 @@ fun AdditionalConfigRoute(
     val spec = state.spec ?: return
     val file = spec.files[state.fileIndex]
     var confirmation by remember(game, state.fileIndex) { mutableStateOf<Boolean?>(null) }
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     GameEditorLayout {
         GameEditorSection(file.name) {
@@ -97,8 +102,14 @@ fun AdditionalConfigRoute(
                 }, style = MaterialTheme.typography.bodySmall)
             }
             if (state.verified) Text(stringResource(R.string.ce_verified))
-            TextButton(onClick = { uriHandler.openUri(spec.evidenceUrl) }) {
-                Text(stringResource(R.string.ce_evidence))
+            if (spec.evidenceUrl.isAbsoluteHttpUrl()) {
+                TextButton(onClick = {
+                    runCatching { uriHandler.openUri(spec.evidenceUrl) }.onFailure {
+                        Toast.makeText(context, context.getString(R.string.ce_unavailable), Toast.LENGTH_SHORT).show()
+                    }
+                }) {
+                    Text(stringResource(R.string.ce_evidence))
+                }
             }
         }
         val loaded = state.loaded

@@ -59,7 +59,6 @@
     <string name="dash_edit_files_title">Dosya Araçları</string>
     <string name="dash_edit_files_subtitle">Veri Optimizasyon Araçları</string>
     <string name="dash_gaming_tools_subtitle">Katmanlar, Ağ ve Mantık</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">Gösterilen metrikler</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -136,4 +135,9 @@
     <string name="onestate_saf_folder_missing">SAF graphics-config-cache.json dosyasına ulaşsın diye OneState RP configs klasörünü bir kez seçin.</string>
     <string name="onestate_info_uncapped">Sınırsız (999) doğrulanmış en yüksek değerdir: motor 60 sınırını kaldırır. -1 asla yazılmaz çünkü ana menüyü 30,3 FPS e sabitledi.</string>
     <string name="dash_live_surface">Canlı yüzey</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

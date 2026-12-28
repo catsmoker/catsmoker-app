@@ -734,6 +734,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">تلفن نمی‌توانست تأیید کند کدام‌ها، بنابراین این چیزی است که برنامه ثبت کرده است.</string>
     <string name="gt_gm_restore">بازگردانی برنامه‌ها</string>
+    <string name="gt_gm_force_clear">توقف اجباری / پاک کردن نشست</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">%1$d برنامه و %2$d محدودیت پس‌زمینه بازگردانده شد.</item>
         <item quantity="other">%1$d برنامه(ها) و %2$d محدودیت(ها) پس‌زمینه بازگردانده شد.</item>
@@ -828,7 +829,6 @@
     <string name="gt_overlay_font_size">اندازه متن</string>
     <string name="gt_overlay_row_spacing">فاصله ردیف‌ها</string>
     <string name="gt_overlay_bg_opacity">شفافیت پس‌زمینه</string>
-    <string name="gt_overlay_bg_color">رنگ پس‌زمینه</string>
     <string name="gt_overlay_text_shadow">حاشیه متن</string>
     <string name="gt_overlay_palette">رنگ‌ها</string>
     <string name="gt_overlay_color_labels">برچسب‌ها</string>
@@ -875,7 +875,6 @@
     <string name="gt_pointer_fewer">مقادیر کمتر</string>
     <string name="gt_pointer_back_to_stock">بازگشت به حالت پیش‌فرض</string>
     <string name="gt_pointer_stored">ذخیره شده: %1$s</string>
-    <string name="gt_eng_auto_clean">پاک‌سازی کش‌ها و آزادسازی حافظه</string>
     <string name="gt_eng_un_dnd_consent">بی‌صدا کردن اعلان‌ها — شما در حالت بازی مزاحم نشوید ثبت نام نکرده‌اید</string>
     <string name="gt_eng_un_suspend_consent">مسدود کردن برنامه‌های پس‌زمینه — دسترسی به فهرست برنامه‌ها خاموش است</string>
 </resources>

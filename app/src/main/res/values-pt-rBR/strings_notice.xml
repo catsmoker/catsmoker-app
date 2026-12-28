@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Usa a compilação de apps do próprio Android. Nenhum código de app é alterado.</string>
     <string name="notice_ram_boost">Recupera memória interrompendo apps em segundo plano.</string>
     <string name="notice_game_config">Edita arquivos de configuração do jogo. Use somente com autorização e conforme as regras de cada jogo.</string>
-    <string name="notice_device_identity">Altera o que outros apps leem sobre este dispositivo.</string>
-    <string name="notice_privileged">Requer acesso autorizado de root ou Shizuku.</string>
     <string name="notice_automation">Solicitações locais, controladas pela chave de acesso. As regras do jogo continuam valendo.</string>
     <string name="notice_cleaner">Exclui apenas o que a verificação mostra e você confirma.</string>
 </resources>

@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">Два варианта, переключаются только по нажатию.</string>
     <string name="gt_crosshair_preset_switch">Переключить пресет</string>
     <string name="gt_crosshair_preset_switch_current">Переключить пресет (текущий: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Внешний вид</string>
-    <string name="gt_crosshair_section_effect">Движение</string>
     <string name="gt_crosshair_size">Размер</string>
     <string name="gt_crosshair_opacity">Непрозрачность</string>
     <string name="gt_crosshair_rotation">Поворот</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Влево</string>
     <string name="gt_crosshair_nudge_right">Вправо</string>
     <string name="gt_crosshair_designer">Дизайн</string>
-    <string name="gt_crosshair_designer_sub">Формы и размеры, отрисованные так же, как в оверлее.</string>
     <string name="gt_crosshair_designer_reset">Сбросить форму</string>
     <string name="gt_crosshair_designer_save">Сохранить дизайн</string>
     <string name="gt_crosshair_design_name">Название дизайна</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Мои изображения</string>
     <string name="gt_crosshair_bundled">Встроенные дизайны</string>
     <string name="gt_crosshair_delete">Удалить</string>
-    <string name="gt_crosshair_delete_import_confirm">Удалить эту импортированную копию? Исходное изображение останется на месте.</string>
-    <string name="gt_crosshair_delete_failed">Не удалось удалить импортированное изображение. Попробуйте снова.</string>
     <string name="gt_crosshair_source">Источник</string>
     <string name="gt_crosshair_source_library">Изображение из библиотеки</string>
     <string name="gt_crosshair_source_imported">Импортированное изображение</string>

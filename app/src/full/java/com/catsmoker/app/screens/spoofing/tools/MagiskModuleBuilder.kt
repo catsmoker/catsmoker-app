@@ -2,7 +2,10 @@ package com.catsmoker.app.screens.spoofing.tools
 
 import com.catsmoker.app.BuildConfig
 
+import java.io.BufferedOutputStream
+import java.io.File
 import java.io.OutputStream
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -74,6 +77,21 @@ object MagiskModuleBuilder {
 
     /** Matches the floor `update-binary` enforces via `MAGISK_VER_CODE`. */
     const val MIN_MAGISK_VER_CODE = 20400
+
+    /**
+     * Suggested `CreateDocument` filename for a generated module:
+     * `catsmoker-spoof-<profile_name>.zip`. Characters a document provider refuses in a
+     * display name are replaced rather than letting the picker reject the suggestion.
+     */
+    fun suggestedFileName(profileName: String): String {
+        val safe = profileName.trim()
+            .replace(Regex("""[\\/:*?"<>|\p{Cntrl}]+"""), "_")
+            .trim('.', ' ')
+            .take(64)
+            .trim('.', ' ')
+            .ifBlank { "profile" }
+        return "catsmoker-spoof-$safe.zip"
+    }
 
     /** Where [serviceSh] leaves its per-boot reading, beside the module it describes. */
     const val VERIFY_LOG_NAME = "verify.log"
@@ -170,11 +188,11 @@ object MagiskModuleBuilder {
      * @param spoofedModel the profile's `ro.product.model`, used in the installer banner and the
      *   module description — and as the fallback source of the model itself when [systemProperties]
      *   carries no `ro.product.model`.
-     * @param companionApk this app's own APK, optionally bundled so the module can restore it after
-     *   the app is gone. Flashed as one binary ZIP member ([COMPANION_APK_NAME]) and installed once
-     *   by [serviceSh] after boot, only when this package is absent, then deleted — one-shot
-     *   delivery, not a boot-loop reinstall. Null omits the member. Being a `ByteArray` in a data
-     *   class, it compares by identity; nothing compares specs for equality.
+     * @param companionApk this app's own APK file, optionally bundled so the module can restore it
+     *   after the app is gone. Flashed as one binary ZIP member ([COMPANION_APK_NAME]) and installed
+     *   once by [serviceSh] after boot, only when this package is absent, then deleted — one-shot
+     *   delivery, not a boot-loop reinstall. The APK is streamed directly from disk instead of being
+     *   held in memory; null (or a missing file) omits the member.
      */
     data class ModuleSpec(
         val systemProperties: Map<String, String>,
@@ -182,7 +200,7 @@ object MagiskModuleBuilder {
         val versionCode: Int,
         val profileName: String,
         val spoofedModel: String,
-        val companionApk: ByteArray? = null
+        val companionApk: File? = null
     )
 
     /**
@@ -205,24 +223,43 @@ object MagiskModuleBuilder {
         )
         // Not closed here: closing a ZipOutputStream closes the stream under it, and on the
         // MediaStore path that stream belongs to the caller's `use` block.
-        val zip = ZipOutputStream(out)
+        //
+        // Two buffers, both 32 KB: the outer one turns the ZIP writer's many small deflate
+        // writes into few dispatches (the JDK default is 512 bytes), and the inner one is the
+        // ZIP header/entry stream itself. The document-provider stream underneath is the slow
+        // one on this path, so it sees whole blocks instead of a write per chunk.
+        val buffered = BufferedOutputStream(out, BUFFER_SIZE)
+        val zip = ZipOutputStream(buffered)
+        // Scripts and text are tiny and compress well; the default level balances size against
+        // the CPU spent on the blocking UI thread.
+        zip.setLevel(Deflater.DEFAULT_COMPRESSION)
         for ((path, body) in entries) {
             zip.putNextEntry(ZipEntry(path))
             zip.write(body.toByteArray(Charsets.UTF_8))
             zip.closeEntry()
         }
-        // The one binary member: written raw, not through the UTF-8 loop above, which would
-        // corrupt bytes that are not valid UTF-8 — and an APK is full of them.
-        if (spec.companionApk != null) {
+        // The one binary member: streamed raw from disk, not through the UTF-8 loop above,
+        // which would corrupt bytes that are not valid UTF-8 — and an APK is full of them.
+        // Streaming keeps a whole-APK ByteArray out of memory on the export path.
+        val companion = spec.companionApk?.takeIf { it.isFile }
+        if (companion != null) {
+            // An APK is already compressed: deflating it again burns seconds for a percent or
+            // two, so it is stored instead. Entry order matters — setLevel applies to entries
+            // added after it.
+            zip.setLevel(Deflater.NO_COMPRESSION)
             zip.putNextEntry(ZipEntry(COMPANION_APK_NAME))
-            zip.write(spec.companionApk)
+            companion.inputStream().use { input -> input.copyTo(zip) }
             zip.closeEntry()
         }
         zip.finish()
+        buffered.flush()
         return entries.keys.toList() + listOfNotNull(
-            spec.companionApk?.let { COMPANION_APK_NAME }
+            companion?.let { COMPANION_APK_NAME }
         )
     }
+
+    /** Dispatch buffer for the ZIP writer; the JDK's own deflate buffer is only 512 bytes. */
+    private const val BUFFER_SIZE = 32 * 1024
 
     /**
      * Exactly what the generated `system.prop` will contain: [MODEL_KEYS] set to the profile's model,
@@ -324,7 +361,7 @@ object MagiskModuleBuilder {
     private fun identityLines(spec: ModuleSpec): List<String> = listOf(
         "id=$MODULE_ID",
         "name=$MODULE_NAME",
-        "version=${singleLine(spec.versionName)}",
+        "version=${modulePropValue(spec.versionName)}",
         "versionCode=${spec.versionCode}",
         "author=$MODULE_AUTHOR"
     )
@@ -339,7 +376,7 @@ object MagiskModuleBuilder {
      */
     private fun installDescription(spec: ModuleSpec): String = buildString {
         append("Spoofs this device's model as ")
-        append(singleLine(spec.spoofedModel).ifBlank { "the selected profile" })
+        append(modulePropValue(spec.spoofedModel).ifBlank { "the selected profile" })
         append(" (")
         append(bootSafeProperties(spec).size)
         append(" properties, model identity only) to unlock higher FPS and graphics tiers in mobile ")
@@ -794,9 +831,9 @@ object MagiskModuleBuilder {
             add("LOG=\"\$MODDIR/$VERIFY_LOG_NAME\"")
             add("export PATH=\"\$MODDIR:\$PATH\"")
             add("")
-            add("TOKEN=\$(echo \"\$QUERY_STRING\" | grep -o 'token=[^&]*' | cut -d= -f2)")
-            add("ACTION=\$(echo \"\$QUERY_STRING\" | grep -o 'action=[^&]*' | cut -d= -f2)")
-            add("VALUE=\$(echo \"\$QUERY_STRING\" | grep -o 'value=[^&]*' | cut -d= -f2)")
+            add("TOKEN=\$(printf '%s' \"\$QUERY_STRING\" | grep -o 'token=[^&]*' | head -n 1 | cut -d= -f2-)")
+            add("ACTION=\$(printf '%s' \"\$QUERY_STRING\" | grep -o 'action=[^&]*' | head -n 1 | cut -d= -f2-)")
+            add("VALUE=\$(printf '%s' \"\$QUERY_STRING\" | grep -o 'value=[^&]*' | head -n 1 | cut -d= -f2-)")
             add("")
             add("# Adaptive authentication, as in the reference: with an auth_token on disk (the")
             add("# httpd path) every request must carry it; without one the page is inside KSUWebUI's")
@@ -808,12 +845,6 @@ object MagiskModuleBuilder {
             add("        exit 1")
             add("    fi")
             add("fi")
-            add("")
-            add("urldecode() {")
-            add("  data=\"\$1\"")
-            add("  data=\${data//+/ }")
-            add("  printf '%b' \"\${data//%/\\\\x}\"")
-            add("}")
             add("")
             add("# -----------------------------------------------------------------------")
             add("# get_state -- the module's live state, read from its own files")
@@ -840,17 +871,31 @@ object MagiskModuleBuilder {
             add("# set_model -- rewrite the model identity in system.prop, nothing else")
             add("# -----------------------------------------------------------------------")
             add("elif [ \"\$ACTION\" = \"set_model\" ]; then")
-            add("    VALUE=\$(urldecode \"\$VALUE\")")
-            add("    if [ -z \"\$VALUE\" ]; then")
-            add("        echo '{\"success\": false, \"error\": \"missing value\"}'")
-            add("        exit 0")
-            add("    fi")
-            add("    # The value lands in sed replacements and module.prop, so it is charset-bound")
-            add("    # rather than trusted: letters, digits, spaces and .()_- only, 64 chars max.")
-            add("    if ! echo \"\$VALUE\" | grep -Eq '^[A-Za-z0-9 .()_-]{1,64}\$'; then")
+            add("    # The raw query value arrives percent-encoded and may contain anything the")
+            add("    # network delivered. Validate the whole string in shell before touching it: no")
+            add("    # backslash-escape decoding, no per-line grep.")
+            add("    case \"\$VALUE\" in")
+            add("        \"\"|*[!A-Za-z0-9._%+-]*)")
+            add("            echo '{\"success\": false, \"error\": \"missing value\"}'")
+            add("            exit 0 ;;")
+            add("    esac")
+            add("    if [ \"\${#VALUE}\" -gt 192 ]; then")
             add("        echo '{\"success\": false, \"error\": \"a model name can only use letters, digits, spaces and .()_- (max 64)\"}'")
             add("        exit 0")
             add("    fi")
+            add("    # Only %20 and + represent spaces in this form; every other percent escape")
+            add("    # survives into the charset check below and is rejected there.")
+            add("    VALUE=\$(printf '%s' \"\$VALUE\" | sed 's/%20/ /g; s/+/ /g')")
+            add("    case \"\$VALUE\" in")
+            add("        \"\"|*[!A-Za-z0-9._\\(\\)\\ -]*)")
+            add("            echo '{\"success\": false, \"error\": \"a model name can only use letters, digits, spaces and .()_- (max 64)\"}'")
+            add("            exit 0 ;;")
+            add("    esac")
+            add("    if [ \"\${#VALUE}\" -gt 64 ]; then")
+            add("        echo '{\"success\": false, \"error\": \"a model name can only use letters, digits, spaces and .()_- (max 64)\"}'")
+            add("        exit 0")
+            add("    fi")
+            add("    SAFE=\$(printf '%s' \"\$VALUE\" | sed 's/[\\\\&|]/\\\\&/g')")
             add("    if [ ! -f \"\$PROP\" ]; then")
             add("        echo '{\"success\": false, \"error\": \"system.prop is missing - module not active. Re-flash it from the app.\"}'")
             add("        exit 0")
@@ -862,12 +907,12 @@ object MagiskModuleBuilder {
             add("        ro.product.odm.model \\")
             add("        ro.product.system.model \\")
             add("        ro.product.vendor.model; do")
-            add("        sed -i \"s|^\$KEY=.*|\$KEY=\$VALUE|\" \"\$PROP\"")
+            add("        sed -i \"s|^\$KEY=.*|\$KEY=\$SAFE|\" \"\$PROP\"")
             add("    done")
             add("    # The PixelProps switch is deliberately untouched: it was derived from the")
             add("    # profile's brand when the module was exported, and the model string alone")
             add("    # cannot re-derive brand from model.")
-            add("    sed -i \"s|^description=.*|description=Spoofs this device as \$VALUE (model identity only). Reboot to apply; then this line reports what did.|\" \"\$MODDIR/module.prop\"")
+            add("    sed -i \"s|^description=.*|description=Spoofs this device as \$SAFE (model identity only). Reboot to apply; then this line reports what did.|\" \"\$MODDIR/module.prop\"")
             add("    echo '{\"success\": true}'")
             add("")
             add("else")
@@ -1102,6 +1147,20 @@ function fill(s) {
     /** Collapses anything a profile name could contain into one safe `key=value` line. */
     private fun singleLine(raw: String): String =
         raw.replace('\n', ' ').replace('\r', ' ').trim()
+
+    /**
+     * A `module.prop` value: `=` and `\` are structural/escape characters there, and any
+     * control character (including newlines) would corrupt the key=value file.
+     */
+    private fun modulePropValue(raw: String): String = buildString {
+        for (ch in raw) {
+            when {
+                ch == '\n' || ch == '\r' || ch == '\t' -> append(' ')
+                ch.isISOControl() || ch == '=' || ch == '\\' -> append(' ')
+                else -> append(ch)
+            }
+        }
+    }.trim().replace(Regex(" +"), " ")
 
     /** Same, plus the characters that would break out of a `ui_print "…"` argument. */
     private fun shellSafe(raw: String): String =

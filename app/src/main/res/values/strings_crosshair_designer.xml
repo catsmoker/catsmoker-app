@@ -21,8 +21,6 @@
     <string name="gt_crosshair_preset_switch_current">Switch preset (current: %1$s)</string>
 
     <!-- Appearance -->
-    <string name="gt_crosshair_section_appearance">Appearance</string>
-    <string name="gt_crosshair_section_effect">Motion</string>
     <string name="gt_crosshair_size">Size</string>
     <string name="gt_crosshair_opacity">Opacity</string>
     <string name="gt_crosshair_rotation">Rotation</string>
@@ -54,7 +52,6 @@
 
     <!-- Gallery and editor -->
     <string name="gt_crosshair_designer">Design</string>
-    <string name="gt_crosshair_designer_sub">Shapes and measurements, drawn as the overlay draws them.</string>
     <string name="gt_crosshair_designer_reset">Reset shape</string>
     <string name="gt_crosshair_designer_save">Save design</string>
     <string name="gt_crosshair_design_name">Design name</string>
@@ -63,8 +60,6 @@
     <string name="gt_crosshair_my_images">My images</string>
     <string name="gt_crosshair_bundled">Bundled designs</string>
     <string name="gt_crosshair_delete">Delete</string>
-    <string name="gt_crosshair_delete_import_confirm">Remove this imported copy? The original image stays where it is.</string>
-    <string name="gt_crosshair_delete_failed">Could not remove the imported image. Try again.</string>
     <string name="gt_crosshair_source">Source</string>
     <string name="gt_crosshair_source_library">Library image</string>
     <string name="gt_crosshair_source_imported">Imported image</string>

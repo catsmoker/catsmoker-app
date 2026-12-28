@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
@@ -12,17 +13,21 @@ import android.util.Base64
 import android.view.Display
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import com.catsmoker.app.screens.spoofing.games.monsterhunter.MH_OUTLANDERS_PACKAGE
 import com.catsmoker.app.screens.spoofing.games.monsterhunter.hookMonsterHunterGpm
+import com.catsmoker.app.screens.spoofing.games.unreal.hookUnrealGpmTier
 import com.catsmoker.app.screens.spoofing.hooks.AndroidIdDerivation
 import com.catsmoker.app.screens.spoofing.hooks.DeveloperOptionsSpoof
 import com.catsmoker.app.screens.spoofing.hooks.EmulatorArtifacts
 import com.catsmoker.app.screens.spoofing.hooks.GetPropInterceptor
+import com.catsmoker.app.screens.spoofing.hooks.MemoryHooks
 import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.catsmoker.app.screens.spoofing.hooks.PropAliases
 import com.catsmoker.app.screens.spoofing.hooks.SpoofCoherence
 import com.catsmoker.app.screens.spoofing.hooks.SpoofDisplayMetrics
 import com.catsmoker.app.screens.spoofing.hooks.SpoofHardwareFacts
 import com.catsmoker.app.screens.spoofing.hooks.UnityFrameRateDelivery
+import com.catsmoker.app.screens.spoofing.hooks.UniversalHookGate
 import com.catsmoker.app.system.config.SpoofConfigProvider
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XC_MethodHook
@@ -33,6 +38,7 @@ import java.lang.reflect.Method
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.Executors
 import kotlin.math.abs
 
 /**
@@ -68,6 +74,25 @@ class XposedModule : IXposedHookLoadPackage {
 
     private var hooksInstalled = false
     private var receiverRegistered = false
+
+    /**
+     * Native profile installs may probe Vulkan via subprocesses on first use; keep that off the
+     * target app's main thread (Application.attach) with one ordered daemon worker.
+     */
+    private val nativeInstallExecutor by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "$TAG-native").apply { isDaemon = true }
+        }
+    }
+
+    private fun installNative(props: Map<String, String>) {
+        try {
+            nativeInstallExecutor.execute { NativeSpoofChannel.install(props) }
+        } catch (_: Throwable) {
+            // A process that refuses new threads still gets the native half, inline.
+            NativeSpoofChannel.install(props)
+        }
+    }
 
     /**
      * Original Build values, captured before the first overwrite. Without these, un-assigning a
@@ -159,30 +184,114 @@ class XposedModule : IXposedHookLoadPackage {
         val resolved = readConfig(context, lpparam.packageName)
         props = resolved
 
-        val isOneState = lpparam.packageName == "com.Chillgaming.oneState"
+        val isOneState = lpparam.packageName == MemoryHooks.Hook.ONE_STATE_UNITY_FPS.packageName
+        val isMonsterHunter = lpparam.packageName == MH_OUTLANDERS_PACKAGE
 
-        if (resolved.isEmpty() && !isOneState) {
+        // Every memory hook is opt-in: the user's switch is the only thing that installs it.
+        val oneStateHookOn = memoryHookEnabled(context, MemoryHooks.Hook.ONE_STATE_UNITY_FPS)
+        val monsterHunterHookOn = memoryHookEnabled(context, MemoryHooks.Hook.MONSTER_HUNTER_GPM)
+
+        // Universal Unity FPS: one switch for every game, so it needs no assignment of its own.
+        // The package still has to survive the system-app gate below — the switch is consent
+        // for games, and a hook inside SystemUI or a GMS process is never what the user meant.
+        val unityFpsOn = MemoryHooks.isUnityFpsEnabled(context.contentResolver)
+        val unityFpsTarget = MemoryHooks.unityFpsTarget(context.contentResolver)
+        val universalUnity = unityFpsOn && universalHookTargetable(context, lpparam.packageName)
+
+        // Tencent GPM/PerfSight tier unlock (Unreal games shipping the GPM thunks): same universal
+        // switch shape as the Unity one — the system-package gate decides eligibility and the
+        // hook itself aborts cleanly when GameActivity exposes no GPM thunks (vanilla UE).
+        val unrealHookOn = MemoryHooks.isUnrealHookEnabled(context.contentResolver)
+        val universalUnreal = unrealHookOn && universalHookTargetable(context, lpparam.packageName)
+
+        if (resolved.isEmpty() && !isOneState && !isMonsterHunter && !universalUnity && !universalUnreal) {
             // Put back every field we previously overwrote. Installed method hooks stay in place
             // but read `props`, so they become pass-throughs; the native table clears the same
             // way, without unloading anything.
             if (hooksInstalled) applyBuildFields(emptyMap())
-            if (hooksInstalled) NativeSpoofChannel.install(emptyMap())
+            if (hooksInstalled) installNative(emptyMap())
             return
         }
 
-        // For OneState RP, we want UnityFrameRateDelivery to activate even without a spoof profile,
-        // but we do NOT install device spoofing hooks unless a profile is actually assigned.
-        if (isOneState && resolved.isEmpty()) {
-            UnityFrameRateDelivery.schedule(context) { true }
-            XposedBridge.log("$TAG: OneState RP loaded without spoof profile - UnityFrameRateDelivery enabled")
+        // Two packages own a memory hook that reads no profile value of its own, so the hook can
+        // install with no profile assigned — but only when the user switched that hook on. A
+        // disabled hook is logged and left out; it never rides on the package merely being in scope.
+        if (resolved.isEmpty()) {
+            // Universal Unity FPS: no profile, no assignment — the user's switch is the consent and
+            // the engine probe inside the delivery decides whether anything happens at all.
+            if (universalUnity) {
+                UnityFrameRateDelivery.schedule(context, unityFpsTarget) { true }
+                XposedBridge.log("$TAG: ${lpparam.packageName} loaded without spoof profile - Universal Unity FPS (${describeUnityTarget(unityFpsTarget)}) enabled")
+            }
+            // Tencent GPM/PerfSight tier unlock: no profile, no assignment — the switch is the
+            // consent and the GameActivity thunk set is the only thing that decides whether it lands.
+            if (universalUnreal) {
+                installUnrealGpmTier(lpparam.classLoader, lpparam.packageName)
+            }
+            // OneState RP: Unity frame-rate delivery only.
+            if (isOneState) {
+                if (oneStateHookOn) {
+                    UnityFrameRateDelivery.schedule(context) { true }
+                    XposedBridge.log("$TAG: OneState RP loaded without spoof profile - UnityFrameRateDelivery enabled")
+                } else {
+                    XposedBridge.log("$TAG: OneState RP Unity frame-rate hook disabled by user toggle")
+                }
+            }
+            // MH Outlanders: GPM device-level override only (Tencent's QCC tier resolution fails
+            // locally, so the game would otherwise fall back to its locked default tiers).
+            if (isMonsterHunter) {
+                if (monsterHunterHookOn) {
+                    installMonsterHunterGpm(lpparam.classLoader, lpparam.packageName)
+                    XposedBridge.log("$TAG: MH Outlanders loaded without spoof profile - GPM device level hook enabled")
+                } else {
+                    XposedBridge.log("$TAG: MH Outlanders GPM hook disabled by user toggle")
+                }
+            }
             return
         }
 
         applyBuildFields(resolved)
-        installHooks(lpparam.classLoader, lpparam.packageName)
-        NativeSpoofChannel.install(resolved)
-        UnityFrameRateDelivery.schedule(context) { props.isNotEmpty() }
+        installHooks(lpparam.classLoader, lpparam.packageName, context)
+        installNative(resolved)
+        // The assigned profile is not consent for a memory hook: OneState's frame-rate delivery
+        // needs its own switch (other packages keep the profile-assigned delivery they had).
+        val unityAllowed = props.isNotEmpty() && (!isOneState || oneStateHookOn)
+        // The universal switch, when on, owns the ceiling for this package; otherwise the delivery
+        // keeps the raise-to-panel-peak behaviour every assigned package has always had.
+        val unityTarget = if (universalUnity) unityFpsTarget else MemoryHooks.UNITY_FPS_PANEL_PEAK
+        UnityFrameRateDelivery.schedule(context, unityTarget) { unityAllowed }
+        // The Unreal GPM tier hook is orthogonal to a spoof profile: an assigned profile does not
+        // stand in for the user's switch, so it is installed only when that switch is on.
+        if (universalUnreal) {
+            installUnrealGpmTier(lpparam.classLoader, lpparam.packageName)
+        }
         XposedBridge.log("$TAG: spoofing ${lpparam.packageName} as ${resolved["ro.product.model"]}")
+    }
+
+    /** Reads one hook's user toggle from the Settings.Global flag the app publishes. */
+    private fun memoryHookEnabled(context: Context, hook: MemoryHooks.Hook): Boolean =
+        MemoryHooks.isEnabled(context.contentResolver, hook)
+
+    /**
+     * Whether a package may receive a universal engine hook (Unity FPS, Unreal GPM tier hook).
+     *
+     * Delegates the rule to [UniversalHookGate] so the deny list is JVM-testable. The package
+     * manager lookup only adds the platform's `FLAG_SYSTEM` bit; a failed lookup passes null and
+     * the name gates still hold.
+     */
+    private fun universalHookTargetable(context: Context, packageName: String): Boolean {
+        val flagged = runCatching {
+            val info = context.packageManager.getApplicationInfo(packageName, 0)
+            info.flags and ApplicationInfo.FLAG_SYSTEM != 0
+        }.getOrNull()
+        return UniversalHookGate.isTargetable(packageName, flagged)
+    }
+
+    /** Log-friendly name for a Unity target value (0 is the panel-peak default). */
+    private fun describeUnityTarget(targetFps: Int): String = when (targetFps) {
+        MemoryHooks.UNITY_FPS_PANEL_PEAK -> "panel peak"
+        MemoryHooks.UNITY_FPS_UNLIMITED -> "unlimited"
+        else -> "$targetFps fps"
     }
 
     /**
@@ -285,8 +394,49 @@ class XposedModule : IXposedHookLoadPackage {
 
     // -------------------------------------------------------------------- hooks
 
+    /**
+     * MH Outlanders' GPM hook is installed from two places (a profile assignment and the
+     * profile-less game path above), and `reload` can run more than once per process — this
+     * keeps the thunks from being hooked twice.
+     */
+    private var monsterHunterGpmInstalled = false
+
+    private fun installMonsterHunterGpm(classLoader: ClassLoader, packageName: String) {
+        if (monsterHunterGpmInstalled) return
+        // The Unreal GPM hook covers the same GameActivity thunks with the same values; hooking
+        // them twice makes the final argument order-dependent (setDeviceLevel could see 6 or 7).
+        if (unrealGpmInstalled && packageName == MH_OUTLANDERS_PACKAGE) {
+            monsterHunterGpmInstalled = true
+            XposedBridge.log("$TAG: Unreal GPM tier hook already covers $packageName — skipping duplicate MH GPM hook")
+            return
+        }
+        monsterHunterGpmInstalled = true
+        hookMonsterHunterGpm(classLoader, packageName, TAG)
+    }
+
+    /**
+     * The Tencent GPM/PerfSight tier hook installs from two places (the profile-less game path and
+     * the assigned-profile path), and `reload` can run more than once per process — this keeps the
+     * thunks from being hooked twice. The guard is only set when a thunk was actually hooked, so a
+     * clean abort (vanilla Unreal, class not resolvable yet) can be retried on a later reload.
+     */
+    private var unrealGpmInstalled = false
+
+    private fun installUnrealGpmTier(classLoader: ClassLoader, packageName: String) {
+        if (unrealGpmInstalled) return
+        if (monsterHunterGpmInstalled && packageName == MH_OUTLANDERS_PACKAGE) {
+            unrealGpmInstalled = true
+            XposedBridge.log("$TAG: MH GPM hook already covers $packageName — skipping duplicate Unreal GPM tier hook")
+            return
+        }
+        if (hookUnrealGpmTier(classLoader, packageName, TAG)) {
+            unrealGpmInstalled = true
+            XposedBridge.log("$TAG: ${packageName} - Unreal GPM tier hook installed")
+        }
+    }
+
     /** Method hooks read [props] on every call, so they only ever need installing once. */
-    private fun installHooks(classLoader: ClassLoader, packageName: String) {
+    private fun installHooks(classLoader: ClassLoader, packageName: String, context: Context) {
         if (hooksInstalled) return
         hooksInstalled = true
         hookSystemProperties(classLoader)
@@ -308,7 +458,11 @@ class XposedModule : IXposedHookLoadPackage {
         hookEmulatorArtifacts()
         hookHardwareFacts(classLoader)
         hookDeveloperOptions(classLoader)
-        hookMonsterHunterGpm(classLoader, packageName, props, TAG)
+        if (memoryHookEnabled(context, MemoryHooks.Hook.MONSTER_HUNTER_GPM)) {
+            installMonsterHunterGpm(classLoader, packageName)
+        } else if (packageName == MH_OUTLANDERS_PACKAGE) {
+            XposedBridge.log("$TAG: MH Outlanders GPM hook disabled by user toggle")
+        }
         GetPropInterceptor(lookup = ::lookupProp, properties = { props }).install()
     }
 
@@ -1507,7 +1661,10 @@ class XposedModule : IXposedHookLoadPackage {
 
     private companion object {
         const val TAG = "CatsmokerLSP"
-        const val OWN_PACKAGE = "com.catsmoker.app"
+        const val OWN_PACKAGE = UniversalHookGate.OWN_PACKAGE
+
+        // System-package deny list for the universal engine hooks lives in UniversalHookGate
+        // so it can be unit-tested on the JVM.
         const val TAG_SDK_INT = "VERSION.SDK_INT"
         const val MEDIA_DRM_UNIQUE_ID = "deviceUniqueId"
 

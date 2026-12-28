@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">金鑰、電池和詳細資訊</string>
     <string name="gt_automation_info_what">自動化允許其他應用或啟動器快捷方式準備所選遊戲並在之後恢復你的設定，無需先開啟 CatSmoker。請求會到達 CatSmoker 內的廣播接收器，若未攜帶你的金鑰則會被拒絕。</string>
     <string name="gt_automation_info_limits">每個請求都以 CatSmoker 的身份執行，因此持有金鑰的傳送方可以更改裝置設定並停止應用。自動化關閉時金鑰會被拒絕，正在進行的操作也不會被新請求撤銷。更換金鑰會使所有現有整合失效。</string>
-    <string name="gt_automation_info_target">該 intent 是固定的：請傳送到 CatSmoker 的廣播接收器，而不是系統元件。game extra 指定一個包名；省略則作用於當前所選配置。</string>
     <string name="gt_automation_info_delivery">當 Android 阻止後臺啟動時，準備和恢復可能需要點選繼續通知。啟動遊戲始終需要 CatSmoker 在前臺。</string>
 </resources>

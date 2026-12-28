@@ -9,6 +9,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.catsmoker.app.screens.spoofing.appassignment.AppAssignmentScreen
 import com.catsmoker.app.screens.spoofing.diagnostics.DiagnosticsScreen
+import com.catsmoker.app.screens.spoofing.hub.MemoryHooksRoute
 import com.catsmoker.app.screens.spoofing.hub.SpoofRoute
 import com.catsmoker.app.screens.spoofing.profileeditor.ProfileEditorScreen
 import com.catsmoker.app.screens.spoofing.profiles.ProfilesListScreen
@@ -92,6 +93,28 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
             onLoadApps = { viewModel.loadApps() },
             onToggleSafeMode = { pkg, enabled -> viewModel.toggleSafeMode(pkg, enabled) },
             onToggleVersionBypass = { pkg, enabled -> viewModel.toggleVersionBypass(pkg, enabled) },
+            onBack = { navController.popBackStack() }
+        )
+    }
+    composable(SpoofRoutes.SPOOF_MEMORY_HOOKS) { backStackEntry ->
+        // Reachable two ways: from the hub (share its view model) and straight from File
+        // Engineering's "Open Memory Hooks" cross-link, where the hub is not on the back stack
+        // at all — `getBackStackEntry` would throw there. Fall back to the hooks entry itself:
+        // the switches live in preferences and the module reads the globals, so a fresh view
+        // model shows the same state.
+        val owner = remember(backStackEntry) {
+            runCatching { navController.getBackStackEntry(SpoofRoutes.SPOOF_DEVICE) }
+                .getOrNull() ?: backStackEntry
+        }
+        val viewModel: SpoofDeviceViewModel = hiltViewModel(owner)
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+        MemoryHooksRoute(
+            uiState = uiState,
+            onToggleHook = viewModel::setHookEnabled,
+            onToggleUnityFps = viewModel::setUnityFpsEnabled,
+            onSelectUnityFpsTarget = viewModel::setUnityFpsTarget,
+            onToggleUnrealHook = viewModel::setUnrealHookEnabled,
+            onNavigate = { navController.navigate(it) },
             onBack = { navController.popBackStack() }
         )
     }

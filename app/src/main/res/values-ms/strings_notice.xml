@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Menggunakan pengkompilasian aplikasi Android sendiri. Tiada kod aplikasi yang diubah.</string>
     <string name="notice_ram_boost">Memulihkan memori dengan menghentikan aplikasi latar belakang.</string>
     <string name="notice_game_config">Menyunting fail konfigurasi permainan. Gunakan hanya dengan kebenaran dan mengikut peraturan setiap permainan.</string>
-    <string name="notice_device_identity">Menukar apa yang dibaca oleh aplikasi lain tentang peranti ini.</string>
-    <string name="notice_privileged">Memerlukan akses root yang sah atau akses Shizuku.</string>
     <string name="notice_automation">Permintaan tempatan, dikawal oleh kunci akses. Peraturan permainan masih terpakai.</string>
     <string name="notice_cleaner">Memadam hanya apa yang ditunjukkan imbasan dan yang anda sahkan.</string>
 </resources>

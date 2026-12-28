@@ -89,6 +89,20 @@ class GamingModeJobRunner @Inject constructor(
             gameDeveloperOptions.refresh()
         }
 
+    /**
+     * Last-resort session exit for an interrupted session the normal revert cannot close.
+     *
+     * Runs on the same app-scoped job as the toggle, so a closing screen cannot cancel the clear
+     * half-way either.
+     */
+    fun forceClear() =
+        scope.launch {
+            cachePreloader.cancel()
+            gamingEngine.forceClearSession()
+            context.stopService(Intent(context, GamingModeService::class.java))
+            gameDeveloperOptions.refresh()
+        }
+
     fun restoreApps() = scope.async { gamingEngine.restoreSuspendedApps() }
 
     internal fun restoreSelectedSuspensions(selected: Set<String>) =

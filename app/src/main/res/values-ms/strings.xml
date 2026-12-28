@@ -56,7 +56,6 @@
     <string name="dash_edit_files_title">Sunting Fail</string>
     <string name="dash_edit_files_subtitle">Alat Pengoptimuman Data</string>
     <string name="dash_gaming_tools_subtitle">Overlay, Rangkaian &amp; Logik</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">Metik dipaparkan</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Rendah</string>
@@ -133,4 +132,9 @@
     <string name="onestate_saf_folder_missing">Pilih folder konfigurasi OneState RP sekali supaya SAF dapat mencapai graphics-config-cache.json.</string>
     <string name="onestate_info_uncapped">Tanpa Had (999) ialah nilai tertinggi yang disahkan: enjin berhenti mengehadkan pada 60. -1 tidak pernah ditulis kerana ia mengehadkan menu utama kepada 30.3 FPS.</string>
     <string name="dash_live_surface">Permukaan langsung</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

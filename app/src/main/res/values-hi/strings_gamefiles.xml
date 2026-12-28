@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">120 FPS अनलॉक करें</string>
     <string name="gf_profile_tablet">टैबलेट व्यू (चौड़ा)</string>
     <string name="gf_profile_user_custom">अधिकतम ग्राफ़िक्स</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (रूट)</string>
     <string name="gf_shizuku_denied">Shizuku अनुमति अस्वीकृत।</string>
     <string name="gf_not_pubg_save">फ़ाइल PUBG सेव जैसी नहीं लगती (GVAS हेडर नहीं है)।</string>
     <string name="gf_pick_tier_first">पहले फ़्रेम-रेट या रेंडर-गुणवत्ता स्तर चुनें।</string>
@@ -514,4 +513,6 @@
     <string name="gf_pubg_info_p5">v4.7.0 में लॉबी में Shizuku से मापा गया: लॉन्च पर PUBG, Active.sav में LobbyFPS = 8 बनाए रखता है पर FPSLevel को 4 पर लौटा देता है, SettingConfig_Slot.sav को मूल स्थिति में बहाल करता है और UserCustom.ini फिर से बनाता है (उसके r.PUBGDeviceFPS* CVars हट जाते हैं)। cmd game बंद होने पर फ़ाइलों से कोई फ़र्क नहीं पड़ा और लॉबी 62.4 FPS पर रही; cmd game set --fps 120 के साथ यह 78–117 FPS रही (लॉबी बैनर पर निर्भर), मूल और संपादित फ़ाइलों में समान रूप से। केवल-पठन लॉक के लिए रूट चाहिए; /sdcard chmod को अनदेखा करता है।</string>
     <string name="gf_more_actions">और क्रियाएँ</string>
     <string name="gf_save_info_q">यह क्या बदलता है</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

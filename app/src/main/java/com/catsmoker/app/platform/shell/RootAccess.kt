@@ -41,6 +41,19 @@ import com.catsmoker.app.format.ignoreFailure
  *   interactive `su` — an in-flight passive probe is never reused to answer it — and returns a
  *   structured [RootRequestResult] naming exactly which side failed.
  *
+ * ## Why a fresh re-check exists ([refresh] with `fresh = true`)
+ *
+ * A grant this app already holds is served from the cached libsu shell (`shell.isAlive`), which is
+ * what keeps per-command checks cheap. That shortcut is also why a root change in the manager was
+ * invisible until the app was force-closed: revoking root in Magisk/KernelSU does not kill a
+ * root shell that is already running, so `isAlive` kept answering GRANTED, and a stored Deny
+ * (after a refused automatic probe) vetoed the passive probe forever, so a grant never showed up.
+ *
+ * The explicit Refresh tap and the resume that follows a trip to the manager therefore pass
+ * `fresh = true`: the cached shell is discarded and a new `su` is asked directly — regardless of a
+ * stored Deny — with a short timeout when the manager already has a decision. Grant and revoke are
+ * both detected in the running process.
+ *
  * Nothing here is inferred: the UID comes from `id -u`, the exit code and stderr from the process
  * itself, and the elapsed time is measured around the invocation.
  */
@@ -69,8 +82,12 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
      * Called by `PermissionManager` on start and on every resume, and by the features that need a
      * live shell before running a command. See the class comment for why an automatic call never
      * invokes `su` unless this app already held a grant.
+     *
+     * @param fresh discard the cached shell and ask `su` again even if this app previously stored
+     *   a Deny. Passed by the explicit Refresh tap and by the resume that follows a trip to the root
+     *   manager, where the grant may have just been given or revoked.
      */
-    fun refresh(): Deferred<Unit> = scope.async {
+    fun refresh(fresh: Boolean = false): Deferred<Unit> = scope.async {
         // Planning is real I/O and it is called from `onActivityResumed`, i.e. on the main thread
         // every time the app comes back to the foreground: `rootBinaryPath` stats up to a dozen
         // candidate paths and `detectManager` asks PackageManager about three packages. Deciding
@@ -82,11 +99,14 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
                 // would tear down a working pipe and leave a window in which concurrent
                 // privileged commands — the 4 s telemetry poll and a resolution write, for
                 // instance — would see no root at all and report a refusal that never happened.
-                if (shell?.isAlive == true) {
+                //
+                // Unless a fresh verdict was asked for: a running root shell survives the manager
+                // revoking this app, so "alive" cannot stand in for "still granted".
+                if (!fresh && shell?.isAlive == true) {
                     _status.value = AccessStatus.GRANTED
                     return@withContext null
                 }
-                planProbe(request = false)
+                planProbe(request = false, fresh = fresh)
             }
         }
         outcome?.await()
@@ -122,7 +142,7 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
      * Must be called while holding [lock]. Returns the in-flight probe, or null when nothing was
      * launched (the status was already published).
      */
-    private fun planProbe(request: Boolean): Deferred<RootRequestResult>? {
+    private fun planProbe(request: Boolean, fresh: Boolean = false): Deferred<RootRequestResult>? {
         val seen = consent.getBoolean(KEY_SEEN, false)
         val requested = consent.getBoolean(KEY_REQUESTED, false)
         val denied = consent.getBoolean(KEY_DENIED, false)
@@ -130,7 +150,11 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
         val manager = detectManager()
         // Passive probes re-verify an existing grant only. Never open a new `su` prompt in the
         // background: an unanswered automatic request is what makes a manager store a Deny rule.
-        val mayProbe = request || seen || (requested && !denied)
+        //
+        // `fresh` is the exception, and it is not background: the user tapped Refresh, or just came
+        // back from the manager. The stored Deny may describe the old decision, so it cannot veto
+        // the re-check the user asked for.
+        val mayProbe = request || fresh || seen || (requested && !denied)
         if (!mayProbe) {
             _status.value = when {
                 binary != null || manager != null -> AccessStatus.DENIED
@@ -147,10 +171,17 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
         _status.value = AccessStatus.VERIFYING
         val probeId = ++revision
         probeInteractive = request
+        // A fresh re-check runs after the manager already holds a decision, so no prompt is
+        // expected: a silent `su` must not hold the refresh for the full interactive timeout.
+        val timeoutSeconds = when {
+            request -> PROBE_TIMEOUT_SECONDS
+            fresh && (seen || requested || denied) -> FRESH_PROBE_TIMEOUT_SECONDS
+            else -> PROBE_TIMEOUT_SECONDS
+        }
         val deferred = scope.async(Dispatchers.IO) {
             previous?.join()
             close(oldShell)
-            val observation = runSuProbe(binary, manager)
+            val observation = runSuProbe(binary, manager, timeoutSeconds)
             val result = RootResultClassifier.classify(observation)
             val verified = if (result is RootRequestResult.Granted) {
                 val candidate = buildShell(binary)
@@ -206,7 +237,11 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
      * `-c` flag support to depend on. The exit code, stderr and elapsed time are the evidence the
      * classifier works from.
      */
-    private suspend fun runSuProbe(binary: String?, manager: RootManager?): RootProbeObservation =
+    private suspend fun runSuProbe(
+        binary: String?,
+        manager: RootManager?,
+        timeoutSeconds: Long = PROBE_TIMEOUT_SECONDS
+    ): RootProbeObservation =
         withContext(Dispatchers.IO) {
             val command = binary ?: "su"
             val startedAt = SystemClock.elapsedRealtime()
@@ -219,7 +254,7 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
                     binaryPath = binary,
                     manager = manager,
                     elapsedMs = elapsed,
-                    timeoutSeconds = PROBE_TIMEOUT_SECONDS,
+                    timeoutSeconds = timeoutSeconds,
                     started = false,
                     exitCode = null,
                     stdout = "",
@@ -244,7 +279,7 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
             val outReader = drainThread(process.inputStream, stdout)
             val errReader = drainThread(process.errorStream, stderr)
             val finished = try {
-                process.waitFor(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
                 false
@@ -257,7 +292,7 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
                 binaryPath = binary,
                 manager = manager,
                 elapsedMs = elapsed,
-                timeoutSeconds = PROBE_TIMEOUT_SECONDS,
+                timeoutSeconds = timeoutSeconds,
                 started = true,
                 exitCode = if (finished) runCatching { process.exitValue() }.getOrNull() else null,
                 stdout = stdout.toString(),
@@ -286,6 +321,17 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
             "stderr=${observation.stderr.trim().take(200)}"
         if (result is RootRequestResult.Granted) Log.i(TAG, line) else Log.w(TAG, line)
     }
+
+    /**
+     * Whether the root manager has a recorded decision for this app, in any direction.
+     *
+     * When it does, a `su` invocation is answered from that stored decision without prompting, so
+     * a re-check on resume cannot create the unanswered automatic prompt (and stored Deny) this
+     * class exists to avoid. Callers use it to decide when a passive refresh may ask again.
+     */
+    fun hasRecordedDecision(): Boolean = consent.getBoolean(KEY_SEEN, false) ||
+        consent.getBoolean(KEY_REQUESTED, false) ||
+        consent.getBoolean(KEY_DENIED, false)
 
     fun currentShell(): Shell? = synchronized(lock) {
         val current = shell ?: return null
@@ -374,6 +420,21 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
         null
     }
 
+    /**
+     * Closes the cached root shell, leaving the status untouched.
+     *
+     * Used right before a deliberate process restart so no privileged pipe is left mid-write when
+     * the process goes away. The next probe rebuilds the shell as usual.
+     */
+    fun releaseShell() {
+        val old = synchronized(lock) {
+            val current = shell
+            shell = null
+            current
+        }
+        close(old)
+    }
+
     private fun close(shell: Shell?) {
         if (shell == null) return
         // Write side: waits for every in-flight useShell reader to finish first.
@@ -389,6 +450,14 @@ internal class RootAccess(context: Context, private val scope: CoroutineScope) {
     private companion object {
         const val TAG = "RootAccess"
         const val PROBE_TIMEOUT_SECONDS = 20L
+
+        /**
+         * Timeout for a fresh re-check after the manager already holds a decision.
+         *
+         * No prompt is expected there, so a `su` that does not answer in this window is treated as
+         * a refusal instead of freezing the Refresh for the full interactive prompt timeout.
+         */
+        const val FRESH_PROBE_TIMEOUT_SECONDS = 6L
         const val DRAIN_JOIN_MS = 250L
 
         /** Consent bookkeeping. All three are written by this class only. */

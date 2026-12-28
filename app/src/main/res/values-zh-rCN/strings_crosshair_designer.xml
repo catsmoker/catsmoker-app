@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">两种外观，仅在你点击时切换。</string>
     <string name="gt_crosshair_preset_switch">切换预设</string>
     <string name="gt_crosshair_preset_switch_current">切换预设（当前：%1$s）</string>
-    <string name="gt_crosshair_section_appearance">外观</string>
-    <string name="gt_crosshair_section_effect">动态</string>
     <string name="gt_crosshair_size">大小</string>
     <string name="gt_crosshair_opacity">不透明度</string>
     <string name="gt_crosshair_rotation">旋转</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">向左移动</string>
     <string name="gt_crosshair_nudge_right">向右移动</string>
     <string name="gt_crosshair_designer">设计</string>
-    <string name="gt_crosshair_designer_sub">形状与尺寸，按叠加层的绘制方式呈现。</string>
     <string name="gt_crosshair_designer_reset">重置形状</string>
     <string name="gt_crosshair_designer_save">保存设计</string>
     <string name="gt_crosshair_design_name">设计名称</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">我的图片</string>
     <string name="gt_crosshair_bundled">内置设计</string>
     <string name="gt_crosshair_delete">删除</string>
-    <string name="gt_crosshair_delete_import_confirm">移除此导入的副本？原始图片仍保留在原处。</string>
-    <string name="gt_crosshair_delete_failed">无法移除导入的图片。请重试。</string>
     <string name="gt_crosshair_source">来源</string>
     <string name="gt_crosshair_source_library">图库图片</string>
     <string name="gt_crosshair_source_imported">导入的图片</string>

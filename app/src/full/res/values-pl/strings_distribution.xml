@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Podszywanie</string>
-    <string name="dash_spoof_subtitle">Tożsamość i właściwości</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">Zatrzymaj inne aplikacje przed dostępem do internetu.</string>
     <string name="gt_net_what_1">Powstrzymuje inne aplikacje przed korzystaniem z internetu w tle, dzięki czemu twoja gra ma cały dostęp do połączenia.</string>
-    <string name="gt_net_unmetered">Jesteś podłączony do zwykłego Wi-Fi, więc Oszczędzanie Danych tutaj nic nie daje. Zamiast tego użyj przełącznika VPN.</string>
     <string name="legal_privacy_updated">Ostatnia aktualizacja: 25 października 2026</string>
     <string name="legal_p_local_body">Ustawienia i stan aplikacji są przechowywane wyłącznie w pamięci urządzenia: motyw, język, wybory wprowadzające, liczniki uruchomień, preferencje reklamowe, preferencje sprawdzania aktualizacji, wpisy w bibliotece gier, profile podszywania się i przypisania do poszczególnych aplikacji, opcje Trybu Gry (wybór DNS, częstotliwość odświeżania, wzorce czyszczenia, listy wstrzymywania), pozycje nakładek i celownika, kopie zapasowe konfiguracji gier, dzienniki diagnostyczne i zapisy awarii. Nic z tej listy nie jest przesyłane do dewelopera \u2014 nie ma backendu, do którego można by to przesłać. Odinstalowanie aplikacji lub wyczyszczenie jej danych powoduje ich usunięcie.</string>
     <string name="legal_p_vpn_title">7. Lokalny firewall VPN</string>

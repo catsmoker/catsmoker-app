@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Dùng tính năng biên dịch ứng dụng của chính Android. Không thay đổi mã ứng dụng.</string>
     <string name="notice_ram_boost">Thu hồi bộ nhớ bằng cách dừng ứng dụng chạy nền.</string>
     <string name="notice_game_config">Sửa tệp cấu hình trò chơi. Chỉ dùng khi được cho phép và tuân theo quy tắc của từng trò chơi.</string>
-    <string name="notice_device_identity">Thay đổi thông tin ứng dụng khác đọc được về thiết bị này.</string>
-    <string name="notice_privileged">Cần quyền root hoặc Shizuku được cấp phép.</string>
     <string name="notice_automation">Yêu cầu cục bộ, được kiểm soát bằng khóa truy cập. Quy tắc trò chơi vẫn áp dụng.</string>
     <string name="notice_cleaner">Chỉ xóa những gì quá trình quét hiển thị và bạn xác nhận.</string>
 </resources>

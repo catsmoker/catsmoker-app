@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">ปลอมแปลงอุปกรณ์</string>
-    <string name="dash_spoof_subtitle">การแทนที่ตัวตนและคุณสมบัติ</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">กันแอปอื่นออกจากอินเทอร์เน็ต</string>
     <string name="gt_net_what_1">หยุดแอปอื่นใช้ internet ในพื้นหลัง เกมของคุณจึงได้การเชื่อมต่อทั้งหมด</string>
-    <string name="gt_net_unmetered">คุณอยู่ใน Wi-Fi ปกติ ประหยัดข้อมูลจึงไม่ทำอะไรที่นี่ ใช้สวิตช์ VPN แทน</string>
     <string name="legal_privacy_updated">อัปเดตล่าสุด: 25 ตุลาคม 2026</string>
     <string name="legal_p_local_body">การตั้งค่าและสถานะแอปเก็บไว้ในที่จัดเก็บบนอุปกรณ์เท่านั้น: ธีม ภาษา ตัวเลือกเริ่มต้น ตัวนับการเปิดใช้งาน ค่าโฆษณา ค่าการตรวจสอบอัปเดต รายการคลังเกม โปรไฟล์ปลอมแปลงและการกำหนดรายแอป ตัวเลือกโหมดเกม (ทางเลือก DNS อัตรารีเฟรช รูปแบบการล้าง รายการพัก) ตำแหน่งโอเวอร์เลย์และเป้าเล็ง ข้อมูลสำรองการกำหนดค่าเกม บันทึกการวินิจฉัย และบันทึกการขัดข้อง ไม่มีสิ่งใดในรายการนี้ถูกอัปโหลดให้นักพัฒนา — ไม่มีแบ็กเอนด์ให้อัปโหลด การถอนการติดตั้งแอปหรือล้างข้อมูลจะลบสิ่งเหล่านี้</string>
     <string name="legal_p_vpn_title">7. ไฟร์วอลล์ VPN ในเครื่อง</string>

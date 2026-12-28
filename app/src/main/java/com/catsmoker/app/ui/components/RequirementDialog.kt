@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,7 +45,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.catsmoker.app.R
 import com.catsmoker.app.application.privacy.GamingAccessConsent
-import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.platform.permissions.FeatureRequirement
 import com.catsmoker.app.platform.permissions.RequirementFixType
 import com.catsmoker.app.platform.permissions.RequirementGate
@@ -57,6 +57,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -363,9 +364,12 @@ private fun RequirementItemCard(
             .background(colors.surfaceVariant.copy(alpha = 0.5f))
             .padding(12.dp)
     ) {
+        // The title is the whole header. The "Not granted" status label that used to sit beside it
+        // was redundant — every card here is a requirement that still needs action, and the fix
+        // button below says what to do — and on a narrow dialog it squeezed the title until the
+        // badge wrapped into three stacked lines.
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -373,16 +377,6 @@ private fun RequirementItemCard(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface
-            )
-            Text(
-                text = stringResource(item.status.labelRes),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = when (item.status) {
-                    AccessStatus.GRANTED -> colors.primary
-                    AccessStatus.VERIFYING -> colors.tertiary
-                    else -> colors.error
-                }
             )
         }
         Spacer(modifier = Modifier.height(4.dp))

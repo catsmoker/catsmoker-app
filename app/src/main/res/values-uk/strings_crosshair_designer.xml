@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">Два вигляди, перемикаються лише при натисканні.</string>
     <string name="gt_crosshair_preset_switch">Змінити набір</string>
     <string name="gt_crosshair_preset_switch_current">Змінити набір (поточний: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Зовнішній вигляд</string>
-    <string name="gt_crosshair_section_effect">Рух</string>
     <string name="gt_crosshair_size">Розмір</string>
     <string name="gt_crosshair_opacity">Прозорість</string>
     <string name="gt_crosshair_rotation">Обертання</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Рухати ліворуч</string>
     <string name="gt_crosshair_nudge_right">Рухати праворуч</string>
     <string name="gt_crosshair_designer">Дизайн</string>
-    <string name="gt_crosshair_designer_sub">Форми та розміри, намальовані так, як їх малює накладка.</string>
     <string name="gt_crosshair_designer_reset">Скинути форму</string>
     <string name="gt_crosshair_designer_save">Зберегти дизайн</string>
     <string name="gt_crosshair_design_name">Назва дизайну</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Мої зображення</string>
     <string name="gt_crosshair_bundled">Вбудовані дизайни</string>
     <string name="gt_crosshair_delete">Видалити</string>
-    <string name="gt_crosshair_delete_import_confirm">Видалити цей імпортований копію? Оригінальне зображення залишиться на місці.</string>
-    <string name="gt_crosshair_delete_failed">Не вдалося видалити імпортоване зображення. Спробуйте ще раз.</string>
     <string name="gt_crosshair_source">Джерело</string>
     <string name="gt_crosshair_source_library">Зображення з бібліотеки</string>
     <string name="gt_crosshair_source_imported">Імпортоване зображення</string>

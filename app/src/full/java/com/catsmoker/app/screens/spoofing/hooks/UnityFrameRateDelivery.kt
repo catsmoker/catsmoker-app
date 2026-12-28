@@ -41,7 +41,28 @@ import com.catsmoker.app.format.ignoreFailure
  *
  * A non-Unity process, a 32-bit process, an incompatible IL2CPP build or a missing icall
  * all end in a clean abort: the module simply does nothing. Nothing here is on by default
- * for unassigned apps — [schedule] is called only after a spoof profile resolved.
+ * for unassigned apps — [schedule] is called only after a spoof profile resolved, or when the
+ * user switched the universal Unity FPS hook on.
+ *
+ * The ceiling is a parameter ([schedule]'s `targetFps`): the panel peak by default, or the
+ * user's chosen cap from the universal Unity FPS switch (90 / 120 / unlimited). A cap above
+ * what the panel can display is clamped to the panel peak, and "unlimited" — Unity's `-1` —
+ * resolves to that same peak, because the panel is the only ceiling this channel can prove
+ * away: the bridge sets `targetFrameRate` and nothing else, so vSync stays as the game left it.
+ *
+ * Limits this channel cannot cross (all end in a clean no-op, never a claim of success):
+ * - **IL2CPP only.** The bridge locates `il2cpp_resolve_icall` in `libil2cpp.so`. A Mono Unity
+ *   build (`libunity.so` with `libmono.so`, no `libil2cpp.so`) has no icall table, so
+ *   [NativeBridge.isIl2cppReady] stays false and the retry chain ends with nothing changed.
+ * - **64-bit only.** The ELF reader is Elf64; 32-bit processes abort before loading.
+ * - **Trimmed il2cpp builds.** If `il2cpp_resolve_icall` or
+ *   `UnityEngine.Application::get/set_targetFrameRate` was stripped, the native stage codes
+ *   (`-2` / `-3`) end the chain with nothing changed.
+ * - **Native/vSync caps.** Only `Application.targetFrameRate` is written. A game that caps fps
+ *   in C++ (`Application.targetFrameRate` ignored, custom pacing, fixed `vSyncCount` against a
+ *   lower reported display rate) keeps its own limit.
+ * - **Anti-cheat.** Hooking a protected process may get the module blocked or the account
+ *   flagged; that risk is the user's, not something this code can detect.
  *
  * Target-process containment: only the target's own `Context` is used (its content
  * resolver and code cache). This never touches CatSmoker's Hilt graph or its files.
@@ -64,8 +85,16 @@ object UnityFrameRateDelivery {
      * and posts — no engine work on the caller's thread, so it is safe from `Application.attach`.
      * A second call in the same process is a no-op. [context] must be the target application
      * context.
+     *
+     * [targetFps] is the ceiling to raise to: [MemoryHooks.UNITY_FPS_PANEL_PEAK] (0) means the
+     * measured panel peak, any positive value is the user's chosen cap, and Unity's `-1`
+     * ("unlimited") resolves to the panel peak too — see [resolveTarget].
      */
-    fun schedule(context: Context, isActive: () -> Boolean = { true }) {
+    fun schedule(
+        context: Context,
+        targetFps: Int = MemoryHooks.UNITY_FPS_PANEL_PEAK,
+        isActive: () -> Boolean = { true }
+    ) {
         if (scheduled) return
         synchronized(this) {
             if (scheduled) return
@@ -73,15 +102,22 @@ object UnityFrameRateDelivery {
         }
         if (!Process.is64Bit()) {
             log("32-bit process, bridge is 64-bit only — skipping")
+            abortBeforePost()
             return
         }
         val appContext = context.applicationContext ?: context
-        if (!loadBridge(appContext)) return
+        if (!loadBridge(appContext)) {
+            abortBeforePost()
+            return
+        }
         val peak = panelPeak(appContext)
         if (peak <= 0) {
             log("panel peak unreadable — skipping")
+            abortBeforePost()
             return
         }
+        val target = resolveTarget(targetFps, peak)
+        log("target frame rate $target (requested $targetFps, panel peak $peak)")
         val handler = Handler(Looper.getMainLooper())
         val attempt = object : Runnable {
             private var index = 0
@@ -91,7 +127,7 @@ object UnityFrameRateDelivery {
                     log("profile unassigned — stopping delivery")
                     return
                 }
-                if (tryUnlock(peak)) return
+                if (tryUnlock(target)) return
                 if (index >= RETRY_DELAYS_MS.lastIndex) {
                     log("no Unity icall path found — leaving the game alone")
                     return
@@ -100,6 +136,15 @@ object UnityFrameRateDelivery {
             }
         }
         handler.postDelayed(attempt, RETRY_DELAYS_MS[0])
+    }
+
+    /**
+     * Releases the one-shot latch when the chain aborted before posting anything: a later
+     * reload (config broadcast, reassignment) may retry once the missing piece is available.
+     * A chain that reached posting — or a terminal state — keeps the latch.
+     */
+    private fun abortBeforePost() {
+        synchronized(this) { scheduled = false }
     }
 
     /**
@@ -126,27 +171,34 @@ object UnityFrameRateDelivery {
     }
 
     /**
+     * The ceiling an attempt raises to. A request past the panel peak is clamped: a rate the
+     * panel cannot scan out is not a frame rate the user gets. "Unlimited" ([MemoryHooks
+     * .UNITY_FPS_UNLIMITED], Unity's own `-1`) is the panel peak as well — this channel sets
+     * `targetFrameRate` and never touches vSync, so the panel is the honest ceiling.
+     */
+    private fun resolveTarget(requested: Int, peak: Int): Int =
+        UnityFrameRatePolicy.resolveTarget(requested, peak)
+
+    /**
      * One attempt on the main thread. Returns true when the chain reached a terminal state
      * (setter invoked, already at/above peak, or a definitive native abort) and no further
      * retry is useful; false only while Unity has not loaded yet.
      */
-    private fun tryUnlock(peak: Int): Boolean {
+    private fun tryUnlock(target: Int): Boolean {
         // load() is idempotent; the first attempt may be the one that succeeds.
         if (!NativeBridge.isAvailable()) return true
         if (!NativeBridge.isIl2cppReady()) return false
         val current = NativeBridge.unityTargetFrameRate()
-        if (current <= 0) {
-            // -1 = Unity's "platform default" (already uncapped); the other negatives are
-            // definitive stage codes (-2 incompatible build, -3 icall missing).
-            log("targetFrameRate=$current — nothing to raise")
+        if (!UnityFrameRatePolicy.shouldRaise(current, target)) {
+            // current <= 0: -1 = Unity's "platform default" (already uncapped) or a negative
+            // native stage code (-2 incompatible build, -3 icall missing) — nothing to raise.
+            // current >= target: raise-only, the game is already at or above the chosen target.
+            if (current <= 0) log("targetFrameRate=$current — nothing to raise")
+            else log("targetFrameRate=$current already at or above target $target — left alone")
             return true
         }
-        if (current >= peak) {
-            log("targetFrameRate=$current already at panel peak $peak")
-            return true
-        }
-        val result = NativeBridge.unitySetTargetFrameRate(peak)
-        log("targetFrameRate $current -> $peak (setter result $result)")
+        val result = NativeBridge.unitySetTargetFrameRate(target)
+        log("targetFrameRate $current -> $target (setter result $result)")
         return true
     }
 
@@ -254,4 +306,39 @@ object UnityFrameRateDelivery {
         Log.i(TAG, message)
         ignoreFailure { XposedBridge.log("$TAG: $message") }
     }
+}
+
+/**
+ * Pure target/raise policy of [UnityFrameRateDelivery]. Free of Android and native types so the
+ * rules are pinned by JVM unit tests.
+ */
+internal object UnityFrameRatePolicy {
+
+    /**
+     * The ceiling an attempt raises to.
+     *
+     * - A missing/unreadable panel peak (<= 0) resolves to 0: the caller aborts before here, and
+     *   0 is never a rate this policy will raise to.
+     * - Requested <= 0 means "no explicit cap": both the panel-peak sentinel
+     *   ([MemoryHooks.UNITY_FPS_PANEL_PEAK] = 0) and Unity's own `-1` ("platform default",
+     *   surfaced as *Unlimited*) resolve to the measured panel peak. Any other non-positive
+     *   value is treated the same way — this channel cannot exceed the panel.
+     * - A request above the panel peak is clamped to the peak: a rate the panel cannot scan out
+     *   is not a frame rate the user can get.
+     */
+    fun resolveTarget(requested: Int, panelPeak: Int): Int = when {
+        panelPeak <= 0 -> 0
+        requested <= 0 -> panelPeak
+        requested > panelPeak -> panelPeak
+        else -> requested
+    }
+
+    /**
+     * Raise-only rule: the setter is called only when Unity currently reports a positive rate
+     * strictly below [target]. Unity's `-1` / 0 (platform default, already uncapped) and the
+     * native negative stage codes (-2 resolver missing, -3 icall missing, -4 no library,
+     * -5 call failed) are never raised over, and a game already at or above the target is left
+     * alone. A non-positive target is never raised to.
+     */
+    fun shouldRaise(current: Int, target: Int): Boolean = target > 0 && current > 0 && current < target
 }

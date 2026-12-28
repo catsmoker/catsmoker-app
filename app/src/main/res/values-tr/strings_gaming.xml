@@ -734,6 +734,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Telefon hangileri olduğunu doğrulamadı, bu yüzden uygulamanın kaydettiği şu.</string>
     <string name="gt_gm_restore">Uygulamaları geri yükle</string>
+    <string name="gt_gm_force_clear">Zorla Durdur / Oturumu Temizle</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">%1$d uygulama ve %2$d arka plan kısıtlaması geri yüklendi.</item>
         <item quantity="other">%1$d uygulama ve %2$d arka plan kısıtlaması geri yüklendi.</item>
@@ -828,7 +829,6 @@
     <string name="gt_overlay_font_size">Metin boyutu</string>
     <string name="gt_overlay_row_spacing">Satır aralığı</string>
     <string name="gt_overlay_bg_opacity">Arka plan opaklığı</string>
-    <string name="gt_overlay_bg_color">Arka plan rengi</string>
     <string name="gt_overlay_text_shadow">Metin dış hattı</string>
     <string name="gt_overlay_palette">Renkler</string>
     <string name="gt_overlay_color_labels">Etiketler</string>
@@ -875,7 +875,6 @@
     <string name="gt_pointer_fewer">Daha az değer</string>
     <string name="gt_pointer_back_to_stock">Standarta dön</string>
     <string name="gt_pointer_stored">Kayıtlı: %1$s</string>
-    <string name="gt_eng_auto_clean">Önbellekleri düzenliyor ve bellek boşaltıyor</string>
     <string name="gt_eng_un_dnd_consent">Bildirimler sessize alınıyor — Oyun Modu Rahatsız Etmeyin\'e katılmadınız</string>
     <string name="gt_eng_un_suspend_consent">Arka plan uygulamaları donduruluyor — uygulama listesi erişimi kapalı</string>
 </resources>

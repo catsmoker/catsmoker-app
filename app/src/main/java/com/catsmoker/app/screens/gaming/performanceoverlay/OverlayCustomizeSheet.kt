@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FilterCenterFocus
 import androidx.compose.material.icons.filled.OpenWith
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -30,7 +31,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.BlurredModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.LabelledSwitch
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * The overlay editor: the one place the readout is customised.

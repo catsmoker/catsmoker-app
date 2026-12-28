@@ -494,7 +494,10 @@ class GamingToolsViewModel @Inject constructor(
         // next-run estimate is read from WorkManager, not assumed from the switch.
         viewModelScope.launch { refreshDexoptScheduleState() }
         viewModelScope.launch { refreshCleanScheduleState() }
-        audioBoostController.applyBoost(_uiState.value.boostLevel)
+        val startupBoostLevel = _uiState.value.boostLevel
+        viewModelScope.launch(Dispatchers.IO) {
+            audioBoostController.applyBoost(startupBoostLevel)
+        }
 
         val filter = IntentFilter().apply {
             addAction(CrosshairOverlayService.ACTION_CROSSHAIR_SERVICE_STARTED)
@@ -1332,18 +1335,23 @@ class GamingToolsViewModel @Inject constructor(
         _uiState.update { it.copy(restoreResult = null) }
         // The service used to be started unconditionally, then refuse the target in its first
         // millisecond and stop itself: the only thing the user saw was a notification that flashed
-        // and vanished. Ask the same gate here, where the answer can be shown.
+        // and vanished. Ask the same preconditions here, where the answer can be shown — and
+        // always, not only when a game happens to be selected: with no selection (the defaults
+        // session) the refusal used to be skipped here and swallowed inside the service.
         val pkg = _uiState.value.selectedGamePkg
-        val refusal = pkg?.let { gameAutomation.gameUnavailableReason(it) }
+        val refusal = gameAutomation.prepareUnavailableReason(pkg, requireInventoryConsent = false)
         if (refusal != null) {
             android.util.Log.w(TAG, "Gaming Mode refused for $pkg: $refusal")
             _toasts.tryEmit(context.getString(gamingModeRefusalMessage(refusal)))
             return
         }
-        androidx.core.content.ContextCompat.startForegroundService(context,
+        // startServiceChecked reports a platform refusal (foreground-service restrictions) instead
+        // of letting it pass as “nothing happened”.
+        startServiceChecked(
             Intent(context, GamingModeService::class.java)
                 .setAction(GamingModeService.ACTION_PREPARE)
-                .putExtra(GamingModeService.EXTRA_GAME, pkg))
+                .putExtra(GamingModeService.EXTRA_GAME, pkg)
+        )
     }
 
     /**
@@ -1355,11 +1363,21 @@ class GamingToolsViewModel @Inject constructor(
      */
     private fun gamingModeRefusalMessage(reason: String): Int = when {
         reason == "terms_not_accepted" -> R.string.gt_gm_agreement_needed
+        reason == "inventory_consent_required" -> R.string.policy_access_needed
         else -> R.string.policy_access_needed
     }
 
     fun deactivateGamingMode() {
         gameAutomation.restoreFromUi()
+    }
+
+    /**
+     * Closes an interrupted session whatever the device answered, so an un-restorable value can
+     * never leave the power button re-running the same failing revert forever. Leftover refusals
+     * stay in the report on the card.
+     */
+    fun forceClearGamingMode() {
+        gamingModeJobs.forceClear()
     }
 
     /**

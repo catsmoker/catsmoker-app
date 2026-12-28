@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">Dois estilos, trocados apenas ao tocar.</string>
     <string name="gt_crosshair_preset_switch">Trocar predefinição</string>
     <string name="gt_crosshair_preset_switch_current">Trocar predefinição (atual: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Aparência</string>
-    <string name="gt_crosshair_section_effect">Movimento</string>
     <string name="gt_crosshair_size">Tamanho</string>
     <string name="gt_crosshair_opacity">Opacidade</string>
     <string name="gt_crosshair_rotation">Rotação</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Mover para a esquerda</string>
     <string name="gt_crosshair_nudge_right">Mover para a direita</string>
     <string name="gt_crosshair_designer">Design</string>
-    <string name="gt_crosshair_designer_sub">Formas e medidas, desenhadas como a sobreposição desenha.</string>
     <string name="gt_crosshair_designer_reset">Redefinir forma</string>
     <string name="gt_crosshair_designer_save">Salvar design</string>
     <string name="gt_crosshair_design_name">Nome do design</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Minhas imagens</string>
     <string name="gt_crosshair_bundled">Designs incluídos</string>
     <string name="gt_crosshair_delete">Excluir</string>
-    <string name="gt_crosshair_delete_import_confirm">Remover esta cópia importada? A imagem original permanece onde está.</string>
-    <string name="gt_crosshair_delete_failed">Não foi possível remover a imagem importada. Tente novamente.</string>
     <string name="gt_crosshair_source">Origem</string>
     <string name="gt_crosshair_source_library">Imagem da biblioteca</string>
     <string name="gt_crosshair_source_imported">Imagem importada</string>

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FilterCenterFocus
 import androidx.compose.material.icons.filled.OpenWith
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -35,7 +36,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.BlurredModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,6 +65,7 @@ import com.catsmoker.app.ui.components.CatsmokerOutlinedButton
 import com.catsmoker.app.ui.components.CatsmokerSlider
 import com.catsmoker.app.ui.components.ChipFlowRow
 import kotlin.math.roundToInt
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * The crosshair editor: the one place a mark is customised.

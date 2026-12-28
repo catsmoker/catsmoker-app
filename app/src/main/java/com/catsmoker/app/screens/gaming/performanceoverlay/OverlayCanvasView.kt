@@ -49,6 +49,7 @@ class OverlayCanvasView(context: Context) : View(context) {
     /** The rows to draw, already resolved and localised. */
     var rows: List<OverlayRow> = emptyList()
         set(value) {
+            if (field == value) return
             field = value
             layoutDirty = true
             requestLayout()

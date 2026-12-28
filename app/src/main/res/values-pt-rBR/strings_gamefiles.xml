@@ -96,7 +96,6 @@
     <string name="gf_profile_unlock_120">Desbloquear 120 FPS</string>
     <string name="gf_profile_tablet">Visão de tablet (ampla)</string>
     <string name="gf_profile_user_custom">Gráficos no máximo</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_shizuku_denied">Permissão do Shizuku negada.</string>
     <string name="gf_not_pubg_save">O arquivo não parece um save de PUBG (cabeçalho GVAS ausente).</string>
     <string name="gf_pick_tier_first">Escolha primeiro um nível de taxa de quadros ou de qualidade de renderização.</string>
@@ -537,4 +536,6 @@
     <string name="gf_pubg_info_p5">Medido na v4.7.0 no lobby, apenas com Shizuku: ao iniciar, o PUBG mantém LobbyFPS = 8 em Active.sav, mas devolve FPSLevel para 4, restaura SettingConfig_Slot.sav ao valor original e regenera UserCustom.ini (as CVars r.PUBGDeviceFPS* são descartadas). Com o cmd game desligado o lobby ficou em 62,4 FPS, dissessem o que dissessem os arquivos; com cmd game set --fps 120 rodou a 78–117 FPS (dependendo do banner do lobby), tanto com arquivos originais quanto modificados. O bloqueio somente leitura exige root; /sdcard ignora chmod.</string>
     <string name="gf_more_actions">Mais ações</string>
     <string name="gf_save_info_q">O que ele edita</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

@@ -1,6 +1,8 @@
 package com.catsmoker.app.screens.editgamefiles.storage
 
 import android.content.Context
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
+import com.catsmoker.app.platform.io.readBoundedBytes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import java.io.DataInputStream
@@ -160,7 +162,7 @@ class ConfigBackupStore @Inject constructor(
         if (expectedPackage != null && packageName != expectedPackage) return null
         if (entry.file.parentFile?.name == FORMAT_DIR) return readSnapshot(entry.file, entry, packageName)
         return runCatching {
-            entry.file.readBytes().takeIf { it.isNotEmpty() && it.size.toLong() == entry.sizeBytes }
+            entry.file.inputStream().use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }.takeIf { it.isNotEmpty() && it.size.toLong() == entry.sizeBytes }
         }.getOrNull()
     }
 

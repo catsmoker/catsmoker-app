@@ -94,7 +94,6 @@
     <string name="gf_profile_unlock_120">فتح 120 FPS</string>
     <string name="gf_profile_tablet">عرض الجهاز اللوحي (واسع)</string>
     <string name="gf_profile_user_custom">أقصى الرسومات</string>
-    <string name="gf_profile_newstate">‏90 إطارًا + ULTRA (root)</string>
     <string name="gf_shizuku_denied">تم رفض إذن Shizuku.</string>
     <string name="gf_not_pubg_save">الملف لا يبدو حفظ PUBG (ترويسة GVAS مفقودة).</string>
     <string name="gf_pick_tier_first">اختر أولا مستوى معدل الإطارات أو جودة العرض.</string>
@@ -612,4 +611,6 @@
     <string name="gf_pubg_info_p5">قياس على الإصدار 4.7.0 في الردهة وباستخدام Shizuku فقط: عند التشغيل تُبقي اللعبة LobbyFPS = 8 في Active.sav لكنها تُعيد FPSLevel إلى 4، وتُعيد SettingConfig_Slot.sav إلى حالته الأصلية وتُنشئ UserCustom.ini من جديد (تُفقد متغيرات r.PUBGDeviceFPS*). مع إيقاف cmd game بقيت الردهة عند 62.4 إطارًا في الثانية مهما كانت الملفات؛ ومع cmd game set --fps 120 عملت بين 78–117 إطارًا في الثانية (حسب لافتة الردهة) بالملفات الأصلية والمعدّلة على حد سواء. القفل للقراءة فقط يحتاج إلى روت؛ و/sdcard يتجاهل chmod.</string>
     <string name="gf_more_actions">إجراءات أخرى</string>
     <string name="gf_save_info_q">ما الذي يعدّله</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

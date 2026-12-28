@@ -10,8 +10,6 @@
     <string name="notice_app_compile">ใช้การคอมไพล์แอปของ Android เอง ไม่มีการแก้ไขโค้ดแอป</string>
     <string name="notice_ram_boost">คืนหน่วยความจำโดยหยุดแอปพื้นหลัง</string>
     <string name="notice_game_config">แก้ไขไฟล์กำหนดค่าเกม ใช้เฉพาะเมื่อได้รับอนุญาตและตามกฎของแต่ละเกม</string>
-    <string name="notice_device_identity">เปลี่ยนสิ่งที่แอปอื่นอ่านเกี่ยวกับอุปกรณ์นี้</string>
-    <string name="notice_privileged">ต้องมีการเข้าถึง root หรือ Shizuku ที่ได้รับอนุญาต</string>
     <string name="notice_automation">คำขอภายในเครื่อง ควบคุมด้วยคีย์การเข้าถึง กฎของเกมยังคงใช้บังคับ</string>
     <string name="notice_cleaner">ลบเฉพาะสิ่งที่การสแกนแสดงและคุณยืนยัน</string>
 </resources>

@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">โหลดโมดูล Xposed แล้ว — ตัวจัดการถูกปิด</string>
     <string name="spoof_home_xposed_absent">ไม่พบเฟรมเวิร์ก Xposed</string>
     <string name="spoof_home_xposed_unknown">ไม่ทราบสถานะ Xposed</string>
-    <string name="spoof_home_xposed_active_detail">เปิด %1$s สำหรับแอปในขอบเขตแล้ว</string>
-    <string name="spoof_home_xposed_disabled_detail">ปิด %1$s แล้ว</string>
-    <string name="spoof_home_xposed_unknown_detail">ไม่ทราบสถานะตัวจัดการของ %1$s</string>
-    <string name="spoof_home_xposed_loaded_nopriv">สังเกตเห็นการทำงาน — ต้องใช้ root เพื่อตรวจรายละเอียดเฟรมเวิร์ก</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">ปิด %1$s ในตัวจัดการ แต่สังเกตเห็นการโหลด — กระบวนการที่เริ่มก่อนการเปลี่ยนแปลงอาจยังถูกฮุกอยู่</string>
-    <string name="spoof_home_xposed_nopriv">การตรวจเฟรมเวิร์กต้องใช้ root — ไม่มีสิ่งใดด้านล่างได้รับการยืนยัน</string>
-    <string name="spoof_home_xposed_nofw">ไม่พบเฟรมเวิร์ก Xposed</string>
     <string name="spoof_home_xposed_unverified">เปิดใช้งาน — ยังไม่ได้ยืนยันการโหลด</string>
-    <string name="spoof_home_xposed_loads_seen">สังเกตเห็นการโหลดในแอปเป้าหมาย</string>
-    <string name="spoof_home_xposed_own_load_seen">สังเกตเห็นการโหลดในกระบวนการเอง</string>
-    <string name="spoof_home_xposed_load_pending">ยังไม่สังเกตเห็นการโหลดในแอปเป้าหมาย</string>
-    <string name="spoof_home_xposed_scope_count">แอปในขอบเขตตัวจัดการ: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">ขอบเขตตัวจัดการว่าง — ไม่มีแอปใดเปิดใช้สำหรับโมดูล</string>
+    <string name="spoof_home_xposed_restart_required">เปิดใช้งาน Xposed ในตัวจัดการแล้ว (ต้องรีสตาร์ทเพื่อให้มีผล)</string>
+    <string name="spoof_action_restart_app">รีสตาร์ทแอป</string>
     <string name="spoof_home_management">การจัดการ</string>
-    <string name="spoof_home_advanced">เครื่องมือขั้นสูง</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">โปรไฟล์</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d ตัวตน</item>
@@ -50,17 +40,19 @@
     <string name="spoof_magisk_title">ตัวสร้างโมดูล Magisk</string>
     <string name="spoof_magisk_building">กำลังสร้าง ZIP…</string>
     <string name="spoof_magisk_desc">ZIP ที่แฟลชได้ของโปรไฟล์แรกของคุณ มีเฉพาะตัวตนรุ่นเท่านั้น — เก็บไว้น้อยที่สุดเพื่อให้การแฟลชไม่ทำให้อุปกรณ์บูตลูป ใช้ทั่วอุปกรณ์ การยกเว้นโหมดปลอดภัยจึงไม่มีผล หลังรีบูต โมดูลจะรายงานว่าพร็อพเพอร์ตีใดถูกตั้งจริง และปุ่มการทำงานเปิด WebUI APK ของแอปนี้ติดไปด้วย โมดูลจึงกู้คืนแอปได้หลังจากหายไป</string>
+    <string name="spoof_magisk_xposed_blocked_title">ตรวจพบความขัดแย้ง: Xposed ทำงานอยู่</string>
+    <string name="spoof_magisk_xposed_blocked_body">การรัน Xposed และโมดูลปลอมแปลง Magisk พร้อมกันจะทำให้เกิดความขัดแย้งของระบบ คุณต้องปิดใช้งาน CatSmoker ในตัวจัดการ Xposed (เช่น LSPosed) ก่อนสร้างและใช้งานโมดูล Magisk</string>
+    <string name="spoof_magisk_xposed_open_manager">เปิดตัวจัดการ Xposed</string>
+    <string name="spoof_magisk_select_title">เลือกโปรไฟล์</string>
+    <string name="spoof_magisk_select_search">ค้นหาโปรไฟล์</string>
+    <string name="spoof_magisk_select_notice">หมายเหตุ: ใช้วิธีการปลอมแปลงเพียงวิธีเดียวในแต่ละครั้ง (Magisk หรือ Xposed) อย่าเปิดใช้งานทั้งสองพร้อมกัน</string>
+    <string name="spoof_magisk_generate_save">สร้างและบันทึก</string>
+    <string name="spoof_magisk_saved_success">บันทึกโมดูล Magisk สำเร็จแล้ว</string>
     <string name="spoof_root_manager_title">เปิดตัวจัดการ Root</string>
-    <string name="spoof_root_manager_desc">เข้าถึง Magisk/KernelSU/APatch</string>
-    <string name="spoof_root_manager_need">ต้องมีการเข้าถึง root</string>
     <string name="spoof_method_magisk_installed">ติดตั้งโมดูล Catsmoker แล้ว</string>
-    <string name="spoof_method_magisk_installed_sub">ติดตั้งและเปิดใช้ในตัวจัดการ root ของคุณ มันใช้ตัวตนเมื่อบูต</string>
     <string name="spoof_method_magisk_disabled">โมดูล Catsmoker ถูกปิด</string>
-    <string name="spoof_method_magisk_disabled_sub">ติดตั้งแล้วแต่ปิดในตัวจัดการ root จึงไม่เปลี่ยนอะไร</string>
     <string name="spoof_method_magisk_absent">ไม่ได้ติดตั้งโมดูล</string>
-    <string name="spoof_method_magisk_absent_sub">ไม่พบโมดูล Catsmoker ที่ติดตั้งแยกบนอุปกรณ์นี้</string>
     <string name="spoof_method_magisk_unknown">ไม่ทราบสถานะโมดูล (ต้องใช้ root เพื่อตรวจ)</string>
-    <string name="spoof_method_magisk_unknown_sub">อนุญาต root เพื่อตรวจว่ามีโมดูล Catsmoker ที่ติดตั้งแยกหรือไม่</string>
     <string name="spoof_method_conflict_title">สองวิธีปลอมแปลงพร้อมกัน</string>
     <string name="spoof_method_conflict_body">โมดูล Catsmoker ติดตั้งแล้วและ Vector เปิดการเชื่อมต่อของเราไว้ ทั้งสองเขียนตัวตนอุปกรณ์ ดังนั้น Catsmoker จึงปิดเฉพาะการเชื่อมต่อ Vector ของตัวเองผ่าน CLI ของ Vector แล้วตรวจแถวในตัวจัดการ เกมที่รันอยู่ยังคงการฉีดเดิมจนกว่าจะรีสตาร์ท</string>
     <string name="spoof_method_conflict_failed">ตัวจัดการ Vector ยังรายงานว่าการเชื่อมต่อของเราเปิดอยู่ ไม่มีสิ่งอื่นถูกเปลี่ยน</string>
@@ -69,8 +61,6 @@
     <string name="spoof_method_conflict_disable_failed">ไม่สามารถยืนยันว่าปิดการเชื่อมต่อ Vector แล้ว เปิด Vector และปิดโมดูล Catsmoker ที่นั่น แล้วรีเฟรช</string>
     <string name="spoof_method_confirm_assign_title">กำหนดเมื่อติดตั้งโมดูล Catsmoker ไว้แล้วหรือไม่</string>
     <string name="spoof_method_confirm_assign_body">โมดูล Catsmoker ที่ติดตั้งแยกใช้ตัวตนทั่วอุปกรณ์ การกำหนดโปรไฟล์ Xposed ด้วยหมายถึงสองวิธีเขียนตัวตน Catsmoker จะปิดการเชื่อมต่อ Vector หลังโมดูลติดตั้งและยืนยันแล้ว ดำเนินการต่อหรือไม่</string>
-    <string name="spoof_method_confirm_generate_title">สร้างขณะใช้งาน Xposed อยู่หรือไม่</string>
-    <string name="spoof_method_confirm_generate_body">มีการกำหนดโปรไฟล์ Xposed หรือโหลดโมดูลแล้ว โมดูลที่สร้างจะมีผลหลังคุณแฟลชและรีบูตเท่านั้น เมื่อติดตั้งแล้ว Catsmoker จะปิดเฉพาะการเชื่อมต่อ Vector ของตัวเองเพื่อไม่ให้ทั้งสองทำงานพร้อมกัน ดำเนินการต่อหรือไม่</string>
     <string name="spoof_method_use_anyway">ใช้อยู่ดี</string>
     <string name="spoof_profiles_title">โปรไฟล์ปลอมแปลง</string>
     <string name="spoof_profiles_subtitle">จัดการตัวตนอุปกรณ์เสมือนของคุณ</string>
@@ -199,6 +189,7 @@
     <string name="spoof_error_write_failed">เขียนล้มเหลว</string>
     <string name="spoof_root_available">มีการเข้าถึง root</string>
     <string name="spoof_root_unavailable">ไม่มีการเข้าถึง root</string>
+    <string name="spoof_root_restart_hint">ยังไม่ได้รับ Root การเปลี่ยนโปรไฟล์แอปและการเมานต์ใน KernelSU/APatch มีผลกับโปรเซสใหม่เท่านั้น — รีสตาร์ท CatSmoker หลังเปลี่ยนแปลง</string>
     <string name="spoof_error_name_empty">ชื่อโปรไฟล์ต้องไม่ว่าง</string>
     <string name="spoof_toast_created">สร้างโปรไฟล์ \"%1$s\" แล้ว</string>
     <string name="spoof_toast_updated">อัปเดตโปรไฟล์แล้ว</string>
@@ -207,7 +198,6 @@
     <string name="spoof_error_last">ไม่สามารถลบโปรไฟล์สุดท้ายได้</string>
     <string name="spoof_error_default">ไม่สามารถลบโปรไฟล์เริ่มต้นได้</string>
     <string name="spoof_error_rate">อัตราเฟรมต้องเป็นจำนวน Hz ที่เป็นบวก</string>
-    <string name="spoof_error_no_profile">สร้างโปรไฟล์ก่อน</string>
     <string name="spoof_error_no_model">\"%1$s\" ไม่มีรุ่นให้แฟลช</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="other">บันทึก \"%1$s\" ไปที่ Downloads แล้ว (%2$d พร็อพเพอร์ตี%3$s%4$s)</item>
@@ -215,9 +205,9 @@
     <plurals name="spoof_magisk_held">
         <item quantity="other">; %1$d ถูกกันไว้เพื่อความปลอดภัยในการบูต ยังใช้ในโปรเซส</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; แนบ APK ของแอปไว้สำหรับการกู้คืน</string>
     <string name="spoof_error_zip">บันทึก ZIP ล้มเหลว: %1$s</string>
     <string name="spoof_error_no_manager">ไม่พบตัวจัดการ Root</string>
+    <string name="spoof_error_no_xposed_manager">ไม่พบตัวจัดการ Xposed</string>
     <string name="spoof_error_publish">ไม่สามารถเผยแพร่การกำหนดค่าการปลอมแปลง (%1$s)</string>
     <string name="spoof_error_privilege_required">ไม่ได้เผยแพร่การกำหนดค่าการปลอมแปลง: ต้องใช้ root หรือ Shizuku เพื่อเข้าถึงแอปเป้าหมาย</string>
     <string name="spoof_error_vulkan_not_live">ตั้งค่าคีย์ปลอมแปลง Vulkan แล้ว แต่ Vulkan ไม่ใช่ API กราฟิกที่ใช้งานอยู่บนอุปกรณ์นี้ — คีย์ Vulkan จะถูกข้าม</string>
@@ -254,4 +244,37 @@
     <string name="core_desc_save">บันทึก</string>
     <string name="core_desc_random">สร้างค่าสุ่ม</string>
     <string name="gt_spoof_publish_failed">ไม่สามารถเผยแพร่โปรไฟล์ในการตั้งค่าระบบ แอปที่กำหนดจึงยังไม่เห็น</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">เครื่องมือเอนจิน</string>
+    <string name="spoof_hook_games_section_title">แพตช์เกม</string>
+    <string name="spoof_unity_fps_title">ปลดล็อกขีดจำกัด FPS ของ Unity แบบสากล</string>
+    <string name="spoof_unity_fps_desc">ยก target frame rate ภายในของ Unity (เกม IL2CPP 64 บิต)</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">ไม่จำกัด</string>
+    <string name="spoof_unity_fps_info">เกม Unity จำกัดตัวเองด้วย target frame rate ของเอนจิน ซึ่งมักเป็น 30 หรือ 60 FPS แม้บนหน้าจอ 120 Hz เมื่อเปิดสวิตช์นี้ CatSmoker จะอ่านค่านั้นภายในโปรเซสของเกมและยกขึ้นถึงเป้าหมายที่คุณเลือก — 90, 120 หรือไม่จำกัด — โดยจำกัดที่อัตรารีเฟรชสูงสุดของหน้าจอ วิธีนี้ใช้ได้กับบิลด์ Unity แบบ IL2CPP 64 บิตเท่านั้น: บิลด์ Mono, โปรเซส 32 บิต, เกมที่จำกัด FPS ในโค้ดเนทีฟหรือผ่าน vSync และเกมที่มีระบบป้องกันโกงจะไม่ถูกแตะต้อง ฮุกจะยกค่าขึ้นเท่านั้น เกมที่อยู่ที่เป้าหมายหรือสูงกว่าจะคงอัตราของตัวเองไว้ ไม่มีอะไรเปลี่ยนแปลงบนดิสก์ และการปิดสวิตช์จะหยุดฮุกสำหรับทุกเกม ต้องเปิดใช้งานมอดูล CatSmoker ใน Xposed manager และให้เกมอยู่ในขอบเขตของมอดูล</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">ปลดล็อกระดับ Tencent GPM สำหรับ Unreal</string>
+    <string name="spoof_unreal_desc">บังคับระดับอุปกรณ์ Tencent GPM ในเกม Unreal ที่มีส่วนนี้</string>
+    <string name="spoof_unreal_info">สำหรับเกม Unreal Engine ที่รวม SDK GPM/PerfSight ของ Tencent เท่านั้น (เช่น Monster Hunter Outlanders) บิลด์เหล่านั้นเพิ่มฟังก์ชันระดับอุปกรณ์ที่ไม่ได้มาตรฐานลงใน GameActivity (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) ซึ่งตอบจากโปรไฟล์ QCC บนคลาวด์ เมื่อการสอบถามนั้นล้มเหลวบนมือถือทั่วไป เกมจะย้อนกลับไปยังระดับที่ถูกล็อก เมื่อเปิดสวิตช์นี้ CatSmoker จะบังคับฟังก์ชันเหล่านั้นให้เป็นค่าสูงสุด (device level 6, อาร์กิวเมนต์ setQuality 7) เกม UE4/UE5 ปกติไม่มีฟังก์ชันเหล่านี้และจะไม่ถูกแตะต้องเลย ไม่มีอะไรเปลี่ยนแปลงบนดิสก์ และการปิดสวิตช์จะหยุดฮุก ต้องเปิดใช้งานมอดูล CatSmoker ใน Xposed manager และให้เกมอยู่ในขอบเขตของมอดูล</string>
+
+
 </resources>

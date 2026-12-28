@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">ปลดล็อก 120 FPS</string>
     <string name="gf_profile_tablet">มุมมองแท็บเล็ต (กว้าง)</string>
     <string name="gf_profile_user_custom">กราฟิกสูงสุด</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_shizuku_denied">สิทธิ์ Shizuku ถูกปฏิเสธ</string>
     <string name="gf_not_pubg_save">ไฟล์ดูไม่ใช่ไฟล์บันทึกของ PUBG (ไม่มีส่วนหัว GVAS)</string>
     <string name="gf_pick_tier_first">เลือกระดับอัตราเฟรมหรือคุณภาพการเรนเดอร์ก่อน</string>
@@ -499,4 +498,6 @@
     <string name="gf_pubg_info_p5">วัดบน v4.7.0 ในล็อบบี้ด้วย Shizuku เท่านั้น: เมื่อเริ่มเกม PUBG เก็บ LobbyFPS = 8 ใน Active.sav ไว้ แต่ปรับ FPSLevel กลับเป็น 4 คืนค่า SettingConfig_Slot.sav เป็นค่าเดิม และสร้าง UserCustom.ini ใหม่ (CVar r.PUBGDeviceFPS* หายไป) เมื่อปิด cmd game ล็อบบี้อยู่ที่ 62.4 FPS ไม่ว่าไฟล์จะเป็นอย่างไร และเมื่อใช้ cmd game set --fps 120 จะได้ 78–117 FPS (ขึ้นกับแบนเนอร์ในล็อบบี้) ทั้งไฟล์เดิมและไฟล์ที่แก้ไข การล็อกแบบอ่านอย่างเดียวต้องใช้รูท และ /sdcard ไม่สนใจ chmod</string>
     <string name="gf_more_actions">การทำงานเพิ่มเติม</string>
     <string name="gf_save_info_q">สิ่งที่แก้ไข</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

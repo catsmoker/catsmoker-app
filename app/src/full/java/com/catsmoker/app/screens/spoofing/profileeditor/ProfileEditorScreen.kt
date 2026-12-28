@@ -33,13 +33,13 @@ import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
 import com.catsmoker.app.screens.spoofing.data.repository.ProfileToggleFields
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.BlurredExposedDropdownMenu
 import com.catsmoker.app.screens.spoofing.profileeditor.RandomGenerator
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * The MCC+MNC this profile actually publishes, using the same precedence as

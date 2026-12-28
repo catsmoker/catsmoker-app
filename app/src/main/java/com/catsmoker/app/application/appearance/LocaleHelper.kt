@@ -3,9 +3,16 @@ package com.catsmoker.app.application.appearance
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.LocaleManagerCompat
-import java.util.Locale
 import com.catsmoker.app.format.ignoreFailure
+import com.catsmoker.app.platform.shell.ShellRunner
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import java.util.Locale
 
 /**
  * Manual per-app locale wrapping (no appcompat dependency in this app, so
@@ -86,19 +93,46 @@ object LocaleHelper {
      * dashboard underneath it) instead of dropping the user on the dashboard. Null keeps the
      * normal start destination — the onboarding flow, for instance, restores its own draft step.
      */
-    fun restartApp(context: Context, restoreRoute: String? = null) {
+    fun restartApp(
+        context: Context,
+        restoreRoute: String? = null,
+        shellRunner: ShellRunner? = null,
+        languageRestart: Boolean = true,
+        onLaunchFailed: (() -> Unit)? = null,
+    ) {
+        val appContext = context.applicationContext ?: context
         val launch = runCatching {
-            context.packageManager.getLaunchIntentForPackage(context.packageName)
+            appContext.packageManager.getLaunchIntentForPackage(appContext.packageName)
         }.getOrNull()
-        if (launch != null) {
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (launch == null) {
+            onLaunchFailed?.invoke()
+            return
+        }
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (languageRestart) {
             // Marks the launch as ours, so it does not count as a real launch and cannot
             // re-show the support/What's-New dialogs or the startup screen.
             launch.putExtra(EXTRA_LANGUAGE_RESTART, true)
-            if (restoreRoute != null) launch.putExtra(EXTRA_RESTORE_ROUTE, restoreRoute)
-            ignoreFailure { context.startActivity(launch) }
         }
-        Runtime.getRuntime().exit(0)
+        if (restoreRoute != null) launch.putExtra(EXTRA_RESTORE_ROUTE, restoreRoute)
+        val runner = shellRunner ?: runCatching {
+            EntryPointAccessors.fromApplication(appContext, RestartEntryPoint::class.java).shellRunner()
+        }.getOrNull()
+        // Shell teardown can wait for a root command to drain; do it on a worker, then return to
+        // the main thread only to launch the activity and exit. A failed launch leaves the app
+        // alive so the caller can report it instead of exiting with nothing to return to.
+        val mainHandler = Handler(Looper.getMainLooper())
+        Thread({
+            ignoreFailure { runner?.cancelPendingWork() }
+            mainHandler.post {
+                val started = runCatching { appContext.startActivity(launch) }.isSuccess
+                if (started) {
+                    Runtime.getRuntime().exit(0)
+                } else {
+                    onLaunchFailed?.invoke()
+                }
+            }
+        }, "catsmoker-restart").start()
     }
 
     /** True when this Activity start is the restart [restartApp] performs for a language change. */
@@ -119,4 +153,10 @@ object LocaleHelper {
 
     const val EXTRA_LANGUAGE_RESTART = "com.catsmoker.app.extra.LANGUAGE_RESTART"
     const val EXTRA_RESTORE_ROUTE = "com.catsmoker.app.extra.RESTORE_ROUTE"
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface RestartEntryPoint {
+    fun shellRunner(): ShellRunner
 }

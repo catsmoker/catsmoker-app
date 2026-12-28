@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Android की अपनी ऐप कंपाइलेशन का उपयोग करता है। ऐप कोड नहीं बदलता।</string>
     <string name="notice_ram_boost">पृष्ठभूमि ऐप रोककर मेमोरी पुनः प्राप्त करता है।</string>
     <string name="notice_game_config">गेम कॉन्फ़िगरेशन फ़ाइलें संपादित करता है। केवल अनुमति और हर गेम के नियमों के साथ उपयोग करें।</string>
-    <string name="notice_device_identity">अन्य ऐप इस डिवाइस के बारे में जो पढ़ते हैं, वह बदलता है।</string>
-    <string name="notice_privileged">अधिकृत root या Shizuku एक्सेस चाहिए।</string>
     <string name="notice_automation">एक्सेस कुंजी से नियंत्रित स्थानीय अनुरोध। गेम के नियम फिर भी लागू हैं।</string>
     <string name="notice_cleaner">केवल वही हटाता है जो स्कैन दिखाता है और आप पुष्टि करते हैं।</string>
 </resources>

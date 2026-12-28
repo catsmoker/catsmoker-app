@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">Kunci, baterai, dan detail</string>
     <string name="gt_automation_info_what">Otomasi memungkinkan aplikasi lain atau pintasan peluncur menyiapkan game terpilih dan memulihkan setelan Anda sesudahnya, tanpa Anda membuka CatSmoker lebih dulu. Permintaan tiba di penerima broadcast di CatSmoker dan ditolak kecuali membawa kunci Anda.</string>
     <string name="gt_automation_info_limits">Setiap permintaan berjalan sebagai CatSmoker, jadi pengirim yang memegang kunci dapat mengubah setelan perangkat dan menghentikan aplikasi. Kunci ditolak saat otomasi mati, dan operasi yang sedang berjalan tidak dibatalkan oleh permintaan baru. Mengganti kunci membatalkan semua integrasi yang ada.</string>
-    <string name="gt_automation_info_target">Intent-nya tetap: kirim ke penerima broadcast CatSmoker, bukan ke komponen sistem. Extra game menyebut satu paket; menghilangkannya berlaku pada profil yang sedang dipilih.</string>
     <string name="gt_automation_info_delivery">Persiapan dan Pemulihan mungkin memerlukan ketukan pada notifikasi lanjutan bila Android memblokir mulai latar belakang. Menjalankan game selalu memerlukan CatSmoker di latar depan.</string>
 </resources>

@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">兩種外觀，僅在你點選時切換。</string>
     <string name="gt_crosshair_preset_switch">切換預設</string>
     <string name="gt_crosshair_preset_switch_current">切換預設（當前：%1$s）</string>
-    <string name="gt_crosshair_section_appearance">外觀</string>
-    <string name="gt_crosshair_section_effect">動態</string>
     <string name="gt_crosshair_size">大小</string>
     <string name="gt_crosshair_opacity">不透明度</string>
     <string name="gt_crosshair_rotation">旋轉</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">向左移動</string>
     <string name="gt_crosshair_nudge_right">向右移動</string>
     <string name="gt_crosshair_designer">設計</string>
-    <string name="gt_crosshair_designer_sub">形狀與尺寸，按疊加層的繪製方式呈現。</string>
     <string name="gt_crosshair_designer_reset">重置形狀</string>
     <string name="gt_crosshair_designer_save">儲存設計</string>
     <string name="gt_crosshair_design_name">設計名稱</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">我的圖片</string>
     <string name="gt_crosshair_bundled">內建設計</string>
     <string name="gt_crosshair_delete">刪除</string>
-    <string name="gt_crosshair_delete_import_confirm">移除此匯入的副本？原始圖片仍保留在原處。</string>
-    <string name="gt_crosshair_delete_failed">無法移除匯入的圖片。請重試。</string>
     <string name="gt_crosshair_source">來源</string>
     <string name="gt_crosshair_source_library">相簿圖片</string>
     <string name="gt_crosshair_source_imported">匯入的圖片</string>

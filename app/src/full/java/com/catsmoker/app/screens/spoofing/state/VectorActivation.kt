@@ -31,8 +31,10 @@ package com.catsmoker.app.screens.spoofing.state
  * the own-process log line are kept only as a backstop for users who scope us by
  * hand — never as a requirement.
  *
- * All probes are read-only and Vector-specific (LSPosed has no such CLI); without root
- * every field stays unknown and the heartbeat remains the only signal, never a guess.
+ * All probes are read-only. Vector exposes the `cli` above; LSPosed has no such CLI, so when
+ * that binary is absent the manager row is read from LSPosed's own SQLite config through root
+ * instead. Without root every field stays unknown and the heartbeat remains the only signal,
+ * never a guess.
  */
 object VectorActivation {
 
@@ -40,6 +42,9 @@ object VectorActivation {
     const val CLI_PATH = "/data/adb/modules/zygisk_vector/cli"
 
     const val MODULE_DIR = "/data/adb/modules/zygisk_vector"
+
+    /** LSPosed's module/scope SQLite config, readable only through root. */
+    const val LSPOSED_DB_PATH = "/data/adb/lspd/config/modules_config.db"
 
     /** Which framework, if any, the probes could see. */
     enum class Framework {
@@ -61,7 +66,10 @@ object VectorActivation {
         val framework: Framework = Framework.UNKNOWN,
         /** Device text from `cli status` (e.g. "2.2"), null when unread. */
         val frameworkVersion: String? = null,
-        /** Our row in `cli modules ls`: true = enabled, false = disabled, null = unknown. */
+        /**
+         * Our row in `cli modules ls` (Vector) or LSPosed's `modules` table:
+         * true = enabled, false = disabled, null = unknown/unreadable.
+         */
         val moduleEnabled: Boolean? = null,
         /** Packages in our `cli scope ls` output, null when unread. */
         val scopePackages: Set<String>? = null,
@@ -97,6 +105,13 @@ object VectorActivation {
          * by the detail lines.
          */
         val loadedProof: Boolean get() = heartbeatFresh || logOwnLoad || loadUids.isNotEmpty()
+
+        /**
+         * The manager has the module enabled, but this process never received the hook
+         * (no fresh own-process heartbeat). A process already running when the user enabled
+         * CatSmoker is not re-injected, so a restart is required for the change to apply.
+         */
+        val restartRequiredToApply: Boolean get() = moduleEnabled == true && !heartbeatFresh
     }
 
     /**
@@ -168,6 +183,31 @@ object VectorActivation {
             }
         }
         return if (seen) enabled else null
+    }
+
+    /**
+     * Like [parseModulesLs], but reads "the CLI answered and has no row for us" as disabled.
+     *
+     * That distinction is what makes turning Xposed OFF visible: once CatSmoker is removed or
+     * disabled in the manager its row disappears from the table, and returning `null` there
+     * left the status card falling back to a stale daemon-log load proof — the block stayed
+     * on forever. A table header in the output proves the CLI answered, so a missing row is
+     * an answer (`false`), not an unknown; output with no table at all stays `null`.
+     */
+    fun parseModulesLsStrict(output: String, ownPackage: String): Boolean? {
+        parseModulesLs(output, ownPackage)?.let { return it }
+        val tableSeen = output.lineSequence().any { it.trim().startsWith("PACKAGE") }
+        return if (tableSeen) false else null
+    }
+
+    /**
+     * Parses LSPosed's `modules.enabled` column value (`1`/`0`, or boolean text).
+     * Null for empty/unrecognised output so an unreadable row is never guessed.
+     */
+    fun parseLsposedEnabled(value: String?): Boolean? = when (value?.trim()?.lowercase()) {
+        "1", "true" -> true
+        "0", "false" -> false
+        else -> null
     }
 
     /**

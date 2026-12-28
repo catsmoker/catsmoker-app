@@ -29,11 +29,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.CatsmokerButton
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.components.SectionLabel
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /** Only Full constructs updater state, including the dashboard's update badge. */
 @Composable

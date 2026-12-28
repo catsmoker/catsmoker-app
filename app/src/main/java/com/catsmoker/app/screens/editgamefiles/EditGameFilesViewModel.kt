@@ -1,6 +1,7 @@
 package com.catsmoker.app.screens.editgamefiles
 
 import com.catsmoker.app.platform.io.InputTooLargeException
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
 import com.catsmoker.app.platform.io.readBoundedBytes
 
 import com.catsmoker.app.R
@@ -23,6 +24,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.screens.editgamefiles.games.grid.GridPreferences
+import com.catsmoker.app.screens.editgamefiles.games.onestate.OneStateConfigManager
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgBackupPairing
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgExportPlan
 import com.catsmoker.app.screens.editgamefiles.games.pubg.PubgGameManagerFps
@@ -270,12 +272,21 @@ class EditGameFilesViewModel @Inject constructor(
 
     init {
         initializeGameConfigs()
-        savedState.get<String>(SELECTED_GAME)?.let(::savedGame)?.let { game ->
-            updateGameSelection(game, savedState.get<Boolean>(SHOW_EDITOR_ANYWAY) == true)
-            val document = savedState.get<Bundle>(SCOPED_DOCUMENT_RESULT)
-            val uri = document?.getString("uri")?.toUri()
-            if (document != null && uri != null && document.getString("game") == game.name) {
-                _uiState.update { it.copy(scopedDocument = ScopedDocument(game, document.getInt("file"), uri)) }
+        // Deep link first: a caller that named a game (the Engine & Memory Hooks cross-link) lands
+        // on that game's editor instead of the picker. It only ever runs at construction, so the
+        // user can still pick another game afterwards and rotation keeps that choice (the view
+        // model survives it; only a fresh process re-reads the link's argument).
+        val deepLinked = savedState.get<String>(NAV_GAME_ARG)?.let(::savedGame)
+        if (deepLinked != null) {
+            onGameSelected(deepLinked)
+        } else {
+            savedState.get<String>(SELECTED_GAME)?.let(::savedGame)?.let { game ->
+                updateGameSelection(game, savedState.get<Boolean>(SHOW_EDITOR_ANYWAY) == true)
+                val document = savedState.get<Bundle>(SCOPED_DOCUMENT_RESULT)
+                val uri = document?.getString("uri")?.toUri()
+                if (document != null && uri != null && document.getString("game") == game.name) {
+                    _uiState.update { it.copy(scopedDocument = ScopedDocument(game, document.getInt("file"), uri)) }
+                }
             }
         }
         probeInstallStates()
@@ -340,8 +351,8 @@ class EditGameFilesViewModel @Inject constructor(
     }
 
     /**
-     * Selecting a game. Editor-backed entries (including Roblox — [GameType.embeddedEditor])
-     * select like any other game: the screen swaps its body to that game's inline editor, and
+     * Selecting a game. Editor-backed entries ([GameType.embeddedEditor]) select like any other
+     * game: the screen swaps its body to that game's inline editor, and
      * every profile-push control below is hidden for them, because their editors own their
      * games' files and pushing a bundled template over them is exactly what those games must
      * not get.
@@ -793,7 +804,7 @@ class EditGameFilesViewModel @Inject constructor(
                 return@launchIoWithLoading false
             }
             val readBack = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             }.getOrNull()
             if (!PubgExportPlan.verify(readBack, bytes)) {
                 withContext(Dispatchers.Main) {
@@ -1107,7 +1118,7 @@ class EditGameFilesViewModel @Inject constructor(
                 pull.delete()
                 val result = shellRunner.execSafeResult("cp", "-f", destPath, pull.absolutePath)
                 if (result.isSuccess && pull.exists() && pull.length() > 0L) {
-                    return PullOutcome.Ok(pull.readBytes())
+                    return PullOutcome.Ok(pull.inputStream().use { it.readBoundedBytes(MAX_USER_FILE_BYTES) })
                 }
                 return PullOutcome.Missing
             } finally {
@@ -1507,7 +1518,7 @@ class EditGameFilesViewModel @Inject constructor(
             // through the grant and stash them first; an unreadable file or a failed stash
             // aborts the delete rather than deleting unrecoverably.
             val bytes = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             }.getOrNull()
             if (bytes == null || bytes.isEmpty()) return SafDeleteResult.BACKUP_FAILED
             if (backupStore.save(config.packageName, File(absolutePath).name, bytes) == null) {
@@ -1774,7 +1785,7 @@ class EditGameFilesViewModel @Inject constructor(
                 null
             } else {
                 runCatching {
-                    context.contentResolver.openInputStream(existing.uri)?.use { it.readBytes() }
+                    context.contentResolver.openInputStream(existing.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
                 }.getOrNull()
             }
             if (existing != null && current == null) {
@@ -1799,7 +1810,7 @@ class EditGameFilesViewModel @Inject constructor(
             // them with the backup being restored. A provider that accepts the stream but writes
             // nothing or partially used to still produce "Restored ...".
             val readBack = runCatching {
-                context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             }.getOrNull()
             val message = if (readBack == null || !readBack.contentEquals(bytes)) {
                 context.getString(R.string.gf_written_no_readback)
@@ -1929,7 +1940,7 @@ class EditGameFilesViewModel @Inject constructor(
                 isLite = config.packageName == PUBG_PACKAGES[GameType.PUBG_LITE]
             )
         }
-        return context.assets.open(profile.assetPath).use { it.readBytes() }
+        return context.assets.open(profile.assetPath).use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
     }
 
     private fun performSafFileCopy(treeUri: Uri, game: GameType) {
@@ -1948,7 +1959,7 @@ class EditGameFilesViewModel @Inject constructor(
                 null
             } else {
                 runCatching {
-                    context.contentResolver.openInputStream(existingFile.uri)?.use { it.readBytes() }
+                    context.contentResolver.openInputStream(existingFile.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
                 }.getOrNull()
             }
             if (existingFile != null && existingBytes == null) {
@@ -2002,7 +2013,7 @@ class EditGameFilesViewModel @Inject constructor(
             // them with what was meant to be written. A null stream used to fall through to
             // `true` and report a success that never happened.
             val readBack = runCatching {
-                context.contentResolver.openInputStream(file.uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(file.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             }.getOrNull()
             if (readBack == null || !readBack.contentEquals(inputBytes)) {
                 throw IOException("read-back at $targetName does not match the written bytes")
@@ -2242,7 +2253,7 @@ class EditGameFilesViewModel @Inject constructor(
             val existingFile = targetDir.findFile(target.fileName)
             val existing = existingFile?.let { file ->
                 runCatching {
-                    context.contentResolver.openInputStream(file.uri)?.use { it.readBytes() }
+                    context.contentResolver.openInputStream(file.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
                 }.getOrNull()
             }
             check(existingFile == null || existing != null) { "The existing file is unreadable; no write was attempted." }
@@ -2257,7 +2268,7 @@ class EditGameFilesViewModel @Inject constructor(
             } ?: return false
             // Verify by reading the provider's own bytes back, not by the write call returning.
             val readBack = runCatching {
-                context.contentResolver.openInputStream(file.uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(file.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             }.getOrNull()
             if (readBack == null || !readBack.contentEquals(payload)) {
                 showSnackbar(
@@ -2852,6 +2863,12 @@ class EditGameFilesViewModel @Inject constructor(
 
     private companion object {
         const val SELECTED_GAME = "file_engineering_game"
+
+        /**
+         * Optional navigation argument naming the game to open straight away (`GameType.name`).
+         * Must match the `game` query argument in [com.catsmoker.app.application.navigation.Routes.editGameFiles].
+         */
+        const val NAV_GAME_ARG = "game"
         const val SHOW_EDITOR_ANYWAY = "file_engineering_show_anyway"
         const val SCOPED_DOCUMENT_REQUEST = "scoped_document_request"
         const val SCOPED_DOCUMENT_RESULT = "scoped_document_result"

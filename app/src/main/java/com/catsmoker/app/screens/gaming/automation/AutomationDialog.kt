@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
@@ -55,8 +56,6 @@ import com.catsmoker.app.screens.gaming.GameInfo
 import com.catsmoker.app.screens.gaming.GameSettings
 import com.catsmoker.app.screens.gaming.components.InfoTopics
 import com.catsmoker.app.screens.gaming.components.gamingOperationLabel
-import com.catsmoker.app.ui.components.BlurredAlertDialog
-import com.catsmoker.app.ui.components.BlurredDialog
 import com.catsmoker.app.ui.components.FeaturePurposeNotice
 import com.catsmoker.app.ui.components.InfoButton
 import com.catsmoker.app.ui.components.NoticeTone
@@ -68,6 +67,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -148,7 +148,7 @@ fun AutomationDialog(
     val receipt = remember(delivery) { JSONObject(delivery) }
     val error = result.optString("error").takeIf { it.isNotBlank() && it != "null" }
 
-    BlurredDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
             shape = MaterialTheme.shapes.large,

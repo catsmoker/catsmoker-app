@@ -16,7 +16,7 @@ internal val PUBG_PACKAGES: Map<GameType, String> = linkedMapOf(
     GameType.PUBG_BETA to "com.tencent.igce"
 )
 
-/** Profile entries only; live editors and Roblox's test-only editor own their own file access. */
+/** Profile entries only; live embedded editors own their own file access. */
 internal fun populateGameConfigs(gameConfigs: MutableMap<GameType, GameConfig>) {
     // PUBG-family variants share the same `ShadowTrackerExtra` save layout, so one config
     // builder serves them all. The package set is the variants the reference

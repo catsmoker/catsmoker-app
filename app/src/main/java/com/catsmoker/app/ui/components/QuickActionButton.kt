@@ -53,7 +53,7 @@ fun QuickActionButton(
     statusTag: (@Composable () -> Unit)? = null,
     /**
      * True while the tap's work is still running. The tile goes non-clickable and shows
-     * a spinner plus a thin bar, so a slow action (ZIP export, shell push) reads as busy
+     * a single circular spinner, so a slow action (ZIP export, shell push) reads as busy
      * instead of dead until its toast lands.
      */
     isLoading: Boolean = false,
@@ -219,22 +219,6 @@ fun QuickActionButton(
                 }
             }
 
-            if (isLoading) {
-                // Android 13 squiggle in a compact strip so the travelling wave fits
-                // the tile's rounded bottom edge instead of a flat bar.
-                SquigglyProgressBar(
-                    progress = null,
-                    animate = true,
-                    strokeWidth = 2.dp,
-                    waveLength = 12.dp,
-                    waveAmplitude = 1.5.dp,
-                    barHeight = 8.dp,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
-                )
-            }
         }
     }
 }

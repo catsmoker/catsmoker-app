@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Використовує власну компіляцію додатків Android. Код додатку не змінюється.</string>
     <string name="notice_ram_boost">Звільняє пам’ять шляхом зупинки фонових додатків.</string>
     <string name="notice_game_config">Редагує конфігураційні файли гри. Використовуйте лише з авторизацією і згідно з правилами кожної гри.</string>
-    <string name="notice_device_identity">Змінює те, що інші додатки читають про цей пристрій.</string>
-    <string name="notice_privileged">Потребує авторизованого root або доступу Shizuku.</string>
     <string name="notice_automation">Локальні запити, обмежені ключем доступу. Правила гри все ще застосовуються.</string>
     <string name="notice_cleaner">Видаляє лише те, що показує сканування і що ви підтверджуєте.</string>
 </resources>

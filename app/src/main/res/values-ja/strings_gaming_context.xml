@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">キー、バッテリー、詳細</string>
     <string name="gt_automation_info_what">自動化を使うと、CatSmoker を先に開かずに、別のアプリやランチャーのショートカットから選択したゲームを準備し、後で設定を元に戻せます。リクエストは CatSmoker 内のブロードキャスト レシーバーに届き、キーが含まれていない場合は拒否されます。</string>
     <string name="gt_automation_info_limits">すべてのリクエストは CatSmoker として実行されるため、キーを持つ送信者は端末設定を変更し、アプリを停止できます。自動化がオフの間はキーが拒否され、実行中の処理が新しいリクエストによって取り消されることはありません。キーを交換すると既存の連携はすべて無効になります。</string>
-    <string name="gt_automation_info_target">インテントは固定です。システム コンポーネントではなく CatSmoker のブロードキャスト レシーバーに送ってください。ゲームの extra は 1 つのパッケージを指定します。省略すると現在選択中のプロファイルに適用されます。</string>
     <string name="gt_automation_info_delivery">Android がバックグラウンドでの起動をブロックした場合、準備と復元には継続通知のタップが必要になることがあります。ゲームの起動には常に CatSmoker が前面にある必要があります。</string>
 </resources>

@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">Xposed Modülü Yüklendi — Yönetici Devre Dışı</string>
     <string name="spoof_home_xposed_absent">Xposed Çerçevesi Algılanmadı</string>
     <string name="spoof_home_xposed_unknown">Xposed Durumu Bilinmiyor</string>
-    <string name="spoof_home_xposed_active_detail">%1$s kapsamdaki uygulamalar için etkin</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s devre dışı</string>
-    <string name="spoof_home_xposed_unknown_detail">%1$s yönetici durumu bilinmiyor</string>
-    <string name="spoof_home_xposed_loaded_nopriv">Yürütme gözlendi — çerçeve ayrıntıları için root gerekir</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s yöneticide devre dışı, ancak bir yükleme gözlendi — değişiklikten önce başlatılan bir süreç hâlâ kancalı olabilir.</string>
-    <string name="spoof_home_xposed_nopriv">Çerçeve denetimi root gerektirir — aşağıda hiçbir şey doğrulanmadı</string>
-    <string name="spoof_home_xposed_nofw">Xposed çerçevesi bulunamadı</string>
     <string name="spoof_home_xposed_unverified">Etkin — yükleme doğrulanmadı</string>
-    <string name="spoof_home_xposed_loads_seen">Hedef yüklemeleri gözlendi</string>
-    <string name="spoof_home_xposed_own_load_seen">Kendi sürecinde yükleme gözlendi</string>
-    <string name="spoof_home_xposed_load_pending">Henüz hedef yüklemesi gözlenmedi</string>
-    <string name="spoof_home_xposed_scope_count">Yönetici kapsamındaki uygulamalar: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">Yönetici kapsamı boş — modül için etkinleştirilmiş uygulama yok.</string>
+    <string name="spoof_home_xposed_restart_required">Xposed yöneticide etkin (uygulamak için yeniden başlatma gerekli)</string>
+    <string name="spoof_action_restart_app">Uygulamayı Yeniden Başlat</string>
     <string name="spoof_home_management">Yönetim</string>
-    <string name="spoof_home_advanced">Gelişmiş Araçlar</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">Profiller</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d kimlik</item>
@@ -51,17 +41,19 @@
     <string name="spoof_magisk_title">Magisk Modülü Oluşturucu</string>
     <string name="spoof_magisk_building">ZIP oluşturuluyor…</string>
     <string name="spoof_magisk_desc">İlk profilinizin flaşlanabilir ZIP\'i. Yalnızca model kimliğini taşır — flaşlamanın cihazı önyükleme döngüsüne sokmaması için minimum tutulur. Cihaz genelinde uygulanır, bu yüzden Güvenli Mod istisnaları geçerli değildir. Yeniden başlatmadan sonra modül hangi özelliklerin gerçekten yerleştiğini bildirir ve eylem düğmesi bir WebUI açar. Bu uygulamanın kendi APK\'si de yanında gelir, böylece modül uygulama silindikten sonra onu geri yükleyebilir.</string>
+    <string name="spoof_magisk_xposed_blocked_title">Çakışma Algılandı: Xposed Etkin</string>
+    <string name="spoof_magisk_xposed_blocked_body">Xposed ve bir Magisk sahteleme modülünü birlikte çalıştırmak sistem çakışmalarına neden olur. Magisk modülü oluşturmadan ve kullanmadan önce CatSmoker uygulamasını Xposed yöneticinizde (ör. LSPosed) devre dışı bırakmalısınız.</string>
+    <string name="spoof_magisk_xposed_open_manager">Xposed Yöneticisini Aç</string>
+    <string name="spoof_magisk_select_title">Profil Seç</string>
+    <string name="spoof_magisk_select_search">Profil ara</string>
+    <string name="spoof_magisk_select_notice">Uyarı: Aynı anda yalnızca BİR sahteleme yöntemi kullanın (Magisk VEYA Xposed). İkisini asla birlikte etkinleştirmeyin.</string>
+    <string name="spoof_magisk_generate_save">Oluştur ve Kaydet</string>
+    <string name="spoof_magisk_saved_success">Magisk modülü başarıyla kaydedildi.</string>
     <string name="spoof_root_manager_title">Root Yöneticisini Aç</string>
-    <string name="spoof_root_manager_desc">Magisk/KernelSU/APatch erişimi.</string>
-    <string name="spoof_root_manager_need">Root erişimi gerekir.</string>
     <string name="spoof_method_magisk_installed">Catsmoker modülü yüklü</string>
-    <string name="spoof_method_magisk_installed_sub">Root yöneticinizde yüklü ve etkin; önyüklemede kimliği uygular.</string>
     <string name="spoof_method_magisk_disabled">Catsmoker modülü devre dışı</string>
-    <string name="spoof_method_magisk_disabled_sub">Yüklü ancak root yöneticinizde devre dışı, bu yüzden hiçbir şeyi değiştirmez.</string>
     <string name="spoof_method_magisk_absent">Modül yüklü değil</string>
-    <string name="spoof_method_magisk_absent_sub">Bu cihazda ayrı olarak yüklenmiş Catsmoker modülü bulunamadı.</string>
     <string name="spoof_method_magisk_unknown">Modül durumu bilinmiyor (denetlemek için root gerekir)</string>
-    <string name="spoof_method_magisk_unknown_sub">Ayrı yüklenmiş bir Catsmoker modülü olup olmadığını denetlemek için root verin.</string>
     <string name="spoof_method_conflict_title">Aynı anda iki taklit yöntemi</string>
     <string name="spoof_method_conflict_body">Catsmoker modülü yüklü ve Vector\'da entegrasyonumuz etkin. İkisi de cihaz kimliğini yeniden yazar, bu yüzden Catsmoker yalnızca kendi Vector entegrasyonunu Vector\'ın CLI\'si üzerinden devre dışı bırakır ve sonra yönetici satırını doğrular. Zaten çalışan oyunlar, yeniden başlayana kadar eski enjeksiyonu korur.</string>
     <string name="spoof_method_conflict_failed">Vector yöneticisi hâlâ entegrasyonumuzun etkin olduğunu bildiriyor. Başka hiçbir şey değiştirilmedi.</string>
@@ -70,8 +62,6 @@
     <string name="spoof_method_conflict_disable_failed">Vector entegrasyonunun devre dışı bırakıldığı doğrulanamadı. Vector\'ı açın ve orada Catsmoker modülünü devre dışı bırakın, sonra yenileyin.</string>
     <string name="spoof_method_confirm_assign_title">Catsmoker modülü yüklüyken atansın mı?</string>
     <string name="spoof_method_confirm_assign_body">Ayrı yüklenmiş Catsmoker modülü kimliği cihaz genelinde uygular. Bir Xposed profili de atamak iki yöntemin kimliği yeniden yazması demektir. Catsmoker, modül yüklenip doğrulandıktan sonra Vector entegrasyonunu devre dışı bırakacak; devam edilsin mi?</string>
-    <string name="spoof_method_confirm_generate_title">Xposed kullanılırken oluşturulsun mu?</string>
-    <string name="spoof_method_confirm_generate_body">Xposed profilleri atanmış veya modül yüklü. Oluşturulan modül yalnızca flaşlayıp yeniden başlattıktan sonra etkili olur; yüklendikten sonra Catsmoker yalnızca kendi Vector entegrasyonunu devre dışı bırakır, böylece ikisi asla birlikte etkin kalmaz. Devam edilsin mi?</string>
     <string name="spoof_method_use_anyway">Yine de kullan</string>
     <string name="spoof_profiles_title">Taklit Profilleri</string>
     <string name="spoof_profiles_subtitle">Sanal cihaz kimliklerinizi yönetin.</string>
@@ -200,6 +190,7 @@
     <string name="spoof_error_write_failed">yazma başarısız</string>
     <string name="spoof_root_available">Root erişimi var</string>
     <string name="spoof_root_unavailable">Root erişimi yok</string>
+    <string name="spoof_root_restart_hint">Root hâlâ verilmedi. KernelSU/APatch uygulama profili ve bağlama değişiklikleri yalnızca yeni bir süreçte geçerli olur — değiştirdikten sonra CatSmoker uygulamasını yeniden başlatın.</string>
     <string name="spoof_error_name_empty">Profil adı boş olamaz</string>
     <string name="spoof_toast_created">\"%1$s\" profili oluşturuldu</string>
     <string name="spoof_toast_updated">Profil güncellendi</string>
@@ -208,7 +199,6 @@
     <string name="spoof_error_last">Son profil silinemez</string>
     <string name="spoof_error_default">Varsayılan profil silinemez</string>
     <string name="spoof_error_rate">Kare hızı pozitif bir Hz sayısı olmalıdır</string>
-    <string name="spoof_error_no_profile">Önce bir profil oluşturun</string>
     <string name="spoof_error_no_model">\"%1$s\" profilinde flaşlanacak model yok</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="one">\"%1$s\" İndirilenler\'e kaydedildi (%2$d özellik%3$s%4$s)</item>
@@ -218,9 +208,9 @@
         <item quantity="one">; %1$d önyükleme güvenliği için geride bırakıldı, süreç içinde yine uygulanıyor</item>
         <item quantity="other">; %1$d önyükleme güvenliği için geride bırakıldı, süreç içinde yine uygulanıyor</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; uygulama APK\'si kurtarma için eklendi</string>
     <string name="spoof_error_zip">ZIP kaydedilemedi: %1$s</string>
     <string name="spoof_error_no_manager">Root Yöneticisi bulunamadı</string>
+    <string name="spoof_error_no_xposed_manager">Xposed Yöneticisi bulunamadı</string>
     <string name="spoof_error_publish">Taklit yapılandırması yayımlanamadı (%1$s)</string>
     <string name="spoof_error_privilege_required">Taklit yapılandırması yayımlanmadı: hedef uygulamalara ulaşmak için root veya Shizuku gerekir.</string>
     <string name="spoof_error_vulkan_not_live">Vulkan taklit anahtarları ayarlandı ancak bu cihazda etkin grafik API\'si Vulkan değil — Vulkan anahtarları atlanacak.</string>
@@ -257,4 +247,37 @@
     <string name="core_desc_save">Kaydet</string>
     <string name="core_desc_random">Rastgele değer oluştur</string>
     <string name="gt_spoof_publish_failed">Profiller sistem ayarlarına yayımlanamadı, bu yüzden atanan uygulamalar henüz onları görmüyor.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">Motor Araçları</string>
+    <string name="spoof_hook_games_section_title">Oyun Yamaları</string>
+    <string name="spoof_unity_fps_title">Evrensel Unity FPS Sınırını Kaldırma</string>
+    <string name="spoof_unity_fps_desc">Unity\'nin dahili hedef kare hızını yükseltir (64 bit IL2CPP oyunları).</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">Sınırsız</string>
+    <string name="spoof_unity_fps_info">Unity oyunları kendilerini motorun target frame rate değeriyle sınırlar; 120 Hz panelde bile genelde 30 veya 60 FPS. Bu anahtar açıkken CatSmoker bu değeri oyunun süreci içinde okur ve seçtiğiniz hedefe yükseltir — 90, 120 veya Sınırsız — panelin en yüksek yenileme hızıyla sınırlanır. Bu yalnızca 64 bit IL2CPP Unity derlemelerinde çalışır: Mono derlemeleri, 32 bit süreçler, FPS\'yi yerel kodda veya vSync ile sınırlayan oyunlar ve hile önleme korumalı oyunlar dokunulmaz kalır. Kanca yalnızca değeri yükseltir, bu yüzden hedefte veya üzerinde olan bir oyun kendi hızını korur. Diskte hiçbir şey değişmez ve anahtarı kapatmak kancayı tüm oyunlar için durdurur. Xposed yöneticinizde CatSmoker modülünün etkin olması ve oyunun modül kapsamında olması gerekir.</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Unreal Tencent GPM Katman Kilidini Açma</string>
+    <string name="spoof_unreal_desc">Tencent GPM içeren Unreal oyunlarında cihaz katmanını zorlar.</string>
+    <string name="spoof_unreal_info">Yalnızca Tencent GPM/PerfSight SDK\'sını entegre eden Unreal Engine oyunları için (örneğin Monster Hunter Outlanders). Bu derlemeler GameActivity\'ye bulut QCC profilinden yanıt veren standart dışı cihaz katmanı işlevleri ekler (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality); bu sorgu fabrika ayarındaki bir telefonda başarısız olunca oyun kilitli katmanlara düşer. Bu anahtar açıkken CatSmoker bu işlevleri en yüksek değerlere zorlar (cihaz katmanı 6, setQuality argümanı 7). Standart UE4/UE5 oyunlarında bu işlevler yoktur ve tamamen dokunulmaz kalır. Diskte hiçbir şey değişmez ve anahtarı kapatmak kancayı durdurur. Xposed yöneticinizde CatSmoker modülünün etkin olması ve oyunun modül kapsamında olması gerekir.</string>
+
+
 </resources>

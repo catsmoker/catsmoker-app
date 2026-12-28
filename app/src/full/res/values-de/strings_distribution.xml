@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Geräte-Spoofing</string>
-    <string name="dash_spoof_subtitle">Identitäts- &amp; Eigenschafts-Overrides</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">Halten Sie andere Apps vom Internet fern.</string>
     <string name="gt_net_what_1">Es stoppt andere Apps, das Internet im Hintergrund zu nutzen, damit Ihr Spiel die gesamte Verbindung für sich hat.</string>
-    <string name="gt_net_unmetered">Sie sind in normalem WLAN, daher bewirkt Datensparen hier nichts. Nutzen Sie stattdessen den VPN-Schalter.</string>
     <string name="legal_privacy_updated">Zuletzt aktualisiert: 25. Oktober 2026</string>
     <string name="legal_p_local_body">Einstellungen und App-Zustand werden nur im Gerätespeicher gehalten: Design, Sprache, Onboarding-Auswahl, Startzähler, Werbevoreinstellungen, Update-Prüf-Voreinstellungen, Spielebibliothek-Einträge, Spoofing-Profile und Pro-App-Zuweisungen, Gaming-Modus-Optionen (DNS-Wahl, Bildwiederholrate, Reinigungsmuster, Suspendierungslisten), Overlay- und Fadenkreuzpositionen, Spielkonfigurations-Sicherungen, Diagnoseprotokolle und Absturzaufzeichnungen. Nichts in dieser Liste wird an den Entwickler hochgeladen — es gibt kein Backend, an das hochgeladen werden könnte. Deinstallieren der App oder Löschen ihrer Daten entfernt dies.</string>
     <string name="legal_p_vpn_title">7. Lokale VPN-Firewall</string>

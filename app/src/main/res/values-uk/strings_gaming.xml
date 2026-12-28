@@ -816,6 +816,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Телефон не міг підтвердити, які саме, тому це те, що записав додаток.</string>
     <string name="gt_gm_restore">Відновити додатки</string>
+    <string name="gt_gm_force_clear">Примусово зупинити / очистити сеанс</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">Відновлено %1$d застосунок і %2$d обмеження у фоні.</item>
         <item quantity="few">Відновлено %1$d застосунки і %2$d обмеження у фоні.</item>
@@ -918,7 +919,6 @@
     <string name="gt_overlay_font_size">Розмір тексту</string>
     <string name="gt_overlay_row_spacing">Відстань між рядками</string>
     <string name="gt_overlay_bg_opacity">Прозорість фону</string>
-    <string name="gt_overlay_bg_color">Колір фону</string>
     <string name="gt_overlay_text_shadow">Контур тексту</string>
     <string name="gt_overlay_palette">Кольори</string>
     <string name="gt_overlay_color_labels">Позначки</string>
@@ -965,7 +965,6 @@
     <string name="gt_pointer_fewer">Менше значень</string>
     <string name="gt_pointer_back_to_stock">Повернути до стандарту</string>
     <string name="gt_pointer_stored">Збережено: %1$s</string>
-    <string name="gt_eng_auto_clean">Очищення кешу та звільнення пам’яті</string>
     <string name="gt_eng_un_dnd_consent">Вимкнення сповіщень — ви не активували Режим гри Не турбувати</string>
     <string name="gt_eng_un_suspend_consent">Заморожування фонових додатків — доступ до списку додатків вимкнено</string>
 </resources>

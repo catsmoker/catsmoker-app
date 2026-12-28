@@ -56,7 +56,6 @@
     <string name="dash_edit_files_title">檔案工程</string>
     <string name="dash_edit_files_subtitle">資料最佳化工具</string>
     <string name="dash_gaming_tools_subtitle">懸浮窗、網路與邏輯</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">顯示的指標</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -133,4 +132,9 @@
     <string name="onestate_saf_folder_missing">請選擇一次 OneState RP 的設定資料夾，讓 SAF 能存取 graphics-config-cache.json。</string>
     <string name="onestate_info_uncapped">不限制 (999) 是已驗證的最高值：引擎不再限制在 60。永遠不會寫入 -1，因為它把主選單限制在 30.3 FPS。</string>
     <string name="dash_live_surface">實時畫面</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

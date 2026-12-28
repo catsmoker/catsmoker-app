@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">İki görünüm, yalnızca dokunduğunuzda değişir.</string>
     <string name="gt_crosshair_preset_switch">Ön ayarı değiştir</string>
     <string name="gt_crosshair_preset_switch_current">Ön ayarı değiştir (geçerli: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Görünüm</string>
-    <string name="gt_crosshair_section_effect">Hareket</string>
     <string name="gt_crosshair_size">Boyut</string>
     <string name="gt_crosshair_opacity">Opaklık</string>
     <string name="gt_crosshair_rotation">Dönüş</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Sola taşı</string>
     <string name="gt_crosshair_nudge_right">Sağa taşı</string>
     <string name="gt_crosshair_designer">Tasarım</string>
-    <string name="gt_crosshair_designer_sub">Şekiller ve ölçüler, katmanın çizdiği gibi çizilir.</string>
     <string name="gt_crosshair_designer_reset">Şekli sıfırla</string>
     <string name="gt_crosshair_designer_save">Tasarımı kaydet</string>
     <string name="gt_crosshair_design_name">Tasarım adı</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Görsellerim</string>
     <string name="gt_crosshair_bundled">Paket tasarımlar</string>
     <string name="gt_crosshair_delete">Sil</string>
-    <string name="gt_crosshair_delete_import_confirm">İçe aktarılan bu kopya kaldırılsın mı? Orijinal görsel olduğu yerde kalır.</string>
-    <string name="gt_crosshair_delete_failed">İçe aktarılan görsel kaldırılamadı. Tekrar deneyin.</string>
     <string name="gt_crosshair_source">Kaynak</string>
     <string name="gt_crosshair_source_library">Kitaplık görseli</string>
     <string name="gt_crosshair_source_imported">İçe aktarılan görsel</string>

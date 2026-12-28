@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -34,7 +35,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.catsmoker.app.ui.components.BlurredDialog
 
 /**
  * Escape hatch for users who really do not want ads. Flip to `false` to hide
@@ -80,7 +80,7 @@ fun AdsDonationDialog(
     val keepLabel = stringResource(R.string.sys_ads_guilt_keep)
     val turnOffLabel = stringResource(R.string.sys_ads_guilt_turn_off_anyway)
 
-    BlurredDialog(onDismissRequest = onKeepAds) {
+    Dialog(onDismissRequest = onKeepAds) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,

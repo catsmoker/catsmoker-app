@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Verwendet Androids eigene App-Kompilierung. Kein App-Code wird geändert.</string>
     <string name="notice_ram_boost">Gibt Speicher frei, indem Hintergrund-Apps beendet werden.</string>
     <string name="notice_game_config">Bearbeitet Spielkonfigurationsdateien. Nur mit Berechtigung und nach den Regeln des jeweiligen Spiels verwenden.</string>
-    <string name="notice_device_identity">Ändert, was andere Apps über dieses Gerät lesen.</string>
-    <string name="notice_privileged">Erfordert autorisierten Root- oder Shizuku-Zugriff.</string>
     <string name="notice_automation">Lokale Anfragen, gesteuert durch den Zugriffsschlüssel. Die Spielregeln gelten weiterhin.</string>
     <string name="notice_cleaner">Löscht nur, was die Suche zeigt und Sie bestätigen.</string>
 </resources>

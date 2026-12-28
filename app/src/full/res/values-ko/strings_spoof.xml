@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">Xposed 모듈 로드됨 — 관리자 비활성</string>
     <string name="spoof_home_xposed_absent">Xposed 프레임워크 감지 안 됨</string>
     <string name="spoof_home_xposed_unknown">Xposed 상태 알 수 없음</string>
-    <string name="spoof_home_xposed_active_detail">%1$s이(가) 범위 내 앱에 활성화됨</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s 비활성화됨</string>
-    <string name="spoof_home_xposed_unknown_detail">%1$s 관리자 상태 알 수 없음</string>
-    <string name="spoof_home_xposed_loaded_nopriv">실행 관찰됨 — 프레임워크 세부 정보를 보려면 root 필요</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">관리자에서 %1$s이(가) 비활성이지만 로드가 관찰되었습니다. 변경 전에 시작된 프로세스가 여전히 후킹되어 있을 수 있습니다.</string>
-    <string name="spoof_home_xposed_nopriv">프레임워크 확인에는 root가 필요합니다 — 아래 내용은 확인되지 않았습니다</string>
-    <string name="spoof_home_xposed_nofw">Xposed 프레임워크를 찾을 수 없습니다</string>
     <string name="spoof_home_xposed_unverified">활성 — 로드 확인되지 않음</string>
-    <string name="spoof_home_xposed_loads_seen">대상 로드 관찰됨</string>
-    <string name="spoof_home_xposed_own_load_seen">자체 프로세스 로드 관찰됨</string>
-    <string name="spoof_home_xposed_load_pending">아직 대상 로드 관찰되지 않음</string>
-    <string name="spoof_home_xposed_scope_count">관리자 범위 내 앱: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">관리자 범위가 비어 있습니다 — 모듈에 활성화된 앱이 없습니다.</string>
+    <string name="spoof_home_xposed_restart_required">Xposed가 관리자에서 활성화됨 (적용하려면 재시작 필요)</string>
+    <string name="spoof_action_restart_app">앱 다시 시작</string>
     <string name="spoof_home_management">관리</string>
-    <string name="spoof_home_advanced">고급 도구</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">프로필</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d개 ID</item>
@@ -50,17 +40,19 @@
     <string name="spoof_magisk_title">Magisk 모듈 생성기</string>
     <string name="spoof_magisk_building">ZIP 빌드 중…</string>
     <string name="spoof_magisk_desc">첫 프로필의 플래시 가능한 ZIP. 모델 ID만 포함하며, 플래시가 기기를 부팅 루프에 빠뜨리지 않도록 최소로 유지합니다. 기기 전체에 적용되므로 안전 모드 제외가 적용되지 않습니다. 재부팅 후 모듈은 실제로 적용된 속성을 보고하며, 작업 버튼이 WebUI를 엽니다. 이 앱의 APK도 함께 포함되어 모듈이 앱이 사라진 후 복원할 수 있습니다.</string>
+    <string name="spoof_magisk_xposed_blocked_title">충돌 감지: Xposed가 활성화됨</string>
+    <string name="spoof_magisk_xposed_blocked_body">Xposed와 Magisk 스푸핑 모듈을 동시에 실행하면 시스템 충돌이 발생합니다. Magisk 모듈을 생성하고 사용하기 전에 Xposed 관리자(예: LSPosed)에서 CatSmoker를 비활성화해야 합니다.</string>
+    <string name="spoof_magisk_xposed_open_manager">Xposed 관리자 열기</string>
+    <string name="spoof_magisk_select_title">프로필 선택</string>
+    <string name="spoof_magisk_select_search">프로필 검색</string>
+    <string name="spoof_magisk_select_notice">알림: 한 번에 하나의 스푸핑 방법만 사용하세요(Magisk 또는 Xposed). 둘 다 활성화하지 마세요.</string>
+    <string name="spoof_magisk_generate_save">생성 및 저장</string>
+    <string name="spoof_magisk_saved_success">Magisk 모듈이 저장되었습니다.</string>
     <string name="spoof_root_manager_title">Root 관리자 열기</string>
-    <string name="spoof_root_manager_desc">Magisk/KernelSU/APatch에 접근합니다.</string>
-    <string name="spoof_root_manager_need">root 접근이 필요합니다.</string>
     <string name="spoof_method_magisk_installed">Catsmoker 모듈 설치됨</string>
-    <string name="spoof_method_magisk_installed_sub">root 관리자에 설치되고 활성화되어 부팅 시 ID를 적용합니다.</string>
     <string name="spoof_method_magisk_disabled">Catsmoker 모듈 비활성</string>
-    <string name="spoof_method_magisk_disabled_sub">설치되었지만 root 관리자에서 비활성이므로 아무것도 변경하지 않습니다.</string>
     <string name="spoof_method_magisk_absent">모듈 설치 안 됨</string>
-    <string name="spoof_method_magisk_absent_sub">이 기기에서 별도로 설치된 Catsmoker 모듈을 찾을 수 없습니다.</string>
     <string name="spoof_method_magisk_unknown">모듈 상태 알 수 없음(확인하려면 root 필요)</string>
-    <string name="spoof_method_magisk_unknown_sub">별도로 설치된 Catsmoker 모듈이 있는지 확인하려면 root를 부여하세요.</string>
     <string name="spoof_method_conflict_title">한 번에 두 가지 스푸핑 방법</string>
     <string name="spoof_method_conflict_body">Catsmoker 모듈이 설치되어 있고 Vector에 우리 통합이 활성화되어 있습니다. 둘 다 기기 ID를 다시 쓰므로 Catsmoker는 Vector의 CLI를 통해 자체 Vector 통합만 비활성화한 다음 관리자 행을 확인합니다. 이미 실행 중인 게임은 재시작할 때까지 이전 주입을 유지합니다.</string>
     <string name="spoof_method_conflict_failed">Vector 관리자가 여전히 우리 통합이 활성이라고 보고합니다. 다른 것은 변경되지 않았습니다.</string>
@@ -69,8 +61,6 @@
     <string name="spoof_method_conflict_disable_failed">Vector 통합이 비활성화되었는지 확인할 수 없습니다. Vector를 열고 그곳에서 Catsmoker 모듈을 비활성화한 다음 새로 고치세요.</string>
     <string name="spoof_method_confirm_assign_title">Catsmoker 모듈이 설치된 상태로 지정할까요?</string>
     <string name="spoof_method_confirm_assign_body">별도로 설치된 Catsmoker 모듈은 기기 전체에 ID를 적용합니다. Xposed 프로필도 지정하면 두 방법이 ID를 다시 씁니다. Catsmoker는 모듈이 설치되고 확인된 후 Vector 통합을 비활성화합니다. 계속할까요?</string>
-    <string name="spoof_method_confirm_generate_title">Xposed 사용 중에 생성할까요?</string>
-    <string name="spoof_method_confirm_generate_body">Xposed 프로필이 지정되었거나 모듈이 로드되었습니다. 생성된 모듈은 플래시하고 재부팅한 후에만 효력이 있으며, 설치되면 Catsmoker는 자체 Vector 통합만 비활성화하여 둘이 함께 활성 상태로 남지 않습니다. 계속할까요?</string>
     <string name="spoof_method_use_anyway">그래도 사용</string>
     <string name="spoof_profiles_title">스푸핑 프로필</string>
     <string name="spoof_profiles_subtitle">가상 기기 ID를 관리합니다.</string>
@@ -199,6 +189,7 @@
     <string name="spoof_error_write_failed">쓰기 실패</string>
     <string name="spoof_root_available">root 접근 가능</string>
     <string name="spoof_root_unavailable">root 접근 없음</string>
+    <string name="spoof_root_restart_hint">Root가 아직 허용되지 않았습니다. KernelSU/APatch의 앱 프로필 및 마운트 변경은 새 프로세스에만 적용됩니다 — 변경 후 CatSmoker를 다시 시작하세요.</string>
     <string name="spoof_error_name_empty">프로필 이름은 비울 수 없습니다</string>
     <string name="spoof_toast_created">프로필 \"%1$s\"을(를) 만들었습니다</string>
     <string name="spoof_toast_updated">프로필을 업데이트했습니다</string>
@@ -207,7 +198,6 @@
     <string name="spoof_error_last">마지막 프로필은 삭제할 수 없습니다</string>
     <string name="spoof_error_default">기본 프로필은 삭제할 수 없습니다</string>
     <string name="spoof_error_rate">프레임 속도는 양수 Hz여야 합니다</string>
-    <string name="spoof_error_no_profile">먼저 프로필을 만드세요</string>
     <string name="spoof_error_no_model">\"%1$s\"에 플래시할 모델이 없습니다</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="other">\"%1$s\"을(를) Downloads에 저장했습니다(%2$d개 속성%3$s%4$s)</item>
@@ -215,9 +205,9 @@
     <plurals name="spoof_magisk_held">
         <item quantity="other">; %1$d개는 부팅 안전을 위해 보류됨, 프로세스 내에서는 계속 적용</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; 복구를 위해 앱 APK 포함됨</string>
     <string name="spoof_error_zip">ZIP 저장 실패: %1$s</string>
     <string name="spoof_error_no_manager">Root 관리자를 찾을 수 없습니다</string>
+    <string name="spoof_error_no_xposed_manager">Xposed 관리자를 찾을 수 없습니다</string>
     <string name="spoof_error_publish">스푸핑 구성을 게시할 수 없습니다(%1$s)</string>
     <string name="spoof_error_privilege_required">스푸핑 구성이 게시되지 않았습니다: 대상 앱에 접근하려면 root 또는 Shizuku가 필요합니다.</string>
     <string name="spoof_error_vulkan_not_live">Vulkan 스푸핑 키가 설정되었지만 이 기기에서 Vulkan이 활성 그래픽 API가 아니므로 Vulkan 키를 건너뜁니다.</string>
@@ -254,4 +244,37 @@
     <string name="core_desc_save">저장</string>
     <string name="core_desc_random">임의 값 생성</string>
     <string name="gt_spoof_publish_failed">시스템 설정에 프로필을 게시할 수 없어 지정된 앱이 아직 이를 보지 못합니다.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">엔진 도구</string>
+    <string name="spoof_hook_games_section_title">게임 패치</string>
+    <string name="spoof_unity_fps_title">Unity FPS 상한 범용 해제</string>
+    <string name="spoof_unity_fps_desc">Unity의 내부 목표 프레임 레이트를 올립니다(64비트 IL2CPP 게임).</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">무제한</string>
+    <string name="spoof_unity_fps_info">Unity 게임은 엔진 자체의 target frame rate로 상한을 정하며, 120Hz 패널에서도 보통 30 또는 60 FPS입니다. 이 스위치를 켜면 CatSmoker가 게임 프로세스 안에서 그 값을 읽고 선택한 목표까지 올립니다 — 90, 120 또는 무제한(패널 최대 주사율로 제한). 64비트 IL2CPP Unity 빌드에서만 동작합니다. Mono 빌드, 32비트 프로세스, 네이티브 코드나 vSync로 FPS를 제한하는 게임, 안티치트 보호가 있는 게임은 그대로 둡니다. 후크는 값을 올리기만 하므로 이미 목표 이상인 게임은 자체 속도를 유지합니다. 디스크의 어떤 것도 바뀌지 않으며, 스위치를 끄면 모든 게임에서 후크가 중지됩니다. Xposed 매니저에서 CatSmoker 모듈을 활성화하고 게임을 모듈 스코프에 넣어야 합니다.</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Unreal Tencent GPM 등급 잠금 해제</string>
+    <string name="spoof_unreal_desc">Tencent GPM을 포함한 Unreal 게임에서 기기 등급을 강제합니다.</string>
+    <string name="spoof_unreal_info">Tencent의 GPM/PerfSight SDK를 통합한 Unreal Engine 게임 전용입니다(예: Monster Hunter Outlanders). 해당 빌드는 GameActivity에 비표준 기기 등급 함수(AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality)를 추가하며 클라우드 QCC 프로필에서 응답합니다. 일반 단말에서 이 조회가 실패하면 게임은 잠긴 등급으로 되돌아갑니다. 이 스위치를 켜면 CatSmoker가 해당 함수를 최고값(기기 등급 6, setQuality 인자 7)으로 강제합니다. 표준 UE4/UE5 게임에는 이런 함수가 없어 전혀 건드리지 않습니다. 디스크의 어떤 것도 바뀌지 않으며, 스위치를 끄면 후크가 중지됩니다. Xposed 매니저에서 CatSmoker 모듈을 활성화하고 게임을 모듈 스코프에 넣어야 합니다.</string>
+
+
 </resources>

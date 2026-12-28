@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Pemalsuan</string>
-    <string name="dash_spoof_subtitle">Identitas &amp; Override Properti</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">Jauhkan aplikasi lain dari internet.</string>
     <string name="gt_net_what_1">Ini menghentikan aplikasi lain memakai internet di latar belakang, jadi game Anda mendapat seluruh koneksi untuk dirinya sendiri.</string>
-    <string name="gt_net_unmetered">Anda di Wi-Fi biasa, jadi Penghemat Data tidak melakukan apa pun di sini. Gunakan sakelar VPN.</string>
     <string name="legal_privacy_updated">Terakhir diperbarui: 25 Oktober 2026</string>
     <string name="legal_p_local_body">Setelan dan status aplikasi hanya disimpan di penyimpanan perangkat: tema, bahasa, pilihan onboarding, penghitung peluncuran, preferensi iklan, preferensi pemeriksaan pembaruan, entri pustaka game, profil pemalsuan dan penugasan per aplikasi, opsi Mode Gaming (pilihan DNS, laju segar, pola pembersih, daftar suspend), posisi overlay dan crosshair, cadangan konfigurasi game, log diagnostik, dan catatan crash. Tidak ada yang diunggah ke pengembang — tidak ada backend untuk mengunggahnya. Menghapus pemasangan aplikasi, atau menghapus datanya, akan menghapusnya.</string>
     <string name="legal_p_vpn_title">7. Firewall VPN lokal</string>

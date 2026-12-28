@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Cihaz Taklidi</string>
-    <string name="dash_spoof_subtitle">Kimlik ve özellikler</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">Diğer uygulamaları internetten uzak tutun.</string>
     <string name="gt_net_what_1">Diğer uygulamaların arka planda interneti kullanmasını durdurur, böylece oyununuz tüm bağlantıyı kendisine alır.</string>
-    <string name="gt_net_unmetered">Normal Wi-Fi\'desiniz, bu yüzden Veri Tasarrufu burada hiçbir şey yapmaz. Bunun yerine VPN anahtarını kullanın.</string>
     <string name="legal_privacy_updated">Son güncelleme: 25 Ekim 2026</string>
     <string name="legal_p_local_body">Ayarlar ve uygulama durumu yalnızca cihaz içi depolamada tutulur: tema, dil, ilk kurulum seçimleri, başlatma sayaçları, reklam tercihleri, güncelleme denetimi tercihleri, oyun kitaplığı girişleri, taklit profilleri ve uygulama atamaları, Oyun Modu seçenekleri (DNS seçimi, yenileme hızı, temizleyici desenleri, askıya alma listeleri), katman ve nişangâh konumları, oyun yapılandırma yedekleri, tanılama günlükleri ve çökme kayıtları. Bu listedeki hiçbir şey geliştiriciye yüklenmez — yüklenecek bir arka uç yoktur. Uygulamayı kaldırmak veya verilerini temizlemek bunları siler.</string>
     <string name="legal_p_vpn_title">7. Yerel VPN güvenlik duvarı</string>

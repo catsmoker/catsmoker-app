@@ -53,6 +53,7 @@ class EditableConfigDocument private constructor(
                 ConfigFormat.FERAL_XML -> xmlSpans(text)
                 ConfigFormat.BEDROCK_OPTIONS -> lineSpans(text, ini = false)
                 ConfigFormat.CIV6_INI -> lineSpans(text, ini = true)
+                ConfigFormat.UE_INI -> ueIniSpans(text)
                 ConfigFormat.TERRARIA_JSON -> ConfigJsonSpans(text).read().map { entry ->
                     entry.id to Span(entry.start, entry.end, entry.value, entry.scalar)
                 }
@@ -87,6 +88,34 @@ class EditableConfigDocument private constructor(
                 val offset = line.range.first + (line.value.length - raw.length)
                 val id = if (ini) "$scope/${match.groupValues[1]}" else match.groupValues[1]
                 result += id to Span(offset + value.range.first, offset + value.range.last + 1, value.value, scalar)
+            }
+            return result
+        }
+
+        /**
+         * Unreal Engine's own INI dialect: `[Section]` headers with `Key=Value` lines and no
+         * version header (that is Civilization VI's variant, [ConfigFormat.CIV6_INI]). Spans cover
+         * only the value, so comments, ordering and every unknown key survive an edit verbatim.
+         */
+        private fun ueIniSpans(text: String): List<Pair<String, Span>> {
+            val result = mutableListOf<Pair<String, Span>>()
+            var scope = ""
+            for (line in Regex("[^\\r\\n]+").findAll(text)) {
+                val raw = line.value.removePrefix("\uFEFF")
+                val section = Regex("\\s*\\[([^]]+)]\\s*").matchEntire(raw)
+                if (section != null) {
+                    scope = section.groupValues[1]
+                    continue
+                }
+                if (scope.isEmpty()) continue
+                val match = Regex("[ \\t]*([A-Za-z][A-Za-z0-9_]*)[ \\t]*=[ \\t]*([^;#\\r\\n]*?)[ \\t]*(?:[;#].*)?")
+                    .matchEntire(raw) ?: continue
+                val value = match.groups[2] ?: continue
+                if (value.value.isEmpty()) continue
+                val scalar = scalarOf(value.value) ?: continue
+                val offset = line.range.first + (line.value.length - raw.length)
+                result += "$scope/${match.groupValues[1]}" to
+                    Span(offset + value.range.first, offset + value.range.last + 1, value.value, scalar)
             }
             return result
         }

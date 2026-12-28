@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">두 가지 모양이며 누를 때만 바뀝니다.</string>
     <string name="gt_crosshair_preset_switch">사전 설정 전환</string>
     <string name="gt_crosshair_preset_switch_current">사전 설정 전환(현재: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">모양</string>
-    <string name="gt_crosshair_section_effect">움직임</string>
     <string name="gt_crosshair_size">크기</string>
     <string name="gt_crosshair_opacity">불투명도</string>
     <string name="gt_crosshair_rotation">회전</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">왼쪽으로 이동</string>
     <string name="gt_crosshair_nudge_right">오른쪽으로 이동</string>
     <string name="gt_crosshair_designer">디자인</string>
-    <string name="gt_crosshair_designer_sub">오버레이가 그리는 그대로의 도형과 치수.</string>
     <string name="gt_crosshair_designer_reset">도형 초기화</string>
     <string name="gt_crosshair_designer_save">디자인 저장</string>
     <string name="gt_crosshair_design_name">디자인 이름</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">내 이미지</string>
     <string name="gt_crosshair_bundled">기본 제공 디자인</string>
     <string name="gt_crosshair_delete">삭제</string>
-    <string name="gt_crosshair_delete_import_confirm">가져온 사본을 삭제할까요? 원본 이미지는 그대로 남습니다.</string>
-    <string name="gt_crosshair_delete_failed">가져온 이미지를 삭제할 수 없습니다. 다시 시도하세요.</string>
     <string name="gt_crosshair_source">원본</string>
     <string name="gt_crosshair_source_library">라이브러리 이미지</string>
     <string name="gt_crosshair_source_imported">가져온 이미지</string>

@@ -57,6 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import com.catsmoker.app.format.ignoreFailure
 
 class GamingEngine(
@@ -341,11 +342,29 @@ class GamingEngine(
         "com.dexposed"                  // Dexposed
     )
 
+    /**
+     * Names a refusal the caller could not act on (the service was refused, a precondition was
+     * missing, another write is still running) on the card.
+     *
+     * Only an idle or already-refused engine is overwritten: a running activation's progress or a
+     * live session must never be replaced by a stale refusal.
+     */
+    fun reportRefusal(message: String) {
+        val current = _state.value
+        if (current is GamingModeState.Idle || current is GamingModeState.Error) {
+            _state.value = GamingModeState.Error(message)
+        }
+    }
+
     suspend fun toggleGamingMode(
         active: Boolean,
         packageName: String? = null
     ) {
-        state.first { it != GamingModeState.Checking }
+        // Startup reconciliation publishes `Checking` while it reads the persisted record. Waiting
+        // for it is right; waiting for it forever is the deadlock that froze the power button for
+        // the life of the process when reconciliation never published. After the bound the toggle
+        // proceeds on the evidence already on record.
+        withTimeoutOrNull(RECONCILE_WAIT_MS) { state.first { it != GamingModeState.Checking } }
         toggleMutex.withLock {
             withContext(Dispatchers.IO) {
                 if (active) {
@@ -355,6 +374,60 @@ class GamingEngine(
                     else disableGamingMode()
                 }
             }
+        }
+    }
+
+    /**
+     * Closes an interrupted session whatever the device answered, so the state machine can always
+     * get back to [GamingModeState.Idle].
+     *
+     * The normal power button reverts every lever and keeps the session open while anything is
+     * still outstanding — the honest behaviour, and also a trap when one value this ROM refuses
+     * can never be restored: every tap re-runs the same failing revert and the card stays
+     * interrupted forever. This runs the same revert one last time (each key fails on its own),
+     * then clears the journal unconditionally and publishes Idle. Everything the revert could not
+     * put back is still named in the report, never hidden.
+     *
+     * It also tolerates a toggle lock that is still held (a revert stuck in a shell call): the
+     * journal is cleared either way so the button is never unresponsive.
+     */
+    suspend fun forceClearSession() {
+        val acquired = withTimeoutOrNull(FORCE_CLEAR_LOCK_WAIT_MS) {
+            toggleMutex.lock()
+            true
+        } ?: false
+        try {
+            withContext(Dispatchers.IO) {
+                if (acquired) {
+                    disableGamingMode(force = true)
+                } else {
+                    clearSessionJournal()
+                    _suspendedPackages.value = emptySet()
+                    _recovery.value = GamingModeRecovery()
+                    _sessionOpen.value = false
+                    _state.value = GamingModeState.Idle
+                }
+            }
+        } finally {
+            if (acquired) toggleMutex.unlock()
+        }
+    }
+
+    /**
+     * Wipes the persisted session journal — the record that keeps a session "open" across runs.
+     *
+     * Deliberately the single place this exact set of keys is cleared, so a forced clear cannot
+     * drift from the clean-revert clear and leave a key behind that reads as an open session.
+     */
+    private fun clearSessionJournal() {
+        prefs.edit {
+            putBoolean("is_active", false)
+            remove("affected_pkgs")
+            remove("session_boot_count")
+            remove("last_snapshot")
+            remove("active_desired_settings")
+            remove("session_fixed_performance_requested")
+            remove(GamingAppChanges.SUSPENSION_UID)
         }
     }
 
@@ -547,9 +620,10 @@ class GamingEngine(
         val inventoryAllowed = hasInventoryConsent()
         _state.value = GamingModeState.Enabling(0f, context.getString(R.string.gt_eng_init))
         try {
-            // Live re-probe both channels at the committed operation, not just the cached state.
-            shellRunner.refreshRootPermission().await()
-            shellRunner.refreshShizukuPermission()
+            // Live re-verify both channels at the committed operation, not just the cached state.
+            // A Shizuku session that already answers is not held behind a `su` probe that will
+            // not respond: that wait is what made a Shizuku-only tap look frozen.
+            shellRunner.refreshPrivilegedChannels()
             val identity = shellRunner.preferredPrivilegedIdentity()
             if (identity == null) {
                 _state.value = GamingModeState.Error(context.getString(R.string.gt_eng_no_priv))
@@ -930,7 +1004,14 @@ class GamingEngine(
         return null
     }
 
-    private suspend fun disableGamingMode() {
+    /**
+     * Reverts the session and reports what the device refused.
+     *
+     * @param force when true the journal is cleared and the state returns to [GamingModeState.Idle]
+     *   even if something could not be put back (see [forceClearSession]). The refused values stay
+     *   in the report so nothing is silently dropped.
+     */
+    private suspend fun disableGamingMode(force: Boolean = false) {
         _state.value = GamingModeState.Disabling
         // Anything gathered here survives into the report even when a later step throws, so a
         // half-finished revert still says what it did not get to.
@@ -988,28 +1069,27 @@ class GamingEngine(
             // wake-up, an unrestored app-op, or a settings revert that reported a problem keeps
             // `is_active` on record, so the card shows Interrupted and offers recovery instead of
             // claiming a clean stop.
-            val clean = remainingSuspended.isEmpty() && appOpsLeft.isEmpty() && revertProblems.isEmpty()
-            prefs.edit {
-                if (clean) {
-                    putBoolean("is_active", false)
-                    remove("affected_pkgs")
-                    remove("session_boot_count")
-                    remove("last_snapshot")
-                    remove("active_desired_settings")
-                    remove("session_fixed_performance_requested")
-                    remove(GamingAppChanges.SUSPENSION_UID)
-                } else {
-                    putBoolean("is_active", true)
-                }
+            val clean = force ||
+                (remainingSuspended.isEmpty() && appOpsLeft.isEmpty() && revertProblems.isEmpty())
+            if (clean) {
+                clearSessionJournal()
+            } else {
+                prefs.edit { putBoolean("is_active", true) }
             }
             _isFixedPerformanceMode.value = manualFixedPerformance
             _suspendedPackages.value = if (verificationAvailable) remainingSuspended else emptySet()
             _sessionOpen.value = !clean
-            _recovery.value = GamingModeRecovery(
-                pendingPackages = remainingSuspended.sorted(),
-                pendingAppOps = appOpsLeft,
-                verified = verificationAvailable
-            )
+            _recovery.value = if (force) {
+                // A forced clear drops the recovery prompt with the journal; whatever could not be
+                // restored is named in the report above instead of blocking the card forever.
+                GamingModeRecovery()
+            } else {
+                GamingModeRecovery(
+                    pendingPackages = remainingSuspended.sorted(),
+                    pendingAppOps = appOpsLeft,
+                    verified = verificationAvailable
+                )
+            }
             _state.value = if (clean) GamingModeState.Idle else GamingModeState.Interrupted(remainingSuspended.size)
         }
     }
@@ -1993,6 +2073,13 @@ class GamingEngine(
         return unrestored
     }
 
+    /**
+     * Puts the ring volume back and reports whether the device accepted it.
+     *
+     * Every failure is a plain `false` rather than a thrown exception: this runs inside the
+     * restore of one snapshot field, and an exception escaping it aborted the whole revert (the
+     * `STREAM_RING` path that used to keep a session open forever).
+     */
     private fun setRingVolumeVerified(value: Int): Boolean = try {
         val audio = context.getSystemService(AudioManager::class.java)
         if (audio != null && audio.getStreamVolume(AudioManager.STREAM_RING) != value) {
@@ -2003,8 +2090,11 @@ class GamingEngine(
         false
     } catch (_: IllegalArgumentException) {
         false
+    } catch (_: Exception) {
+        false
     }
 
+    /** Same per-setting barrier as [setRingVolumeVerified], for the two `Settings.System` keys. */
     private fun setSystemIntVerified(key: String, value: Int): Boolean = try {
         val cr = context.contentResolver
         if (Settings.System.getString(cr, key)?.toIntOrNull() != value && Settings.System.canWrite(context)) {
@@ -2015,12 +2105,17 @@ class GamingEngine(
         false
     } catch (_: IllegalArgumentException) {
         false
+    } catch (_: Exception) {
+        false
     }
 
     private suspend fun restoreGlobalSetting(key: String, original: String?) {
         if (original == null) return
-        if (original.isBlank()) execute("settings delete global $key")
-        else execute("settings put global $key $original")
+        // One key the device refuses must never abort the rest of the revert.
+        runCatching {
+            if (original.isBlank()) execute("settings delete global $key")
+            else execute("settings put global $key $original")
+        }
     }
 
     /**
@@ -2067,18 +2162,23 @@ class GamingEngine(
         sv: SettingValue?
     ): GamingModeNotice? {
         if (sv == null) return null
-        val cmd = if (sv.existed && sv.value.isNotBlank()) {
-            "settings put $namespace $key ${sv.value}"
-        } else {
-            "settings delete $namespace $key"
-        }
-        execute(cmd)
-        val readBack = readSettingOrNull(namespace, key)
-            ?: return GamingModeNotice.Res(R.string.gt_eng_restore_refused, listOf("$namespace/$key"))
-        return if (sv.matchesAfterRestore(readBack)) {
-            null
-        } else {
-            GamingModeNotice.Res(R.string.gt_eng_restore_refused, listOf("$namespace/$key"))
+        val refusal = GamingModeNotice.Res(R.string.gt_eng_restore_refused, listOf("$namespace/$key"))
+        // Per-setting barrier: `settings put` on a key this ROM refuses, or a read-back that
+        // throws, used to propagate out of revertFromSnapshot and abort every setting after it,
+        // leaving the session permanently unrevertable. One key now fails on its own.
+        return try {
+            val cmd = if (sv.existed && sv.value.isNotBlank()) {
+                "settings put $namespace $key ${sv.value}"
+            } else {
+                "settings delete $namespace $key"
+            }
+            execute(cmd)
+            val readBack = readSettingOrNull(namespace, key) ?: return refusal
+            if (sv.matchesAfterRestore(readBack)) null else refusal
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            refusal
         }
     }
 
@@ -3176,6 +3276,12 @@ class GamingEngine(
 
         /** ~200 ms apart, so the whole settle window stays under two seconds. */
         val RAM_SETTLE_STEP = 200.milliseconds
+
+        /** How long a toggle waits for startup reconciliation before acting on the record as it is. */
+        val RECONCILE_WAIT_MS = 8_000.milliseconds
+
+        /** How long a forced clear waits for the toggle lock before clearing the journal anyway. */
+        val FORCE_CLEAR_LOCK_WAIT_MS = 2_000.milliseconds
 
         /** A bounded wait for a root compile request; a hung compiler must not stall the UI. */
 

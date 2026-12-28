@@ -34,7 +34,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.screens.editgamefiles.model.GameType
 import com.catsmoker.app.screens.editgamefiles.storage.PUBG_VARIANTS
 import com.catsmoker.app.screens.editgamefiles.storage.installSortRank
@@ -42,6 +41,7 @@ import com.catsmoker.app.screens.editgamefiles.storage.pubgGroupDot
 import com.catsmoker.app.ui.components.ChipFlowRow
 import com.catsmoker.app.ui.components.SectionLabel
 import kotlinx.coroutines.flow.collectLatest
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @Composable
 fun GameSelector(

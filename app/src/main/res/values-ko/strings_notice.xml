@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Android 자체 앱 컴파일을 사용합니다. 앱 코드는 변경되지 않습니다.</string>
     <string name="notice_ram_boost">백그라운드 앱을 중지하여 메모리를 확보합니다.</string>
     <string name="notice_game_config">게임 설정 파일을 편집합니다. 권한이 있을 때 각 게임 규칙을 지켜 사용하세요.</string>
-    <string name="notice_device_identity">다른 앱이 이 기기에 대해 읽는 내용을 변경합니다.</string>
-    <string name="notice_privileged">권한이 허용된 root 또는 Shizuku 접근이 필요합니다.</string>
     <string name="notice_automation">접근 키로 제어되는 로컬 요청입니다. 게임 규칙은 여전히 적용됩니다.</string>
     <string name="notice_cleaner">검사가 보여 주고 사용자가 확인한 것만 삭제합니다.</string>
 </resources>

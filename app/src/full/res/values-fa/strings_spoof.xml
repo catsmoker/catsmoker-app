@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">ماژول Xposed بارگذاری شده — مدیر غیرفعال است</string>
     <string name="spoof_home_xposed_absent">هیچ چارچوب Xposed شناسایی نشد</string>
     <string name="spoof_home_xposed_unknown">وضعیت Xposed نامشخص است</string>
-    <string name="spoof_home_xposed_active_detail">%1$s برای برنامه‌های در محدوده فعال است</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s غیرفعال است</string>
-    <string name="spoof_home_xposed_unknown_detail">وضعیت مدیر %1$s نامشخص است</string>
-    <string name="spoof_home_xposed_loaded_nopriv">اجرای مشاهده شد — جزئیات چارچوب نیاز به دسترسی روت دارد تا بررسی شود</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s در مدیر غیرفعال است، اما یک بارگذاری مشاهده شد — یک فرایند که قبل از تغییر شروع شده ممکن است هنوز متصل باشد.</string>
-    <string name="spoof_home_xposed_nopriv">بررسی چارچوب نیاز به روت دارد — هیچ‌چیز زیر تأیید نشد</string>
-    <string name="spoof_home_xposed_nofw">چارچوب Xposed یافت نشد</string>
     <string name="spoof_home_xposed_unverified">فعال — بارگذاری تأیید نشده</string>
-    <string name="spoof_home_xposed_loads_seen">بارگذاری هدف مشاهده شد</string>
-    <string name="spoof_home_xposed_own_load_seen">بارگذاری فرآیند خود مشاهده شد</string>
-    <string name="spoof_home_xposed_load_pending">هنوز هیچ بارگذاری هدفی مشاهده نشده</string>
-    <string name="spoof_home_xposed_scope_count">برنامه‌ها در محدوده مدیر: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">محدوده مدیر خالی است — هیچ برنامه‌ای برای ماژول فعال نیست.</string>
+    <string name="spoof_home_xposed_restart_required">Xposed در مدیر فعال است (برای اعمال، راه‌اندازی مجدد لازم است)</string>
+    <string name="spoof_action_restart_app">راه‌اندازی مجدد برنامه</string>
     <string name="spoof_home_management">مدیریت</string>
-    <string name="spoof_home_advanced">ابزارهای پیشرفته</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">پروفایل‌ها</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d هویت</item>
@@ -51,17 +41,19 @@
     <string name="spoof_magisk_title">ایجاد ماژول Magisk</string>
     <string name="spoof_magisk_building">ساخت ZIP…</string>
     <string name="spoof_magisk_desc">فایل ZIP قابل فلش پروفایل اول شما. تنها هویت مدل را حمل می‌کند — به حداقل نگه داشته شده تا فلش نتواند دستگاه را در حالت بوت لوپ قرار دهد. در سراسر دستگاه اعمال می‌شود، بنابراین استثناهای حالت امن اعمال نمی‌شوند. پس از راه‌اندازی مجدد، ماژول گزارش می‌دهد کدام ویژگی‌ها واقعاً اعمال شده‌اند و دکمه اقدام آن یک رابط کاربری وب باز می‌کند. APK این برنامه خود همراه است، بنابراین ماژول می‌تواند برنامه را پس از حذف بازگرداند.</string>
+    <string name="spoof_magisk_xposed_blocked_title">تعارض شناسایی شد: Xposed فعال است</string>
+    <string name="spoof_magisk_xposed_blocked_body">اجرای همزمان Xposed و یک ماژول جعل Magisk باعث تعارض‌های سیستمی می‌شود. پیش از ساخت و استفاده از ماژول Magisk باید CatSmoker را در مدیر Xposed (مثلاً LSPosed) غیرفعال کنید.</string>
+    <string name="spoof_magisk_xposed_open_manager">باز کردن مدیر Xposed</string>
+    <string name="spoof_magisk_select_title">انتخاب پروفایل</string>
+    <string name="spoof_magisk_select_search">جستجوی پروفایل‌ها</string>
+    <string name="spoof_magisk_select_notice">توجه: هر بار فقط از یک روش جعل استفاده کنید (Magisk یا Xposed). هرگز هر دو را همزمان فعال نکنید.</string>
+    <string name="spoof_magisk_generate_save">ساخت و ذخیره</string>
+    <string name="spoof_magisk_saved_success">ماژول Magisk با موفقیت ذخیره شد.</string>
     <string name="spoof_root_manager_title">مدیر روت را باز کنید</string>
-    <string name="spoof_root_manager_desc">به Magisk/KernelSU/APatch دسترسی پیدا کنید.</string>
-    <string name="spoof_root_manager_need">نیاز به دسترسی روت دارد.</string>
     <string name="spoof_method_magisk_installed">ماژول Catsmoker نصب شده</string>
-    <string name="spoof_method_magisk_installed_sub">در مدیر روت شما نصب و فعال شده است؛ هویت را در هنگام بوت اعمال می‌کند.</string>
     <string name="spoof_method_magisk_disabled">ماژول Catsmoker غیرفعال است</string>
-    <string name="spoof_method_magisk_disabled_sub">نصب شده اما در مدیر روت شما غیرفعال است، بنابراین هیچ تغییری ایجاد نمی‌کند.</string>
     <string name="spoof_method_magisk_absent">ماژولی نصب نشده است</string>
-    <string name="spoof_method_magisk_absent_sub">هیچ ماژول Catsmoker نصب شده جداگانه‌ای در این دستگاه یافت نشد.</string>
     <string name="spoof_method_magisk_unknown">وضعیت ماژول ناشناخته است (برای بررسی نیاز به دسترسی روت دارد)</string>
-    <string name="spoof_method_magisk_unknown_sub">دسترسی روت بدهید تا بررسی شود آیا ماژول Catsmoker نصب شده جداگانه وجود دارد یا خیر.</string>
     <string name="spoof_method_conflict_title">دو روش جعل به طور همزمان</string>
     <string name="spoof_method_conflict_body">ماژول Catsmoker نصب شده و Vector ادغام ما را فعال کرده است. هر دو هویت دستگاه را بازنویسی می‌کنند، بنابراین Catsmoker فقط ادغام Vector خود را از طریق CLI Vector غیرفعال می‌کند و سپس ردیف مدیر را بررسی می‌کند. بازی‌هایی که در حال اجرا هستند، تزریق قدیمی را تا زمان راه‌اندازی مجدد نگه می‌دارند.</string>
     <string name="spoof_method_conflict_failed">مدیر Vector هنوز ادغام ما را فعال گزارش می‌دهد. هیچ چیز دیگری تغییر نکرده است.</string>
@@ -70,8 +62,6 @@
     <string name="spoof_method_conflict_disable_failed">نتوانستیم تأیید کنیم که ادغام Vector غیرفعال شده است. Vector را باز کرده و ماژول Catsmoker را آنجا غیر فعال کنید، سپس تازه کنید.</string>
     <string name="spoof_method_confirm_assign_title">با ماژول Catsmoker نصب شده اختصاص دهیم؟</string>
     <string name="spoof_method_confirm_assign_body">ماژول Catsmoker که جداگانه نصب شده، شناسه را در سراسر دستگاه اعمال می‌کند. اختصاص دادن یک پروفایل Xposed نیز به این معنی است که دو روش شناسه را بازنویسی می‌کنند. پس از نصب و تأیید ماژول، Catsmoker ادغام Vector خود را غیرفعال خواهد کرد؛ ادامه می‌دهید؟</string>
-    <string name="spoof_method_confirm_generate_title">هنگام استفاده از Xposed تولید کنیم؟</string>
-    <string name="spoof_method_confirm_generate_body">پروفایل‌های Xposed اختصاص داده شده یا ماژول بارگذاری شده‌اند. ماژول تولید شده تنها پس از فلش کردن و راه‌اندازی مجدد تأثیر دارد؛ پس از نصب، Catsmoker تنها ادغام Vector خودش را غیرفعال می‌کند تا این دو هرگز هم‌زمان فعال نباشند. ادامه می‌دهید؟</string>
     <string name="spoof_method_use_anyway">به هر حال استفاده کن</string>
     <string name="spoof_profiles_title">جعل پروفایل‌ها</string>
     <string name="spoof_profiles_subtitle">مدیریت هویت‌های دستگاه مجازی خود.</string>
@@ -200,6 +190,7 @@
     <string name="spoof_error_write_failed">نوشتن ناموفق بود</string>
     <string name="spoof_root_available">دسترسی روت موجود است</string>
     <string name="spoof_root_unavailable">دسترسی روت وجود ندارد</string>
+    <string name="spoof_root_restart_hint">روت هنوز داده نشده است. تغییرات نمایهٔ برنامه و mount در KernelSU/APatch فقط روی یک فرآیند جدید اعمال می‌شود — پس از تغییر، CatSmoker را دوباره راه‌اندازی کنید.</string>
     <string name="spoof_error_name_empty">نام پروفایل نمی‌تواند خالی باشد</string>
     <string name="spoof_toast_created">پروفایل \'%1$s\' ساخته شد</string>
     <string name="spoof_toast_updated">پروفایل به‌روزرسانی شد</string>
@@ -208,7 +199,6 @@
     <string name="spoof_error_last">نمی‌توان آخرین پروفایل را حذف کرد</string>
     <string name="spoof_error_default">نمی‌توان پروفایل پیش‌فرض را حذف کرد</string>
     <string name="spoof_error_rate">نرخ فریم باید عددی مثبت بر حسب هرتز باشد</string>
-    <string name="spoof_error_no_profile">ابتدا یک پروفایل ایجاد کنید</string>
     <string name="spoof_error_no_model">\"%1$s\" مدلی برای فلش ندارد</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="one">\"%1$s\" در پوشه Downloads ذخیره شد (%2$d prop%3$s%4$s)</item>
@@ -218,9 +208,9 @@
         <item quantity="one">; %1$d برای ایمنی بوت نگه داشته شد، هنوز در روند اعمال شده است</item>
         <item quantity="other">; %1$d برای ایمنی بوت نگه داشته شد، هنوز در روند اعمال شده است</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; اپلیکیشن APK برای بازیابی بسته‌بندی شده است</string>
     <string name="spoof_error_zip">ذخیره ZIP ناموفق بود: %1$s</string>
     <string name="spoof_error_no_manager">مدیر روت پیدا نشد</string>
+    <string name="spoof_error_no_xposed_manager">مدیر Xposed پیدا نشد</string>
     <string name="spoof_error_publish">امکان انتشار پیکربندی جعل (%1$s) وجود ندارد</string>
     <string name="spoof_error_privilege_required">پیکربندی جعل منتشر نشد: برای دسترسی به برنامه‌های هدف نیاز به روت یا Shizuku است.</string>
     <string name="spoof_error_vulkan_not_live">کلیدهای جعل Vulkan تنظیم شد اما Vulkan API گرافیکی فعال روی این دستگاه نیست — کلیدهای Vulkan رد خواهند شد.</string>
@@ -257,4 +247,37 @@
     <string name="core_desc_save">ذخیره</string>
     <string name="core_desc_random">تولید مقدار تصادفی</string>
     <string name="gt_spoof_publish_failed">امکان انتشار پروفایل‌ها به تنظیمات سیستم وجود نداشت، بنابراین برنامه‌های اختصاص‌یافته هنوز آنها را نمی‌بینند.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">ابزارهای موتور</string>
+    <string name="spoof_hook_games_section_title">وصله‌های بازی</string>
+    <string name="spoof_unity_fps_title">حذف محدودیت فریم‌ریت Unity به‌صورت عمومی</string>
+    <string name="spoof_unity_fps_desc">نرخ فریم هدف داخلی Unity را بالا می‌برد (بازی‌های IL2CPP ۶۴بیتی).</string>
+    <string name="spoof_unity_fps_rate">%1$d فریم بر ثانیه</string>
+    <string name="spoof_unity_fps_unlimited">بی‌نهایت</string>
+    <string name="spoof_unity_fps_info">بازی‌های Unity خود را با مقدار target frame rate موتور محدود می‌کنند، معمولاً ۳۰ یا ۶۰ فریم در ثانیه حتی روی نمایشگر ۱۲۰ هرتز. با روشن بودن این کلید، CatSmoker آن مقدار را درون پردازش بازی می‌خواند و تا هدفی که انتخاب می‌کنید بالا می‌برد — ۹۰، ۱۲۰ یا بی‌نهایت — محدود به حداکثر نرخ نوسازی نمایشگر. این کار فقط روی نسخه‌های Unity ساخته‌شده با IL2CPP ۶۴بیتی کار می‌کند: نسخه‌های Mono، پردازش‌های ۳۲بیتی، بازی‌هایی که نرخ فریم را در کد بومی یا با vSync محدود می‌کنند و بازی‌های دارای ضدتقلب دست‌نخورده می‌مانند. این هوک فقط مقدار را بالا می‌برد، بنابراین بازی‌ای که از قبل روی هدف شما یا بالاتر است نرخ خودش را نگه می‌دارد. هیچ چیزی روی دیسک تغییر نمی‌کند و خاموش کردن کلید، هوک را برای همه بازی‌ها متوقف می‌کند. نیازمند فعال بودن ماژول CatSmoker در مدیر Xposed و قرار داشتن بازی در حوزه ماژول است.</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">باز کردن سطح Tencent GPM برای Unreal</string>
+    <string name="spoof_unreal_desc">سطح دستگاه Tencent GPM را در بازی‌های Unreal که آن را دارند تحمیل می‌کند.</string>
+    <string name="spoof_unreal_info">فقط برای بازی‌های Unreal Engine که SDK شرکت Tencent با نام GPM/PerfSight را یکپارچه کرده‌اند (مثلاً Monster Hunter Outlanders). این نسخه‌ها توابع غیراستاندارد سطح دستگاه را به GameActivity اضافه می‌کنند (AndroidThunkJava_getDeviceLevel*، setDeviceLevel، setQuality) که از پروفایل ابری QCC پاسخ می‌دهند؛ وقتی این بررسی روی گوشی معمولی شکست بخورد، بازی به سطوح قفل‌شده برمی‌گردد. با روشن بودن این کلید، CatSmoker آن توابع را به بالاترین مقادیر مجبور می‌کند (سطح دستگاه ۶، آرگومان setQuality برابر ۷). بازی‌های استاندارد UE4/UE5 این توابع را ندارند و کاملاً دست‌نخورده می‌مانند. هیچ چیزی روی دیسک تغییر نمی‌کند و خاموش کردن کلید، هوک را متوقف می‌کند. نیازمند فعال بودن ماژول CatSmoker در مدیر Xposed و قرار داشتن بازی در حوزه ماژول است.</string>
+
+
 </resources>

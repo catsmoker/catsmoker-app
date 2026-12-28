@@ -56,7 +56,6 @@
     <string name="dash_edit_files_title">วิศวกรรมไฟล์</string>
     <string name="dash_edit_files_subtitle">เครื่องมือปรับข้อมูลให้เหมาะสม</string>
     <string name="dash_gaming_tools_subtitle">โอเวอร์เลย์ เครือข่าย และตรรกะ</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">ตัวชี้วัดที่แสดง</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -133,4 +132,9 @@
     <string name="onestate_saf_folder_missing">เลือกโฟลเดอร์คอนฟิกของ OneState RP หนึ่งครั้งเพื่อให้ SAF เข้าถึง graphics-config-cache.json</string>
     <string name="onestate_info_uncapped">ไม่จำกัด (999) เป็นค่าสูงสุดที่ยืนยันแล้ว: เอนจินหยุดจำกัดที่ 60 และไม่เคยเขียน -1 เพราะทำให้เมนูหลักถูกตรึงที่ 30.3 FPS</string>
     <string name="dash_live_surface">พื้นผิวสด</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

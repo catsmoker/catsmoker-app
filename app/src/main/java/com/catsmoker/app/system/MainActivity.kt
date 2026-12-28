@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -76,7 +77,6 @@ import com.catsmoker.app.application.startup.AppVersionTracker
 import com.catsmoker.app.application.startup.ReleaseNotesEntry
 import com.catsmoker.app.application.startup.ReleaseNotesRepository
 import com.catsmoker.app.application.startup.StartupScreen
-import com.catsmoker.app.ui.components.BlurredDialog
 import com.catsmoker.app.ui.components.PopupBlurHost
 import com.catsmoker.app.ui.components.WhatsNewDialog
 import com.catsmoker.app.ui.theme.CatsmokerTheme
@@ -385,7 +385,7 @@ private fun SupportDeveloperDialog(
     onDonate: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    BlurredDialog(
+    Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

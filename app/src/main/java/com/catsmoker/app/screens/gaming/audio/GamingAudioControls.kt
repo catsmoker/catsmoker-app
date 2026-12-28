@@ -325,6 +325,7 @@ private fun AppVolumeProfileControls(
                 AppVolumeStatus.READ -> null
                 AppVolumeStatus.VERIFIED -> stringResource(R.string.gt_audio_verified)
                 AppVolumeStatus.CHANGED -> stringResource(R.string.gt_audio_changed)
+                AppVolumeStatus.UNKNOWN -> stringResource(R.string.gt_audio_gain_unknown)
                 AppVolumeStatus.UNSUPPORTED -> stringResource(R.string.gt_audio_unsupported)
                 AppVolumeStatus.UNAVAILABLE -> stringResource(R.string.gt_audio_unavailable)
                 AppVolumeStatus.DENIED -> stringResource(R.string.gt_audio_denied)

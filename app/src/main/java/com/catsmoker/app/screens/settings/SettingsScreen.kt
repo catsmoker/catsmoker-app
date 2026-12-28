@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +51,7 @@ import com.catsmoker.app.ui.components.labelRes
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import com.catsmoker.app.format.ignoreFailure
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @Composable
 fun SettingsRoute(

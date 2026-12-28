@@ -141,7 +141,6 @@
     <string name="url_discord" translatable="false">https://discord.gg/Wr9pXsNUeR</string>
     <string name="url_telegram" translatable="false">https://t.me/CATSM0KER</string>
 
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">Metrics shown</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -218,4 +217,7 @@
     <string name="onestate_pacing_refused">Display pacing was refused: %1$s</string>
     <string name="onestate_saf_folder_missing">Pick the OneState RP configs folder once so SAF can reach graphics-config-cache.json.</string>
     <string name="dash_live_surface">Live surface</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
 </resources>

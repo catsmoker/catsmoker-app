@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">기기 스푸핑</string>
-    <string name="dash_spoof_subtitle">ID 및 속성 재정의</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">다른 앱이 인터넷에 접근하지 못하게 하세요.</string>
     <string name="gt_net_what_1">다른 앱이 백그라운드에서 인터넷을 사용하지 못하게 막아 게임이 연결 전체를 사용합니다.</string>
-    <string name="gt_net_unmetered">일반 Wi-Fi이므로 데이터 절약이 여기서 아무 일도 하지 않습니다. 대신 VPN 스위치를 사용하세요.</string>
     <string name="legal_privacy_updated">최종 업데이트: 2026년 10월 25일</string>
     <string name="legal_p_local_body">설정과 앱 상태는 기기 저장소에만 보관됩니다: 테마, 언어, 온보딩 선택, 실행 횟수, 광고 환경설정, 업데이트 확인 환경설정, 게임 라이브러리 항목, 스푸핑 프로필 및 앱별 지정, 게임 모드 옵션(DNS 선택, 재생 빈도, 정리 패턴, 일시 중지 목록), 오버레이 및 십자선 위치, 게임 구성 백업, 진단 로그 및 충돌 기록. 이 목록의 어떤 것도 개발자에게 업로드되지 않습니다 — 업로드할 백엔드가 없습니다. 앱을 제거하거나 데이터를 지우면 삭제됩니다.</string>
     <string name="legal_p_vpn_title">7. 로컬 VPN 방화벽</string>

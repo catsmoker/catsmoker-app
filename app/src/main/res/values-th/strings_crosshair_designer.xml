@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">สองรูปแบบ สลับเมื่อคุณแตะเท่านั้น</string>
     <string name="gt_crosshair_preset_switch">สลับค่าที่ตั้งไว้</string>
     <string name="gt_crosshair_preset_switch_current">สลับค่าที่ตั้งไว้ (ปัจจุบัน: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">รูปลักษณ์</string>
-    <string name="gt_crosshair_section_effect">การเคลื่อนไหว</string>
     <string name="gt_crosshair_size">ขนาด</string>
     <string name="gt_crosshair_opacity">ความทึบ</string>
     <string name="gt_crosshair_rotation">การหมุน</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">เลื่อนซ้าย</string>
     <string name="gt_crosshair_nudge_right">เลื่อนขวา</string>
     <string name="gt_crosshair_designer">ดีไซน์</string>
-    <string name="gt_crosshair_designer_sub">รูปทรงและขนาด วาดตามที่โอเวอร์เลย์วาด</string>
     <string name="gt_crosshair_designer_reset">รีเซ็ตรูปทรง</string>
     <string name="gt_crosshair_designer_save">บันทึกดีไซน์</string>
     <string name="gt_crosshair_design_name">ชื่อดีไซน์</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">รูปภาพของฉัน</string>
     <string name="gt_crosshair_bundled">ดีไซน์ที่มาพร้อมแอป</string>
     <string name="gt_crosshair_delete">ลบ</string>
-    <string name="gt_crosshair_delete_import_confirm">ลบสำเนาที่นำเข้านี้หรือไม่ รูปภาพต้นฉบับยังอยู่ที่เดิม</string>
-    <string name="gt_crosshair_delete_failed">ไม่สามารถลบรูปภาพที่นำเข้าได้ ลองอีกครั้ง</string>
     <string name="gt_crosshair_source">แหล่งที่มา</string>
     <string name="gt_crosshair_source_library">รูปภาพในคลัง</string>
     <string name="gt_crosshair_source_imported">รูปภาพที่นำเข้า</string>

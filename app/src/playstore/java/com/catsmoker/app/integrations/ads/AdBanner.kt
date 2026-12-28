@@ -141,6 +141,8 @@ internal fun AdPlacement.adUnitId(): String = when (this) {
     AdPlacement.HOME_LANDSCAPE -> BuildConfig.ADMOB_HOME_LANDSCAPE_BANNER_ID
     AdPlacement.GAMING_TOOLS -> BuildConfig.ADMOB_GAMING_TOOLS_BANNER_ID
     AdPlacement.ABOUT -> BuildConfig.ADMOB_ABOUT_BANNER_ID
+    // Full-only screen: no Play build renders this slot, so the default unit is enough.
+    AdPlacement.SPOOF_DEVICE -> BuildConfig.ADMOB_BANNER_ID
 }
 
 private const val TAG = "AdBanner"

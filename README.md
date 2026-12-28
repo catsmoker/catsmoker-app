@@ -49,7 +49,7 @@
 
 | Category | Features |
 |---|---|
-| **Optimization** | Device spoofing (Full), FPS configurations, resolution/DPI controls, refresh-rate control, app compilation |
+| **Optimization** | Device spoofing and engine/memory hooks (Full, "Spoofing & Hooks"), FPS configurations, resolution/DPI controls, refresh-rate control, app compilation |
 | **Game Tools** | Real-time FPS/performance overlay, CPU/RAM monitoring, temperature and power telemetry, crosshair overlay with designer, cache preloading |
 | **Audio** | Volume boost and band EQ, per-app audio mixer and split routing, Bluetooth codec controls (device-dependent) |
 | **Customization** | Per-game saved settings, gaming DNS, game configuration/file editor, Data Saver (Play) / local firewall (Full) |
@@ -83,7 +83,8 @@ Choose **one version** depending on your needs. Both versions share the same pro
 
 **Includes:**
 - All available gaming and optimization features.
-- Device spoofing and Xposed integration.
+- Device spoofing and Xposed integration (Device Identity).
+- Engine & Memory Hooks — opt-in runtime hooks (LSPosed), off until you switch them on.
 - Magisk module support.
 - Shizuku and manual file-access workflows.
 - GitHub release updater.

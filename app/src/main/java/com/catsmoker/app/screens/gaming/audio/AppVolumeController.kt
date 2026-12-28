@@ -20,7 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 internal enum class AppVolumeStatus {
-    READ, VERIFIED, CHANGED, UNSUPPORTED, UNAVAILABLE, DENIED, INVALID_TARGET, FAILED
+    READ, VERIFIED, CHANGED, UNKNOWN, UNSUPPORTED, UNAVAILABLE, DENIED, INVALID_TARGET, FAILED
 }
 
 internal data class AppVolumeReply(
@@ -71,7 +71,7 @@ class AppVolumeController @Inject internal constructor(
 
     internal suspend fun save(pkg: String, percent: Int?): AppVolumeState = access(pkg) { target, _ ->
         val reply = runBackend(target.uid)
-        if (reply.status == AppVolumeStatus.READ) {
+        if (reply.status == AppVolumeStatus.READ || reply.status == AppVolumeStatus.UNKNOWN) {
             settings.update(pkg) { it.copy(appVolumePercent = percent) }
         }
         reply
@@ -80,13 +80,25 @@ class AppVolumeController @Inject internal constructor(
     internal suspend fun apply(pkg: String, percent: Int, session: Boolean = false): AppVolumeState = access(pkg) { target, record ->
         if (record != null && record.session != session) return@access AppVolumeReply(AppVolumeStatus.CHANGED)
         val reply = runBackend(target.uid)
-        if (reply.status != AppVolumeStatus.READ) return@access reply
-        val current = reply.volume ?: return@access reply
-        if (record != null && !record.owns(current)) {
+        if (reply.status != AppVolumeStatus.READ && reply.status != AppVolumeStatus.UNKNOWN) {
+            return@access reply
+        }
+        // UNKNOWN means this player has no gain applied by CatSmoker yet; the old value is
+        // unknowable, so the recovery record records the requested value as its baseline.
+        val current = reply.volume
+        if (record != null && current != null && !record.owns(current)) {
             return@access reply.copy(status = AppVolumeStatus.CHANGED)
         }
-        if (current == percent) return@access reply.copy(status = AppVolumeStatus.VERIFIED)
-        val pending = Record(target, record?.original ?: current, percent, current, session)
+        if (current != null && current == percent) {
+            return@access reply.copy(status = AppVolumeStatus.VERIFIED)
+        }
+        val pending = Record(
+            target,
+            original = record?.original ?: current ?: percent,
+            requested = percent,
+            previous = current ?: percent,
+            session = session
+        )
         withContext(NonCancellable) {
             if (!recovery.commitRecoveryRecord { putString(pkg, pending.encode()) }) {
                 return@withContext reply.copy(status = AppVolumeStatus.FAILED)
@@ -175,10 +187,20 @@ class AppVolumeController @Inject internal constructor(
         if (owned.isEmpty()) {
             return AppVolumeReply(AppVolumeStatus.READ, 100)
         }
-        // Volume is per-player in the unified model; report the first player's gain
+        // Volume is per-player in the unified model; report the first player's cached gain.
         val target = owned.first()
         val piid = target.piid
-        val cachedGain = gainCache[piid] ?: 1.0f
+        val cachedGain = gainCache[piid]
+        if (cachedGain == null) {
+            // setVolume is write-only: without a value CatSmoker itself applied there is no
+            // honest reading to show. A write can still be attempted directly.
+            if (requested == null) return AppVolumeReply(AppVolumeStatus.UNKNOWN)
+            val gain = (requested / 100f).coerceIn(0f, 1f)
+            val applied = backend.setPlayerVolume(piid, gain)
+            if (!applied) return AppVolumeReply(AppVolumeStatus.FAILED)
+            gainCache[piid] = gain
+            return AppVolumeReply(AppVolumeStatus.VERIFIED, requested)
+        }
         val currentPercent = (cachedGain * 100).toInt().coerceIn(0, 100)
 
         // If an expected value is provided, verify the cache matches before writing.

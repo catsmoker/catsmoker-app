@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -74,6 +75,11 @@ fun GamingModeCard(
     onOpenSuspensionRescue: () -> Unit,
     onActivate: () -> Unit,
     onDeactivate: () -> Unit,
+    /**
+     * Clears an interrupted session even when a value the device refuses cannot be rolled back, so
+     * the state machine always has a way back to idle.
+     */
+    onForceClearSession: (() -> Unit)? = null,
     // Automatic Gaming Mode lives inside this card: it arms the same engine, so a separate
     // row above the library made the relationship look like two unrelated features.
     sessionActive: Boolean,
@@ -156,9 +162,18 @@ fun GamingModeCard(
 
                 InfoButton(InfoTopics.gamingMode)
 
+                // The button stays tappable when there is no privilege: its icon is a lock and the
+                // tap opens the Root/Shizuku request instead of silently doing nothing. A disabled
+                // button whose only explanation sits elsewhere on the card reads as broken.
                 IconButton(
-                    onClick = { if (isSessionOpen) onDeactivate() else onActivate() },
-                    enabled = !isBusy && canActivate,
+                    onClick = {
+                        when {
+                            !canActivate -> onRequestPrivilege?.invoke()
+                            isSessionOpen -> onDeactivate()
+                            else -> onActivate()
+                        }
+                    },
+                    enabled = !isBusy && (canActivate || onRequestPrivilege != null),
                     modifier = Modifier
                         .size(56.dp)
                         .clip(CircleShape)
@@ -180,9 +195,15 @@ fun GamingModeCard(
                         )
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PowerSettingsNew,
+                        // Privileged: the standard power toggle. Unprivileged: a lock, so the state
+                        // of the feature is readable from the button itself.
+                        imageVector = if (canActivate) Icons.Default.PowerSettingsNew else Icons.Default.Lock,
                         contentDescription = stringResource(
-                            if (isSessionOpen) R.string.gt_gm_toggle_off else R.string.gt_gm_toggle_on
+                            when {
+                                !canActivate -> R.string.gt_gm_locked
+                                isSessionOpen -> R.string.gt_gm_toggle_off
+                                else -> R.string.gt_gm_toggle_on
+                            }
                         ),
                         tint = when {
                             isActive -> MaterialTheme.colorScheme.primary
@@ -291,6 +312,19 @@ fun GamingModeCard(
                             } else {
                                 Text(stringResource(R.string.gt_gm_restore))
                             }
+                        }
+                    }
+                    // Escape hatch for a session the device will not let go of: every tap of the
+                    // power button would re-run the same refused rollback, so an interrupted
+                    // session gets an explicit action that clears it regardless.
+                    if (gamingState is GamingModeState.Interrupted && onForceClearSession != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        CatsmokerOutlinedButton(
+                            onClick = onForceClearSession,
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !isBusy && !isRestoringApps
+                        ) {
+                            Text(stringResource(R.string.gt_gm_force_clear))
                         }
                     }
                     val result = restoreResult

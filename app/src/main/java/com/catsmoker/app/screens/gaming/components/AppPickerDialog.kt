@@ -51,8 +51,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
 import com.catsmoker.app.screens.gaming.GameInfo
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import java.io.File
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @Composable
 fun AppPickerDialog(

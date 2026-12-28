@@ -35,4 +35,7 @@ enum class AdPlacement {
 
     /** About screen. Inline-height banner. */
     ABOUT,
+
+    /** Spoofing & Hooks (Full only). Pinned to the bottom of the screen. */
+    SPOOF_DEVICE,
 }

@@ -756,6 +756,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">手机未确认具体是哪些，以下为本应用记录的结果。</string>
     <string name="gt_gm_restore">恢复应用</string>
+    <string name="gt_gm_force_clear">强制停止 / 清除会话</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">已恢复 %1$d 个应用和 %2$d 项后台限制。</item>
     </plurals>
@@ -849,7 +850,6 @@
     <string name="gt_overlay_font_size">文字大小</string>
     <string name="gt_overlay_row_spacing">行间距</string>
     <string name="gt_overlay_bg_opacity">背景不透明度</string>
-    <string name="gt_overlay_bg_color">背景颜色</string>
     <string name="gt_overlay_text_shadow">文字描边</string>
     <string name="gt_overlay_palette">颜色</string>
     <string name="gt_overlay_color_labels">标签</string>
@@ -896,5 +896,4 @@
     <string name="gt_pointer_fewer">更少数值</string>
     <string name="gt_pointer_back_to_stock">恢复默认</string>
     <string name="gt_pointer_stored">已保存：%1$s</string>
-    <string name="gt_eng_auto_clean">正在修剪缓存并释放内存</string>
 </resources>

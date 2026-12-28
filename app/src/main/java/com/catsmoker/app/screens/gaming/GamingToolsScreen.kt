@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -112,6 +111,7 @@ import com.catsmoker.app.ui.components.SectionTabRow
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import java.io.File
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * Columns in "Your Games".
@@ -349,6 +349,7 @@ fun GamingToolsRoute(
             }
         },
         onDeactivateGamingMode = viewModel::deactivateGamingMode,
+        onForceClearGamingMode = viewModel::forceClearGamingMode,
         onRestoreGamingApps = viewModel::restoreSuspendedApps,
         onOpenSuspensionRescue = viewModel::openSuspensionRescue,
         onBoostRam = {
@@ -645,6 +646,8 @@ fun GamingToolsScreen(
     gate: (List<FeatureRequirement>, Int, () -> Unit) -> Unit = { _, _, action -> action() },
     onActivateGamingMode: () -> Unit,
     onDeactivateGamingMode: () -> Unit,
+    /** Closes an interrupted session even when one value cannot be put back. */
+    onForceClearGamingMode: () -> Unit,
     onRestoreGamingApps: () -> Unit,
     onOpenSuspensionRescue: () -> Unit,
     onBoostRam: () -> Unit,
@@ -839,8 +842,12 @@ fun GamingToolsScreen(
                     onOpenSuspensionRescue = onOpenSuspensionRescue,
                     onActivate = onActivateGamingMode,
                     onDeactivate = onDeactivateGamingMode,
+                    onForceClearSession = onForceClearGamingMode,
+                    // The locked button's tap: the gate is re-evaluated live, and when the channel
+                    // is in fact available it runs the activation instead of an empty action — the
+                    // old empty lambda made a satisfied gate a silent no-op.
                     onRequestPrivilege = {
-                        gate(privilegedRequirements, R.string.gt_gm_title) {}
+                        gate(privilegedRequirements, R.string.gt_gm_title) { onActivateGamingMode() }
                     },
                     // The report names a skipped DND tweak; its grant sits beside that summary.
                     dndNeedsGrant = gamingReport.unavailable.any {
@@ -1545,6 +1552,7 @@ fun GamingToolsPreview() {
             onRequestPrivilege = {},
             onActivateGamingMode = {},
             onDeactivateGamingMode = {},
+            onForceClearGamingMode = {},
             onRestoreGamingApps = {},
             onOpenSuspensionRescue = {},
             onBoostRam = {},

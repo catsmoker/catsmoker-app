@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">2 つの見た目を、タップしたときだけ切り替えます。</string>
     <string name="gt_crosshair_preset_switch">プリセットを切り替え</string>
     <string name="gt_crosshair_preset_switch_current">プリセットを切り替え（現在: %1$s）</string>
-    <string name="gt_crosshair_section_appearance">外観</string>
-    <string name="gt_crosshair_section_effect">動き</string>
     <string name="gt_crosshair_size">サイズ</string>
     <string name="gt_crosshair_opacity">不透明度</string>
     <string name="gt_crosshair_rotation">回転</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">左へ移動</string>
     <string name="gt_crosshair_nudge_right">右へ移動</string>
     <string name="gt_crosshair_designer">デザイン</string>
-    <string name="gt_crosshair_designer_sub">図形と寸法を、オーバーレイと同じ描き方で表示します。</string>
     <string name="gt_crosshair_designer_reset">図形をリセット</string>
     <string name="gt_crosshair_designer_save">デザインを保存</string>
     <string name="gt_crosshair_design_name">デザイン名</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">マイ 画像</string>
     <string name="gt_crosshair_bundled">同梱のデザイン</string>
     <string name="gt_crosshair_delete">削除</string>
-    <string name="gt_crosshair_delete_import_confirm">このインポートしたコピーを削除しますか？元の画像はそのまま残ります。</string>
-    <string name="gt_crosshair_delete_failed">インポートした画像を削除できませんでした。もう一度お試しください。</string>
     <string name="gt_crosshair_source">ソース</string>
     <string name="gt_crosshair_source_library">ライブラリの画像</string>
     <string name="gt_crosshair_source_imported">インポートした画像</string>

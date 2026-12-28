@@ -961,6 +961,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">لم يؤكد الهاتف أي التطبيقات، لذا هذه هي القائمة التي سجّلها التطبيق.</string>
     <string name="gt_gm_restore">استعادة التطبيقات</string>
+    <string name="gt_gm_force_clear">إيقاف قسري / مسح الجلسة</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="zero">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
         <item quantity="one">عدد التطبيقات المستعادة: %1$d، وعدد قيود الخلفية المستعادة: %2$d.</item>
@@ -1109,7 +1110,6 @@
     <string name="gt_overlay_font_size">حجم النص</string>
     <string name="gt_overlay_row_spacing">تباعد الصفوف</string>
     <string name="gt_overlay_bg_opacity">عتامة الخلفية</string>
-    <string name="gt_overlay_bg_color">لون الخلفية</string>
     <string name="gt_overlay_text_shadow">إطار النص</string>
     <string name="gt_overlay_palette">الألوان</string>
     <string name="gt_overlay_color_labels">التسميات</string>
@@ -1156,5 +1156,4 @@
     <string name="gt_pointer_fewer">قيم أقل</string>
     <string name="gt_pointer_back_to_stock">العودة إلى الافتراضي</string>
     <string name="gt_pointer_stored">المحفوظ: %1$s</string>
-    <string name="gt_eng_auto_clean">تقليم الذاكرة المؤقتة وتحرير الذاكرة</string>
 </resources>

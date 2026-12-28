@@ -693,6 +693,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Ponsel tidak mengonfirmasi yang mana, jadi ini yang dicatat aplikasi.</string>
     <string name="gt_gm_restore">Pulihkan aplikasi</string>
+    <string name="gt_gm_force_clear">Hentikan Paksa / Hapus Sesi</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">Memulihkan %1$d aplikasi dan %2$d pembatasan latar belakang.</item>
     </plurals>
@@ -783,7 +784,6 @@
     <string name="gt_overlay_font_size">Ukuran teks</string>
     <string name="gt_overlay_row_spacing">Jarak baris</string>
     <string name="gt_overlay_bg_opacity">Opasitas latar</string>
-    <string name="gt_overlay_bg_color">Warna latar</string>
     <string name="gt_overlay_text_shadow">Garis luar teks</string>
     <string name="gt_overlay_palette">Warna</string>
     <string name="gt_overlay_color_labels">Label</string>
@@ -830,7 +830,6 @@
     <string name="gt_pointer_fewer">Lebih sedikit nilai</string>
     <string name="gt_pointer_back_to_stock">Kembali ke bawaan</string>
     <string name="gt_pointer_stored">Tersimpan: %1$s</string>
-    <string name="gt_eng_auto_clean">Merapikan cache dan membebaskan memori</string>
     <string name="gt_eng_un_dnd_consent">Membisukan notifikasi — Anda belum ikut serta dalam Jangan Ganggu Mode Gaming</string>
     <string name="gt_eng_un_suspend_consent">Membekukan aplikasi latar belakang — akses daftar aplikasi mati</string>
 </resources>

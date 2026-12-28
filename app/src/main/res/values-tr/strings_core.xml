@@ -112,7 +112,6 @@
     <string name="gt_install_unknown_sub">CatSmoker\'ı indirilen APK sürümlerinden güncellemek için gerekli.</string>
     <string name="gt_saf_title">Depolama Erişimi (SAF)</string>
     <string name="gt_saf_sub">Oyun yapılandırma dosyalarına erişmek ve değiştirmek için gerekli.</string>
-    <string name="gt_adb_hint_title">ADB Kurulum İpucu</string>
     <string name="gt_adb_hint_cmd">Bilgisayarınızda ADB ile çalıştırın:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="gt_req_dialog_title">İzin Gerekli</string>
     <string name="gt_req_dialog_subtitle">%1$s devam etmek için aşağıdaki erişimi gerektirir:</string>

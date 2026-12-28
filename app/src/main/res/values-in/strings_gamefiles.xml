@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">Buka kunci 120 FPS</string>
     <string name="gf_profile_tablet">Tampilan Tablet (Lebar)</string>
     <string name="gf_profile_user_custom">Grafis maksimal</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_shizuku_denied">Izin Shizuku ditolak.</string>
     <string name="gf_not_pubg_save">File ini tidak terlihat seperti save PUBG (header GVAS tidak ada).</string>
     <string name="gf_pick_tier_first">Pilih tingkat laju frame atau kualitas render dulu.</string>
@@ -499,4 +498,6 @@
     <string name="gf_pubg_info_p5">Diukur pada v4.7.0 di lobi, hanya dengan Shizuku: saat diluncurkan PUBG mempertahankan LobbyFPS = 8 di Active.sav tetapi mengembalikan FPSLevel ke 4, memulihkan SettingConfig_Slot.sav ke nilai asli, dan membuat ulang UserCustom.ini (CVars r.PUBGDeviceFPS* hilang). Dengan cmd game mati lobi tetap 62,4 FPS apa pun isi berkasnya; dengan cmd game set --fps 120 hasilnya 78–117 FPS (tergantung banner lobi), sama saja dengan berkas asli maupun yang diubah. Kunci hanya-baca memerlukan root; /sdcard mengabaikan chmod.</string>
     <string name="gf_more_actions">Tindakan lain</string>
     <string name="gf_save_info_q">Apa yang diedit</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

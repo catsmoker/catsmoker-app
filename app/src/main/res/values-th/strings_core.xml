@@ -111,7 +111,6 @@
     <string name="gt_install_unknown_sub">จำเป็นสำหรับการอัปเดต CatSmoker จากไฟล์ APK ที่ดาวน์โหลด</string>
     <string name="gt_saf_title">การเข้าถึงพื้นที่จัดเก็บ (SAF)</string>
     <string name="gt_saf_sub">จำเป็นสำหรับการเข้าถึงและแก้ไขไฟล์กำหนดค่าเกม</string>
-    <string name="gt_adb_hint_title">คำแนะนำการตั้งค่า ADB</string>
     <string name="gt_adb_hint_cmd">รันผ่าน ADB บนพีซีของคุณ:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="gt_req_dialog_title">ต้องมีสิทธิ์</string>
     <string name="gt_req_dialog_subtitle">%1$s ต้องการการเข้าถึงต่อไปนี้เพื่อดำเนินการต่อ:</string>

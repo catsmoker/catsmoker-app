@@ -4,6 +4,9 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 
+/** Upper bound for a user/SAF/game file read into memory (16 MiB). */
+internal const val MAX_USER_FILE_BYTES = 16 * 1024 * 1024
+
 internal class InputTooLargeException : IOException()
 
 /** Read at most one byte beyond the cap, including streams with no size metadata. */

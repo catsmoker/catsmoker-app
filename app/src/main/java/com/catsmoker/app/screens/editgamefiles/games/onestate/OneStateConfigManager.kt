@@ -9,6 +9,8 @@ import androidx.core.content.edit
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.ViewModel
 import com.catsmoker.app.R
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
+import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.platform.permissions.AccessStatus
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.platform.shell.ShizukuAccessState
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.charset.StandardCharsets
+import java.util.UUID
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -266,7 +269,7 @@ class OneStateConfigManager @Inject constructor(
     }
 
     private fun openBytes(doc: DocumentFile): ByteArray? =
-        appContext.contentResolver.openInputStream(doc.uri)?.use { it.readBytes() }
+        appContext.contentResolver.openInputStream(doc.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
 
     /** Writes [bytes] through SAF and proves it by reading the document back. */
     private fun writeViaSaf(bytes: ByteArray): Boolean {
@@ -531,26 +534,61 @@ class OneStateConfigManager @Inject constructor(
             }
         }
 
-        // Root fallback (writeFileDirect returns false if Shizuku channel refused)
+        // Root fallback (writeFileDirect returns false if Shizuku channel refused).
         if (shellRunner.isRootAvailable()) {
             val tempFile = File.createTempFile("onestate_write_", ".tmp", appContext.cacheDir)
+            val stagingDir = parentDir.ifEmpty { "/" }
+            var stagedPath: String? = null
+            var moved = false
             try {
                 tempFile.writeBytes(bytes)
-                val mkdir = shellRunner.execSafeResult("mkdir", "-p", parentDir)
-                if (!mkdir.isSuccess) return@withContext ApplyResult(false, appContext.getString(R.string.onestate_mkdir_failed, mkdir.exitCode))
-                val cp = shellRunner.execSafeResult("cp", "-f", tempFile.absolutePath, path)
-                if (!cp.isSuccess) return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, cp.exitCode))
-                // Preserve ownership from parent directory
-                val owner = shellRunner.execSafe("stat", "-c", "%u:%g", parentDir).trim()
-                if (owner.matches(Regex("^\\d+:\\d+$"))) {
-                    shellRunner.execSafe("chown", owner, path)
+                val mkdir = shellRunner.execSafeResult("mkdir", "-p", stagingDir)
+                if (!mkdir.isSuccess) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_mkdir_failed, mkdir.exitCode))
                 }
+                // Stage beside the target and rename atomically, matching the other privileged
+                // writers: cp directly over the live file can leave a torn config on interruption.
+                val remoteTemp = "$stagingDir/.onestate_write_${UUID.randomUUID()}.tmp"
+                stagedPath = remoteTemp
+                val cp = shellRunner.execSafeResult("cp", "-f", tempFile.absolutePath, remoteTemp)
+                if (!cp.isSuccess) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, cp.exitCode))
+                }
+                val sync = shellRunner.execSafeResult("sync", remoteTemp)
+                if (!sync.isSuccess) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, sync.exitCode))
+                }
+                val existing = shellRunner.execSafeResult("test", "-f", path).isSuccess
+                val ownerMode = if (existing) {
+                    shellRunner.execSafe("stat", "-c", "%u:%g %a", path).trim()
+                } else {
+                    shellRunner.execSafe("stat", "-c", "%u:%g", stagingDir).trim() + " 660"
+                }
+                if (!Regex("^\\d+:\\d+ \\d+$").matches(ownerMode)) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
+                }
+                val owner = ownerMode.substringBefore(' ')
+                val mode = ownerMode.substringAfter(' ')
+                val chown = shellRunner.execSafeResult("chown", owner, remoteTemp)
+                if (!chown.isSuccess) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, chown.exitCode))
+                }
+                val chmod = shellRunner.execSafeResult("chmod", mode, remoteTemp)
+                if (!chmod.isSuccess) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, chmod.exitCode))
+                }
+                val mv = shellRunner.execSafeResult("mv", "-f", remoteTemp, path)
+                if (!mv.isSuccess) {
+                    return@withContext ApplyResult(false, appContext.getString(R.string.onestate_cp_failed, mv.exitCode))
+                }
+                moved = true
                 return@withContext if (verifyWritten(path, bytes)) {
                     ApplyResult(true, "")
                 } else {
                     ApplyResult(false, appContext.getString(R.string.onestate_write_unverified))
                 }
             } finally {
+                if (!moved) stagedPath?.let { shellRunner.execSafeResult("rm", "-f", it) }
                 tempFile.delete()
             }
         }

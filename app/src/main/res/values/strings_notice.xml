@@ -24,8 +24,6 @@
     <string name="notice_app_compile">Uses Android’s own app compilation. No app code is changed.</string>
     <string name="notice_ram_boost">Reclaims memory by stopping background apps.</string>
     <string name="notice_game_config">Edits game configuration files. Use only with authorization and each game’s rules.</string>
-    <string name="notice_device_identity">Changes what other apps read about this device.</string>
-    <string name="notice_privileged">Requires authorized root or Shizuku access.</string>
     <string name="notice_automation">Local requests, gated by the access key. Game rules still apply.</string>
     <string name="notice_cleaner">Deletes only what the scan shows and you confirm.</string>
 </resources>

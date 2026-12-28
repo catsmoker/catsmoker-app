@@ -140,7 +140,6 @@
     <string name="url_paypal">https://www.paypal.me/catsmoker</string>
     <string name="url_discord">https://discord.gg/Wr9pXsNUeR</string>
     <string name="url_telegram">https://t.me/CATSM0KER</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">Metrics shown</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -217,4 +216,9 @@
     <string name="onestate_saf_folder_missing">Pick the OneState RP configs folder once so SAF can reach graphics-config-cache.json.</string>
     <string name="onestate_info_uncapped">Uncapped (999) is the highest verified value: the engine stops capping at 60. -1 is never written — it clamped the main menu to 30.3 FPS.</string>
     <string name="dash_live_surface">Live surface</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

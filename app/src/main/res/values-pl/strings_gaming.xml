@@ -816,6 +816,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Telefon nie potwierdził, które, więc to jest to, co aplikacja zarejestrowała.</string>
     <string name="gt_gm_restore">Przywróć aplikacje</string>
+    <string name="gt_gm_force_clear">Wymuś zatrzymanie / wyczyść sesję</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">Przywrócono %1$d aplikację i %2$d ograniczenie w tle.</item>
         <item quantity="few">Przywrócono %1$d aplikacje i %2$d ograniczenia w tle.</item>
@@ -918,7 +919,6 @@
     <string name="gt_overlay_font_size">Rozmiar tekstu</string>
     <string name="gt_overlay_row_spacing">Odstęp wierszy</string>
     <string name="gt_overlay_bg_opacity">Przezroczystość tła</string>
-    <string name="gt_overlay_bg_color">Kolor tła</string>
     <string name="gt_overlay_text_shadow">Obrys tekstu</string>
     <string name="gt_overlay_palette">Kolory</string>
     <string name="gt_overlay_color_labels">Etykiety</string>
@@ -965,7 +965,6 @@
     <string name="gt_pointer_fewer">Mniej wartości</string>
     <string name="gt_pointer_back_to_stock">Powrót do ustawień fabrycznych</string>
     <string name="gt_pointer_stored">Zapisano: %1$s</string>
-    <string name="gt_eng_auto_clean">Oczyszczanie pamięci podręcznej i zwalnianie pamięci</string>
     <string name="gt_eng_un_dnd_consent">Wyciszanie powiadomień — nie wybrałeś trybu „Nie przeszkadzać” dla gier</string>
     <string name="gt_eng_un_suspend_consent">Zatrzymywanie aplikacji w tle — dostęp do listy aplikacji jest wyłączony</string>
 </resources>

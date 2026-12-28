@@ -44,19 +44,6 @@ enum class DisplayBackend {
 }
 
 /**
- * Whether one backend can do anything on this device, and why not when it cannot.
- *
- * @param reason a fact the user can act on ("Shizuku is not granted", "this firmware has
- *   no pacesetter calls"), never a bare false. A capability that is merely absent because
- *   the app lacks a grant must not read the same as one the hardware does not have.
- */
-data class DisplayCapability(
-    val backend: DisplayBackend,
-    val available: Boolean,
-    val reason: String? = null
-)
-
-/**
  * The UID compatibility matrix, as the mechanism table the UI shows advanced users.
  *
  * Each row is a mechanism and which identities can drive it. The values are the result of

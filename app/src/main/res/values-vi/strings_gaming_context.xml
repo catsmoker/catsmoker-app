@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">Khóa, pin và chi tiết</string>
     <string name="gt_automation_info_what">Tự động hóa cho phép ứng dụng khác hoặc lối tắt trình khởi chạy chuẩn bị trò chơi đã chọn và khôi phục cài đặt của bạn sau đó, mà không cần bạn mở CatSmoker trước. Yêu cầu được gửi đến một broadcast receiver trong CatSmoker và bị từ chối trừ khi có khóa của bạn.</string>
     <string name="gt_automation_info_limits">Mọi yêu cầu chạy với quyền CatSmoker, nên người gửi có khóa có thể thay đổi cài đặt thiết bị và dừng ứng dụng. Khóa bị từ chối khi tự động hóa tắt, và thao tác đang chạy không bao giờ bị hoàn tác bởi yêu cầu mới. Thay khóa sẽ vô hiệu hóa mọi tích hợp hiện có.</string>
-    <string name="gt_automation_info_target">Intent là cố định: gửi đến broadcast receiver của CatSmoker, không phải thành phần hệ thống. Extra game chỉ định một gói; nếu bỏ qua sẽ tác động lên hồ sơ hiện đang chọn.</string>
     <string name="gt_automation_info_delivery">Chuẩn bị và Khôi phục có thể cần nhấn thông báo tiếp tục khi Android chặn khởi động nền. Khởi chạy trò chơi luôn cần CatSmoker ở tiền cảnh.</string>
 </resources>

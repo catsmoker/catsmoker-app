@@ -34,7 +34,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.catsmoker.app.R
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.screens.editgamefiles.EditGameFilesViewModel
 import com.catsmoker.app.screens.editgamefiles.editor.DeployBar
 import com.catsmoker.app.screens.editgamefiles.editor.DeployHost
@@ -54,9 +53,10 @@ import com.catsmoker.app.ui.components.NoticeTone
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerTheme
 import kotlinx.coroutines.flow.collectLatest
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @Composable
-fun EditGameFilesRoute(onBack: () -> Unit) {
+fun EditGameFilesRoute(onBack: () -> Unit, onOpenMemoryHooks: (() -> Unit)? = null) {
     val viewModel: EditGameFilesViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -160,6 +160,7 @@ fun EditGameFilesRoute(onBack: () -> Unit) {
             if (viewModel.beginScopedDocumentPick(game, fileIndex)) scopedPicker.launch(arrayOf("*/*"))
         },
         onScopedDocumentHandled = viewModel::onScopedDocumentHandled,
+        onOpenMemoryHooks = onOpenMemoryHooks,
         onBack = onBack
     )
 }
@@ -203,6 +204,8 @@ fun EditGameFilesScreen(
     onShowAnyway: () -> Unit = {},
     onPickScopedDocument: (GameType, Int) -> Unit = { _, _ -> },
     onScopedDocumentHandled: (EditGameFilesViewModel.ScopedDocument) -> Unit = {},
+    /** Jumps to the Engine & Memory Hooks switches; null in variants without spoofing. */
+    onOpenMemoryHooks: (() -> Unit)? = null,
     onBack: () -> Unit
 ) {
     // The seam the per-game editors publish their deploy state into: the bar lives here, outside
@@ -294,7 +297,7 @@ fun EditGameFilesScreen(
                     when (definition.implementation) {
                     FileEngineeringImplementation.WUTHERING_WAVES -> WuwaConfigEmbedded()
                     FileEngineeringImplementation.GRID_AUTOSPORT -> GridEmbedded()
-                    FileEngineeringImplementation.ONESTATE -> OneStateEmbedded()
+                    FileEngineeringImplementation.ONESTATE -> OneStateEmbedded(onOpenMemoryHooks = onOpenMemoryHooks)
                     FileEngineeringImplementation.SCOPED_CONFIG ->
                         com.catsmoker.app.screens.editgamefiles.editor.AdditionalConfigRoute(
                             game = uiState.selectedGame,
@@ -615,6 +618,6 @@ internal fun GridEmbedded() {
 }
 /** OneState RP graphics configuration editor, embedded in File Engineering. */
 @Composable
-internal fun OneStateEmbedded() {
-    OneStateRoute(onBack = null)
+internal fun OneStateEmbedded(onOpenMemoryHooks: (() -> Unit)? = null) {
+    OneStateRoute(onBack = null, onOpenMemoryHooks = onOpenMemoryHooks)
 }

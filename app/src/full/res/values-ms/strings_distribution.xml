@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoof Peranti</string>
-    <string name="dash_spoof_subtitle">Identiti &amp; sifat</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">Kekalkan aplikasi lain dari menggunakan internet.</string>
     <string name="gt_net_what_1">Ia menghentikan aplikasi lain menggunakan internet di latar belakang, supaya permainan anda mendapat keseluruhan sambungan untuk dirinya sendiri.</string>
-    <string name="gt_net_unmetered">Anda berada di Wi-Fi biasa, jadi Penjimat Data tidak berfungsi di sini. Gunakan suis VPN sebaliknya.</string>
     <string name="legal_privacy_updated">Dikemas kini terakhir: 25 Oktober 2026</string>
     <string name="legal_p_local_body">Tetapan dan keadaan aplikasi disimpan hanya dalam storan peranti: tema, bahasa, pilihan onboarding, kiraan pelancaran, keutamaan iklan, keutamaan semakan kemas kini, entri perpustakaan permainan, profil palsu dan tugasan per-aplikasi, pilihan Mod Permainan (pilihan DNS, kadar segar semula, corak pembersih, senarai tangguh), kedudukan overlay dan crosshair, sandaran konfigurasi permainan, log diagnostik dan rekod kerosakan. Tiada apa-apa dalam senarai ini dimuat naik kepada pembangun \u2014 tiada backend untuk memuat naiknya. Nyahpasang aplikasi, atau membersihkan datanya, akan memadamnya.</string>
     <string name="legal_p_vpn_title">7. Firewall VPN tempatan</string>

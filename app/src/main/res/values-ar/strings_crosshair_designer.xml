@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">مظهران، يُبدَّلان فقط عند الضغط.</string>
     <string name="gt_crosshair_preset_switch">تبديل الإعداد المسبق</string>
     <string name="gt_crosshair_preset_switch_current">تبديل الإعداد المسبق (الحالي: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">المظهر</string>
-    <string name="gt_crosshair_section_effect">الحركة</string>
     <string name="gt_crosshair_size">الحجم</string>
     <string name="gt_crosshair_opacity">العتامة</string>
     <string name="gt_crosshair_rotation">الدوران</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">تحريك لليسار</string>
     <string name="gt_crosshair_nudge_right">تحريك لليمين</string>
     <string name="gt_crosshair_designer">التصميم</string>
-    <string name="gt_crosshair_designer_sub">الأشكال والقياسات، تُرسم كما يرسمها التراكب.</string>
     <string name="gt_crosshair_designer_reset">إعادة تعيين الشكل</string>
     <string name="gt_crosshair_designer_save">حفظ التصميم</string>
     <string name="gt_crosshair_design_name">اسم التصميم</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">صوري</string>
     <string name="gt_crosshair_bundled">تصاميم مضمّنة</string>
     <string name="gt_crosshair_delete">حذف</string>
-    <string name="gt_crosshair_delete_import_confirm">إزالة هذه النسخة المستوردة؟ تبقى الصورة الأصلية في مكانها.</string>
-    <string name="gt_crosshair_delete_failed">تعذّرت إزالة الصورة المستوردة. حاول مرة أخرى.</string>
     <string name="gt_crosshair_source">المصدر</string>
     <string name="gt_crosshair_source_library">صورة من المكتبة</string>
     <string name="gt_crosshair_source_imported">صورة مستوردة</string>

@@ -1,5 +1,14 @@
 package com.catsmoker.app.screens.editgamefiles.model
 
+/** True only for an absolute http(s) URL with a non-empty authority and no whitespace. */
+fun String.isAbsoluteHttpUrl(): Boolean {
+    val value = trim()
+    val lower = value.lowercase()
+    if (!lower.startsWith("http://") && !lower.startsWith("https://")) return false
+    if (value.any { it.isWhitespace() }) return false
+    return value.substringAfter("://").isNotBlank()
+}
+
 /** Controls declare evidenced values separately from the lossless file format's scalar syntax. */
 data class ConfigEditorSpec(
     val game: GameType,
@@ -16,7 +25,7 @@ data class EditableConfigFile(
     val rootOnly: Boolean = false
 )
 
-enum class ConfigFormat { FERAL_XML, BEDROCK_OPTIONS, TERRARIA_JSON, CIV6_INI }
+enum class ConfigFormat { FERAL_XML, BEDROCK_OPTIONS, TERRARIA_JSON, CIV6_INI, UE_INI }
 
 enum class ConfigScalar { INTEGER, DECIMAL, BOOLEAN, TOKEN }
 
@@ -80,5 +89,9 @@ fun feralEditorSpec(
     listOf(file.copy(
         fields = file.fields.map { it.copy(control = controls[it.name] ?: ConfigControl.Unsupported) },
         paths = listOf("/storage/emulated/0/Android/data/$packageName/files/feral_app_support/preferences"))),
-    "https://github.com/andrewr8712/legend-tuner/blob/2fba90d6e227649b7391159ea4038050e8612cc9/$catalogue"
+    when {
+        catalogue.isBlank() -> ""
+        catalogue.isAbsoluteHttpUrl() -> catalogue.trim()
+        else -> "https://github.com/andrewr8712/legend-tuner/blob/2fba90d6e227649b7391159ea4038050e8612cc9/$catalogue"
+    }
 )

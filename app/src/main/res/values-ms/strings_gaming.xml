@@ -693,6 +693,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Telefon tidak dapat mengesahkan yang mana satu, jadi ini yang dicatat oleh aplikasi.</string>
     <string name="gt_gm_restore">Pulihkan aplikasi</string>
+    <string name="gt_gm_force_clear">Hentikan Paksa / Kosongkan Sesi</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">%1$d aplikasi dan %2$d sekatan latar belakang telah dipulihkan.</item>
     </plurals>
@@ -783,7 +784,6 @@
     <string name="gt_overlay_font_size">Saiz teks</string>
     <string name="gt_overlay_row_spacing">Jarak baris</string>
     <string name="gt_overlay_bg_opacity">Ketelusan latar</string>
-    <string name="gt_overlay_bg_color">Warna latar</string>
     <string name="gt_overlay_text_shadow">Garis tepi teks</string>
     <string name="gt_overlay_palette">Warna-warna</string>
     <string name="gt_overlay_color_labels">Label</string>
@@ -830,7 +830,6 @@
     <string name="gt_pointer_fewer">Nilai lebih sedikit</string>
     <string name="gt_pointer_back_to_stock">Kembali ke stok</string>
     <string name="gt_pointer_stored">Disimpan: %1$s</string>
-    <string name="gt_eng_auto_clean">Memotong cache dan membebaskan memori</string>
     <string name="gt_eng_un_dnd_consent">Membisukan pemberitahuan — anda belum memilih Mod Permainan Jangan Ganggu</string>
     <string name="gt_eng_un_suspend_consent">Membekukan aplikasi latar belakang — akses senarai aplikasi dimatikan</string>
 </resources>

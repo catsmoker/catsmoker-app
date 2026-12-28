@@ -83,7 +83,6 @@
     <string name="url_paypal">https://www.paypal.me/catsmoker</string>
     <string name="url_discord">https://discord.gg/Wr9pXsNUeR</string>
     <string name="url_telegram">https://t.me/CATSM0KER</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">المقاييس المعروضة</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -160,4 +159,9 @@
     <string name="onestate_saf_folder_missing">اختر مجلد إعدادات OneState RP مرة واحدة ليصل SAF إلى graphics-config-cache.json.</string>
     <string name="onestate_info_uncapped">غير محدود (999) هو أعلى قيمة مُتحقق منها: يتوقف المحرك عن تحديد 60. لا تُكتب -1 أبدًا لأنها حبست القائمة الرئيسية عند 30.3 إطارًا.</string>
     <string name="dash_live_surface">السطح الحيّ</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

@@ -112,7 +112,6 @@
     <string name="gt_install_unknown_sub">डाउनलोड किए APK रिलीज़ से CatSmoker अपडेट करने के लिए आवश्यक।</string>
     <string name="gt_saf_title">स्टोरेज एक्सेस (SAF)</string>
     <string name="gt_saf_sub">गेम कॉन्फ़िगरेशन फ़ाइलों तक पहुँचने और उन्हें बदलने के लिए आवश्यक।</string>
-    <string name="gt_adb_hint_title">ADB सेटअप संकेत</string>
     <string name="gt_adb_hint_cmd">अपने PC पर ADB से चलाएँ:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="gt_req_dialog_title">अनुमति चाहिए</string>
     <string name="gt_req_dialog_subtitle">%1$s को आगे बढ़ने के लिए निम्नलिखित एक्सेस चाहिए:</string>

@@ -39,6 +39,26 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import com.catsmoker.app.format.ignoreFailure
 
+/** Reference-counted owners of the singleton [MetricsEngine]; stopping happens on the last release. */
+internal class MetricsOwnerLease {
+    private val owners = linkedSetOf<Any>()
+
+    /** Returns true when [owner] is the first active owner, so telemetry must start. */
+    @Synchronized
+    fun acquire(owner: Any): Boolean {
+        val first = owners.isEmpty()
+        owners.add(owner)
+        return first
+    }
+
+    /** Returns true when no owner remains, so telemetry may stop. */
+    @Synchronized
+    fun release(owner: Any): Boolean {
+        owners.remove(owner)
+        return owners.isEmpty()
+    }
+}
+
 class MetricsEngine(
     private val context: Context,
     private val shellRunner: ShellRunner,
@@ -65,7 +85,9 @@ class MetricsEngine(
     val pingHistory: StateFlow<List<Int>> = _pingHistory.asStateFlow()
 
     private var scope = newScope()
+    @Volatile
     private var isRunning = false
+    private val ownerLease = MetricsOwnerLease()
 
     /** `elapsedRealtime` of [start], so the watchdog can tell "not yet" from "never". */
     private var startedAt = 0L
@@ -209,7 +231,17 @@ class MetricsEngine(
      */
     private var thermalStatusListener: PowerManager.OnThermalStatusChangedListener? = null
 
-    fun start() {
+    /** Registers [owner] and starts polling only when it is the first active owner. */
+    fun acquire(owner: Any) = synchronized(this) {
+        if (ownerLease.acquire(owner)) startInternal()
+    }
+
+    /** Unregisters [owner]; stops polling only when the last owner releases the engine. */
+    fun release(owner: Any) = synchronized(this) {
+        if (ownerLease.release(owner) && isRunning) stopInternal()
+    }
+
+    private fun startInternal() {
         if (isRunning) return
         if (!scope.isActive) {
             scope = newScope()
@@ -289,7 +321,7 @@ class MetricsEngine(
         }
     }
 
-    fun stop() {
+    private fun stopInternal() {
         isRunning = false
         scope.cancel()
         stopThermalStatusListener()

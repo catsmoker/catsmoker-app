@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Giả lập thiết bị</string>
-    <string name="dash_spoof_subtitle">Ghi đè danh tính &amp; thuộc tính</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">Giữ ứng dụng khác không dùng internet.</string>
     <string name="gt_net_what_1">Nó dừng ứng dụng khác dùng internet ở nền, để trò chơi của bạn có toàn bộ kết nối.</string>
-    <string name="gt_net_unmetered">Bạn đang dùng Wi-Fi thường, nên Trình tiết kiệm dữ liệu không làm gì ở đây. Hãy dùng công tắc VPN thay thế.</string>
     <string name="legal_privacy_updated">Cập nhật lần cuối: 25 tháng 10, 2026</string>
     <string name="legal_p_local_body">Cài đặt và trạng thái ứng dụng chỉ được lưu trên thiết bị: giao diện, ngôn ngữ, lựa chọn ban đầu, bộ đếm lần khởi chạy, tùy chọn quảng cáo, tùy chọn kiểm tra cập nhật, mục thư viện trò chơi, hồ sơ giả lập thiết bị và gán theo ứng dụng, tùy chọn Chế độ chơi (lựa chọn DNS, tốc độ làm mới, mẫu dọn dẹp, danh sách tạm dừng), vị trí lớp phủ và tâm ngắm, bản sao lưu cấu hình trò chơi, nhật ký chẩn đoán và bản ghi sự cố. Không có mục nào trong danh sách này được tải lên nhà phát triển — không có backend để tải lên. Gỡ cài đặt ứng dụng hoặc xóa dữ liệu của ứng dụng sẽ xóa chúng.</string>
     <string name="legal_p_vpn_title">7. Tường lửa VPN cục bộ</string>

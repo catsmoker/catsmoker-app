@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.edit
+import com.catsmoker.app.R
 import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.screens.gaming.GameLibrarySelection
 import com.catsmoker.app.screens.gaming.GameSettingsStore
@@ -91,18 +92,32 @@ class GameAutomation @Inject constructor(
         termsAccepted() && GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
 
     /**
-     * Why [pkg] cannot be targeted, or null when it can.
+     * Why Gaming Mode cannot be prepared for [pkg] (`null` = the defaults / global session), or
+     * null when it can.
      *
      * One place owns the answer so the service, the automation entry point and the log all name the
      * same failing predicate. A bare `false` here used to end a Gaming Mode activation ~4 ms after
      * the power button was tapped: the service stopped itself, recorded nothing, and the only trace
      * was a notification that appeared and vanished.
+     *
+     * The app-inventory opt-in is **not** a precondition of Gaming Mode itself: the engine skips the
+     * freeze sweep when it is missing and names the skipped tweak in its report (see
+     * `GamingEngine.enableGamingMode`). Requiring it here made the power button die silently for a
+     * user who had granted root or Shizuku but declined the inventory opt-in — the card's own gate
+     * only asks for privilege, so nothing explained the refusal. Automation entry points keep the
+     * strict form ([requireInventoryConsent] = true): a broadcast has no tap authorizing the sweep.
      */
-    internal fun gameUnavailableReason(pkg: String): String? = runCatching {
+    internal fun prepareUnavailableReason(
+        pkg: String?,
+        requireInventoryConsent: Boolean = true
+    ): String? = runCatching {
         if (!termsAccepted()) return@runCatching "terms_not_accepted"
-        if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
+        if (requireInventoryConsent &&
+            !GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
+        ) {
             return@runCatching "inventory_consent_required"
         }
+        if (pkg == null) return@runCatching null
         if (pkg == context.packageName) return@runCatching "self_package"
         val info = context.packageManager.getApplicationInfo(pkg, 0)
         val library = context.getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)
@@ -118,9 +133,22 @@ class GameAutomation @Inject constructor(
         null
     }.getOrElse { "exception:${it.javaClass.simpleName}:${it.message}" }
 
+    internal fun gameUnavailableReason(pkg: String): String? =
+        prepareUnavailableReason(pkg, requireInventoryConsent = true)
+
     fun gameAvailable(pkg: String): Boolean = gameUnavailableReason(pkg).also {
         if (it != null) Log.w(TAG, "gameAvailable($pkg) = false: $it")
     } == null
+
+    /**
+     * Names a refusal on the Gaming Mode card so a tap never ends in silence.
+     *
+     * The engine is only written when it is idle or already showing a refusal, so a running
+     * activation's progress and a live session are never overwritten.
+     */
+    private fun reportRefusal(message: String) {
+        runCatching { engine.reportRefusal(message) }
+    }
 
     fun query(): String = query(null)
 
@@ -212,21 +240,31 @@ class GameAutomation @Inject constructor(
         return lastDelivery
     }
 
-    fun prepareFromUi(pkg: String?) = scope.async {
-        if (!consented()) {
-            Log.w(TAG, "prepareFromUi($pkg) denied: consent missing " +
-                "(terms=${termsAccepted()}, inventory=${GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)})")
+    /**
+     * Prepares Gaming Mode from the app's own power button.
+     *
+     * @param requireInventoryConsent false for the in-app tap: the user's own tap authorizes the
+     *   activation and the engine owns the inventory opt-in (it skips the sweep and says so in the
+     *   report). The terms stay required; automation and the auto-session monitor keep the strict
+     *   form, since neither has a tap authorizing the app-list sweep.
+     */
+    fun prepareFromUi(pkg: String?, requireInventoryConsent: Boolean = true) = scope.async {
+        val reason = prepareUnavailableReason(pkg, requireInventoryConsent)
+        if (reason != null) {
+            Log.w(TAG, "prepareFromUi($pkg) refused: $reason")
+            if (reason == "terms_not_accepted") {
+                reportRefusal(context.getString(R.string.gt_gm_agreement_needed))
+            } else {
+                reportRefusal(context.getString(R.string.policy_access_needed))
+            }
             return@async response("denied")
         }
-        if (pkg != null) {
-            val reason = gameUnavailableReason(pkg)
-            if (reason != null) {
-                Log.w(TAG, "prepareFromUi($pkg) denied: game unavailable — $reason")
-                return@async response("denied")
-            }
-        }
         Log.i(TAG, "prepareFromUi($pkg): requesting APPLY_SAVED")
-        runRequest(AutomationProtocol.Request(AutomationProtocol.Operation.APPLY_SAVED, pkg)).also {
+        runRequest(
+            AutomationProtocol.Request(AutomationProtocol.Operation.APPLY_SAVED, pkg),
+            requireInventoryConsent = requireInventoryConsent,
+            authorized = { termsAccepted() }
+        ).also {
             Log.i(TAG, "prepareFromUi($pkg) finished: ${JSONObject(it).optString("result")}")
         }
     }
@@ -236,10 +274,17 @@ class GameAutomation @Inject constructor(
         runRequest(AutomationProtocol.Request(AutomationProtocol.Operation.RESTORE, null)) { true }
     }
 
-    private suspend fun runRequest(request: AutomationProtocol.Request, authorized: () -> Boolean = ::consented): String {
+    private suspend fun runRequest(
+        request: AutomationProtocol.Request,
+        requireInventoryConsent: Boolean = true,
+        authorized: () -> Boolean = ::consented
+    ): String {
         if (!authorized()) {
             Log.w(TAG, "runRequest(${request.operation}, ${request.game}) denied: not authorized " +
                 "(terms=${termsAccepted()}, inventory=${GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)})")
+            if (!request.isRestore && !request.isDisplay) {
+                reportRefusal(context.getString(R.string.policy_access_needed))
+            }
             return response("denied")
         }
         // Display work is independent of a Gaming Mode session: it takes neither the session
@@ -252,19 +297,34 @@ class GameAutomation @Inject constructor(
             if (restorePending) return response("busy")
             restorePending = true
             cachePreloader.cancel()
-            // A game can close while preparation is still running: retain one restore request.
-            writes.lock()
         } else if (!writes.tryLock()) {
             Log.w(TAG, "runRequest(${request.operation}, ${request.game}) refused: another write is running")
+            // Name it: a second tap while an activation or revert is still running used to look
+            // like a dead button.
+            reportRefusal(context.getString(R.string.gt_vm_service_start_failed, "busy"))
             return response("busy")
         }
+        var locked = !restore
         return try {
+            if (restore) {
+                // A game can close while preparation is still running: retain one restore request.
+                // Acquire inside try/finally so cancellation while suspended here still releases
+                // restorePending (and only unlocks if the lock was actually taken).
+                writes.lock()
+                locked = true
+            }
             if (!authorized()) return response("denied")
             val pkg = request.game
             if (pkg != null) {
-                val reason = gameUnavailableReason(pkg)
+                val reason = prepareUnavailableReason(pkg, requireInventoryConsent)
                 if (reason != null) {
                     Log.w(TAG, "runRequest(${request.operation}) refused: game unavailable — $reason")
+                    reportRefusal(
+                        context.getString(
+                            if (reason == "terms_not_accepted") R.string.gt_gm_agreement_needed
+                            else R.string.policy_access_needed
+                        )
+                    )
                     return record("game_unavailable", request)
                 }
             }
@@ -280,11 +340,15 @@ class GameAutomation @Inject constructor(
                     val snapshot = context.getSharedPreferences("gaming_engine_prefs", Context.MODE_PRIVATE)
                         .getString("last_snapshot", null)?.let { GamingOptimizationSnapshot.fromJson(it) }
                     if (engine.sessionOpen.value || engine.recovery.value.isNeeded) {
-                        record(if (engine.state.value is GamingModeState.Active &&
+                        val alreadyApplied = engine.state.value is GamingModeState.Active &&
                             snapshot?.activeGamePackage == pkg && desired != null &&
                             context.getSharedPreferences("gaming_engine_prefs", Context.MODE_PRIVATE)
-                                .getString("active_desired_settings", null) == desired) "already_applied"
-                        else "restore_required", request)
+                                .getString("active_desired_settings", null) == desired
+                        if (!alreadyApplied) {
+                            // The card may be showing Idle with a stale record; say why nothing ran.
+                            reportRefusal(context.getString(R.string.gt_gm_recovery_first))
+                        }
+                        record(if (alreadyApplied) "already_applied" else "restore_required", request)
                     } else {
                         // The session target is explicit; preparing it must not move the editing context.
                         executed = true
@@ -350,7 +414,7 @@ class GameAutomation @Inject constructor(
         } catch (_: Exception) {
             record("failed", request)
         } finally {
-            writes.unlock()
+            if (locked) writes.unlock()
             if (restore) restorePending = false
         }
     }

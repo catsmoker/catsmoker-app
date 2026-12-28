@@ -10,4 +10,5 @@ object SpoofRoutes {
     const val SPOOF_APPS = "spoof_apps"
     const val SPOOF_DIAGNOSTICS = "spoof_diagnostics"
     const val SPOOF_SAFE_MODE = "spoof_safe_mode"
+    const val SPOOF_MEMORY_HOOKS = "spoof_memory_hooks"
 }

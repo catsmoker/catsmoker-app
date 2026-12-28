@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">คีย์ แบตเตอรี่ และรายละเอียด</string>
     <string name="gt_automation_info_what">ระบบอัตโนมัติช่วยให้แอปอื่นหรือทางลัดตัวเปิดแอปเตรียมเกมที่เลือกและกู้คืนการตั้งค่าของคุณภายหลัง โดยไม่ต้องเปิด CatSmoker ก่อน คำขอจะมาที่ broadcast receiver ใน CatSmoker และจะถูกปฏิเสธหากไม่มีคีย์ของคุณ</string>
     <string name="gt_automation_info_limits">ทุกคำขอทำงานในชื่อ CatSmoker ผู้ส่งที่มีคีย์จึงเปลี่ยนการตั้งค่าอุปกรณ์และหยุดแอปได้ คีย์จะถูกปฏิเสธขณะระบบอัตโนมัติปิด และการทำงานที่กำลังรันอยู่จะไม่ถูกย้อนกลับด้วยคำขอใหม่ การเปลี่ยนคีย์ทำให้การเชื่อมต่อที่มีอยู่ทั้งหมดใช้ไม่ได้</string>
-    <string name="gt_automation_info_target">intent ถูกกำหนดไว้: ส่งไปยัง broadcast receiver ของ CatSmoker ไม่ใช่ส่วนประกอบของระบบ extra game ระบุหนึ่งแพ็กเกจ หากไม่ระบุจะใช้กับโปรไฟล์ที่เลือกอยู่</string>
     <string name="gt_automation_info_delivery">Prepare และ Restore อาจต้องแตะ notification ต่อเนื่องเมื่อ Android บล็อกการเริ่มพื้นหลัง การเปิดเกมต้องมี CatSmoker อยู่เบื้องหน้าเสมอ</string>
 </resources>

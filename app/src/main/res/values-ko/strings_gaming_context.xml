@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">키, 배터리 및 세부 정보</string>
     <string name="gt_automation_info_what">자동화를 사용하면 다른 앱이나 런처 바로가기가 CatSmoker를 먼저 열지 않고도 선택한 게임을 준비하고 그 후에 설정을 복원할 수 있습니다. 요청은 CatSmoker의 브로드캐스트 수신기로 들어오며 키가 없으면 거부됩니다.</string>
     <string name="gt_automation_info_limits">모든 요청은 CatSmoker 권한으로 실행되므로 키를 가진 발신자는 기기 설정을 변경하고 앱을 중지할 수 있습니다. 자동화가 꺼져 있으면 키가 거부되고, 이미 실행 중인 작업은 새 요청으로 되돌려지지 않습니다. 키를 교체하면 모든 기존 통합이 무효화됩니다.</string>
-    <string name="gt_automation_info_target">인텐트는 고정입니다. 시스템 구성 요소가 아닌 CatSmoker 브로드캐스트 수신기로 보내세요. game extra는 하나의 패키지를 지정하며 생략하면 현재 선택된 프로필에 적용됩니다.</string>
     <string name="gt_automation_info_delivery">Android가 백그라운드 시작을 차단할 때 준비와 복원은 계속 알림을 눌러야 할 수 있습니다. 게임 실행은 항상 CatSmoker가 포그라운드에 있어야 합니다.</string>
 </resources>

@@ -15,7 +15,7 @@
             OEM filter would turn a real installation into a silent NameNotFoundException and
             a false "not installed" dot. Naming the packages makes the probe's world
             explicit: Genshin + eight PUBG variants + New State, GRID, WuWa, five HSR variants,
-            the Roblox test-only editor, and the researched experimental editors.
+            and the researched experimental editors.
         -->
         <package android:name="com.miHoYo.GenshinImpact" />
         <package android:name="com.tencent.ig" />

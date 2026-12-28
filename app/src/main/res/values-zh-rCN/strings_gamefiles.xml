@@ -94,7 +94,6 @@
     <string name="gf_profile_unlock_120">解锁 120 FPS</string>
     <string name="gf_profile_tablet">平板视角（宽屏）</string>
     <string name="gf_profile_user_custom">最高画质</string>
-    <string name="gf_profile_newstate">90 帧 + ULTRA (root)</string>
     <string name="gf_shizuku_denied">Shizuku 权限被拒绝。</string>
     <string name="gf_not_pubg_save">该文件看起来不是 PUBG 存档（缺少 GVAS 头）。</string>
     <string name="gf_pick_tier_first">请先选择帧率或渲染质量档位。</string>
@@ -520,4 +519,6 @@
     <string name="gf_pubg_info_p5">在 v4.7.0 大厅以 Shizuku 实测：启动时 PUBG 在 Active.sav 保留 LobbyFPS = 8，但把 FPSLevel 压回 4、将 SettingConfig_Slot.sav 还原为原始值，并重新生成 UserCustom.ini（其中的 r.PUBGDeviceFPS* 全部被丢弃）。关掉 cmd game 时无论文件怎么写大厅都停在 62.4 FPS；用 cmd game set --fps 120 时为 78–117 FPS（取决于大厅横幅），原始文件与修改后的文件表现相同。只读锁需要 root；/sdcard 会忽略 chmod。</string>
     <string name="gf_more_actions">更多操作</string>
     <string name="gf_save_info_q">它修改什么</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

@@ -92,8 +92,25 @@ fun AppNavHost(
             composable(Routes.CROSSHAIR_LIBRARY) {
                 CrosshairLibraryRoute(onBack = { navController.popBackStack() })
             }
-            composable(Routes.EDIT_GAME_FILES) {
-                EditGameFilesRoute(onBack = { navController.popBackStack() })
+            composable(
+                route = "${Routes.EDIT_GAME_FILES}?game={game}",
+                arguments = listOf(
+                    navArgument("game") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) {
+                // Empty route on Play: the cross-link to the Engine & Memory Hooks switches is
+                // hidden there instead of navigating into a destination that does not exist.
+                val hooksRoute = memoryHooksRoute()
+                EditGameFilesRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenMemoryHooks = if (hooksRoute.isNotEmpty()) {
+                        { navController.navigate(hooksRoute) }
+                    } else null
+                )
             }
             // Variant destinations: full links the spoof graph, playstore links an empty
             // block with the same FQN — src/main never imports spoof classes directly.

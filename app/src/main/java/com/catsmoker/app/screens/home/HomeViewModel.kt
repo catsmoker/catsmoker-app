@@ -38,11 +38,11 @@ class HomeViewModel @Inject constructor(
     }
 
     fun startMetrics() {
-        metricsEngine.get().start()
+        metricsEngine.get().acquire(this)
     }
 
     override fun onCleared() {
-        metricsEngine.get().stop()
+        metricsEngine.get().release(this)
         context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
             .unregisterOnSharedPreferenceChangeListener(prefsListener)
     }

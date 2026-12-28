@@ -12,63 +12,73 @@ import de.robv.android.xposed.XposedHelpers
  * and the judge never produces a level → game falls back to default (locked tiers).
  *
  * This hook intercepts the GPM JNI thunks and forces a high device level/class when the
- * game queries or sets them. Only active for com.tencent.mhadv with an assigned profile.
+ * game queries or sets them. It reads no spoof profile — the device level it forces is a
+ * constant — so [com.catsmoker.app.features.spoofdevice.root.XposedModule] installs it for
+ * com.tencent.mhadv whether or not the user assigned a profile to the game, exactly like
+ * OneState RP's Unity frame-rate delivery.
  *
  * Target methods (from libUnreal.so / classes.dex):
  * - AndroidThunkJava_getDeviceLevelByQcc / ByString / SyncFromServerByQcc / setDeviceLevel / setQuality (in GameActivity)
  * - Native: GPMHelper::SetDeviceLevel (not hookable from Java)
  */
-internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String, props: Map<String, String>, tag: String) {
+const val MH_OUTLANDERS_PACKAGE = "com.tencent.mhadv"
+
+
+internal fun hookMonsterHunterGpm(classLoader: ClassLoader, packageName: String, tag: String) {
     // Only apply to MH Outlanders
-    if (packageName != "com.tencent.mhadv") return
-    if (props.isEmpty()) return
+    if (packageName != MH_OUTLANDERS_PACKAGE) return
 
-    // Hook Java thunk methods that the game calls to query/set device level
-    val gpmThunkHook = object : XC_MethodHook() {
-        override fun afterHookedMethod(param: MethodHookParam) {
-            // Force high device level (level 6 = max tier in QCC_75078920)
-            param.result = 6
-        }
-    }
 
-    val gpmQualityHook = object : XC_MethodHook() {
-        override fun beforeHookedMethod(param: MethodHookParam) {
-            // Force high quality tier (arg 0 = quality level)
-            if (param.args.size > 0 && param.args[0] is Int) param.args[0] = 7
-        }
-    }
-
-    // Target: Unreal GameActivity - all GPM thunk methods
+    // Target: Unreal GameActivity - all matching GPM thunk methods, int-only signatures.
     val clazz = XposedHelpers.findClassIfExists("com.epicgames.unreal.GameActivity", classLoader)
     if (clazz == null) {
         XposedBridge.log("$tag: GameActivity class not found, GPM hook skipped")
         return
     }
 
-    // Query methods - return high level (use hookAllMethods to catch all signatures)
-    for (method in listOf(
+    val getterNames = setOf(
         "AndroidThunkJava_getDeviceLevelByQcc",
         "AndroidThunkJava_getDeviceLevelSyncFromServerByQcc",
         "AndroidThunkJava_getDeviceLevelByString"
-    )) {
-        try {
-            XposedBridge.hookAllMethods(clazz, method, gpmThunkHook)
-            XposedBridge.log("$tag: hookedAll GameActivity.$method -> force level 6")
-        } catch (e: Throwable) {
-            XposedBridge.log("$tag: failed to hook $method: ${e.message}")
+    )
+    val setterNames = setOf(
+        "AndroidThunkJava_setDeviceLevel",
+        "AndroidThunkJava_setQuality"
+    )
+    val getterHook = object : XC_MethodHook() {
+        override fun afterHookedMethod(param: MethodHookParam) {
+            if (param.result is Int) param.result = 6
+        }
+    }
+    val setterHook = object : XC_MethodHook() {
+        override fun beforeHookedMethod(param: MethodHookParam) {
+            val args = param.args ?: return
+            for (index in args.indices) {
+                if (args[index] is Int) args[index] = 7
+            }
         }
     }
 
-    // Set methods - force high quality/level
-    for (method in listOf(
-        "AndroidThunkJava_setDeviceLevel",
-        "AndroidThunkJava_setQuality"
-    )) {
+    var hooked = 0
+    for (method in clazz.declaredMethods) {
+        val isGetter = method.name in getterNames &&
+            method.returnType == Int::class.javaPrimitiveType
+        val isSetter = method.name in setterNames &&
+            method.parameterTypes.any { it == Int::class.javaPrimitiveType }
+        if (!isGetter && !isSetter) continue
         try {
-            XposedHelpers.findAndHookMethod(clazz, method, Int::class.javaPrimitiveType, gpmQualityHook)
-            XposedBridge.log("$tag: hooked GameActivity.$method(Int) -> force quality 7")
+            XposedBridge.hookMethod(method, if (isGetter) getterHook else setterHook)
+            hooked++
+            if (isGetter) {
+                XposedBridge.log("$tag: hooked GameActivity.${method.name} (Int return) -> force level 6")
+            } else {
+                XposedBridge.log("$tag: hooked GameActivity.${method.name} (Int arg) -> force tier 7")
+            }
         } catch (e: Throwable) {
-            XposedBridge.log("$tag: failed to hook $method: ${e.message}")
+            XposedBridge.log("$tag: failed to hook ${method.name}: ${e.message}")
         }
+    }
+    if (hooked == 0) {
+        XposedBridge.log("$tag: no int GPM thunks found on GameActivity; hook skipped")
     }
 }

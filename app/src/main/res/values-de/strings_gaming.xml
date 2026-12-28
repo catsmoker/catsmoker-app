@@ -734,6 +734,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Das Telefon wollte nicht bestätigen, welche, daher ist dies, was die App aufgezeichnet hat.</string>
     <string name="gt_gm_restore">Apps wiederherstellen</string>
+    <string name="gt_gm_force_clear">Erzwungen beenden / Sitzung löschen</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">%1$d App und %2$d Hintergrundbeschränkung wiederhergestellt.</item>
         <item quantity="other">%1$d Apps und %2$d Hintergrundbeschränkungen wiederhergestellt.</item>
@@ -828,7 +829,6 @@
     <string name="gt_overlay_font_size">Textgröße</string>
     <string name="gt_overlay_row_spacing">Zeilenabstand</string>
     <string name="gt_overlay_bg_opacity">Hintergrunddeckkraft</string>
-    <string name="gt_overlay_bg_color">Hintergrundfarbe</string>
     <string name="gt_overlay_text_shadow">Textkontur</string>
     <string name="gt_overlay_palette">Farben</string>
     <string name="gt_overlay_color_labels">Beschriftungen</string>
@@ -875,7 +875,6 @@
     <string name="gt_pointer_fewer">Weniger Werte</string>
     <string name="gt_pointer_back_to_stock">Zurück auf Standard</string>
     <string name="gt_pointer_stored">Gespeichert: %1$s</string>
-    <string name="gt_eng_auto_clean">Caches trimmen und Speicher freigeben</string>
     <string name="gt_eng_un_dnd_consent">Benachrichtigungen stummgeschaltet — Sie haben dem Nicht-stören des Gaming-Modus nicht zugestimmt</string>
     <string name="gt_eng_un_suspend_consent">Hintergrund-Apps werden eingefroren — App-Listenzugriff ist aus</string>
 </resources>

@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.defaultMinSize
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.LabelledSwitch
 import com.catsmoker.app.screens.editgamefiles.editor.rememberEditorTab
 import com.catsmoker.app.screens.editgamefiles.editor.EditorTabSpec
@@ -47,6 +46,7 @@ import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import kotlinx.coroutines.flow.collectLatest
 import com.catsmoker.app.format.ignoreFailure
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * GRID Autosport graphics editor. Cloned from the HSR Graphics screen's shape, per the house

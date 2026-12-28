@@ -10,8 +10,6 @@
     <string name="notice_app_compile">يستخدم تجميع التطبيقات الخاص بـ Android. لا يُعدَّل أي رمز للتطبيق.</string>
     <string name="notice_ram_boost">يستعيد الذاكرة بإيقاف تطبيقات الخلفية.</string>
     <string name="notice_game_config">يعدّل ملفات تهيئة اللعبة. استخدمه فقط بتصريح ووفق قواعد كل لعبة.</string>
-    <string name="notice_device_identity">يغيّر ما تقرأه التطبيقات الأخرى عن هذا الجهاز.</string>
-    <string name="notice_privileged">يتطلب وصول root أو Shizuku مصرّحًا به.</string>
     <string name="notice_automation">طلبات محلية، محكومة بمفتاح الوصول. تبقى قواعد اللعبة سارية.</string>
     <string name="notice_cleaner">يحذف فقط ما يظهره الفحص وتؤكده.</string>
 </resources>

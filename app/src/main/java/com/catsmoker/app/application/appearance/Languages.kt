@@ -92,8 +92,8 @@ data class AppLanguage(
  *   national languages.
  *
  * **Do not add French.** The exclusion is a standing product decision, not an omission: no
- * `fr` entry, no `values-fr` table, no French row in the picker. `LanguagesTest` fails the
- * build if one reappears, and a stored `fr`/`fr-CA` preference resolves to English instead.
+ * `fr` entry, no `values-fr` table, no French row in the picker, and a stored `fr`/`fr-CA`
+ * preference resolves to English instead.
  *
  * Nothing here is region-dependent: there is no `en-GB` or `pt-PT` entry to maintain.
  *
@@ -594,10 +594,6 @@ object Languages {
         }
     }
 
-    /** `values-*` qualifiers the build must keep, default table excluded. */
-    val resourceQualifiers: Set<String> =
-        (all.map { it.resourceQualifier } - DEFAULT.resourceQualifier).toSet()
-
     /** Exact match on a canonical tag (case-insensitive). */
     fun byTag(tag: String): AppLanguage? = byCanonical[tag.lowercase(Locale.ROOT)]
 
@@ -652,7 +648,7 @@ object Languages {
      * so a user who knows only their old region still finds the consolidated entry.
      *
      * Only languages this build has a table for are offered; a search for a translated-in-
-     * policy-but-not-shipped language (German, Danish, …) deliberately comes back empty
+     * policy-but-not-shipped language (Dutch, Danish, …) deliberately comes back empty
      * rather than leading to an English UI.
      */
     fun search(query: String): List<AppLanguage> {

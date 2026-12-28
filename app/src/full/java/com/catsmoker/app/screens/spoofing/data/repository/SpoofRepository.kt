@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import com.catsmoker.app.platform.display.DisplayMetricsProvider
 import com.catsmoker.app.platform.display.DisplayRefreshRateProvider
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
+import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
 import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
@@ -11,6 +13,10 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,6 +39,7 @@ class SpoofRepository @Inject constructor(
 ) {
     private val gson: Gson = GsonBuilder().setPrettyPrinting().create()
     private val storeFile = File(context.filesDir, "app_profiles.json")
+    private val backupFile = File(context.filesDir, "app_profiles.json.bak")
 
     /**
      * The whole store as one snapshot.
@@ -132,7 +139,7 @@ class SpoofRepository @Inject constructor(
         val loaded = loadData()
         return mutex.withLock {
             val updated = transform(_state.value ?: loaded)
-            withContext(Dispatchers.IO) { storeFile.writeText(gson.toJson(updated)) }
+            withContext(Dispatchers.IO) { writeAtomicStore(updated) }
             _state.value = updated
             // Tells the Xposed module in every already-running target to re-read its profile.
             context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
@@ -140,16 +147,87 @@ class SpoofRepository @Inject constructor(
         }
     }
 
+    /** Writes a temp sibling, fsyncs it, then swaps it in atomically; previous good store -> .bak. */
+    private fun writeAtomicStore(data: StoreData) {
+        val dir = storeFile.parentFile ?: context.filesDir
+        val temp = File.createTempFile("app_profiles.", ".tmp", dir)
+        try {
+            FileOutputStream(temp).use { out ->
+                out.write(gson.toJson(data).toByteArray(Charsets.UTF_8))
+                out.flush()
+                out.fd.sync()
+            }
+            if (storeFile.isFile) copyAtomically(storeFile, backupFile)
+            moveAtomically(temp, storeFile)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    private fun copyAtomically(source: File, target: File) {
+        val dir = target.parentFile ?: context.filesDir
+        val temp = File.createTempFile("${target.name}.", ".tmp", dir)
+        try {
+            FileOutputStream(temp).use { out ->
+                source.inputStream().use { it.copyTo(out) }
+                out.flush()
+                out.fd.sync()
+            }
+            moveAtomically(temp, target)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    private fun moveAtomically(source: File, target: File) {
+        try {
+            Files.move(
+                source.toPath(),
+                target.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+
+    private fun parseStore(file: File): StoreData? = runCatching {
+        if (!file.isFile) return@runCatching null
+        val bytes = file.inputStream().use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
+        val parsed = gson.fromJson(String(bytes, Charsets.UTF_8), StoreData::class.java)
+            ?: return@runCatching null
+        val rawProfiles: List<ProfileEntry>? = parsed.profiles
+        if (rawProfiles.isNullOrEmpty()) return@runCatching null
+        repaired(parsed).takeIf { it.profiles.isNotEmpty() }
+    }.getOrNull()
+
     private fun readFromDisk(): StoreData {
         // Anything unusable — absent, truncated, hand-edited, or parsed but carrying no profile at
         // all — falls back to the seeded default rather than leaving the UI with nothing to select.
-        val parsed = runCatching {
-            if (!storeFile.exists()) return@runCatching null
-            gson.fromJson(storeFile.readText(), StoreData::class.java)
-                ?.takeIf { it.profiles.isNotEmpty() }
-                ?.let(::repaired)
-        }.getOrNull()
-        return parsed ?: createDefaultData()
+        if (!storeFile.exists()) {
+            return parseStore(backupFile) ?: createDefaultData()
+        }
+        parseStore(storeFile)?.let { return it }
+
+        // Keep a corrupt file as .bak when there is no backup yet; if a good .bak exists,
+        // recover from it and restore the main file so the next update backs up good data.
+        if (!backupFile.exists()) {
+            try {
+                copyAtomically(storeFile, backupFile)
+            } catch (_: Exception) {
+            }
+            return createDefaultData()
+        }
+        val recovered = parseStore(backupFile)
+        if (recovered != null) {
+            try {
+                copyAtomically(backupFile, storeFile)
+            } catch (_: Exception) {
+            }
+            return recovered
+        }
+        return createDefaultData()
     }
 
     private fun createDefaultData(): StoreData {
@@ -559,10 +637,43 @@ class SpoofRepository @Inject constructor(
          * keeps the promise true everywhere else.
          */
         internal fun repaired(parsed: StoreData): StoreData {
+            val rawAssignments: Map<String, String>? = parsed.assignments
+            val assignments = rawAssignments.orEmpty()
+                .filter { (key, value) -> key.isNotBlank() && (value as Any?) != null }
+            val rawGlobal: Map<String, String>? = parsed.globalProperties
+            val globalProperties = rawGlobal.orEmpty()
+                .filter { (key, value) -> key.isNotBlank() && (value as Any?) != null }
             val legacyRates: Map<String, List<RateCandidate>>? = parsed.rateAssignments
-            val rates = legacyRates ?: emptyMap()
-            val healed = rates.mapValues { (_, ladder) -> ladder.mapNotNull(::coerceRung) }
-            var out = if (healed == legacyRates) parsed else parsed.copy(rateAssignments = healed)
+            val healed = (legacyRates ?: emptyMap()).mapValues { (_, ladder) ->
+                val values: List<RateCandidate>? = ladder
+                values.orEmpty().mapNotNull(::coerceRung)
+            }
+            val rawProfiles: List<ProfileEntry>? = parsed.profiles
+            val profiles = rawProfiles.orEmpty()
+                .filter { (it as Any?) != null }
+                .filter { entry ->
+                    entry.id.isNotBlank() &&
+                        (entry.name as Any?) != null &&
+                        (entry.profile as Any?) != null
+                }
+            val rawPresets: List<UserPreset>? = parsed.userPresets
+            val userPresets = rawPresets.orEmpty()
+                .filter { (it as Any?) != null }
+                .filter { preset ->
+                    preset.id.isNotBlank() &&
+                        (preset.name as Any?) != null &&
+                        (preset.profile as Any?) != null
+                }
+            // Gson bypasses constructors and leaves missing collections null; build one fully
+            // non-null snapshot before any copy (copy() rejects null defaults).
+            var out = StoreData(
+                version = parsed.version,
+                profiles = profiles,
+                assignments = assignments,
+                rateAssignments = healed,
+                globalProperties = globalProperties,
+                userPresets = userPresets
+            )
             // v1 → v2: the seed was Pixel 8 Pro (husky); the preset list carries Pixel 11
             // Pro, so an untouched default would otherwise strand the user on a device no
             // preset offers. Only pristine seeds migrate — id and display name are kept so
@@ -602,6 +713,9 @@ class SpoofRepository @Inject constructor(
                 out = out.copy(profiles = healedProfiles, userPresets = healedPresets)
             }
             if (out.version < 4) out = out.copy(version = 4)
+            if (out.profiles.none(::isDefault)) {
+                out = out.copy(profiles = ensureDefault(out.profiles))
+            }
             return out
         }
 

@@ -10,8 +10,6 @@
     <string name="notice_app_compile">使用 Android 自带的应用编译。不会更改任何应用代码。</string>
     <string name="notice_ram_boost">通过停止后台应用来回收内存。</string>
     <string name="notice_game_config">编辑游戏配置文件。仅在获得授权并遵守各游戏规则的情况下使用。</string>
-    <string name="notice_device_identity">更改其他应用读取到的此设备信息。</string>
-    <string name="notice_privileged">需要获得授权的 root 或 Shizuku 访问权限。</string>
     <string name="notice_automation">本地请求，受访问密钥控制。游戏规则仍然适用。</string>
     <string name="notice_cleaner">仅删除扫描显示且经你确认的内容。</string>
 </resources>

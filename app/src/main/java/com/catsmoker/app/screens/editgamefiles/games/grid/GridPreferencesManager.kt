@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
+import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.platform.storage.SafGrants
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
@@ -258,7 +260,7 @@ class GridPreferencesManager @Inject constructor(
                 "preferences was not found in feral_app_support — run the game once first"
             )
         val prior = runCatching {
-            context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+            context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
         }.getOrNull()
         // `findFile` already proved the document exists, so a null read is a failure, not
         // "nothing there". The old code fell through and overwrote without a backup.
@@ -289,7 +291,7 @@ class GridPreferencesManager @Inject constructor(
             )
         }
         val readBack = runCatching {
-            context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+            context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
         }.getOrNull()
         val verified = readBack?.contentEquals(newBytes) == true
         WriteResult.Success(
@@ -368,7 +370,7 @@ class GridPreferencesManager @Inject constructor(
 
     /** Read-back verification through the shell: the pushed md5 against the file's md5. */
     private suspend fun md5MatchesViaShell(source: File): Boolean {
-        val local = computeMd5(source.readBytes())
+        val local = computeMd5(source.inputStream().use { it.readBoundedBytes(MAX_USER_FILE_BYTES) })
         val remote = shellRunner.execSafeResult("md5sum", absolutePath)
             .stdout.trim().substringBefore(' ')
         return remote.isNotEmpty() && remote == local
@@ -392,7 +394,7 @@ class GridPreferencesManager @Inject constructor(
         val supportDir = dir.findFile("files")?.findFile("feral_app_support") ?: return null
         val target = supportDir.findFile(GridPreferences.FILE_NAME) ?: return null
         return runCatching {
-            context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+            context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
         }.getOrNull()
     }
 
@@ -435,7 +437,7 @@ class GridPreferencesManager @Inject constructor(
             ?: return WriteResult.Failure(WriteResult.Stage.FILE_NOT_FOUND, "preferences not found")
         if (restoring) {
             val current = runCatching {
-                context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             }.getOrNull()
             // The document was found, so a null read means "exists but unreadable" — no backup
             // is possible and the restore must not replace it.
@@ -457,7 +459,7 @@ class GridPreferencesManager @Inject constructor(
             check(context.contentResolver.openOutputStream(target.uri, "wt")?.use { it.write(bytes) } != null) {
                 "the provider refused to open the file for writing"
             }
-            val readBack = context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+            val readBack = context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
             WriteResult.Success(
                 backup = backupEntry, refused = emptyList(),
                 verified = readBack?.contentEquals(bytes) == true,

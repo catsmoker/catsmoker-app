@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">Розблокувати 120 FPS</string>
     <string name="gf_profile_tablet">Режим планшета (широкий)</string>
     <string name="gf_profile_user_custom">Максимальна графіка</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA (root)</string>
     <string name="gf_shizuku_denied">Доступ Shizuku заборонено.</string>
     <string name="gf_not_pubg_save">Файл не схожий на збереження PUBG (відсутній заголовок GVAS).</string>
     <string name="gf_pick_tier_first">Спочатку оберіть рівень частоти кадрів або якості рендерингу.</string>
@@ -544,4 +543,6 @@
     <string name="gf_pubg_info_p5">Виміряно на v4.7.0 у лобі, лише через Shizuku: під час запуску PUBG зберігає LobbyFPS = 8 в Active.sav, але повертає FPSLevel до 4, відновлює SettingConfig_Slot.sav до початкового значення й наново створює UserCustom.ini (його CVars r.PUBGDeviceFPS* зникають). З вимкненим cmd game лобі лишалося на 62,4 FPS незалежно від файлів; з cmd game set --fps 120 воно працювало на 78–117 FPS (залежно від банера лобі) — однаково на початкових і змінених файлах. Блокування лише для читання потребує root; /sdcard ігнорує chmod.</string>
     <string name="gf_more_actions">Інші дії</string>
     <string name="gf_save_info_q">Що він змінює</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

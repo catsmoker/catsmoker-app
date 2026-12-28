@@ -798,6 +798,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">O telefone não confirmou quais, então esta é a lista que o app registrou.</string>
     <string name="gt_gm_restore">Restaurar apps</string>
+    <string name="gt_gm_force_clear">Forçar parada / limpar sessão</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">Apps restaurados: %1$d; restrições em segundo plano restauradas: %2$d.</item>
         <item quantity="other">Apps restaurados: %1$d; restrições em segundo plano restauradas: %2$d.</item>
@@ -895,7 +896,6 @@
     <string name="gt_overlay_font_size">Tamanho do texto</string>
     <string name="gt_overlay_row_spacing">Espaçamento entre linhas</string>
     <string name="gt_overlay_bg_opacity">Opacidade do fundo</string>
-    <string name="gt_overlay_bg_color">Cor do fundo</string>
     <string name="gt_overlay_text_shadow">Contorno do texto</string>
     <string name="gt_overlay_palette">Cores</string>
     <string name="gt_overlay_color_labels">Rótulos</string>
@@ -942,5 +942,4 @@
     <string name="gt_pointer_fewer">Menos valores</string>
     <string name="gt_pointer_back_to_stock">Voltar ao padrão</string>
     <string name="gt_pointer_stored">Salvo: %1$s</string>
-    <string name="gt_eng_auto_clean">Aparando caches e liberando memória</string>
 </resources>

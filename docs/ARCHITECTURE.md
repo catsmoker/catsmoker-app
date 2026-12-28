@@ -13,6 +13,7 @@ handling in [PRIVACY_AND_PERMISSIONS.md](PRIVACY_AND_PERMISSIONS.md).
 - [Navigation and screens](#navigation-and-screens)
 - [Dependency injection and service seams](#dependency-injection-and-service-seams)
 - [Privilege and permission model](#privilege-and-permission-model)
+- [Spoofing and memory hooks: three pillars](#spoofing-and-memory-hooks-three-pillars)
 - [Gaming and automation pipeline](#gaming-and-automation-pipeline)
 - [Settings and local persistence](#settings-and-local-persistence)
 - [Telemetry and diagnostics](#telemetry-and-diagnostics)
@@ -184,6 +185,49 @@ apps (Full), SAF URI grants, and `AnyOf` alternatives. It reports satisfied, mis
 unsupported items with a fix type so a tool can show a real next step instead of failing
 silently. The privacy side of these gates is covered in
 [PRIVACY_AND_PERMISSIONS.md](PRIVACY_AND_PERMISSIONS.md).
+
+## Spoofing and memory hooks: three pillars
+
+The Full variant's `Spoofing & Hooks` destination (`screens/spoofing/`) is deliberately split into
+three independent pillars. A feature belongs to exactly one of them, and a change in one pillar
+never silently changes another.
+
+| Pillar | Scope | Where it runs | Access |
+|---|---|---|---|
+| **File Engineering** (`screens/editgamefiles/`) | Disk-level configuration and save edits — the game's own files are rewritten | The app process + shell/SAF | Root, Shizuku or SAF |
+| **Device Identity** (`screens/spoofing/profiles`, `…/appassignment`) | OS-level device identity: `Build.*`, system properties, `getprop`, GL strings, per-app profiles | Xposed module (`XposedModule.kt`) or a generated Magisk module | Root + an Xposed framework |
+| **Engine & Memory Hooks** (`screens/spoofing/hooks`, `…/games`) | In-memory runtime method hooks for game engines — nothing is written to disk | Xposed module, inside the game's process | Root + LSPosed/Vector |
+
+### The consent rule for memory hooks
+
+Every memory hook is a user toggle, OFF by default, persisted to a `Settings.Global` flag
+(`MemoryHooks.kt`: `catsmoker_hook_<id>`) because the module runs inside the target game's own
+process and cannot read this app's private preferences. `XposedModule.reload()` installs a hook
+only when the package matches **and** its flag is `"1"`; a disabled hook logs that it is disabled
+and installs nothing. An app being in the Xposed scope is not consent. A spoof profile assignment
+is not consent for a memory hook either.
+
+| Hook | Package | What it does | Toggle |
+|---|---|---|---|
+| `MONSTER_HUNTER_GPM` | `com.tencent.mhadv` | Forces Tencent GPM device level 6 / quality tier 7 | Spoofing & Hooks → Engine & Memory Hooks |
+| `ONE_STATE_UNITY_FPS` | `com.Chillgaming.oneState` | Raises the Unity frame-rate cap to the panel peak | Spoofing & Hooks → Engine & Memory Hooks |
+
+`UnityFrameRateDelivery` also runs for any package with an assigned spoof profile (raise-only,
+inside that game's process); that is the Device Identity pillar's own frame-rate delivery, and the
+OneState switch is the additional gate on the explicit OneState hook.
+
+### Cross-linking rule
+
+A game that needs both pillars must say so in both places instead of selling either as complete:
+
+- **File Engineering → hooks.** A game editor that owns only disk values carries a note naming the
+  RAM hook that lifts the remaining cap (OneState RP's editor links to the hooks screen).
+- **Hooks → File Engineering.** A memory-hook entry carries a note pointing at the game's disk
+  configuration for textures and quality presets.
+
+`memoryHooksRoute()` (same-FQN `main`/`full`/`playstore` seam) is the only link shared code uses;
+the Play variant returns an empty route so the cross-link is hidden instead of navigating to a
+destination the Play build does not contain.
 
 ## Gaming and automation pipeline
 

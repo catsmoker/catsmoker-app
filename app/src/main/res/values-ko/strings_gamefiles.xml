@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">120 FPS 잠금 해제</string>
     <string name="gf_profile_tablet">태블릿 보기(와이드)</string>
     <string name="gf_profile_user_custom">최대 그래픽</string>
-    <string name="gf_profile_newstate">90 FPS + ULTRA(root)</string>
     <string name="gf_shizuku_denied">Shizuku 권한이 거부되었습니다.</string>
     <string name="gf_not_pubg_save">PUBG 저장 파일이 아닌 것 같습니다(GVAS 헤더 없음).</string>
     <string name="gf_pick_tier_first">먼저 프레임 속도나 렌더링 품질 등급을 선택하세요.</string>
@@ -499,4 +498,6 @@
     <string name="gf_pubg_info_p5">v4.7.0 로비에서 Shizuku만으로 측정: 실행 시 PUBG는 Active.sav의 LobbyFPS = 8은 유지하지만 FPSLevel은 4로 되돌리고, SettingConfig_Slot.sav를 원래대로 복원하며 UserCustom.ini를 다시 생성합니다(r.PUBGDeviceFPS* CVar는 사라짐). cmd game을 끄면 파일 내용과 무관하게 로비는 62.4 FPS에 머물렀고, cmd game set --fps 120에서는 78–117 FPS(로비 배너에 따라 다름)였으며 원본 파일과 수정한 파일이 같았습니다. 읽기 전용 잠금에는 루트가 필요하며 /sdcard는 chmod를 무시합니다.</string>
     <string name="gf_more_actions">추가 작업</string>
     <string name="gf_save_info_q">편집하는 항목</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

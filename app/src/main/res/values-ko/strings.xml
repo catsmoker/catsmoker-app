@@ -56,7 +56,6 @@
     <string name="dash_edit_files_title">파일 엔지니어링</string>
     <string name="dash_edit_files_subtitle">데이터 최적화 도구</string>
     <string name="dash_gaming_tools_subtitle">오버레이, 네트워크 및 로직</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">표시된 지표</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Low</string>
@@ -133,4 +132,9 @@
     <string name="onestate_saf_folder_missing">SAF가 graphics-config-cache.json에 접근하도록 OneState RP의 configs 폴더를 한 번 선택하세요.</string>
     <string name="onestate_info_uncapped">무제한(999)은 검증된 최고값입니다. 엔진은 60 제한을 해제합니다. -1은 메인 메뉴를 30.3 FPS로 고정했기 때문에 기록하지 않습니다.</string>
     <string name="dash_live_surface">실시간 화면</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

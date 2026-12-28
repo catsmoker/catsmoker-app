@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">Mô-đun Xposed đã tải — trình quản lý đã tắt</string>
     <string name="spoof_home_xposed_absent">Không phát hiện khung Xposed</string>
     <string name="spoof_home_xposed_unknown">Không rõ trạng thái Xposed</string>
-    <string name="spoof_home_xposed_active_detail">%1$s đã bật cho các ứng dụng trong phạm vi</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s đã tắt</string>
-    <string name="spoof_home_xposed_unknown_detail">Không rõ trạng thái trình quản lý %1$s</string>
-    <string name="spoof_home_xposed_loaded_nopriv">Đã quan sát thấy thực thi — chi tiết khung cần root để kiểm tra</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s đang tắt trong trình quản lý, nhưng đã quan sát thấy tải — một tiến trình bắt đầu trước thay đổi có thể vẫn bị hook.</string>
-    <string name="spoof_home_xposed_nopriv">Kiểm tra khung cần root — không có gì bên dưới được xác minh</string>
-    <string name="spoof_home_xposed_nofw">Không tìm thấy khung Xposed</string>
     <string name="spoof_home_xposed_unverified">Đã bật — chưa xác minh tải</string>
-    <string name="spoof_home_xposed_loads_seen">Đã quan sát thấy tải ở mục tiêu</string>
-    <string name="spoof_home_xposed_own_load_seen">Đã quan sát thấy tải trong tiến trình riêng</string>
-    <string name="spoof_home_xposed_load_pending">Chưa quan sát thấy tải ở mục tiêu</string>
-    <string name="spoof_home_xposed_scope_count">Ứng dụng trong phạm vi trình quản lý: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">Phạm vi trình quản lý trống — không ứng dụng nào được bật cho mô-đun.</string>
+    <string name="spoof_home_xposed_restart_required">Xposed đã bật trong trình quản lý (cần khởi động lại để áp dụng)</string>
+    <string name="spoof_action_restart_app">Khởi động lại ứng dụng</string>
     <string name="spoof_home_management">Quản lý</string>
-    <string name="spoof_home_advanced">Công cụ nâng cao</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">Hồ sơ</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d danh tính</item>
@@ -50,17 +40,19 @@
     <string name="spoof_magisk_title">Trình tạo mô-đun Magisk</string>
     <string name="spoof_magisk_building">Đang tạo ZIP…</string>
     <string name="spoof_magisk_desc">Tệp ZIP có thể flash của hồ sơ đầu tiên. Chỉ chứa danh tính kiểu máy — được giữ tối thiểu để việc flash không làm thiết bị khởi động lặp. Áp dụng toàn thiết bị nên ngoại lệ Chế độ an toàn không áp dụng. Sau khi khởi động lại, mô-đun báo cáo thuộc tính nào thực sự được áp dụng, và nút hành động của nó mở WebUI. APK của chính ứng dụng này đi kèm, để mô-đun có thể khôi phục ứng dụng sau khi nó mất. </string>
+    <string name="spoof_magisk_xposed_blocked_title">Phát hiện xung đột: Xposed đang hoạt động</string>
+    <string name="spoof_magisk_xposed_blocked_body">Chạy đồng thời Xposed và mô-đun giả mạo Magisk sẽ gây xung đột hệ thống. Bạn phải tắt CatSmoker trong trình quản lý Xposed (ví dụ: LSPosed) trước khi tạo và sử dụng mô-đun Magisk.</string>
+    <string name="spoof_magisk_xposed_open_manager">Mở trình quản lý Xposed</string>
+    <string name="spoof_magisk_select_title">Chọn hồ sơ</string>
+    <string name="spoof_magisk_select_search">Tìm hồ sơ</string>
+    <string name="spoof_magisk_select_notice">Lưu ý: Chỉ sử dụng MỘT phương thức giả mạo tại một thời điểm (Magisk HOẶC Xposed). Không bao giờ bật cả hai.</string>
+    <string name="spoof_magisk_generate_save">Tạo và lưu</string>
+    <string name="spoof_magisk_saved_success">Đã lưu mô-đun Magisk thành công.</string>
     <string name="spoof_root_manager_title">Mở trình quản lý root</string>
-    <string name="spoof_root_manager_desc">Truy cập Magisk/KernelSU/APatch.</string>
-    <string name="spoof_root_manager_need">Cần quyền root.</string>
     <string name="spoof_method_magisk_installed">Đã cài mô-đun Catsmoker</string>
-    <string name="spoof_method_magisk_installed_sub">Đã cài và bật trong trình quản lý root; nó áp dụng danh tính khi khởi động.</string>
     <string name="spoof_method_magisk_disabled">Đã tắt mô-đun Catsmoker</string>
-    <string name="spoof_method_magisk_disabled_sub">Đã cài nhưng bị tắt trong trình quản lý root nên không thay đổi gì.</string>
     <string name="spoof_method_magisk_absent">Chưa cài mô-đun nào</string>
-    <string name="spoof_method_magisk_absent_sub">Không tìm thấy mô-đun Catsmoker được cài riêng trên thiết bị này.</string>
     <string name="spoof_method_magisk_unknown">Không rõ trạng thái mô-đun (cần root để kiểm tra)</string>
-    <string name="spoof_method_magisk_unknown_sub">Cấp quyền root để kiểm tra xem có mô-đun Catsmoker được cài riêng hay không.</string>
     <string name="spoof_method_conflict_title">Hai phương pháp giả lập cùng lúc</string>
     <string name="spoof_method_conflict_body">Mô-đun Catsmoker đã được cài và Vector đã bật tích hợp của chúng tôi. Cả hai đều ghi lại danh tính thiết bị, nên Catsmoker chỉ tắt tích hợp Vector của chính nó qua CLI của Vector rồi xác minh hàng trong trình quản lý. Trò chơi đang chạy vẫn giữ hook cũ cho đến khi khởi động lại.</string>
     <string name="spoof_method_conflict_failed">Trình quản lý Vector vẫn báo tích hợp của chúng tôi đang bật. Không có gì khác bị thay đổi.</string>
@@ -69,8 +61,6 @@
     <string name="spoof_method_conflict_disable_failed">Không thể xác minh tích hợp Vector đã tắt. Hãy mở Vector và tắt mô-đun Catsmoker ở đó, rồi làm mới.</string>
     <string name="spoof_method_confirm_assign_title">Gán khi đã cài mô-đun Catsmoker?</string>
     <string name="spoof_method_confirm_assign_body">Mô-đun Catsmoker được cài riêng áp dụng danh tính toàn thiết bị. Gán thêm hồ sơ Xposed nghĩa là hai phương pháp cùng ghi lại danh tính. Catsmoker sẽ tắt tích hợp Vector của nó sau khi mô-đun được cài và xác minh; tiếp tục?</string>
-    <string name="spoof_method_confirm_generate_title">Tạo khi Xposed đang được dùng?</string>
-    <string name="spoof_method_confirm_generate_body">Hồ sơ Xposed đã được gán hoặc mô-đun đã được tải. Mô-đun được tạo chỉ có hiệu lực sau khi bạn flash nó và khởi động lại; khi đã cài, Catsmoker sẽ chỉ tắt tích hợp Vector của chính nó để hai phương pháp không bao giờ hoạt động cùng lúc. Tiếp tục?</string>
     <string name="spoof_method_use_anyway">Vẫn dùng</string>
     <string name="spoof_profiles_title">Hồ sơ giả lập</string>
     <string name="spoof_profiles_subtitle">Quản lý danh tính thiết bị ảo của bạn.</string>
@@ -199,6 +189,7 @@
     <string name="spoof_error_write_failed">ghi thất bại</string>
     <string name="spoof_root_available">Có quyền root</string>
     <string name="spoof_root_unavailable">Không có quyền root</string>
+    <string name="spoof_root_restart_hint">Root vẫn chưa được cấp. Thay đổi hồ sơ ứng dụng và mount trong KernelSU/APatch chỉ áp dụng cho tiến trình mới — hãy khởi động lại CatSmoker sau khi thay đổi.</string>
     <string name="spoof_error_name_empty">Tên hồ sơ không được để trống</string>
     <string name="spoof_toast_created">Đã tạo hồ sơ “%1$s”</string>
     <string name="spoof_toast_updated">Đã cập nhật hồ sơ</string>
@@ -207,7 +198,6 @@
     <string name="spoof_error_last">Không thể xóa hồ sơ cuối cùng</string>
     <string name="spoof_error_default">Không thể xóa hồ sơ mặc định</string>
     <string name="spoof_error_rate">Tốc độ khung hình phải là số Hz dương</string>
-    <string name="spoof_error_no_profile">Hãy tạo hồ sơ trước</string>
     <string name="spoof_error_no_model">“%1$s” không có kiểu máy để flash</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="other">Đã lưu “%1$s” vào Downloads (%2$d thuộc tính%3$s%4$s)</item>
@@ -215,9 +205,9 @@
     <plurals name="spoof_magisk_held">
         <item quantity="other">; %1$d được giữ lại vì an toàn khởi động, vẫn áp dụng trong tiến trình</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; APK ứng dụng được đính kèm để khôi phục</string>
     <string name="spoof_error_zip">Không thể lưu ZIP: %1$s</string>
     <string name="spoof_error_no_manager">Không tìm thấy trình quản lý root</string>
+    <string name="spoof_error_no_xposed_manager">Không tìm thấy trình quản lý Xposed</string>
     <string name="spoof_error_publish">Không thể công bố cấu hình giả lập (%1$s)</string>
     <string name="spoof_error_privilege_required">Chưa công bố cấu hình giả lập: cần root hoặc Shizuku để tiếp cận ứng dụng mục tiêu.</string>
     <string name="spoof_error_vulkan_not_live">Đã đặt khóa giả lập Vulkan nhưng Vulkan không phải API đồ họa đang hoạt động trên thiết bị này — khóa Vulkan sẽ bị bỏ qua.</string>
@@ -254,4 +244,37 @@
     <string name="core_desc_save">Lưu</string>
     <string name="core_desc_random">Tạo giá trị ngẫu nhiên</string>
     <string name="gt_spoof_publish_failed">Không thể công bố hồ sơ tới cài đặt hệ thống, nên các ứng dụng được gán chưa thấy chúng.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">Công cụ engine</string>
+    <string name="spoof_hook_games_section_title">Bản vá trò chơi</string>
+    <string name="spoof_unity_fps_title">Mở giới hạn FPS Unity phổ quát</string>
+    <string name="spoof_unity_fps_desc">Nâng target frame rate nội bộ của Unity (trò chơi IL2CPP 64-bit).</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">Không giới hạn</string>
+    <string name="spoof_unity_fps_info">Trò chơi Unity tự giới hạn bằng target frame rate của engine, thường là 30 hoặc 60 FPS ngay cả trên màn hình 120 Hz. Khi bật công tắc này, CatSmoker đọc giá trị đó bên trong tiến trình của trò chơi và nâng lên mức bạn chọn — 90, 120 hoặc Không giới hạn — giới hạn ở tốc độ làm mới cao nhất của màn hình. Cách này chỉ hoạt động trên bản dựng Unity IL2CPP 64-bit: bản dựng Mono, tiến trình 32-bit, trò chơi giới hạn FPS trong mã gốc hoặc qua vSync, và trò chơi có bảo vệ chống gian lận đều được giữ nguyên. Hook chỉ nâng giá trị, nên trò chơi đã ở mức hoặc cao hơn mức bạn chọn sẽ giữ tốc độ của riêng nó. Không có gì thay đổi trên ổ đĩa, và tắt công tắc sẽ dừng hook cho mọi trò chơi. Cần bật mô-đun CatSmoker trong trình quản lý Xposed và trò chơi nằm trong phạm vi của mô-đun.</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Mở khóa hạng Tencent GPM cho Unreal</string>
+    <string name="spoof_unreal_desc">Buộc hạng thiết bị Tencent GPM trong các trò chơi Unreal có tích hợp.</string>
+    <string name="spoof_unreal_info">Chỉ dành cho trò chơi Unreal Engine tích hợp SDK GPM/PerfSight của Tencent (ví dụ Monster Hunter Outlanders). Các bản dựng đó thêm vào GameActivity những hàm cấp thiết bị không chuẩn (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) trả lời từ hồ sơ QCC trên đám mây; khi truy vấn đó thất bại trên máy nguyên bản, trò chơi quay về các hạng bị khóa. Khi bật công tắc này, CatSmoker buộc các hàm đó về giá trị cao nhất (device level 6, đối số setQuality 7). Các trò chơi UE4/UE5 nguyên bản không có những hàm này và hoàn toàn không bị động tới. Không có gì thay đổi trên ổ đĩa, và tắt công tắc sẽ dừng hook. Cần bật mô-đun CatSmoker trong trình quản lý Xposed và trò chơi nằm trong phạm vi của mô-đun.</string>
+
+
 </resources>

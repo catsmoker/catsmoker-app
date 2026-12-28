@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.BlurredDropdownMenu
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.theme.LogTerminalBackground
 import com.catsmoker.app.ui.theme.logLineColor
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * System Logs: the app's live log, nothing else.

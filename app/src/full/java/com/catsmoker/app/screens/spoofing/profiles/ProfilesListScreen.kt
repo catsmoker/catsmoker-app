@@ -32,7 +32,6 @@ import com.catsmoker.app.screens.spoofing.components.SpoofProfileSharing
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.BlurredDropdownMenu
 import com.catsmoker.app.ui.components.BlurredExposedDropdownMenu
 import com.catsmoker.app.ui.components.CatsmokerButton
@@ -42,6 +41,7 @@ import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * The profile list: Default Profile plus user profiles, nothing else.

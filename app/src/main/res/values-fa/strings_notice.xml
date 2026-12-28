@@ -10,8 +10,6 @@
     <string name="notice_app_compile">از کامپایل برنامه خود اندروید استفاده می‌کند. کد برنامه تغییر نمی‌کند.</string>
     <string name="notice_ram_boost">با توقف برنامه‌های پس‌زمینه حافظه را آزاد می‌کند.</string>
     <string name="notice_game_config">فایل‌های پیکربندی بازی را ویرایش می‌کند. فقط با اجازه و طبق قوانین هر بازی استفاده کنید.</string>
-    <string name="notice_device_identity">چیزی را که برنامه‌های دیگر درباره این دستگاه می‌خوانند تغییر می‌دهد.</string>
-    <string name="notice_privileged">به دسترسی مجاز root یا Shizuku نیاز دارد.</string>
     <string name="notice_automation">درخواست‌های محلی، مشروط به کلید دسترسی. قوانین بازی همچنان برقرار است.</string>
     <string name="notice_cleaner">فقط آنچه پویش نشان می‌دهد و شما تأیید می‌کنید حذف می‌کند.</string>
 </resources>

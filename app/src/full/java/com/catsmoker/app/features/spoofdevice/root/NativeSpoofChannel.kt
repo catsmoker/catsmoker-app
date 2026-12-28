@@ -100,7 +100,12 @@ internal object NativeSpoofChannel {
         )
         // Vulkan keys are only applied when Vulkan is the live graphics API; on a GLES-only
         // device they would create a model/GPU disagreement readers can spot (see F-04).
-        if (isVulkanLive()) {
+        // An empty profile clears them without spawning any probe subprocesses.
+        if (props.isEmpty()) {
+            nativeSetVulkanModel(null)
+            nativeSetVulkanVersion(null)
+            nativeSetVulkanIds(0, 0)
+        } else if (isVulkanLive()) {
             nativeSetVulkanModel(props[XposedConfig.KEY_VULKAN_MODEL])
             nativeSetVulkanVersion(props[XposedConfig.KEY_VULKAN_VERSION])
             nativeSetVulkanIds(
@@ -121,9 +126,18 @@ internal object NativeSpoofChannel {
         }
     }
 
-    /** `key=value` lines, one per entry — the grammar `catsmoker_spoof.c` splits on. */
+    /**
+     * `key=value` lines, one per entry — the grammar `catsmoker_spoof.c` splits on. Entries whose
+     * key/value carry a newline or `=` (which would forge a line or break parsing) are rejected.
+     */
     internal fun renderProps(table: Map<String, String>): String =
-        table.entries.joinToString("\n") { "${it.key}=${it.value}" }
+        table.entries
+            .filter { (key, value) ->
+                key.isNotBlank() && value.isNotEmpty() &&
+                    key.none { it == '=' || it == '\n' || it == '\r' } &&
+                    value.none { it == '=' || it == '\n' || it == '\r' }
+            }
+            .joinToString("\n") { "${it.key}=${it.value}" }
 
     /** `prefix|suffix=canonical` lines — the alias rules the native lookup applies. */
     internal fun renderRules(): String =
@@ -181,6 +195,9 @@ internal object NativeSpoofChannel {
     /** A process must not block the spoof install path forever. */
     private const val COMMAND_TIMEOUT_SECONDS = 5L
 
+    /** Hard ceiling for probe output; enough for the native lines we parse, never unbounded. */
+    private const val COMMAND_OUTPUT_LIMIT_BYTES = 64 * 1024
+
     private const val TAG = "CatsmokerNative"
 
     /** Logcat for the app-side log; Xposed log too, where a field report can reach it. */
@@ -194,7 +211,14 @@ internal object NativeSpoofChannel {
      * SurfaceFlinger's `vulkan_renderengine` flag, the `cmd gpu vkjson` service, and the
      * `ro.hardware.vulkan` prop plus `libvulkan.so` presence. No Vulkan calls are made.
      */
-    private fun isVulkanLive(): Boolean {
+    /** Cached for the life of the process: the graphics HAL cannot change under a running game. */
+    private val vulkanLiveCache: Boolean by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        detectVulkanLive()
+    }
+
+    private fun isVulkanLive(): Boolean = vulkanLiveCache
+
+    private fun detectVulkanLive(): Boolean {
         // 1. SurfaceFlinger compositor flag.
         val sf = captureCommandOutput("dumpsys", "SurfaceFlinger")
         val vulkanEngine = runCatching {
@@ -225,9 +249,41 @@ internal object NativeSpoofChannel {
     }
 
     private fun captureCommandOutput(vararg command: String): String {
-        val process = ProcessBuilder(*command)
-            .redirectErrorStream(true)
-            .start()
+        val process = try {
+            ProcessBuilder(*command)
+                .redirectErrorStream(true)
+                .start()
+        } catch (_: Exception) {
+            return ""
+        }
+        // Drain stdout on a daemon thread before waiting: a probe that writes more than the
+        // pipe buffer would otherwise block the child until the timeout expires. The sink is
+        // capped hard so a misbehaving command cannot balloon this process's heap.
+        val output = StringBuffer()
+        var total = 0
+        val reader = Thread {
+            try {
+                process.inputStream.use { input ->
+                    val buffer = ByteArray(4096)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        val remaining = COMMAND_OUTPUT_LIMIT_BYTES - total
+                        if (remaining > 0) {
+                            val take = minOf(read, remaining)
+                            output.append(String(buffer, 0, take, Charsets.UTF_8))
+                            total += take
+                        }
+                        // Past the cap we keep reading and discarding so the child never blocks
+                        // on a full pipe.
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
         return try {
             val finished = process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             if (!finished) {
@@ -236,8 +292,8 @@ internal object NativeSpoofChannel {
                 ignoreFailure { process.inputStream.close() }
                 ""
             } else {
-                runCatching { process.inputStream.bufferedReader().readText() }
-                    .getOrDefault("")
+                reader.join(1_000)
+                output.toString()
             }
         } catch (_: Exception) {
             ""

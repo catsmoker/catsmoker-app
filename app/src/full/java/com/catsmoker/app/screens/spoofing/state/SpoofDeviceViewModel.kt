@@ -4,23 +4,25 @@ import com.catsmoker.app.BuildConfig
 
 import com.catsmoker.app.R
 
+
 import android.content.ClipData
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
+import android.database.sqlite.SQLiteDatabase
 import android.graphics.Bitmap
-import android.os.Build
-import android.os.Environment
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
-import android.provider.MediaStore
 import android.util.Base64
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.catsmoker.app.application.appearance.LocaleHelper
 import com.catsmoker.app.application.privacy.GamingAccessConsent
 import com.catsmoker.app.platform.display.DisplayRefreshRateProvider
 import com.catsmoker.app.platform.shell.ShellRunner
@@ -30,17 +32,19 @@ import com.catsmoker.app.screens.spoofing.data.device.GraphicsApiDetector
 import com.catsmoker.app.screens.spoofing.data.model.DevicePreset
 import com.catsmoker.app.screens.spoofing.data.model.DeviceProfile
 import com.catsmoker.app.screens.spoofing.data.repository.SpoofRepository
+import com.catsmoker.app.screens.spoofing.hooks.MemoryHooks
 import com.catsmoker.app.screens.spoofing.hooks.XposedConfig
 import com.catsmoker.app.screens.spoofing.tools.MagiskModuleBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -153,8 +157,39 @@ class SpoofDeviceViewModel @Inject constructor(
         val safeModePackages: Set<String> = emptySet(),
         /** Packages that keep the real Android version while everything else stays spoofed. */
         val versionBypassPackages: Set<String> = emptySet(),
-        val applyScreenMetrics: Boolean = false
-    )
+        val applyScreenMetrics: Boolean = false,
+        /**
+         * Engine & Memory Hook switches, one per [MemoryHooks.Hook]. All false until the user
+         * turns one on — no hook has a default-on state.
+         */
+        val hookToggles: Map<MemoryHooks.Hook, Boolean> = MemoryHooks.Hook.entries.associateWith { false },
+        /**
+         * Universal Unity FPS uncap, for every game rather than one package. Off until the user
+         * switches it on, like every other memory hook.
+         */
+        val unityFpsEnabled: Boolean = false,
+        /**
+         * The cap the universal Unity hook raises to: 90, 120 or [MemoryHooks.UNITY_FPS_UNLIMITED].
+         * Always one of [MemoryHooks.UNITY_FPS_TARGETS].
+         */
+        val unityFpsTarget: Int = MemoryHooks.UNITY_FPS_DEFAULT_TARGET,
+        /**
+         * Unreal Tencent GPM/PerfSight tier unlock (only games shipping those thunks).
+         * Off until the user switches it on, like every other memory hook.
+         */
+        val unrealHookEnabled: Boolean = false
+    ) {
+        /**
+         * Whether Xposed is active for CatSmoker, as one property instead of a per-caller
+         * computation.
+         *
+         * The Environment Status card and the Magisk generator gate both read this: the two used
+         * to differ because the generator re-probed the device with its own shell call, so a
+         * status that read "active" could still let a module through (or the reverse).
+         */
+        val isXposedActive: Boolean
+            get() = SpoofMethodConflict.isXposedActive(xposedEvidence, moduleActive)
+    }
 
     /** Where the last config publish ended. [IDLE] = nothing published yet this process. */
     enum class ConfigPublishStatus { IDLE, PUBLISHED, NO_PRIVILEGE, FAILED }
@@ -162,12 +197,24 @@ class SpoofDeviceViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    /**
+     * Set when this screen has just sent the user to a manager app (root, Xposed or Shizuku).
+     *
+     * The resume that follows is the one moment the manager's answer has usually just changed, so
+     * the next refresh asks for a fresh root verdict instead of reusing the cached shell — that is
+     * what makes a grant or a revoke show up without force-closing the app.
+     */
+    private var freshProbeOnReturn: Boolean = false
+
     private val _toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val toasts: SharedFlow<String> = _toasts.asSharedFlow()
 
     private val deviceContext by lazy { context.createDeviceProtectedStorageContext() }
     private val userPrefs by lazy { openXposedPrefs(context) }
     private val devicePrefs by lazy { openXposedPrefs(deviceContext) }
+    private val hookPrefs by lazy {
+        context.getSharedPreferences(MemoryHooks.PREFS_NAME, Context.MODE_PRIVATE)
+    }
     private val accessPrefs = context.getSharedPreferences(GamingAccessConsent.PREFS, Context.MODE_PRIVATE)
     private val accessListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         val allowed = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)
@@ -180,7 +227,15 @@ class SpoofDeviceViewModel @Inject constructor(
     init {
         accessPrefs.registerOnSharedPreferenceChangeListener(accessListener)
         _uiState.update {
-            it.copy(inventoryConsent = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY))
+            it.copy(
+                inventoryConsent = GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY),
+                hookToggles = readHookToggles(),
+                unityFpsEnabled = hookPrefs.getBoolean(MemoryHooks.PREF_UNITY_FPS_ENABLED, false),
+                unityFpsTarget = MemoryHooks.normalizeUnityFpsTarget(
+                    hookPrefs.getInt(MemoryHooks.PREF_UNITY_FPS_TARGET, MemoryHooks.UNITY_FPS_DEFAULT_TARGET)
+                ),
+                unrealHookEnabled = hookPrefs.getBoolean(MemoryHooks.PREF_UNREAL_HOOK_ENABLED, false)
+            )
         }
         refreshStatus()
         observeStore()
@@ -305,11 +360,21 @@ class SpoofDeviceViewModel @Inject constructor(
      */
     fun refreshStatus(silent: Boolean = false) {
         _uiState.update { it.copy(isRefreshing = true) }
+        // The explicit Refresh tap and the resume that follows a trip to the root/Xposed manager
+        // are the two moments the device answer may have just changed. Both ask for a fresh root
+        // verdict — discarding the cached shell and ignoring a stored Deny — instead of trusting
+        // the previous one, which is what kept a grant or a revoke invisible until app restart.
+        //
+        // A resume also re-checks fresh when the manager already holds a decision for this app:
+        // `su` then answers from that decision without prompting (so the unanswered-prompt Deny
+        // this app guards against cannot happen), and a grant or revoke made in the manager is
+        // seen immediately rather than after a restart.
+        val fresh = !silent || freshProbeOnReturn || shellRunner.rootDecisionRecorded()
+        freshProbeOnReturn = false
         viewModelScope.launch(Dispatchers.IO) {
             // The probe replaces the shell, so the read has to wait for this exact verdict.
-            shellRunner.refreshRootPermission().await()
-            val rooted = shellRunner.isRootAvailable()
-            val rootProviders = if (rooted) probeRootProviders() else emptySet()
+            shellRunner.refreshRootPermission(fresh).await()
+            var rooted = shellRunner.isRootAvailable()
             // Re-read the Shizuku grant: the status card used to show only root, so a
             // Shizuku-only device read as "No root access detected" and nothing else —
             // true about spoofing, false about the rest of the app.
@@ -325,8 +390,35 @@ class SpoofDeviceViewModel @Inject constructor(
                 SystemClock.elapsedRealtime(),
                 Process.getStartElapsedRealtime()
             )
-            var evidence = probeVectorEvidence(rooted, heartbeatFresh)
-            val magiskStatus = probeMagiskModuleStatus(rooted)
+            // ONE privileged round-trip for every status fact. The card used to cost a dozen
+            // sequential `su` calls, which is what made Refresh feel stuck.
+            var snapshot = if (rooted) {
+                probeStatusSnapshot(heartbeatFresh)
+            } else {
+                StatusSnapshot(
+                    rootProviders = emptySet(),
+                    evidence = VectorActivation.Evidence(heartbeatFresh = heartbeatFresh),
+                    magiskModuleStatus = SpoofMethodConflict.MagiskModuleStatus.UNKNOWN
+                )
+            }
+            // A shell that died while the app was away (a revoke in the manager) answers nothing.
+            // One fresh re-verification turns that into the manager's real answer instead of a
+            // card stuck on the previous Xposed/root verdict.
+            if (rooted && !snapshot.answered) {
+                shellRunner.refreshRootPermission(fresh = true).await()
+                rooted = shellRunner.isRootAvailable()
+                snapshot = if (rooted) {
+                    probeStatusSnapshot(heartbeatFresh)
+                } else {
+                    StatusSnapshot(
+                        rootProviders = emptySet(),
+                        evidence = VectorActivation.Evidence(heartbeatFresh = heartbeatFresh),
+                        magiskModuleStatus = SpoofMethodConflict.MagiskModuleStatus.UNKNOWN
+                    )
+                }
+            }
+            var evidence = snapshot.evidence
+            val magiskStatus = snapshot.magiskModuleStatus
 
             // The two mechanisms are both supported choices, never simultaneous ones. When
             // the Catsmoker module is installed and Vector's manager row for our package is
@@ -338,7 +430,8 @@ class SpoofDeviceViewModel @Inject constructor(
             if (SpoofMethodConflict.shouldDisableVector(evidence.moduleEnabled, magiskStatus)) {
                 disabledVector = disableVectorIntegration()
                 if (disabledVector) {
-                    evidence = probeVectorEvidence(rooted, heartbeatFresh)
+                    snapshot = probeStatusSnapshot(heartbeatFresh)
+                    evidence = snapshot.evidence
                     conflictResolutionFailed = evidence.moduleEnabled != false
                 } else {
                     conflictResolutionFailed = true
@@ -348,7 +441,7 @@ class SpoofDeviceViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isRooted = rooted,
-                        rootProviders = rootProviders,
+                        rootProviders = snapshot.rootProviders,
                         shizukuRunning = shizukuRunning,
                         shizukuGranted = shizukuGranted,
                         moduleActive = evidence.loadedProof,
@@ -364,13 +457,16 @@ class SpoofDeviceViewModel @Inject constructor(
                 // no idea the probe said no. A resume refresh stays silent unless it
                 // changed the framework state — repeating "Root access available" every
                 // time the user comes back from the manager is noise, not a verdict.
+                val restartHint = fresh && !rooted && needsRestartForPrivilegeProfile()
                 val message = when {
                     disabledVector && !conflictResolutionFailed ->
                         context.getString(R.string.spoof_method_conflict_disabled)
                     conflictResolutionFailed ->
                         context.getString(R.string.spoof_method_conflict_disable_failed)
-                    silent -> null
+                    silent && !restartHint -> null
                     rooted -> context.getString(R.string.spoof_root_available)
+                    restartHint -> context.getString(R.string.spoof_root_unavailable) + "\n" +
+                        context.getString(R.string.spoof_root_restart_hint)
                     else -> context.getString(R.string.spoof_root_unavailable)
                 }
                 if (message != null) _toasts.tryEmit(message)
@@ -378,56 +474,214 @@ class SpoofDeviceViewModel @Inject constructor(
         }
     }
 
+    /** Every status fact the card shows, read in one privileged shell round-trip. */
+    private data class StatusSnapshot(
+        val rootProviders: Set<RootProvider>,
+        val evidence: VectorActivation.Evidence,
+        val magiskModuleStatus: SpoofMethodConflict.MagiskModuleStatus,
+        /** False when the privileged probe produced no answer at all (dead/stale shell). */
+        val answered: Boolean = true
+    )
+
     /**
-     * Reads provider signals and lets [RootProviderDetector] name the active root.
+     * The whole status probe as ONE privileged shell command.
      *
-     * Version commands are tried first at their PATH name and then at the private data-dir
-     * path because Magisk's binary is not always exported to a `su` shell; manager packages
-     * are used only together with the provider's own directory, so a leftover manager APK
-     * cannot be mistaken for the provider that currently grants root.
+     * Each `su` call pays process spawn plus binder latency, so the twelve sequential probes this
+     * replaces made a refresh on a slow su manager take seconds — long enough that the card
+     * looked hung. The script answers everything (root providers, Vector CLI existence/status/
+     * modules/scope/log, LSPosed's SQLite row, the Magisk module directory) and the output is
+     * split on `@@SECTION` markers here.
+     *
+     * Read-only, and the manager row is re-read every time: that is what makes toggling Xposed
+     * from ON to OFF show up on the very next Refresh instead of trusting a cached verdict.
      */
-    private suspend fun probeRootProviders(): Set<RootProvider> {
+    private suspend fun probeStatusSnapshot(heartbeatFresh: Boolean): StatusSnapshot {
+        val result = shellRunner.execResult(statusProbeScript(), allowAppFallback = false)
+        val noAnswer = StatusSnapshot(
+            rootProviders = emptySet(),
+            evidence = VectorActivation.Evidence(heartbeatFresh = heartbeatFresh),
+            magiskModuleStatus = SpoofMethodConflict.MagiskModuleStatus.UNKNOWN,
+            answered = false
+        )
+        if (!result.isSuccess && result.stdout.isBlank()) return noAnswer
+        val sections = splitProbeSections(result.stdout)
+        if (sections.isEmpty()) return noAnswer
+
         val pm = context.packageManager
         fun installed(pkg: String): Boolean = try {
             pm.getPackageInfo(pkg, 0) != null
         } catch (_: Exception) {
             false
         }
-        suspend fun version(commands: List<List<String>>): Boolean = commands.any { command ->
-            val result = shellRunner.execSafeResult(*command.toTypedArray())
-            result.isSuccess && result.stdout.isNotBlank()
-        }
-        suspend fun exists(path: String): Boolean =
-            shellRunner.execSafeResult("test", "-d", path).isSuccess
+        fun flag(name: String): Boolean = sections[name].orEmpty().trim() == "1"
+        fun answered(name: String): Boolean = sections[name].orEmpty().isNotBlank()
 
-        return RootProviderDetector.detect(
+        val providers = RootProviderDetector.detect(
             RootProviderSignals(
-                magiskVersion = version(
-                    listOf(
-                        listOf("magisk", "-V"),
-                        listOf("/data/adb/magisk/magisk", "-V")
-                    )
-                ),
-                magiskDir = exists("/data/adb/magisk"),
+                magiskVersion = answered("MAGISK_VER"),
+                magiskDir = flag("MAGISK_DIR"),
                 magiskManager = installed("com.topjohnwu.magisk"),
-                kernelsuVersion = version(
-                    listOf(
-                        listOf("ksud", "-V"),
-                        listOf("/data/adb/ksud", "-V")
-                    )
-                ),
-                kernelsuDir = exists("/data/adb/ksu") || exists("/data/adb/ksud"),
+                kernelsuVersion = answered("KSU_VER"),
+                kernelsuDir = flag("KSU_DIR"),
                 kernelsuManager = installed("me.weishu.kernelsu"),
-                apatchVersion = version(
-                    listOf(
-                        listOf("apd", "-V"),
-                        listOf("/data/adb/apd", "-V")
-                    )
-                ),
-                apatchDir = exists("/data/adb/ap") || exists("/data/adb/apd"),
+                apatchVersion = answered("AP_VER"),
+                apatchDir = flag("AP_DIR"),
                 apatchManager = installed("me.bmax.apatch")
             )
         )
+
+        val evidence = if (flag("CLI")) {
+            val own = context.packageName
+            val scope = VectorActivation.parseScopeLs(sections["SCOPE"].orEmpty())
+            val log = VectorActivation.parseLogCat(
+                sections["LOG"].orEmpty(),
+                // Only loads from this base.apk count. The daemon log survives reinstalls
+                // and updates, so an old line from a previous install would otherwise keep
+                // the card claiming a load that this installation never had.
+                currentApkPath = context.packageCodePath
+            )
+            // Name the target processes behind the load UIDs (own UID excluded — an
+            // own-process load is heartbeat-class evidence, reported separately).
+            val ownUid = context.applicationInfo.uid
+            val targetUids = log.loadUids.filter { it != ownUid }
+            VectorActivation.Evidence(
+                framework = VectorActivation.Framework.VECTOR,
+                frameworkVersion = VectorActivation.parseFrameworkVersion(sections["STATUS"].orEmpty()),
+                // The manager row decides "on" vs "off": a row the manager no longer lists
+                // reads as disabled (not as unknown), so disabling CatSmoker in the manager
+                // clears the Xposed block on the next Refresh.
+                moduleEnabled = VectorActivation.parseModulesLsStrict(
+                    sections["MODULES"].orEmpty(),
+                    own
+                ),
+                scopePackages = scope,
+                selfInScope = scope?.contains(own) == true,
+                heartbeatFresh = heartbeatFresh,
+                logOwnLoad = log.ownLoad,
+                loadUids = log.loadUids,
+                loadedTargets = resolveLoadedTargets(targetUids),
+                logSpoofTargets = log.spoofTargets
+            )
+        } else {
+            // No Vector CLI says nothing about LSPosed, which has no such CLI but does load
+            // this module. The single script already tried `sqlite3`; when the shell has no
+            // sqlite3 the database is copied into our cache and read here instead.
+            val lspOut = sections["LSP"].orEmpty()
+            val lspEnabled = when {
+                lspOut.contains("LSPDB=") -> {
+                    val raw = lspOut.lineSequence()
+                        .firstOrNull { it.startsWith("LSPDB=") }
+                        ?.removePrefix("LSPDB=")
+                        ?.trim()
+                        .orEmpty()
+                    if (raw.isEmpty()) false else VectorActivation.parseLsposedEnabled(raw)
+                }
+                lspOut.contains("LSPNODB") -> null
+                else -> probeLsposedModuleEnabled()
+            }
+            VectorActivation.Evidence(
+                heartbeatFresh = heartbeatFresh,
+                moduleEnabled = lspEnabled
+            )
+        }
+
+        val magiskStatus = if (flag("MAGISK_MOD")) {
+            SpoofMethodConflict.parseMagiskModuleStatus(
+                hasPrivilege = true,
+                dirExists = true,
+                disableExists = flag("MAGISK_MOD_DISABLE")
+            )
+        } else {
+            SpoofMethodConflict.MagiskModuleStatus.ABSENT
+        }
+
+        return StatusSnapshot(
+            rootProviders = providers,
+            evidence = evidence,
+            magiskModuleStatus = magiskStatus
+        )
+    }
+
+    /**
+     * The one script [probeStatusSnapshot] runs. Every section is printed between `@@NAME`
+     * marker lines, so the parser reads one stdout blob instead of a dozen shell results.
+     */
+    private fun statusProbeScript(): String {
+        val own = context.packageName
+        val cli = VectorActivation.CLI_PATH
+        val db = VectorActivation.LSPOSED_DB_PATH
+        val modDir = "/data/adb/modules/${MagiskModuleBuilder.MODULE_ID}"
+        val d = "$"
+        return buildString {
+            appendLine("CLI='$cli'")
+            appendLine("MODDIR='$modDir'")
+            appendLine("echo '@@CLI'")
+            appendLine("if [ -x \"${d}CLI\" ]; then echo 1; else echo 0; fi")
+            appendLine("echo '@@STATUS'")
+            appendLine("\"${d}CLI\" status 2>/dev/null")
+            appendLine("echo '@@MODULES'")
+            appendLine("\"${d}CLI\" modules ls 2>/dev/null")
+            appendLine("echo '@@SCOPE'")
+            appendLine("\"${d}CLI\" scope ls '$own' 2>/dev/null")
+            appendLine("echo '@@LOG'")
+            // Static patterns, static path: the only grep in the codebase, bounded to our own
+            // TAG plus our own module-load lines, so a long daemon log never crosses the shell
+            // channel whole.
+            appendLine("\"${d}CLI\" log cat 2>/dev/null | grep -F -e 'CatsmokerLSP' -e 'Loading legacy module $own'")
+            appendLine("echo '@@LSP'")
+            appendLine("if [ -f '$db' ]; then")
+            appendLine("  if command -v sqlite3 >/dev/null 2>&1; then")
+            appendLine("    printf 'LSPDB='; sqlite3 '$db' \"SELECT enabled FROM modules WHERE module_pkg_name='$own' LIMIT 1;\"")
+            appendLine("  else echo LSPNOSQLITE; fi")
+            appendLine("else echo LSPNODB; fi")
+            appendLine("echo '@@MAGISK_MOD'")
+            appendLine("if [ -d \"${d}MODDIR\" ]; then echo 1; else echo 0; fi")
+            appendLine("echo '@@MAGISK_MOD_DISABLE'")
+            appendLine("if [ -e \"${d}MODDIR/disable\" ]; then echo 1; else echo 0; fi")
+            // Version commands at their PATH name and then at the private data-dir path:
+            // Magisk's binary is not always exported to a `su` shell.
+            appendLine("echo '@@MAGISK_VER'")
+            appendLine("magisk -V 2>/dev/null || /data/adb/magisk/magisk -V 2>/dev/null")
+            appendLine("echo '@@MAGISK_DIR'")
+            appendLine("if [ -d /data/adb/magisk ]; then echo 1; else echo 0; fi")
+            appendLine("echo '@@KSU_VER'")
+            appendLine("ksud -V 2>/dev/null || /data/adb/ksud -V 2>/dev/null")
+            appendLine("echo '@@KSU_DIR'")
+            appendLine("if [ -d /data/adb/ksu ] || [ -d /data/adb/ksud ]; then echo 1; else echo 0; fi")
+            appendLine("echo '@@AP_VER'")
+            appendLine("apd -V 2>/dev/null || /data/adb/apd -V 2>/dev/null")
+            appendLine("echo '@@AP_DIR'")
+            appendLine("if [ -d /data/adb/ap ] || [ -d /data/adb/apd ]; then echo 1; else echo 0; fi")
+        }
+    }
+
+    /** Splits a marker-delimited probe answer into its sections. */
+    private fun splitProbeSections(stdout: String): Map<String, String> {
+        val out = LinkedHashMap<String, StringBuilder>()
+        var current: StringBuilder? = null
+        for (line in stdout.lineSequence()) {
+            if (line.startsWith("@@")) {
+                val builder = StringBuilder()
+                out[line.removePrefix("@@").trim()] = builder
+                current = builder
+            } else {
+                current?.appendLine(line)
+            }
+        }
+        return out.mapValues { it.value.toString() }
+    }
+
+    /**
+     * Resolves the packages behind daemon-log load UIDs in one shell call. Only runs when the
+     * log actually named another process, which is the rare case.
+     */
+    private suspend fun resolveLoadedTargets(uids: List<Int>): Set<String> {
+        if (uids.isEmpty()) return emptySet()
+        val script = uids.joinToString("\n") { uid ->
+            "echo '@@UID $uid'; pm list packages --uid $uid 2>/dev/null"
+        }
+        val out = shellRunner.execResult(script, allowAppFallback = false).stdout
+        return VectorActivation.parseUidPackages(out)
     }
 
     /**
@@ -456,95 +710,69 @@ class SpoofDeviceViewModel @Inject constructor(
     }
 
     /**
-     * Reads Vector activation evidence without touching anything.
+     * Reads CatSmoker's enabled row from LSPosed's SQLite config through root.
      *
-     * Only root can see the daemon (`/data/adb` is root-only, and Vector's CLI lives
-     * there), so without root every field stays unknown and the heartbeat remains the
-     * only signal. With root, four read-only CLI calls separate "enabled in the manager"
-     * (`modules ls`) from "the daemon will inject us" (`scope ls`) from "the daemon did
-     * load us and our hooks ran" (`log cat`). The log grep keeps the daemon's full log
-     * off the binder — only our own TAG lines travel back.
+     * Two read paths: `sqlite3` when the shell has it, otherwise copy the database (plus
+     * `-wal`/`-shm` when present) into the app's cache and query that private copy with
+     * Android's SQLiteDatabase. A missing file, missing table or unreadable copy returns
+     * null (unknown), never a guessed disabled/enabled answer. A readable database with
+     * no row for our package returns false: the manager does not know us as enabled.
      */
-    private suspend fun probeVectorEvidence(
-        rooted: Boolean,
-        heartbeatFresh: Boolean
-    ): VectorActivation.Evidence {
-        if (!rooted) return VectorActivation.Evidence(heartbeatFresh = heartbeatFresh)
-        val cliExists = shellRunner.execSafeResult("test", "-x", VectorActivation.CLI_PATH).isSuccess
-        if (!cliExists) {
-            // No Vector CLI says nothing about LSPosed, which has no such CLI but does load
-            // this module. The probe stays UNKNOWN; the heartbeat/log proof above still
-            // decides ACTIVE. Reporting ABSENT here turned "no Vector" into "no framework",
-            // which is false on every LSPosed install.
-            return VectorActivation.Evidence(heartbeatFresh = heartbeatFresh)
+    private suspend fun probeLsposedModuleEnabled(): Boolean? {
+        val dbPath = VectorActivation.LSPOSED_DB_PATH
+        val own = VectorActivation.OWN_PACKAGE
+        val viaSqlite3 = shellRunner.execResult(
+            "if [ -f '$dbPath' ]; then " +
+                "if command -v sqlite3 >/dev/null 2>&1; then " +
+                "printf 'LSPDB='; sqlite3 '$dbPath' " +
+                "\"SELECT enabled FROM modules WHERE module_pkg_name='$own' LIMIT 1;\"; " +
+                "else echo LSPNOSQLITE; fi; " +
+                "else echo LSPNODB; fi",
+            allowAppFallback = false
+        )
+        val sqliteOut = viaSqlite3.stdout.trim()
+        if (viaSqlite3.isSuccess && sqliteOut.startsWith("LSPDB=")) {
+            val raw = sqliteOut.removePrefix("LSPDB=").trim()
+            if (raw.isEmpty()) return false
+            VectorActivation.parseLsposedEnabled(raw)?.let { return it }
         }
-        val own = context.packageName
-        val version = VectorActivation.parseFrameworkVersion(
-            shellRunner.execSafeResult(VectorActivation.CLI_PATH, "status").stdout
-        )
-        val enabled = VectorActivation.parseModulesLs(
-            shellRunner.execSafeResult(VectorActivation.CLI_PATH, "modules", "ls").stdout, own
-        )
-        val scope = VectorActivation.parseScopeLs(
-            shellRunner.execSafeResult(VectorActivation.CLI_PATH, "scope", "ls", own).stdout
-        )
-        // Static patterns, static path: the only grep in the codebase, bounded to our
-        // own TAG plus our own module-load lines, so a long daemon log never crosses
-        // the shell channel whole. (OWN_PACKAGE is a compile-time constant.)
-        val log = VectorActivation.parseLogCat(
-            shellRunner.execResult(
-                "${VectorActivation.CLI_PATH} log cat | grep -F -e 'CatsmokerLSP' " +
-                    "-e 'Loading legacy module ${VectorActivation.OWN_PACKAGE}'"
-            ).stdout,
-            // Only loads from this base.apk count. The daemon log survives reinstalls
-            // and updates, so an old line from a previous install would otherwise keep
-            // the card claiming a load that this installation never had.
-            currentApkPath = context.packageCodePath
-        )
-        // Name the target processes behind the load UIDs (own UID excluded — an
-        // own-process load is heartbeat-class evidence, reported separately).
-        // `pm list packages --uid` is read-only; an unreadable UID is skipped, never
-        // guessed.
-        val ownUid = context.applicationInfo.uid
-        val loadedTargets = log.loadUids
-            .filter { it != ownUid }
-            .flatMapTo(LinkedHashSet()) { uid ->
-                VectorActivation.parseUidPackages(
-                    shellRunner.execSafeResult("pm", "list", "packages", "--uid", uid.toString()).stdout
-                )
-            }
-        return VectorActivation.Evidence(
-            framework = VectorActivation.Framework.VECTOR,
-            frameworkVersion = version,
-            moduleEnabled = enabled,
-            scopePackages = scope,
-            selfInScope = scope?.contains(own) == true,
-            heartbeatFresh = heartbeatFresh,
-            logOwnLoad = log.ownLoad,
-            loadUids = log.loadUids,
-            loadedTargets = loadedTargets,
-            logSpoofTargets = log.spoofTargets
-        )
-    }
+        if (sqliteOut.contains("LSPNODB")) return null
 
-    /**
-     * Reads the generated Magisk module's on-device state without touching it.
-     *
-     * `/data/adb` is root-only, so without privilege the answer is honestly
-     * UNKNOWN (a blind read would report Absent on every non-rooted phone that
-     * never had the module — indistinguishable from a real absence, so it must
-     * not be claimed). A present directory with Magisk's own `disable` flag is
-     * inert rather than active.
-     */
-    private suspend fun probeMagiskModuleStatus(hasPrivilege: Boolean): SpoofMethodConflict.MagiskModuleStatus {
-        if (!hasPrivilege) return SpoofMethodConflict.MagiskModuleStatus.UNKNOWN
-        val dir = "/data/adb/modules/${MagiskModuleBuilder.MODULE_ID}"
-        val dirExists = shellRunner.execSafeResult("test", "-d", dir).isSuccess
-        if (!dirExists) return SpoofMethodConflict.MagiskModuleStatus.ABSENT
-        val disabled = shellRunner.execSafeResult("test", "-e", "$dir/disable").isSuccess
-        return SpoofMethodConflict.parseMagiskModuleStatus(
-            hasPrivilege = true, dirExists = true, disableExists = disabled
-        )
+        val probeDir = File(context.cacheDir, "lsposed_probe")
+        val copy = File(probeDir, "modules_config.db")
+        val copied = listOf(copy, File("${copy.absolutePath}-wal"), File("${copy.absolutePath}-shm"))
+        copied.forEach { it.delete() }
+        if (!probeDir.exists() && !probeDir.mkdirs()) return null
+        val copyCommand =
+            "cp -f '$dbPath' '${copy.absolutePath}' && " +
+                "{ [ ! -f '$dbPath-wal' ] || cp -f '$dbPath-wal' '${copy.absolutePath}-wal'; } && " +
+                "{ [ ! -f '$dbPath-shm' ] || cp -f '$dbPath-shm' '${copy.absolutePath}-shm'; } && " +
+                "{ chmod 644 '${copy.absolutePath}' '${copy.absolutePath}-wal' '${copy.absolutePath}-shm' " +
+                "2>/dev/null || true; }"
+        val result = shellRunner.execResult(copyCommand, allowAppFallback = false)
+        if (!result.isSuccess) {
+            copied.forEach { it.delete() }
+            return null
+        }
+        return try {
+            SQLiteDatabase.openDatabase(
+                copy.absolutePath,
+                null,
+                SQLiteDatabase.OPEN_READWRITE
+            ).use { db ->
+                db.rawQuery(
+                    "SELECT enabled FROM modules WHERE module_pkg_name = ? LIMIT 1",
+                    arrayOf(own)
+                ).use { cursor ->
+                    if (cursor.moveToFirst()) !cursor.isNull(0) && cursor.getInt(0) != 0
+                    else false
+                }
+            }
+        } catch (_: Exception) {
+            null
+        } finally {
+            copied.forEach { it.delete() }
+        }
     }
 
     // --- Profile Management ---
@@ -1015,7 +1243,8 @@ class SpoofDeviceViewModel @Inject constructor(
     // --- Legacy / Root Support ---
 
     /**
-     * Exports the first stored profile as a flashable Magisk module.
+     * Writes a flashable Magisk module for [profileId] to the document the user chose through
+     * `ActivityResultContracts.CreateDocument`.
      *
      * The module carries the profile's **model identity only** — four `*.model` keys plus the
      * PixelProps game switch — not the profile. See [MagiskModuleBuilder.MODEL_KEYS]: this text goes
@@ -1027,15 +1256,29 @@ class SpoofDeviceViewModel @Inject constructor(
      * Each refusal is reported rather than swallowed: the old body returned silently when no profile
      * existed, leaving the button looking broken.
      */
-    fun installBundledMagiskZip() {
+    fun generateMagiskModule(profileId: String, destination: Uri) {
         if (_uiState.value.isGeneratingMagisk) return
+        // Hard gate on the exact state the Environment Status card shows. It used to run its own
+        // shell probe here, which is how a card reading "Xposed is active" and a generator that
+        // still wrote a module disagreed. One state, one verdict, no second probe.
+        if (_uiState.value.isXposedActive) {
+            _toasts.tryEmit(context.getString(R.string.spoof_magisk_xposed_blocked_title))
+            return
+        }
         _uiState.update { it.copy(isGeneratingMagisk = true) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Re-read the same published state at the moment of writing: the folder picker
+                // gives the user several seconds, and a refresh in that window may have reported
+                // Xposed active. No probe of its own — the screen's verdict is the gate.
+                if (_uiState.value.isXposedActive) {
+                    _toasts.emit(context.getString(R.string.spoof_magisk_xposed_blocked_title))
+                    return@launch
+                }
                 val data = repository.loadData()
-                val entry = data.profiles.firstOrNull()
+                val entry = data.profiles.firstOrNull { it.id == profileId }
                 if (entry == null) {
-                    _toasts.emit(context.getString(R.string.spoof_error_no_profile))
+                    _toasts.emit(context.getString(R.string.spoof_error_gone))
                     return@launch
                 }
 
@@ -1047,9 +1290,10 @@ class SpoofDeviceViewModel @Inject constructor(
                     profileName = entry.name,
                     spoofedModel = entry.profile.model,
                     // This app's own APK rides along so the module can restore it after the app is
-                    // gone — installed once by service.sh, only when this package is absent. A read
-                    // failure just omits the member; the spoofed module itself is still complete.
-                    companionApk = readOwnApk()
+                    // gone — installed once by service.sh, only when this package is absent. The
+                    // builder streams it from disk; a missing file just omits the member, and the
+                    // spoofed module itself is still complete.
+                    companionApk = ownApkFile()
                 )
 
                 val flashed = MagiskModuleBuilder.bootSafeProperties(spec)
@@ -1060,26 +1304,8 @@ class SpoofDeviceViewModel @Inject constructor(
                     return@launch
                 }
 
-                saveModuleToDownloads(spec)
-                // The held-back count is named here as well as in the installer banner: a
-                // five-property module reads as broken unless the omission is stated as a choice,
-                // and a user may never read the banner as carefully as a toast they asked for.
-                val held = MagiskModuleBuilder.omittedKeys(spec).size
-                val caveat = if (held == 0) "" else
-                    context.resources.getQuantityString(R.plurals.spoof_magisk_held, held, held)
-                // Same for the bundled APK: its size is the reason a user might not want it, so the
-                // toast says it is there rather than letting the ZIP quietly double.
-                val bundled = if (spec.companionApk != null) context.getString(R.string.spoof_magisk_bundled) else ""
-                _toasts.emit(
-                    context.resources.getQuantityString(
-                        R.plurals.spoof_magisk_saved,
-                        flashed.size,
-                        entry.name,
-                        flashed.size,
-                        caveat,
-                        bundled
-                    )
-                )
+                writeModuleToDocument(destination, spec)
+                _toasts.emit(context.getString(R.string.spoof_magisk_saved_success))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1096,38 +1322,22 @@ class SpoofDeviceViewModel @Inject constructor(
     }
 
     /**
-     * This device's own APK, or null when it cannot be read — the running `sourceDir` is readable by
-     * the app itself on every Android this app supports, so null in practice means a split-APK
+     * This device's own APK file, or null when it is absent — the running `sourceDir` is readable
+     * by the app itself on every Android this app supports, so null in practice means a split-APK
      * layout we did not anticipate rather than a permission problem, and the module simply ships
-     * without the recovery member.
+     * without the recovery member. No bytes are read here: the ZIP builder streams the file.
      */
-    private fun readOwnApk(): ByteArray? = try {
-        context.applicationInfo.sourceDir?.let { File(it).readBytes() }
+    private fun ownApkFile(): File? = try {
+        context.applicationInfo.sourceDir?.let { File(it).takeIf(File::isFile) }
     } catch (_: Exception) {
         null
     }
 
-    /** @throws java.io.IOException when Downloads could not be written, so the caller can report it. */
-    private fun saveModuleToDownloads(spec: MagiskModuleBuilder.ModuleSpec) {
-        val name = "catsmoker_spoof_magisk.zip"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val cv = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/zip")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
-            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
-                ?: throw IOException("MediaStore refused a Downloads entry")
-            context.contentResolver.openOutputStream(uri).use { out ->
-                MagiskModuleBuilder.write(
-                    out ?: throw IOException("Could not open $name for writing"),
-                    spec
-                )
-            }
-        } else {
-            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            FileOutputStream(File(dir, name)).use { out -> MagiskModuleBuilder.write(out, spec) }
-        }
+    /** @throws java.io.IOException when the chosen document could not be written. */
+    private fun writeModuleToDocument(uri: Uri, spec: MagiskModuleBuilder.ModuleSpec) {
+        val out = context.contentResolver.openOutputStream(uri, "wt")
+            ?: throw IOException("Could not open the selected file for writing")
+        out.use { MagiskModuleBuilder.write(it, spec) }
     }
 
     /**
@@ -1142,6 +1352,8 @@ class SpoofDeviceViewModel @Inject constructor(
 
     /** Asks the su manager for root; the status card's own button, so a refusal is visible. */
     fun requestRoot() {
+        // The user may accept the prompt in a manager window; the resume afterwards re-checks fresh.
+        freshProbeOnReturn = true
         viewModelScope.launch {
             val granted = shellRunner.requestRootPermission()
             if (!granted) _toasts.tryEmit(context.getString(R.string.core_perm_root_denied))
@@ -1165,6 +1377,7 @@ class SpoofDeviceViewModel @Inject constructor(
     fun openShizukuApp() {
         val intent = context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
         if (intent != null) {
+            freshProbeOnReturn = true
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             try {
                 context.startActivity(intent)
@@ -1181,10 +1394,52 @@ class SpoofDeviceViewModel @Inject constructor(
         val pkgs = arrayOf("com.topjohnwu.magisk", "me.weishu.kernelsu", "me.bmax.apatch")
         val intent = pkgs.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
         if (intent != null) {
+            // The grant may have just been toggled in that manager: the resume re-checks fresh.
+            freshProbeOnReturn = true
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } else {
             _toasts.tryEmit(context.getString(R.string.spoof_error_no_manager))
+        }
+    }
+
+    /**
+     * Relaunches CatSmoker in a fresh process so an Xposed module enabled in the manager
+     * is injected into it.
+     *
+     * The restart used to be handed to an `AlarmManager` alarm that fired 350 ms after this
+     * process exited. When the alarm did not fire — exact-alarm throttling, battery saver, a
+     * dozing device — the app was simply gone with no relaunch, which is the freeze users
+     * reported. The launcher intent is now started directly and the process ends right after:
+     * `CLEAR_TASK` drops the old task, so the next launch is a genuinely new process that binds
+     * the newly enabled Xposed module.
+     *
+     * In-flight work is cancelled first: a running status probe or module write would otherwise
+     * still be holding a shell job while the process goes away, and a pending su prompt can
+     * outlive the activity and block the relaunch behind a dialog nobody can see.
+     */
+    fun restartApp() {
+        // Coroutines first: cancelling them is non-blocking, so it is safe on the UI thread.
+        ignoreFailure { viewModelScope.coroutineContext[Job]?.cancelChildren() }
+        LocaleHelper.restartApp(
+            context = context,
+            shellRunner = shellRunner,
+            languageRestart = false,
+            onLaunchFailed = { _toasts.tryEmit(context.getString(R.string.spoof_error_gone)) },
+        )
+    }
+
+    /**
+     * KernelSU and APatch bind-mount their `su` into an app's namespace when the app process
+     * starts. An app-profile or mount-namespace change made in the manager therefore does not
+     * reach a process that is already running, and a fresh probe in that process honestly still
+     * answers "denied". Naming the restart is the useful answer; presenting the old verdict as
+     * final is not.
+     */
+    private fun needsRestartForPrivilegeProfile(): Boolean {
+        val pm = context.packageManager
+        return listOf("me.weishu.kernelsu", "me.bmax.apatch").any { pkg ->
+            runCatching { pm.getPackageInfo(pkg, 0) }.isSuccess
         }
     }
 
@@ -1198,13 +1453,144 @@ class SpoofDeviceViewModel @Inject constructor(
      */
     fun launchXposedManager() {
         val pm = context.packageManager
-        val pkgs = arrayOf("org.matrix.vector.manager", "org.lsposed.manager")
-        val intent = pkgs.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
+        // Known manager packages, most specific first. Vector (the Matrix fork of LSPosed) and
+        // LSPosed are what this module ships against; the EdXposed/classic installers are kept so
+        // an older framework still resolves instead of falling through to the toast.
+        val known = arrayOf(
+            "org.matrix.vector.manager",
+            "org.lsposed.manager",
+            "io.github.lsposed.manager",
+            "org.meowcat.edxposed.manager",
+            "de.robv.android.xposed.installer"
+        )
+        val intent = known.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
+            ?: findXposedManagerByName(pm)
         if (intent != null) {
+            // The module row may have just been toggled in that manager: the resume re-checks.
+            freshProbeOnReturn = true
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
+            try {
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                // Manager present but not launchable (disabled/removed between the lookup and the
+                // launch): the toast is the same fallback as no manager at all.
+                _toasts.tryEmit(context.getString(R.string.spoof_error_no_xposed_manager))
+            }
         } else {
-            _toasts.tryEmit(context.getString(R.string.spoof_error_no_manager))
+            _toasts.tryEmit(context.getString(R.string.spoof_error_no_xposed_manager))
+        }
+    }
+
+    /**
+     * Last-resort lookup: the installed packages whose name says "Xposed framework manager".
+     *
+     * A fork that renamed its package (or a manager installed under a vendor build) would miss
+     * the curated list above, so the framework managers already known to the device are scanned
+     * once and the first launchable one wins. Returns null rather than guessing at an unrelated
+     * app: opening the wrong package would be worse than saying no manager was found.
+     */
+    private fun findXposedManagerByName(pm: android.content.pm.PackageManager): Intent? {
+        val installed = runCatching {
+            pm.getInstalledApplications(0).map { it.packageName }
+        }.getOrDefault(emptyList())
+        val candidates = installed.filter { pkg ->
+            (pkg.contains("xposed", ignoreCase = true) ||
+                pkg.contains("lsposed", ignoreCase = true) ||
+                pkg.contains("vector.manager", ignoreCase = true)) &&
+                pkg != context.packageName
+        }.sortedBy { it.length }
+        return candidates.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
+    }
+
+    /** The switches as the app-side store holds them; missing = off, the only safe default. */
+    private fun readHookToggles(): Map<MemoryHooks.Hook, Boolean> =
+        MemoryHooks.Hook.entries.associateWith { hook -> hookPrefs.getBoolean(hook.id, false) }
+
+    /**
+     * Switches one Engine & Memory Hook on or off.
+     *
+     * The app-side preference is the UI's source of truth and is written first; the
+     * `Settings.Global` flag is what the module inside the game's process actually reads, and it
+     * needs shell rights — the same write channel as the spoof config. A publish that cannot land
+     * is reported instead of leaving the user with a switch that looks on while the game sees
+     * nothing, and the running target is told to reload either way so a turn-off takes effect too.
+     */
+    fun setHookEnabled(hook: MemoryHooks.Hook, enabled: Boolean) {
+        hookPrefs.edit(commit = true) { putBoolean(hook.id, enabled) }
+        _uiState.update { it.copy(hookToggles = it.hookToggles + (hook to enabled)) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val value = if (enabled) "1" else "0"
+            val result = shellRunner.execSafeResult(
+                "settings", "put", "global", hook.globalKey, value
+            )
+            val landed = result.isSuccess && runCatching {
+                android.provider.Settings.Global.getString(context.contentResolver, hook.globalKey)
+            }.getOrNull() == value
+            if (!landed) {
+                _toasts.tryEmit(context.getString(R.string.spoof_hook_publish_failed))
+            }
+            context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
+        }
+    }
+
+    /**
+     * Switches the universal Unity FPS uncap on or off.
+     *
+     * Same channel as [setHookEnabled]: the app-side preference is the UI's source of truth and
+     * lands first, then the `Settings.Global` flag the module reads from inside every game
+     * process. A publish that cannot land is reported instead of leaving a switch that looks on
+     * while no game sees it, and running targets are told to reload either way.
+     */
+    fun setUnityFpsEnabled(enabled: Boolean) {
+        hookPrefs.edit(commit = true) { putBoolean(MemoryHooks.PREF_UNITY_FPS_ENABLED, enabled) }
+        _uiState.update { it.copy(unityFpsEnabled = enabled) }
+        publishUnityFps(target = null, enabled = if (enabled) "1" else "0", key = MemoryHooks.UNITY_FPS_ENABLED_KEY)
+    }
+
+    /**
+     * Picks the cap the universal Unity hook raises to. Only a value from
+     * [MemoryHooks.UNITY_FPS_TARGETS] is accepted; anything else keeps the current cap.
+     */
+    fun setUnityFpsTarget(targetFps: Int) {
+        val target = MemoryHooks.normalizeUnityFpsTarget(targetFps)
+        hookPrefs.edit(commit = true) { putInt(MemoryHooks.PREF_UNITY_FPS_TARGET, target) }
+        _uiState.update { it.copy(unityFpsTarget = target) }
+        publishUnityFps(target = target, enabled = null, key = MemoryHooks.UNITY_FPS_TARGET_KEY)
+    }
+
+    /**
+     * Switches the Unreal Tencent GPM/PerfSight tier unlock on or off.
+     *
+     * Same channel as the Unity switch: the app-side preference is the UI's source of truth and
+     * lands first, then the `Settings.Global` flag the module reads inside every game process.
+     */
+    fun setUnrealHookEnabled(enabled: Boolean) {
+        hookPrefs.edit(commit = true) { putBoolean(MemoryHooks.PREF_UNREAL_HOOK_ENABLED, enabled) }
+        _uiState.update { it.copy(unrealHookEnabled = enabled) }
+        publishMemoryFlag(MemoryHooks.UNREAL_HOOK_ENABLED_KEY, if (enabled) "1" else "0")
+    }
+
+    /** Writes one of the two universal Unity FPS flags to `Settings.Global` and pokes targets. */
+    private fun publishUnityFps(target: Int?, enabled: String?, key: String) {
+        val value = enabled ?: target?.toString() ?: return
+        publishMemoryFlag(key, value)
+    }
+
+    /**
+     * Publishes one memory-hook flag to `Settings.Global`, verifies it landed and tells every
+     * running target to reload. A write that cannot land is reported instead of leaving a switch
+     * that looks on while no game sees it — the same honesty rule [setHookEnabled] follows.
+     */
+    private fun publishMemoryFlag(key: String, value: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = shellRunner.execSafeResult("settings", "put", "global", key, value)
+            val landed = result.isSuccess && runCatching {
+                android.provider.Settings.Global.getString(context.contentResolver, key)
+            }.getOrNull() == value
+            if (!landed) {
+                _toasts.tryEmit(context.getString(R.string.spoof_hook_publish_failed))
+            }
+            context.sendBroadcast(Intent(XposedConfig.ACTION_CONFIG_CHANGED))
         }
     }
 

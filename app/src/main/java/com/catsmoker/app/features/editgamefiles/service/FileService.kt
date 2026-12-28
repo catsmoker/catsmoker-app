@@ -150,7 +150,7 @@ class FileService : IFileService.Stub {
     override fun readFile(path: String?): ByteArray? {
         if (path.isNullOrEmpty()) return null
         return try {
-            File(path).takeIf { it.isFile }?.readBytes()
+            File(path).takeIf { it.isFile }?.inputStream()?.use { it.readBoundedBytes(MAX_SHIZUKU_FILE_BYTES) }
         } catch (_: Exception) {
             null
         }

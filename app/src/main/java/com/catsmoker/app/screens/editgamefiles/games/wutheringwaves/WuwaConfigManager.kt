@@ -9,6 +9,8 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.catsmoker.app.R
+import com.catsmoker.app.platform.io.MAX_USER_FILE_BYTES
+import com.catsmoker.app.platform.io.readBoundedBytes
 import com.catsmoker.app.platform.shell.ShellRunner
 import com.catsmoker.app.platform.storage.SafGrants
 import com.catsmoker.app.screens.editgamefiles.storage.ConfigBackupStore
@@ -151,7 +153,7 @@ class WuwaConfigManager @Inject constructor(
                 if (!cp.isSuccess || !temp.exists()) {
                     null
                 } else {
-                    runCatching { temp.readBytes() }.getOrNull()
+                    runCatching { temp.inputStream().use { it.readBoundedBytes(MAX_USER_FILE_BYTES) } }.getOrNull()
                 }
             } finally {
                 temp.delete()
@@ -563,7 +565,7 @@ class WuwaConfigManager @Inject constructor(
                     null
                 } else {
                     runCatching {
-                        context.contentResolver.openInputStream(existing.uri)?.use { it.readBytes() }
+                        context.contentResolver.openInputStream(existing.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
                     }.getOrNull()
                 }
                 if (existing != null && priorBytes == null) {
@@ -595,7 +597,7 @@ class WuwaConfigManager @Inject constructor(
                 val merged = if (preserveExisting) WuwaIniMerge.merge(priorBytes, content) else content
                 val bytes = if (stripRestricted) WuwaForbiddenCvars.stripForbiddenCvars(merged) else merged
                 if (existing != null) {
-                    val latest = context.contentResolver.openInputStream(existing.uri)?.use { it.readBytes() }
+                    val latest = context.contentResolver.openInputStream(existing.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
                     check(latest?.contentEquals(priorBytes) == true) { "The file changed during backup; reload before deploying." }
                 }
                 val stream = runCatching { context.contentResolver.openOutputStream(target.uri, "wt") }.getOrNull()
@@ -615,7 +617,7 @@ class WuwaConfigManager @Inject constructor(
                     continue
                 }
                 val verified = runCatching {
-                    context.contentResolver.openInputStream(target.uri)?.use { it.readBytes() }
+                    context.contentResolver.openInputStream(target.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
                 }.getOrNull()?.contentEquals(bytes) == true
                 results.add(
                     FileDeployResult(
@@ -893,7 +895,7 @@ class WuwaConfigManager @Inject constructor(
             ?.let { dir -> runCatching { dir.findFile(rel.substringAfterLast('/')) }.getOrNull() }
             ?: return null
         return runCatching {
-            context.contentResolver.openInputStream(file.uri)?.use { it.readBytes() }
+            context.contentResolver.openInputStream(file.uri)?.use { it.readBoundedBytes(MAX_USER_FILE_BYTES) }
         }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 

@@ -111,7 +111,6 @@
     <string name="gt_install_unknown_sub">Cần để cập nhật CatSmoker từ các bản phát hành APK đã tải xuống.</string>
     <string name="gt_saf_title">Quyền truy cập bộ nhớ (SAF)</string>
     <string name="gt_saf_sub">Cần để truy cập và sửa đổi tệp cấu hình trò chơi.</string>
-    <string name="gt_adb_hint_title">Gợi ý thiết lập ADB</string>
     <string name="gt_adb_hint_cmd">Chạy qua ADB trên PC của bạn:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="gt_req_dialog_title">Cần quyền</string>
     <string name="gt_req_dialog_subtitle">%1$s cần các quyền truy cập sau để tiếp tục:</string>

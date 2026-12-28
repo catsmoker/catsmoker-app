@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">دو ظاهر، که فقط وقتی ضربه می‌زنید عوض می‌شوند.</string>
     <string name="gt_crosshair_preset_switch">تغییر پیش‌تنظیم</string>
     <string name="gt_crosshair_preset_switch_current">تغییر پیش‌تنظیم (فعلی: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">ظاهر</string>
-    <string name="gt_crosshair_section_effect">حرکت</string>
     <string name="gt_crosshair_size">اندازه</string>
     <string name="gt_crosshair_opacity">شفافیت</string>
     <string name="gt_crosshair_rotation">چرخش</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">حرکت به چپ</string>
     <string name="gt_crosshair_nudge_right">حرکت به راست</string>
     <string name="gt_crosshair_designer">طراحی</string>
-    <string name="gt_crosshair_designer_sub">اشکال و اندازه‌ها، همان‌طور که پوشش ترسیم می‌کند.</string>
     <string name="gt_crosshair_designer_reset">بازنشانی شکل</string>
     <string name="gt_crosshair_designer_save">ذخیره طراحی</string>
     <string name="gt_crosshair_design_name">نام طراحی</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">تصاویر من</string>
     <string name="gt_crosshair_bundled">طراحی‌های بسته‌بندی شده</string>
     <string name="gt_crosshair_delete">حذف</string>
-    <string name="gt_crosshair_delete_import_confirm">حذف این نسخه وارد شده؟ تصویر اصلی همان‌جا باقی می‌ماند.</string>
-    <string name="gt_crosshair_delete_failed">نتوانست تصویر وارد شده را حذف کند. دوباره امتحان کنید.</string>
     <string name="gt_crosshair_source">منبع</string>
     <string name="gt_crosshair_source_library">تصویر کتابخانه</string>
     <string name="gt_crosshair_source_imported">تصویر وارد شده</string>

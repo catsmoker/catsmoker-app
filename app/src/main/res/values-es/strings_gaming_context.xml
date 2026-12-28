@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">Clave, batería y detalles</string>
     <string name="gt_automation_info_what">La automatización permite que otra app o un atajo del lanzador prepare el juego seleccionado y restablezca tus ajustes después, sin que abras CatSmoker primero. Las solicitudes llegan a un receptor de difusión en CatSmoker y se rechazan si no incluyen tu clave.</string>
     <string name="gt_automation_info_limits">Cada solicitud se ejecuta como CatSmoker, así que quien tenga la clave puede cambiar ajustes del dispositivo y detener apps. La clave se rechaza mientras la automatización está desactivada, y una operación en curso nunca se deshace por una nueva solicitud. Cambiar la clave invalida toda integración existente.</string>
-    <string name="gt_automation_info_target">El intent es fijo: envíalo al receptor de difusión de CatSmoker, no a un componente del sistema. El extra del juego indica un paquete; si lo omites, actúa sobre el perfil seleccionado actualmente.</string>
     <string name="gt_automation_info_delivery">Preparar y Restaurar pueden necesitar un toque en la notificación de continuación cuando Android bloquea un inicio en segundo plano. Iniciar un juego siempre requiere CatSmoker en primer plano.</string>
 </resources>

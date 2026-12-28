@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">裝置偽裝</string>
-    <string name="dash_spoof_subtitle">身份與屬性覆蓋</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">讓其他應用無法使用網路。</string>
     <string name="gt_net_what_1">阻止其他應用在後臺使用網際網路，讓遊戲獨享整個連線。</string>
-    <string name="gt_net_unmetered">你在使用普通 Wi-Fi，流量節省程式在此無效，請改用 VPN 開關。</string>
     <string name="legal_privacy_updated">最後更新：2026年10月25日</string>
     <string name="legal_p_local_body">設定與應用狀態僅儲存在裝置儲存中：主題、語言、初始選項、啟動計數、廣告偏好、更新檢查偏好、遊戲庫、機型偽裝配置與按應用分配、遊戲模式選項（DNS 選擇、重新整理率、清理規則、凍結列表）、效能浮窗與準星位置、遊戲配置檔案備份、診斷日誌與崩潰記錄。以上內容均不會上傳給開發者——因為根本沒有可上傳的後端伺服器。解除安裝應用或清除資料即可將其刪除。</string>
     <string name="legal_p_vpn_title">7. 本地 VPN 防火牆</string>

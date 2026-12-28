@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">Dua tampilan, dialihkan hanya saat Anda mengetuk.</string>
     <string name="gt_crosshair_preset_switch">Ganti preset</string>
     <string name="gt_crosshair_preset_switch_current">Ganti preset (saat ini: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Tampilan</string>
-    <string name="gt_crosshair_section_effect">Gerakan</string>
     <string name="gt_crosshair_size">Ukuran</string>
     <string name="gt_crosshair_opacity">Opasitas</string>
     <string name="gt_crosshair_rotation">Rotasi</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Geser kiri</string>
     <string name="gt_crosshair_nudge_right">Geser kanan</string>
     <string name="gt_crosshair_designer">Desain</string>
-    <string name="gt_crosshair_designer_sub">Bentuk dan ukuran, digambar seperti overlay menggambarnya.</string>
     <string name="gt_crosshair_designer_reset">Atur ulang bentuk</string>
     <string name="gt_crosshair_designer_save">Simpan desain</string>
     <string name="gt_crosshair_design_name">Nama desain</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Gambar saya</string>
     <string name="gt_crosshair_bundled">Desain bawaan</string>
     <string name="gt_crosshair_delete">Hapus</string>
-    <string name="gt_crosshair_delete_import_confirm">Hapus salinan impor ini? Gambar aslinya tetap di tempatnya.</string>
-    <string name="gt_crosshair_delete_failed">Tidak dapat menghapus gambar impor. Coba lagi.</string>
     <string name="gt_crosshair_source">Sumber</string>
     <string name="gt_crosshair_source_library">Gambar pustaka</string>
     <string name="gt_crosshair_source_imported">Gambar impor</string>

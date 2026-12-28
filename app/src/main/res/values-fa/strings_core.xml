@@ -112,7 +112,6 @@
     <string name="gt_install_unknown_sub">برای بروزرسانی CatSmoker از نسخه‌های APK دانلود شده لازم است.</string>
     <string name="gt_saf_title">دسترسی به حافظه (SAF)</string>
     <string name="gt_saf_sub">برای دسترسی و تغییر فایل‌های پیکربندی بازی لازم است.</string>
-    <string name="gt_adb_hint_title">راهنمای راه‌اندازی ADB</string>
     <string name="gt_adb_hint_cmd">اجرای از طریق ADB روی رایانه شما:\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="gt_req_dialog_title">نیاز به اجازه</string>
     <string name="gt_req_dialog_subtitle">%1$s برای ادامه نیاز به دسترسی‌های زیر دارد:</string>

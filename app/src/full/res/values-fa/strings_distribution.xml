@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">جعل هویت دستگاه</string>
-    <string name="dash_spoof_subtitle">بازنویسی هویت و ویژگی‌ها</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
+    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
     <string name="gt_tool_net_sub">برنامه‌های دیگر را از اینترنت دور نگه دارید.</string>
     <string name="gt_net_what_1">این کار برنامه‌های دیگر را از استفاده از اینترنت در پس‌زمینه متوقف می‌کند تا بازی شما کل اتصال را داشته باشد.</string>
-    <string name="gt_net_unmetered">شما روی Wi-Fi معمولی هستید، پس صرفه‌جویی داده اینجا کاری نمی‌کند. به‌جای آن از کلید VPN استفاده کنید.</string>
     <string name="legal_privacy_updated">آخرین به‌روزرسانی: 25 اکتبر 2026</string>
     <string name="legal_p_local_body">تنظیمات و وضعیت برنامه فقط در انبار روی دستگاه نگه داشته می‌شود: پوسته، زبان، انتخاب‌های آغازین، شمارنده‌های اجرا، ترجیحات تبلیغات، ترجیحات بررسی به‌روزرسانی، مدخل‌های کتابخانه بازی، نمایه‌های جعل هویت و تخصیص‌های هر برنامه، گزینه‌های حالت بازی (انتخاب DNS، نرخ تازه‌سازی، الگوهای پاک‌ساز، فهرست‌های توقف)، موقعیت پوشش‌ها و نشانه‌گیر، پشتیبان‌های پیکربندی بازی، گزارش‌های عیب‌یابی و رکوردهای خرابی. هیچ‌چیز در این فهرست به توسعه‌دهنده بارگذاری نمی‌شود — هیچ بک‌اندی برای بارگذاری وجود ندارد. حذف برنامه یا پاک کردن داده‌های آن این‌ها را پاک می‌کند.</string>
     <string name="legal_p_vpn_title">۷. دیوار آتش VPN محلی</string>

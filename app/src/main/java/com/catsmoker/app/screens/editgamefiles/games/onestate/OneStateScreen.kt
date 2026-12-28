@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import com.catsmoker.app.ui.components.BlurredAlertDialog
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +65,7 @@ import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.ui.components.SectionCard
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 /**
  * OneState RP graphics configuration editor.
@@ -83,7 +84,7 @@ import kotlinx.coroutines.launch
  * for the file semantics and [OneStateConfigEditor] for the measured numbers.
  */
 @Composable
-fun OneStateRoute(onBack: (() -> Unit)? = null) {
+fun OneStateRoute(onBack: (() -> Unit)? = null, onOpenMemoryHooks: (() -> Unit)? = null) {
     val configManager: OneStateConfigManager = hiltViewModel()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -250,6 +251,23 @@ fun OneStateRoute(onBack: (() -> Unit)? = null) {
     }
 
     val body: @Composable ColumnScope.() -> Unit = {
+        // Cross-link to the RAM side: this editor writes the on-disk rate ladder the game reads
+        // (30/60 in the save file). The 120 FPS cap lift is a memory hook and lives in
+        // Spoofing & Hooks, so the two are named together and never sold as one feature.
+        if (onOpenMemoryHooks != null) {
+            SectionCard {
+                Text(
+                    stringResource(R.string.onestate_hooks_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(onClick = onOpenMemoryHooks) {
+                    Text(stringResource(R.string.onestate_hooks_open))
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
         // 1. Read-back. The header carries the only caveat trigger on the page.
         SectionCard {
             Row(

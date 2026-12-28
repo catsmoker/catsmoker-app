@@ -59,7 +59,6 @@
     <string name="dash_edit_files_title">مهندسی فایل</string>
     <string name="dash_edit_files_subtitle">ابزارهای بهینه‌سازی داده</string>
     <string name="dash_gaming_tools_subtitle">پوشش‌ها، شبکه و منطق</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">معیارهای نمایش داده شده</string>
     <string name="overlay_label_fps">فریم بر ثانیه</string>
     <string name="overlay_label_low1">۱٪ پایین</string>
@@ -136,4 +135,9 @@
     <string name="onestate_saf_folder_missing">یک بار پوشه تنظیمات OneState RP را انتخاب کنید تا SAF به graphics-config-cache.json برسد.</string>
     <string name="onestate_info_uncapped">بدون محدودیت (۹۹۹) بالاترین مقدار تأییدشده است: موتور دیگر روی ۶۰ محدود نمی‌کند. مقدار -1 هرگز نوشته نمی‌شود چون منوی اصلی را روی ۳۰.۳ فریم محدود کرد.</string>
     <string name="dash_live_surface">سطح زنده</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

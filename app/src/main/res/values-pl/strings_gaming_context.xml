@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">Klucz, bateria i szczegóły</string>
     <string name="gt_automation_info_what">Automatyzacja pozwala innej aplikacji lub skrótowi uruchamiającemu przygotować wybraną grę i przywrócić twoje ustawienia później, bez konieczności otwierania CatSmoker najpierw. Żądania trafiają do odbiornika broadcast w CatSmoker i są odrzucane, chyba że zawierają twój klucz.</string>
     <string name="gt_automation_info_limits">Każde żądanie uruchamia się jako CatSmoker, więc nadawca posiadający klucz może zmieniać ustawienia urządzenia i zatrzymywać aplikacje. Klucz jest odrzucany, gdy automatyzacja jest wyłączona, a operacja już uruchomiona nigdy nie jest cofana przez nowe żądanie. Zastąpienie klucza unieważnia każdą istniejącą integrację.</string>
-    <string name="gt_automation_info_target">Cel jest ustalony: wyślij to do odbiornika rozgłoszeniowego CatSmoker, a nie do komponentu systemowego. Dodatkowe nazwy gry wskazują jeden pakiet; pominięcie ich działa na aktualnie wybranym profilu.</string>
     <string name="gt_automation_info_delivery">Przygotowanie i przywracanie mogą wymagać stuknięcia w powiadomienie kontynuacji, gdy Android blokuje uruchamianie w tle. Uruchomienie gry zawsze wymaga, aby CatSmoker było aktywne na pierwszym planie.</string>
 </resources>

@@ -92,7 +92,6 @@
     <string name="gf_profile_unlock_120">فعال کردن 120 فریم در ثانیه</string>
     <string name="gf_profile_tablet">حالت تبلت (عریض)</string>
     <string name="gf_profile_user_custom">حداکثر گرافیک</string>
-    <string name="gf_profile_newstate">90 فریم در ثانیه + ULTRA (روت)</string>
     <string name="gf_shizuku_denied">اجازه Shizuku رد شد.</string>
     <string name="gf_not_pubg_save">فایل شبیه ذخیره PUBG به نظر نمی‌رسد (سربرگ GVAS موجود نیست).</string>
     <string name="gf_pick_tier_first">ابتدا یک نرخ فریم یا سطح کیفیت رندر را انتخاب کنید.</string>
@@ -514,4 +513,6 @@
     <string name="gf_pubg_info_p5">اندازه‌گیری‌شده روی v4.7.0 در لابی، فقط با Shizuku: هنگام اجرا PUBG مقدار LobbyFPS = 8 را در Active.sav نگه می‌دارد اما FPSLevel را به 4 برمی‌گرداند، SettingConfig_Slot.sav را به حالت اصلی بازمی‌گرداند و UserCustom.ini را از نو می‌سازد (متغیرهای r.PUBGDeviceFPS* حذف می‌شوند). با خاموش‌بودن cmd game لابی هرچه فایل‌ها می‌گفتند روی 62.4 FPS ماند؛ با cmd game set --fps 120 بین 78–117 FPS کار کرد (بسته به بنر لابی)، هم با فایل‌های اصلی و هم تغییر‌یافته. قفل فقط‌خواندنی به روت نیاز دارد؛ /sdcard دستور chmod را نادیده می‌گیرد.</string>
     <string name="gf_more_actions">کارهای بیشتر</string>
     <string name="gf_save_info_q">چه چیزی را ویرایش می‌کند</string>
+    <!-- Custom File Patcher. -->
+
 </resources>

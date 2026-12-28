@@ -693,6 +693,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">휴대폰이 어느 것인지 확인하지 않아 앱이 기록한 내용입니다.</string>
     <string name="gt_gm_restore">앱 복원</string>
+    <string name="gt_gm_force_clear">강제 중지 / 세션 지우기</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">%1$d개 앱과 %2$d개 백그라운드 제한을 복원했습니다.</item>
     </plurals>
@@ -783,7 +784,6 @@
     <string name="gt_overlay_font_size">텍스트 크기</string>
     <string name="gt_overlay_row_spacing">행 간격</string>
     <string name="gt_overlay_bg_opacity">배경 불투명도</string>
-    <string name="gt_overlay_bg_color">배경 색상</string>
     <string name="gt_overlay_text_shadow">텍스트 외곽선</string>
     <string name="gt_overlay_palette">색상</string>
     <string name="gt_overlay_color_labels">레이블</string>
@@ -830,7 +830,6 @@
     <string name="gt_pointer_fewer">값 줄이기</string>
     <string name="gt_pointer_back_to_stock">기본으로 되돌리기</string>
     <string name="gt_pointer_stored">저장됨: %1$s</string>
-    <string name="gt_eng_auto_clean">캐시를 정리하고 메모리를 확보하는 중</string>
     <string name="gt_eng_un_dnd_consent">알림 음소거 — 게임 모드 방해 금지에 동의하지 않았습니다</string>
     <string name="gt_eng_un_suspend_consent">백그라운드 앱 동결 — 앱 목록 접근이 꺼져 있습니다</string>
 </resources>

@@ -786,6 +786,7 @@
     <string name="gt_gm_recovery_unverified">端末がどれかを確認できなかったため、アプリが記録したものを表示しています。</string>
     <string name="gt_gm_recovery_first">最初に前回のゲーミングモードセッションを元に戻してください。</string>
     <string name="gt_gm_restore">アプリを復元</string>
+    <string name="gt_gm_force_clear">強制停止 / セッションをクリア</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">%1$d個のアプリと%2$d個のバックグラウンド制限を復元しました。</item>
     </plurals>
@@ -863,7 +864,6 @@
     <string name="gt_overlay_font_size">文字サイズ</string>
     <string name="gt_overlay_row_spacing">行の間隔</string>
     <string name="gt_overlay_bg_opacity">背景の不透明度</string>
-    <string name="gt_overlay_bg_color">背景色</string>
     <string name="gt_overlay_text_shadow">文字の縁取り</string>
     <string name="gt_overlay_palette">色</string>
     <string name="gt_overlay_color_labels">ラベル</string>
@@ -910,5 +910,4 @@
     <string name="gt_pointer_fewer">値を減らす</string>
     <string name="gt_pointer_back_to_stock">標準に戻す</string>
     <string name="gt_pointer_stored">保存値: %1$s</string>
-    <string name="gt_eng_auto_clean">キャッシュを整理してメモリを解放中</string>
 </resources>

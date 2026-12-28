@@ -1,5 +1,17 @@
 # Tested Games — File Engineering & FPS Results
 
+> **Support status (updated for Spoofing & Hooks):** the FPS tables below measure File
+> Engineering, Gaming Mode and Device Identity (profile spoofing). They do **not** measure the
+> Engine & Memory Hooks, which are separate opt-in switches under **Spoofing & Hooks → Engine &
+> Memory Hooks** (requires LSPosed):
+>
+> | Game | Memory hook | Status in the tables |
+> |---|---|---|
+> | **MHOutlanders** (`com.tencent.mhadv`) | Force Level 6/7 GPM quality tier | Hook implemented, **not benchmarked** — no File Engineering target |
+> | **OneState RP** (`com.Chillgaming.oneState`) | Unity frame-rate uncap (120 FPS) | Hook implemented, **not benchmarked** |
+>
+> A `?` in a table means “not measured”, never “not supported”. Neither hook is on by default.
+
 **CatSmoker Version:** v2.1.1 (versionCode 22)
 
 ## Test device
@@ -35,6 +47,10 @@
 
 - **`?`** — Not tested yet.
 - **CatSmoker** — Maximum FPS observed during a 30-second test.
+- **Memory hooks are out of scope for these numbers.** The `Spoofing & Hooks → Engine &
+  Memory Hooks` switches (Monster Hunter Outlanders GPM tier, OneState RP Unity frame-rate uncap)
+  are RAM edits with their own toggle and require LSPosed; they were off for every measurement in
+  Tables 0–3.
 
 ## Table 0 — Stock Baseline (Without CatSmoker)
 
@@ -48,7 +64,7 @@
 | **Honkai: Star Rail** | 60 | 35 |
 | **Wuthering Waves** | 60 | ? |
 | **Fortnite** | 30 | ? |
-| **MHOutlanders** | ? | **** |
+| **MHOutlanders** | ? | **?** |
 
 ## Table 1 — File Engineering & Gaming Mode Benchmarks (Available in Both Play Store & Full Editions)
 
@@ -62,7 +78,7 @@
 | **Honkai: Star Rail** | 60 | **37** |
 | **Wuthering Waves** | 60 | **?** |
 | **Fortnite** | 30 | **?** |
-| **MHOutlanders** | ? | **** |
+| **MHOutlanders** | ? | **?** |
 
 ## Table 2 — Standalone Device Spoofing Benchmarks (Full Edition Exclusive — Spoofing Only, Without File Engineering or Gaming Mode)
 
@@ -76,7 +92,7 @@
 | **Genshin Impact** | 60 | **?** |
 | **Wuthering Waves** | 60 | **?** |
 | **Fortnite** | 30 | **?** |
-| **MHOutlanders** | ? | **** |
+| **MHOutlanders** | ? | **?** |
 
 ## Table 3 — Maximum FPS Stack: File Engineering + Gaming Mode + Device Spoofing Combined (Full Edition)
 
@@ -90,7 +106,7 @@
 | **Genshin Impact** | 60 | **?** |
 | **Wuthering Waves** | 60 | **40** |
 | **Fortnite** | 30 | **30** |
-| **MHOutlanders** | ? | **** |
+| **MHOutlanders** | ? | **?** |
 
 ## Notes
 

@@ -56,7 +56,6 @@
     <string name="dash_edit_files_title">Kỹ thuật tệp</string>
     <string name="dash_edit_files_subtitle">Công cụ tối ưu dữ liệu</string>
     <string name="dash_gaming_tools_subtitle">Lớp phủ, Mạng &amp; Logic</string>
-    <string name="overlay_row_initial">%1$s: %2$s</string>
     <string name="gt_overlay_metrics">Chỉ số hiển thị</string>
     <string name="overlay_label_fps">FPS</string>
     <string name="overlay_label_low1">1% Thấp</string>
@@ -133,4 +132,9 @@
     <string name="onestate_saf_folder_missing">Chọn thư mục cấu hình OneState RP một lần để SAF truy cập graphics-config-cache.json.</string>
     <string name="onestate_info_uncapped">Không giới hạn (999) là giá trị cao nhất đã kiểm chứng: engine ngừng giới hạn ở 60. Không bao giờ ghi -1 vì nó khóa menu chính ở 30,3 FPS.</string>
     <string name="dash_live_surface">Bề mặt trực tiếp</string>
+
+    <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
+    <string name="onestate_hooks_open">Open Spoofing &amp; Hooks</string>
+    <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
+
 </resources>

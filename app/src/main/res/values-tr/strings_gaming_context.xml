@@ -65,6 +65,5 @@
     <string name="gt_automation_advanced_sub">Anahtar, pil ve ayrıntılar</string>
     <string name="gt_automation_info_what">Otomasyon, başka bir uygulamanın veya başlatıcı kısayolunun, CatSmoker\'ı önce açmadan seçili oyunu hazırlamasına ve ardından ayarlarınızı geri yüklemesine izin verir. İstekler CatSmoker\'daki bir yayın alıcısına gelir ve anahtarınızı taşımıyorsa reddedilir.</string>
     <string name="gt_automation_info_limits">Her istek CatSmoker olarak çalışır, bu yüzden anahtarı elinde tutan gönderen cihaz ayarlarını değiştirebilir ve uygulamaları durdurabilir. Otomasyon kapalıyken anahtar reddedilir ve zaten çalışan bir işlem yeni bir istekle asla geri alınmaz. Anahtarı değiştirmek tüm mevcut entegrasyonları geçersiz kılar.</string>
-    <string name="gt_automation_info_target">Intent sabittir: sistem bileşenine değil, CatSmoker yayın alıcısına gönderin. game extra alanı bir paketi adlandırır; atlanırsa şu anda seçili profilde işlem yapılır.</string>
     <string name="gt_automation_info_delivery">Android arka plan başlatmasını engellediğinde Hazırlık ve Geri Yükleme devam bildirimine dokunmayı gerektirebilir. Oyun başlatmak için CatSmoker her zaman ön planda olmalıdır.</string>
 </resources>

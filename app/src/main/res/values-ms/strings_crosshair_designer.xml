@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">Dua penampilan, bertukar hanya apabila anda ketik.</string>
     <string name="gt_crosshair_preset_switch">Tukar pratetap</string>
     <string name="gt_crosshair_preset_switch_current">Tukar pratetap (semasa: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">Penampilan</string>
-    <string name="gt_crosshair_section_effect">Gerakan</string>
     <string name="gt_crosshair_size">Saiz</string>
     <string name="gt_crosshair_opacity">Kelegapan</string>
     <string name="gt_crosshair_rotation">Putaran</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">Gerak ke kiri</string>
     <string name="gt_crosshair_nudge_right">Gerak ke kanan</string>
     <string name="gt_crosshair_designer">Reka bentuk</string>
-    <string name="gt_crosshair_designer_sub">Bentuk dan ukuran, digambar seperti yang ditunjukkan oleh tumpang susun.</string>
     <string name="gt_crosshair_designer_reset">Tetapkan semula bentuk</string>
     <string name="gt_crosshair_designer_save">Simpan reka bentuk</string>
     <string name="gt_crosshair_design_name">Nama reka bentuk</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">Imej saya</string>
     <string name="gt_crosshair_bundled">Reka bentuk terpasang</string>
     <string name="gt_crosshair_delete">Padam</string>
-    <string name="gt_crosshair_delete_import_confirm">Hapuskan salinan yang diimport ini? Imej asal kekal di tempatnya.</string>
-    <string name="gt_crosshair_delete_failed">Tidak dapat menghapus imej yang diimport. Cuba lagi.</string>
     <string name="gt_crosshair_source">Sumber</string>
     <string name="gt_crosshair_source_library">Imej perpustakaan</string>
     <string name="gt_crosshair_source_imported">Imej yang diimport</string>

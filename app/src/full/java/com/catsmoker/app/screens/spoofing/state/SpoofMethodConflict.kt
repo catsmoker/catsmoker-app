@@ -85,6 +85,26 @@ object SpoofMethodConflict {
     ): Boolean = moduleActive || hasAssignments || hasLadders
 
     /**
+     * Whether Xposed is active or hooked for CatSmoker, which must block Magisk module
+     * generation outright instead of merely warning about it.
+     *
+     * The manager row decides first, matching [isConflict]: an enabled row always blocks
+     * (even before a load is observed), while a row the user disabled does not block just
+     * because the current process still carries injected code or a fresh heartbeat. Only
+     * when the manager row cannot be read (e.g. LSPosed, which has no Vector CLI) do load
+     * proof / observed spoof targets decide.
+     */
+    fun isXposedActive(
+        evidence: VectorActivation.Evidence,
+        moduleActive: Boolean
+    ): Boolean = when (evidence.moduleEnabled) {
+        true -> true
+        false -> false
+        null -> moduleActive ||
+            VectorActivation.headline(evidence) == VectorActivation.Headline.ACTIVE
+    }
+
+    /**
      * Maps a privileged directory probe to the honest module state. Without
      * privilege nothing can be said; a present directory with a `disable`
      * flag is inert rather than active.

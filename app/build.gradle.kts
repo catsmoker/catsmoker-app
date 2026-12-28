@@ -47,6 +47,8 @@ val effectiveReleaseAlias = if (injectedSigningKeys.values.all { !it.orNull.isNu
 }
 val releaseUsesProductionSigning =
     effectiveReleaseAlias != null && !effectiveReleaseAlias.equals("androiddebugkey", ignoreCase = true)
+val allowDebugReleaseSigning =
+    providers.gradleProperty("allowDebugReleaseSigning").orNull == "true"
 
 val adsProperties = Properties()
 val adsPropertiesFile = rootProject.file("local.properties")
@@ -297,7 +299,30 @@ androidComponents.onVariants { variant ->
         requireNotNull(variant.buildConfigFields).put(key, BuildConfigField("String", "\"$id\"", null))
     }
     when (variant.productFlavors.single { it.first == "distribution" }.second) {
-        "full" -> adField("STARTIO_APP_ID", adId("STARTIO_APP_ID", "205489527"))
+        "full" -> {
+            adField("STARTIO_APP_ID", adId("STARTIO_APP_ID", "205489527"))
+            if (variant.buildType == "release") {
+                val signingProblems = buildList {
+                    if (!releaseUsesProductionSigning && !allowDebugReleaseSigning) {
+                        add(
+                            "full release would be signed with the debug key; configure " +
+                                "signing.properties or pass -PallowDebugReleaseSigning=true"
+                        )
+                    }
+                }
+                val guard = tasks.register<FullReleaseSigningGuard>("verifyFullReleaseSigning") {
+                    group = "verification"
+                    description = "Fail a full release build that would ship debug-signed without explicit opt-in"
+                    this.problems.set(signingProblems)
+                }
+                tasks.matching {
+                    it.name in setOf(
+                        "assembleFullRelease", "bundleFullRelease",
+                        "packageFullRelease", "signFullReleaseBundle",
+                    )
+                }.configureEach { dependsOn(guard) }
+            }
+        }
         "playstore" -> {
             // Play ads follow the build type, not the signing key: debug always compiles Google's
             // sample units, release compiles the real units from secrets.properties and is
@@ -445,10 +470,10 @@ dependencies {
     // --- Coroutines ---
     implementation(libs.kotlinx.coroutines.android)
 
-    // --- Google Play In-App Review (used by PlayReviewManager) ---
-    implementation(libs.play.review)
-    implementation(libs.play.review.ktx)
-    implementation(libs.kotlinx.coroutines.tasks)
+    // --- Google Play In-App Review (Play Store flavor only) ---
+    add("playstoreImplementation", libs.play.review)
+    add("playstoreImplementation", libs.play.review.ktx)
+    add("playstoreImplementation", libs.kotlinx.coroutines.tasks)
 
     // --- AppFunctions (Android 16+ on-device AI agent tools) ---
     // Full distribution only: the service declaration lives in src/full/AndroidManifest.xml, so the
@@ -550,6 +575,22 @@ abstract class DistributionAuditTask : DefaultTask() {
         directory.resolve("artifacts.txt").writeText(
             runtimeFiles.files.map { it.absolutePath }.sorted().joinToString("\n", postfix = "\n")
         )
+    }
+}
+
+abstract class FullReleaseSigningGuard : DefaultTask() {
+    @get:Input
+    abstract val problems: ListProperty<String>
+
+    @TaskAction
+    fun verify() {
+        val issues = problems.get()
+        check(issues.isEmpty()) {
+            "Full release build blocked — signing is not configured:\n" +
+                issues.joinToString("\n") { "  - $it" } +
+                "\nConfigure signing.properties at the repository root or pass " +
+                "-PallowDebugReleaseSigning=true to explicitly allow a debug-signed release."
+        }
     }
 }
 

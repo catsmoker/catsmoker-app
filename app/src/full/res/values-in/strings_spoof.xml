@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">Modul Xposed Dimuat — Manajer Nonaktif</string>
     <string name="spoof_home_xposed_absent">Tidak Ada Kerangka Xposed Terdeteksi</string>
     <string name="spoof_home_xposed_unknown">Status Xposed Tidak Diketahui</string>
-    <string name="spoof_home_xposed_active_detail">%1$s aktif untuk aplikasi dalam cakupan</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s nonaktif</string>
-    <string name="spoof_home_xposed_unknown_detail">Status manajer %1$s tidak diketahui</string>
-    <string name="spoof_home_xposed_loaded_nopriv">Eksekusi teramati — detail kerangka memerlukan root untuk diperiksa</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s nonaktif di manajer, tetapi pemuatan teramati — proses yang dimulai sebelum perubahan mungkin masih terpasang hook.</string>
-    <string name="spoof_home_xposed_nopriv">Pemeriksaan kerangka memerlukan root — tidak ada di bawah yang terverifikasi</string>
-    <string name="spoof_home_xposed_nofw">Tidak ada kerangka Xposed ditemukan</string>
     <string name="spoof_home_xposed_unverified">Aktif — pemuatan belum terverifikasi</string>
-    <string name="spoof_home_xposed_loads_seen">Pemuatan target teramati</string>
-    <string name="spoof_home_xposed_own_load_seen">Pemuatan proses sendiri teramati</string>
-    <string name="spoof_home_xposed_load_pending">Belum ada pemuatan target teramati</string>
-    <string name="spoof_home_xposed_scope_count">Aplikasi dalam cakupan manajer: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">Cakupan manajer kosong — tidak ada aplikasi yang diaktifkan untuk modul ini.</string>
+    <string name="spoof_home_xposed_restart_required">Xposed diaktifkan di pengelola (perlu mulai ulang agar berlaku)</string>
+    <string name="spoof_action_restart_app">Mulai Ulang Aplikasi</string>
     <string name="spoof_home_management">Manajemen</string>
-    <string name="spoof_home_advanced">Alat Lanjutan</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">Profil</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d Identitas</item>
@@ -50,17 +40,19 @@
     <string name="spoof_magisk_title">Pembuat Modul Magisk</string>
     <string name="spoof_magisk_building">Membangun ZIP…</string>
     <string name="spoof_magisk_desc">ZIP yang dapat di-flash dari profil pertama Anda. Hanya membawa identitas model — dijaga minimal agar flash tidak membuat perangkat boot-loop. Berlaku seluruh perangkat, jadi pengecualian Mode Aman tidak berlaku. Setelah reboot, modul melaporkan properti mana yang benar-benar berlaku, dan tombol aksinya membuka WebUI. APK aplikasi ini ikut terbawa, jadi modul dapat memulihkan aplikasi setelah hilang.</string>
+    <string name="spoof_magisk_xposed_blocked_title">Konflik Terdeteksi: Xposed Aktif</string>
+    <string name="spoof_magisk_xposed_blocked_body">Menjalankan Xposed dan modul spoof Magisk secara bersamaan menyebabkan konflik sistem. Anda harus menonaktifkan CatSmoker di pengelola Xposed Anda (misalnya LSPosed) sebelum membuat dan menggunakan modul Magisk.</string>
+    <string name="spoof_magisk_xposed_open_manager">Buka Pengelola Xposed</string>
+    <string name="spoof_magisk_select_title">Pilih Profil</string>
+    <string name="spoof_magisk_select_search">Cari profil</string>
+    <string name="spoof_magisk_select_notice">Perhatian: Gunakan hanya SATU metode spoof pada satu waktu (Magisk ATAU Xposed). Jangan pernah mengaktifkan keduanya.</string>
+    <string name="spoof_magisk_generate_save">Buat &amp; Simpan</string>
+    <string name="spoof_magisk_saved_success">Modul Magisk berhasil disimpan.</string>
     <string name="spoof_root_manager_title">Buka Pengelola Root</string>
-    <string name="spoof_root_manager_desc">Akses Magisk/KernelSU/APatch.</string>
-    <string name="spoof_root_manager_need">Memerlukan akses root.</string>
     <string name="spoof_method_magisk_installed">Modul Catsmoker terpasang</string>
-    <string name="spoof_method_magisk_installed_sub">Terpasang dan aktif di pengelola root Anda; menerapkan identitas saat boot.</string>
     <string name="spoof_method_magisk_disabled">Modul Catsmoker nonaktif</string>
-    <string name="spoof_method_magisk_disabled_sub">Terpasang tetapi nonaktif di pengelola root Anda, jadi tidak mengubah apa pun.</string>
     <string name="spoof_method_magisk_absent">Tidak ada modul terpasang</string>
-    <string name="spoof_method_magisk_absent_sub">Tidak ditemukan modul Catsmoker yang terpasang terpisah di perangkat ini.</string>
     <string name="spoof_method_magisk_unknown">Status modul tidak diketahui (perlu root untuk memeriksa)</string>
-    <string name="spoof_method_magisk_unknown_sub">Berikan root untuk memeriksa apakah modul Catsmoker yang terpasang terpisah ada.</string>
     <string name="spoof_method_conflict_title">Dua metode pemalsuan sekaligus</string>
     <string name="spoof_method_conflict_body">Modul Catsmoker terpasang dan Vector mengaktifkan integrasi kami. Keduanya menulis ulang identitas perangkat, jadi Catsmoker hanya menonaktifkan integrasi Vector miliknya lewat CLI Vector lalu memverifikasi baris manajer. Game yang sudah berjalan mempertahankan injeksi lama sampai dimulai ulang.</string>
     <string name="spoof_method_conflict_failed">Manajer Vector masih melaporkan integrasi kami aktif. Tidak ada yang diubah.</string>
@@ -69,8 +61,6 @@
     <string name="spoof_method_conflict_disable_failed">Tidak dapat memverifikasi integrasi Vector dinonaktifkan. Buka Vector dan nonaktifkan modul Catsmoker di sana, lalu segarkan.</string>
     <string name="spoof_method_confirm_assign_title">Tetapkan dengan modul Catsmoker terpasang?</string>
     <string name="spoof_method_confirm_assign_body">Modul Catsmoker yang terpasang terpisah menerapkan identitas seluruh perangkat. Menetapkan profil Xposed juga berarti dua metode menulis ulang identitas. Catsmoker akan menonaktifkan integrasi Vector miliknya setelah modul terpasang dan terverifikasi; lanjutkan?</string>
-    <string name="spoof_method_confirm_generate_title">Buat saat Xposed sedang dipakai?</string>
-    <string name="spoof_method_confirm_generate_body">Profil Xposed ditetapkan atau modul sedang dimuat. Modul yang dihasilkan hanya berlaku setelah Anda mem-flash dan reboot; setelah terpasang, Catsmoker hanya akan menonaktifkan integrasi Vector miliknya agar keduanya tidak aktif bersamaan. Lanjutkan?</string>
     <string name="spoof_method_use_anyway">Pakai saja</string>
     <string name="spoof_profiles_title">Profil Pemalsuan</string>
     <string name="spoof_profiles_subtitle">Kelola identitas perangkat virtual Anda.</string>
@@ -199,6 +189,7 @@
     <string name="spoof_error_write_failed">penulisan gagal</string>
     <string name="spoof_root_available">Akses root tersedia</string>
     <string name="spoof_root_unavailable">Tidak ada akses root</string>
+    <string name="spoof_root_restart_hint">Root masih belum diberikan. Perubahan profil aplikasi dan mount KernelSU/APatch hanya berlaku pada proses baru — mulai ulang CatSmoker setelah mengubahnya.</string>
     <string name="spoof_error_name_empty">Nama profil tidak boleh kosong</string>
     <string name="spoof_toast_created">Profil \'%1$s\' dibuat</string>
     <string name="spoof_toast_updated">Profil diperbarui</string>
@@ -207,7 +198,6 @@
     <string name="spoof_error_last">Tidak dapat menghapus profil terakhir</string>
     <string name="spoof_error_default">Tidak dapat menghapus profil bawaan</string>
     <string name="spoof_error_rate">Laju frame harus berupa angka Hz positif</string>
-    <string name="spoof_error_no_profile">Buat profil dulu</string>
     <string name="spoof_error_no_model">\"%1$s\" tidak punya model untuk di-flash</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="other">Menyimpan \"%1$s\" ke Unduhan (%2$d properti%3$s%4$s)</item>
@@ -215,9 +205,9 @@
     <plurals name="spoof_magisk_held">
         <item quantity="other">; %1$d ditahan demi keamanan boot, tetap diterapkan dalam proses</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; APK aplikasi dibundel untuk pemulihan</string>
     <string name="spoof_error_zip">Gagal menyimpan ZIP: %1$s</string>
     <string name="spoof_error_no_manager">Pengelola Root tidak ditemukan</string>
+    <string name="spoof_error_no_xposed_manager">Pengelola Xposed tidak ditemukan</string>
     <string name="spoof_error_publish">Tidak dapat menerbitkan konfigurasi pemalsuan (%1$s)</string>
     <string name="spoof_error_privilege_required">Konfigurasi pemalsuan tidak diterbitkan: root atau Shizuku diperlukan untuk menjangkau aplikasi target.</string>
     <string name="spoof_error_vulkan_not_live">Kunci pemalsuan Vulkan disetel tetapi Vulkan bukan API grafis aktif di perangkat ini — kunci Vulkan akan dilewati.</string>
@@ -254,4 +244,37 @@
     <string name="core_desc_save">Simpan</string>
     <string name="core_desc_random">Hasilkan nilai acak</string>
     <string name="gt_spoof_publish_failed">Tidak dapat menerbitkan profil ke setelan sistem, jadi aplikasi yang ditetapkan belum melihatnya.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">Alat Mesin</string>
+    <string name="spoof_hook_games_section_title">Patch Game</string>
+    <string name="spoof_unity_fps_title">Uncap FPS Unity Universal</string>
+    <string name="spoof_unity_fps_desc">Menaikkan target frame rate internal Unity (game IL2CPP 64-bit).</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">Tanpa batas</string>
+    <string name="spoof_unity_fps_info">Game Unity membatasi dirinya lewat target frame rate mesinnya sendiri, biasanya 30 atau 60 FPS bahkan di panel 120 Hz. Saat sakelar ini aktif, CatSmoker membaca nilai itu di dalam proses game dan menaikkannya ke target yang Anda pilih — 90, 120, atau Tanpa batas — dibatasi ke laju refresh puncak panel. Ini hanya bekerja pada build Unity IL2CPP 64-bit: build Mono, proses 32-bit, game yang membatasi FPS di kode native atau lewat vSync, dan game dengan perlindungan anti-cheat dibiarkan. Hook hanya menaikkan nilai, jadi game yang sudah di atau di atas target mempertahankan lajunya sendiri. Tidak ada yang berubah di penyimpanan, dan mematikan sakelar menghentikan hook untuk semua game. Perlu modul CatSmoker aktif di pengelola Xposed dan game berada dalam cakupan modul.</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Buka Kunci Tier Tencent GPM untuk Unreal</string>
+    <string name="spoof_unreal_desc">Memaksa tier perangkat Tencent GPM di game Unreal yang menyertakannya.</string>
+    <string name="spoof_unreal_info">Hanya untuk game Unreal Engine yang mengintegrasikan SDK GPM/PerfSight Tencent (misalnya Monster Hunter Outlanders). Build tersebut menambahkan fungsi tingkat perangkat non-standar ke GameActivity (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) yang menjawab dari profil QCC di cloud; saat pemeriksaan itu gagal di ponsel standar, game kembali ke tier yang terkunci. Saat sakelar ini aktif, CatSmoker memaksa fungsi tersebut ke nilai tertinggi (device level 6, argumen setQuality 7). Game UE4/UE5 vanilla tidak memiliki fungsi tersebut dan dibiarkan sepenuhnya. Tidak ada yang berubah di penyimpanan, dan mematikan sakelar menghentikan hook. Perlu modul CatSmoker aktif di pengelola Xposed dan game berada dalam cakupan modul.</string>
+
+
 </resources>

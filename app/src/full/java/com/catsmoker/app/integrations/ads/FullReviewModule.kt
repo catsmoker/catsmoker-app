@@ -5,13 +5,10 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Hilt module binding InAppReviewManager to its Full variant implementation.
- */
+/** Full-distribution binding for the no-op in-app review manager. */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class PlayReviewModule {
-
+abstract class FullReviewModule {
     @Binds
-    abstract fun bindInAppReviewManager(impl: PlayReviewManager): InAppReviewManager
+    abstract fun bindInAppReviewManager(impl: NoOpInAppReviewManager): InAppReviewManager
 }

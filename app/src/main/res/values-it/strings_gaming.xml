@@ -734,6 +734,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Il telefono non riusciva a confermare quali, quindi questo è ciò che l\'app ha registrato.</string>
     <string name="gt_gm_restore">Ripristina app</string>
+    <string name="gt_gm_force_clear">Arresto forzato / Cancella sessione</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">App ripristinata %1$d e restrizione in background %2$d.</item>
         <item quantity="other">App ripristinate %1$d e restrizioni in background %2$d.</item>
@@ -828,7 +829,6 @@
     <string name="gt_overlay_font_size">Dimensione del testo</string>
     <string name="gt_overlay_row_spacing">Spaziatura righe</string>
     <string name="gt_overlay_bg_opacity">Opacità sfondo</string>
-    <string name="gt_overlay_bg_color">Colore sfondo</string>
     <string name="gt_overlay_text_shadow">Contorno testo</string>
     <string name="gt_overlay_palette">Colori</string>
     <string name="gt_overlay_color_labels">Etichette</string>
@@ -875,7 +875,6 @@
     <string name="gt_pointer_fewer">Meno valori</string>
     <string name="gt_pointer_back_to_stock">Ripristina impostazioni originali</string>
     <string name="gt_pointer_stored">Memorizzato: %1$s</string>
-    <string name="gt_eng_auto_clean">Pulizia cache e liberazione memoria</string>
     <string name="gt_eng_un_dnd_consent">Disattivazione delle notifiche — non hai attivato la Modalità Gioco Non Disturbare</string>
     <string name="gt_eng_un_suspend_consent">Congelamento delle app in background — l\'accesso all\'elenco delle app è disattivato</string>
 </resources>

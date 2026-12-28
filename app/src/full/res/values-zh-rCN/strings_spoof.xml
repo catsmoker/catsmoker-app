@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_absent">未检测到 Xposed 框架</string>
     <string name="spoof_home_xposed_unknown">Xposed 状态未知</string>
     <!-- Vector activation evidence (framework, manager state, observed load). -->
-    <string name="spoof_home_xposed_active_detail">%1$s 已对范围内应用启用</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s 已停用</string>
-    <string name="spoof_home_xposed_unknown_detail">%1$s 管理器状态未知</string>
-    <string name="spoof_home_xposed_loaded_nopriv">已观察到执行——检查框架详情需要 Root</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s 已在管理器中停用，但观察到加载——变更前启动的进程可能仍被挂钩。</string>
-    <string name="spoof_home_xposed_nopriv">框架检查需要 root——下方均未验证</string>
-    <string name="spoof_home_xposed_nofw">未找到 Xposed 框架</string>
     <string name="spoof_home_xposed_unverified">已启用——尚未验证加载</string>
-    <string name="spoof_home_xposed_loads_seen">已观察到目标加载</string>
-    <string name="spoof_home_xposed_own_load_seen">已观察到本进程加载</string>
-    <string name="spoof_home_xposed_load_pending">尚未观察到目标加载</string>
-    <string name="spoof_home_xposed_scope_count">管理器范围内的应用：%1$d</string>
-    <string name="spoof_home_xposed_scope_empty">管理器范围为空——没有为模块启用任何应用。</string>
+    <string name="spoof_home_xposed_restart_required">Xposed 已在管理器中启用（需要重启才能应用）</string>
+    <string name="spoof_action_restart_app">重启应用</string>
     <string name="spoof_home_management">管理</string>
-    <string name="spoof_home_advanced">高级工具</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">配置文件</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d 个身份</item>
@@ -50,18 +40,20 @@
     <string name="spoof_magisk_title">Magisk 模块生成器</string>
     <string name="spoof_magisk_building">正在生成 ZIP…</string>
     <string name="spoof_magisk_desc">首个配置文件的可刷机 ZIP。仅携带机型身份并保持最小化，以免刷机导致设备无法开机。作用于整机，因此安全模式排除项不适用。重启后，模块会报告实际生效的属性，其操作按钮可打开 WebUI。本应用的 APK 会一并打包，以便在应用丢失后由模块恢复。</string>
+    <string name="spoof_magisk_xposed_blocked_title">检测到冲突：Xposed 已启用</string>
+    <string name="spoof_magisk_xposed_blocked_body">同时运行 Xposed 和 Magisk 伪装模块会导致系统冲突。在生成并使用 Magisk 模块之前，您必须在 Xposed 管理器（例如 LSPosed）中停用 CatSmoker。</string>
+    <string name="spoof_magisk_xposed_open_manager">打开 Xposed 管理器</string>
+    <string name="spoof_magisk_select_title">选择配置文件</string>
+    <string name="spoof_magisk_select_search">搜索配置文件</string>
+    <string name="spoof_magisk_select_notice">注意：每次只能使用一种伪装方式（Magisk 或 Xposed）。切勿同时启用两者。</string>
+    <string name="spoof_magisk_generate_save">生成并保存</string>
+    <string name="spoof_magisk_saved_success">Magisk 模块已成功保存。</string>
     <string name="spoof_root_manager_title">打开 Root 管理器</string>
-    <string name="spoof_root_manager_desc">访问 Magisk/KernelSU/APatch。</string>
-    <string name="spoof_root_manager_need">需要 Root 权限。</string>
     <!-- Method exclusivity: Xposed hooks vs generated Catsmoker module -->
     <string name="spoof_method_magisk_installed">Catsmoker 模块已安装</string>
-    <string name="spoof_method_magisk_installed_sub">已在 Root 管理器中安装并启用；开机时应用身份。</string>
     <string name="spoof_method_magisk_disabled">Catsmoker 模块已停用</string>
-    <string name="spoof_method_magisk_disabled_sub">已安装但在 Root 管理器中停用，因此不会改变任何内容。</string>
     <string name="spoof_method_magisk_absent">未安装模块</string>
-    <string name="spoof_method_magisk_absent_sub">未在此设备上找到单独安装的 Catsmoker 模块。</string>
     <string name="spoof_method_magisk_unknown">模块状态未知（需要 Root 才能检查）</string>
-    <string name="spoof_method_magisk_unknown_sub">授予 Root 以检查是否存在单独安装的 Catsmoker 模块。</string>
     <string name="spoof_method_conflict_title">两种伪装方式同时生效</string>
     <string name="spoof_method_conflict_body">Catsmoker 模块已安装，且 Vector 已启用我们的集成。两者都会重写设备身份，因此 Catsmoker 会通过 Vector CLI 仅停用自己的 Vector 集成，然后验证管理器中的开关行。已运行的游戏会保留旧注入，直到重新启动。</string>
     <string name="spoof_method_conflict_failed">Vector 管理器仍显示我们的集成已启用。未更改其他内容。</string>
@@ -70,8 +62,6 @@
     <string name="spoof_method_conflict_disable_failed">无法验证 Vector 集成已停用。请打开 Vector，在其中停用 Catsmoker 模块，然后刷新。</string>
     <string name="spoof_method_confirm_assign_title">在已安装 Catsmoker 模块时分配？</string>
     <string name="spoof_method_confirm_assign_body">单独安装的 Catsmoker 模块作用于整个设备。再分配 Xposed 配置意味着两种方式同时重写身份。模块安装并验证后，Catsmoker 会停用其 Vector 集成；是否继续？</string>
-    <string name="spoof_method_confirm_generate_title">在 Xposed 使用中生成模块？</string>
-    <string name="spoof_method_confirm_generate_body">已有 Xposed 配置被分配或模块已加载。生成的模块只会在刷入并重启后生效；安装后，Catsmoker 只会停用自己的 Vector 集成，确保两者不会同时保持活动。是否继续？</string>
     <string name="spoof_method_use_anyway">仍然使用</string>
     <string name="spoof_profiles_title">虚拟身份配置</string>
     <string name="spoof_profiles_subtitle">管理你的虚拟设备身份。</string>
@@ -200,6 +190,7 @@
     <string name="spoof_error_write_failed">写入失败</string>
     <string name="spoof_root_available">Root 权限可用</string>
     <string name="spoof_root_unavailable">无 Root 权限</string>
+    <string name="spoof_root_restart_hint">仍未获得 Root。KernelSU/APatch 的应用配置文件和挂载更改仅对新进程生效——更改后请重启 CatSmoker。</string>
     <string name="spoof_error_name_empty">配置名称不能为空</string>
     <string name="spoof_toast_created">已创建配置“%1$s”</string>
     <string name="spoof_toast_updated">配置已更新</string>
@@ -208,7 +199,6 @@
     <string name="spoof_error_last">无法删除最后一个配置</string>
     <string name="spoof_error_default">无法删除默认配置</string>
     <string name="spoof_error_rate">帧率必须是正数的 Hz 值</string>
-    <string name="spoof_error_no_profile">请先创建一个配置</string>
     <string name="spoof_error_no_model">“%1$s”没有可刷机的机型</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="other">已将“%1$s”保存到下载文件夹（%2$d 个 props%3$s%4$s）</item>
@@ -216,9 +206,9 @@
     <plurals name="spoof_magisk_held">
         <item quantity="other">；%1$d 项为启动安全而保留，仍在进程内生效</item>
     </plurals>
-    <string name="spoof_magisk_bundled">；已附带应用 APK 以便恢复</string>
     <string name="spoof_error_zip">保存 ZIP 失败：%1$s</string>
     <string name="spoof_error_no_manager">未找到 Root 管理器</string>
+    <string name="spoof_error_no_xposed_manager">未找到 Xposed 管理器</string>
     <string name="spoof_error_publish">无法发布伪装配置 (%1$s)</string>
     <string name="spoof_ladder_label">帧率阶梯</string>
     <string name="spoof_action_share">分享</string>
@@ -255,4 +245,37 @@
     <string name="core_desc_save">保存</string>
     <string name="core_desc_random">生成随机值</string>
     <string name="gt_spoof_publish_failed">无法将配置写入系统设置，因此已分配的应用尚未生效。</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">引擎工具</string>
+    <string name="spoof_hook_games_section_title">游戏补丁</string>
+    <string name="spoof_unity_fps_title">通用 Unity 帧率解锁</string>
+    <string name="spoof_unity_fps_desc">提升 Unity 内部目标帧率（64 位 IL2CPP 游戏）。</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">无限制</string>
+    <string name="spoof_unity_fps_info">Unity 游戏通过引擎自身的 target frame rate 限制帧率，即使在 120 Hz 屏幕上通常也只有 30 或 60 FPS。打开此开关后，CatSmoker 会在游戏进程内读取该值，并将其提升到您选择的目标 —— 90、120 或无限制 —— 并以屏幕峰值刷新率为上限。此功能仅适用于 64 位 IL2CPP Unity 构建：Mono 构建、32 位进程、在原生代码中或通过 vSync 限制帧率的游戏，以及带反作弊保护的游戏均不受影响。该 Hook 只会提升数值，已经达到或高于目标的游戏会保持自身速率。磁盘上不会发生任何更改，关闭开关即对所有游戏停止 Hook。需要在 Xposed 管理器中启用 CatSmoker 模块，并将游戏加入模块作用范围。</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Unreal Tencent GPM 等级解锁</string>
+    <string name="spoof_unreal_desc">为集成 Tencent GPM 的 Unreal 游戏强制设备等级。</string>
+    <string name="spoof_unreal_info">仅适用于集成腾讯 GPM/PerfSight SDK 的 Unreal Engine 游戏（例如 Monster Hunter Outlanders）。这些构建会向 GameActivity 加入非标准的设备等级函数（AndroidThunkJava_getDeviceLevel*、setDeviceLevel、setQuality），它们依据云端 QCC 配置作答；在出厂手机上该查询失败时，游戏会退回被锁定的等级。打开此开关后，CatSmoker 会将这些函数强制为最高值（设备等级 6、setQuality 参数 7）。原版 UE4/UE5 游戏没有这些函数，完全不受影响。磁盘上不会有任何更改，关闭开关即停止 Hook。需要在 Xposed 管理器中启用 CatSmoker 模块，并将游戏加入模块作用范围。</string>
+
+
 </resources>

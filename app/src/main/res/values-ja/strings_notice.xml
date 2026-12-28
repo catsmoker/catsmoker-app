@@ -10,8 +10,6 @@
     <string name="notice_app_compile">Android 自体のアプリ コンパイルを使用します。アプリのコードは変更されません。</string>
     <string name="notice_ram_boost">バックグラウンド アプリを停止してメモリを解放します。</string>
     <string name="notice_game_config">ゲームの設定ファイルを編集します。許可を得て、各ゲームのルールに従って使用してください。</string>
-    <string name="notice_device_identity">他のアプリがこの端末について読み取る情報を変更します。</string>
-    <string name="notice_privileged">許可された root または Shizuku のアクセスが必要です。</string>
     <string name="notice_automation">ローカル リクエストで、アクセスキーで制限されます。ゲームのルールは引き続き適用されます。</string>
     <string name="notice_cleaner">スキャンで表示され、あなたが確認したものだけを削除します。</string>
 </resources>

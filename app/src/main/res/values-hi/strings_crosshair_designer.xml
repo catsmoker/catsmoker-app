@@ -6,8 +6,6 @@
     <string name="gt_crosshair_preset_hint">दो रूप, केवल तब बदलते हैं जब आप टैप करते हैं।</string>
     <string name="gt_crosshair_preset_switch">प्रीसेट बदलें</string>
     <string name="gt_crosshair_preset_switch_current">प्रीसेट बदलें (वर्तमान: %1$s)</string>
-    <string name="gt_crosshair_section_appearance">दिखावट</string>
-    <string name="gt_crosshair_section_effect">गति</string>
     <string name="gt_crosshair_size">आकार</string>
     <string name="gt_crosshair_opacity">अपारदर्शिता</string>
     <string name="gt_crosshair_rotation">घुमाव</string>
@@ -33,7 +31,6 @@
     <string name="gt_crosshair_nudge_left">बाएँ खिसकाएँ</string>
     <string name="gt_crosshair_nudge_right">दाएँ खिसकाएँ</string>
     <string name="gt_crosshair_designer">डिज़ाइन</string>
-    <string name="gt_crosshair_designer_sub">आकार और माप, वैसे ही बनाए जाते हैं जैसे ओवरले बनाता है।</string>
     <string name="gt_crosshair_designer_reset">आकार रीसेट करें</string>
     <string name="gt_crosshair_designer_save">डिज़ाइन सहेजें</string>
     <string name="gt_crosshair_design_name">डिज़ाइन का नाम</string>
@@ -42,8 +39,6 @@
     <string name="gt_crosshair_my_images">मेरी छवियाँ</string>
     <string name="gt_crosshair_bundled">साथ दिए डिज़ाइन</string>
     <string name="gt_crosshair_delete">हटाएँ</string>
-    <string name="gt_crosshair_delete_import_confirm">इस आयातित प्रति को हटाएँ? मूल छवि अपनी जगह रहती है।</string>
-    <string name="gt_crosshair_delete_failed">आयातित छवि हटाई नहीं जा सकी। फिर प्रयास करें।</string>
     <string name="gt_crosshair_source">स्रोत</string>
     <string name="gt_crosshair_source_library">लाइब्रेरी छवि</string>
     <string name="gt_crosshair_source_imported">आयातित छवि</string>

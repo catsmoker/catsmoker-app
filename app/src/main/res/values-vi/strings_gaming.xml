@@ -693,6 +693,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">Điện thoại không xác nhận cái nào, nên đây là những gì ứng dụng đã ghi.</string>
     <string name="gt_gm_restore">Khôi phục ứng dụng</string>
+    <string name="gt_gm_force_clear">Buộc dừng / xóa phiên</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">Đã khôi phục %1$d ứng dụng và %2$d hạn chế nền.</item>
     </plurals>
@@ -783,7 +784,6 @@
     <string name="gt_overlay_font_size">Cỡ chữ</string>
     <string name="gt_overlay_row_spacing">Khoảng cách dòng</string>
     <string name="gt_overlay_bg_opacity">Độ mờ nền</string>
-    <string name="gt_overlay_bg_color">Màu nền</string>
     <string name="gt_overlay_text_shadow">Viền chữ</string>
     <string name="gt_overlay_palette">Màu</string>
     <string name="gt_overlay_color_labels">Nhãn</string>
@@ -830,7 +830,6 @@
     <string name="gt_pointer_fewer">Ít giá trị hơn</string>
     <string name="gt_pointer_back_to_stock">Về tiêu chuẩn</string>
     <string name="gt_pointer_stored">Đã lưu: %1$s</string>
-    <string name="gt_eng_auto_clean">Đang tối ưu bộ nhớ đệm và giải phóng bộ nhớ</string>
     <string name="gt_eng_un_dnd_consent">Tắt tiếng thông báo — bạn chưa đồng ý Không làm phiền của Chế độ chơi</string>
     <string name="gt_eng_un_suspend_consent">Đóng băng ứng dụng khi chạy nền — quyền truy cập danh sách ứng dụng đang tắt</string>
 </resources>

@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 import com.catsmoker.app.screens.spoofing.state.SpoofMethodConflict
-import com.catsmoker.app.ui.components.BlurredAlertDialog
 import com.catsmoker.app.ui.components.ScreenScaffold
 import com.catsmoker.app.screens.spoofing.components.SpoofInventoryGateCard
 import com.catsmoker.app.ui.components.SectionCard
 import com.catsmoker.app.ui.theme.CatsmokerSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.catsmoker.app.ui.components.BlurredAlertDialog
 
 @Composable
 fun AppAssignmentScreen(

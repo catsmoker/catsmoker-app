@@ -734,6 +734,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">फ़ोन ने पुष्टि नहीं की कि कौन से, इसलिए यह वही है जो ऐप ने दर्ज किया।</string>
     <string name="gt_gm_restore">ऐप बहाल करें</string>
+    <string name="gt_gm_force_clear">ज़बरदस्ती रोकें / सत्र साफ़ करें</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="one">%1$d ऐप और %2$d पृष्ठभूमि प्रतिबंध बहाल हुए।</item>
         <item quantity="other">%1$d ऐप और %2$d पृष्ठभूमि प्रतिबंध बहाल हुए।</item>
@@ -828,7 +829,6 @@
     <string name="gt_overlay_font_size">टेक्स्ट आकार</string>
     <string name="gt_overlay_row_spacing">पंक्ति अंतराल</string>
     <string name="gt_overlay_bg_opacity">पृष्ठभूमि अपारदर्शिता</string>
-    <string name="gt_overlay_bg_color">पृष्ठभूमि रंग</string>
     <string name="gt_overlay_text_shadow">टेक्स्ट रूपरेखा</string>
     <string name="gt_overlay_palette">रंग</string>
     <string name="gt_overlay_color_labels">लेबल</string>
@@ -875,7 +875,6 @@
     <string name="gt_pointer_fewer">कम मान</string>
     <string name="gt_pointer_back_to_stock">स्टॉक पर वापस</string>
     <string name="gt_pointer_stored">सहेजा: %1$s</string>
-    <string name="gt_eng_auto_clean">कैश ट्रिम और मेमोरी मुक्त की जा रही है</string>
     <string name="gt_eng_un_dnd_consent">सूचनाएँ शांत की जा रही हैं — आपने गेमिंग मोड डू नॉट डिस्टर्ब के लिए सहमति नहीं दी</string>
     <string name="gt_eng_un_suspend_consent">पृष्ठभूमि ऐप फ़्रीज़ किए जा रहे हैं — ऐप सूची पहुँच बंद है</string>
 </resources>

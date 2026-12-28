@@ -135,7 +135,6 @@
     <string name="gt_install_unknown_sub">从下载的 APK 版本更新 CatSmoker 时需要。</string>
     <string name="gt_saf_title">储存空间存取 (SAF)</string>
     <string name="gt_saf_sub">存取并修改游戏设定档时需要。</string>
-    <string name="gt_adb_hint_title">ADB 设定提示</string>
     <string name="gt_adb_hint_cmd">在电脑上透过 ADB 执行：\nadb shell pm grant com.catsmoker.app android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="gt_req_dialog_title">需要权限</string>
     <string name="gt_req_dialog_subtitle">%1$s 需要以下存取权才能继续：</string>

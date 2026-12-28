@@ -693,6 +693,7 @@
     </plurals>
     <string name="gt_gm_recovery_unverified">โทรศัพท์ไม่ยืนยันว่าแอปใด จึงเป็นสิ่งที่แอปบันทึกไว้</string>
     <string name="gt_gm_restore">กู้คืนแอป</string>
+    <string name="gt_gm_force_clear">บังคับหยุด / ล้างเซสชัน</string>
     <plurals name="gt_gm_restore_done">
         <item quantity="other">กู้คืน %1$d แอปและ %2$d การจำกัดพื้นหลังแล้ว</item>
     </plurals>
@@ -783,7 +784,6 @@
     <string name="gt_overlay_font_size">ขนาดข้อความ</string>
     <string name="gt_overlay_row_spacing">ระยะแถว</string>
     <string name="gt_overlay_bg_opacity">ความทึบพื้นหลัง</string>
-    <string name="gt_overlay_bg_color">สีพื้นหลัง</string>
     <string name="gt_overlay_text_shadow">ขอบข้อความ</string>
     <string name="gt_overlay_palette">สี</string>
     <string name="gt_overlay_color_labels">ป้ายชื่อ</string>
@@ -830,7 +830,6 @@
     <string name="gt_pointer_fewer">ค่าน้อยลง</string>
     <string name="gt_pointer_back_to_stock">กลับเป็นค่าเดิม</string>
     <string name="gt_pointer_stored">เก็บไว้: %1$s</string>
-    <string name="gt_eng_auto_clean">กำลังจัดเก็บแคชและคืนหน่วยความจำ</string>
     <string name="gt_eng_un_dnd_consent">กำลังปิดเสียงการแจ้งเตือน — คุณยังไม่ได้เลือกใช้ห้ามรบกวนของโหมดเกม</string>
     <string name="gt_eng_un_suspend_consent">กำลังตรึงแอปพื้นหลัง — การเข้าถึงรายการแอปปิดอยู่</string>
 </resources>

@@ -67,7 +67,9 @@ class SpoofConfigProvider : ContentProvider() {
             // The Xposed module extracts its native bridge from this APK while running in a
             // target process. Xposed may load module code from memory, so the
             // module cannot always derive the path from its classloader; this is the
-            // authoritative answer. It exposes only the (world-readable) APK path.
+            // authoritative answer. Expose it only to our own UID and UIDs with an assigned
+            // profile, never to arbitrary installed callers.
+            if (!isModuleApkAuthorized()) return null
             val sourceDir = context?.applicationInfo?.sourceDir ?: return null
             return Bundle().apply { putString(COLUMN_APK, sourceDir) }
         }
@@ -129,6 +131,16 @@ class SpoofConfigProvider : ContentProvider() {
      *
      * @return the package whose profile to render, or null when the caller asked for someone else's.
      */
+    private fun isModuleApkAuthorized(): Boolean {
+        val callingUid = Binder.getCallingUid()
+        if (callingUid == Process.myUid()) return true
+        val packages = runCatching { context?.packageManager?.getPackagesForUid(callingUid) }
+            .getOrNull().orEmpty().filter { it.isNotBlank() }.toSet()
+        return isModuleApkCallerAuthorized(callingUid, Process.myUid(), packages) { pkg ->
+            runBlocking { getRepository().getProfileForPackage(pkg) != null }
+        }
+    }
+
     private fun resolvePackageName(uri: Uri, requestedPackage: String?): String? {
         val explicit = requestedPackage?.trim()?.takeIf { it.isNotEmpty() }
             ?: uri.getQueryParameter(QUERY_PACKAGE)?.trim()?.takeIf { it.isNotEmpty() }
@@ -155,11 +167,34 @@ internal fun resolvePackageNameForTest(
     // Our own UI resolves arbitrary packages to preview what a profile renders to.
     if (callingUid == ourUid) return explicitPackage ?: ourPackageName
 
-    val caller = callingPackage?.takeIf { it.isNotEmpty() }
-    if (explicitPackage == null) return caller
+    // The UID is the only identity Binder gives us; package names supplied by the caller are
+    // hints, never authority. Derive the real package set from the UID and answer only from it.
+    val uidPackages = runCatching { packageManager?.getPackagesForUid(callingUid) }
+        .getOrNull()
+        .orEmpty()
+        .filter { it.isNotBlank() }
+        .toSet()
+    return resolvePackageNameForUid(uidPackages, callingPackage, explicitPackage)
+}
 
-    // Shared-UID apps may legitimately ask for a sibling: callingPackage only names one of them.
-    val siblings = runCatching { packageManager?.getPackagesForUid(callingUid) }
-        .getOrNull().orEmpty()
-    return explicitPackage.takeIf { it == caller || it in siblings }
+/** Own UID is always allowed; a foreign UID needs an assigned package for this helper. */
+internal fun isModuleApkCallerAuthorized(
+    callingUid: Int,
+    ourUid: Int,
+    callerPackages: Set<String>,
+    hasAssignedProfile: (String) -> Boolean
+): Boolean {
+    if (callingUid == ourUid) return true
+    return callerPackages.isNotEmpty() && callerPackages.any(hasAssignedProfile)
+}
+
+/** Pure UID-package-set decision shared by the provider and its JVM tests. */
+internal fun resolvePackageNameForUid(
+    uidPackages: Set<String>,
+    callingPackage: String?,
+    explicitPackage: String?
+): String? {
+    if (uidPackages.isEmpty()) return null
+    if (explicitPackage != null) return explicitPackage.takeIf { it in uidPackages }
+    return callingPackage?.takeIf { it.isNotEmpty() && it in uidPackages }
 }

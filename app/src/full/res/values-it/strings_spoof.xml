@@ -22,21 +22,11 @@
     <string name="spoof_home_xposed_loaded_disabled">Modulo Xposed Caricato — Gestore Disabilitato</string>
     <string name="spoof_home_xposed_absent">Nessun Framework Xposed Rilevato</string>
     <string name="spoof_home_xposed_unknown">Stato Xposed Sconosciuto</string>
-    <string name="spoof_home_xposed_active_detail">%1$s abilitato per le app nell\'ambito</string>
-    <string name="spoof_home_xposed_disabled_detail">%1$s disabilitato</string>
-    <string name="spoof_home_xposed_unknown_detail">stato del manager %1$s sconosciuto</string>
-    <string name="spoof_home_xposed_loaded_nopriv">Esecuzione osservata — i dettagli del framework richiedono i permessi di root per essere ispezionati</string>
-    <string name="spoof_home_xposed_disabled_but_loaded">%1$s è disabilitato nel manager, ma è stato osservato un caricamento — un processo avviato prima della modifica potrebbe essere ancora agganciato.</string>
-    <string name="spoof_home_xposed_nopriv">Il controllo del framework richiede i permessi di root — nulla di quanto segue è stato verificato</string>
-    <string name="spoof_home_xposed_nofw">Nessun framework Xposed trovato</string>
     <string name="spoof_home_xposed_unverified">Abilitato — caricamento non verificato</string>
-    <string name="spoof_home_xposed_loads_seen">Caricamenti target osservati</string>
-    <string name="spoof_home_xposed_own_load_seen">Caricamento nel processo proprio osservato</string>
-    <string name="spoof_home_xposed_load_pending">Nessun caricamento target osservato ancora</string>
-    <string name="spoof_home_xposed_scope_count">App nell\'ambito del manager: %1$d</string>
-    <string name="spoof_home_xposed_scope_empty">L\'ambito del manager è vuoto — nessuna app è abilitata per il modulo.</string>
+    <string name="spoof_home_xposed_restart_required">Xposed abilitato nel manager (riavvio necessario per applicare)</string>
+    <string name="spoof_action_restart_app">Riavvia app</string>
     <string name="spoof_home_management">Gestione</string>
-    <string name="spoof_home_advanced">Strumenti Avanzati</string>
+    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
     <string name="spoof_menu_profiles">Profili</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d Identità</item>
@@ -51,17 +41,19 @@
     <string name="spoof_magisk_title">Generatore di Moduli Magisk</string>
     <string name="spoof_magisk_building">Creazione ZIP…</string>
     <string name="spoof_magisk_desc">ZIP flashable del tuo primo profilo. Porta solo l\'identità del modello — mantenuto minimo così un flash non può causare un boot-loop del dispositivo. Si applica a livello di dispositivo, quindi le esclusioni della Modalità Provvisoria non si applicano. Dopo un riavvio, il modulo segnala quali proprietà sono effettivamente state applicate, e il suo pulsante di azione apre una WebUI. L\'APK di questa app viaggia insieme, così il modulo può ripristinare l\'app dopo che è stata rimossa.</string>
+    <string name="spoof_magisk_xposed_blocked_title">Conflitto rilevato: Xposed è attivo</string>
+    <string name="spoof_magisk_xposed_blocked_body">Eseguire insieme Xposed e un modulo spoof Magisk causa conflitti di sistema. Devi disattivare CatSmoker nel tuo manager Xposed (ad es. LSPosed) prima di generare e usare un modulo Magisk.</string>
+    <string name="spoof_magisk_xposed_open_manager">Apri manager Xposed</string>
+    <string name="spoof_magisk_select_title">Seleziona profilo</string>
+    <string name="spoof_magisk_select_search">Cerca profili</string>
+    <string name="spoof_magisk_select_notice">Avviso: usa un solo metodo di spoof alla volta (Magisk O Xposed). Non abilitare mai entrambi.</string>
+    <string name="spoof_magisk_generate_save">Genera e salva</string>
+    <string name="spoof_magisk_saved_success">Modulo Magisk salvato correttamente.</string>
     <string name="spoof_root_manager_title">Apri Root Manager</string>
-    <string name="spoof_root_manager_desc">Accedi a Magisk/KernelSU/APatch.</string>
-    <string name="spoof_root_manager_need">Richiede accesso root.</string>
     <string name="spoof_method_magisk_installed">Modulo Catsmoker installato</string>
-    <string name="spoof_method_magisk_installed_sub">Installato e abilitato nel tuo root manager; applica l\'identità all\'avvio.</string>
     <string name="spoof_method_magisk_disabled">Modulo Catsmoker disabilitato</string>
-    <string name="spoof_method_magisk_disabled_sub">Installato ma disabilitato nel tuo root manager, quindi non cambia nulla.</string>
     <string name="spoof_method_magisk_absent">Nessun modulo installato</string>
-    <string name="spoof_method_magisk_absent_sub">Nessun modulo Catsmoker installato separatamente è stato trovato su questo dispositivo.</string>
     <string name="spoof_method_magisk_unknown">Stato del modulo sconosciuto (necessita dei permessi di root per controllare)</string>
-    <string name="spoof_method_magisk_unknown_sub">Concedi i permessi di root per verificare se esiste un modulo Catsmoker installato separatamente.</string>
     <string name="spoof_method_conflict_title">Due metodi di spoofing contemporaneamente</string>
     <string name="spoof_method_conflict_body">Il modulo Catsmoker è installato e Vector ha la nostra integrazione abilitata. Entrambi riscrivono l\'identità del dispositivo, quindi Catsmoker disabilita solo la propria integrazione Vector tramite il CLI di Vector e poi verifica la riga del manager. I giochi già in esecuzione mantengono l\'iniezione precedente fino al riavvio.</string>
     <string name="spoof_method_conflict_failed">Il manager Vector riporta ancora la nostra integrazione come abilitata. Nulla altro è stato modificato.</string>
@@ -70,8 +62,6 @@
     <string name="spoof_method_conflict_disable_failed">Impossibile verificare che l\'integrazione Vector fosse disabilitata. Apri Vector e disabilita lì il modulo Catsmoker, quindi aggiorna.</string>
     <string name="spoof_method_confirm_assign_title">Assegnare con il modulo Catsmoker installato?</string>
     <string name="spoof_method_confirm_assign_body">Il modulo Catsmoker installato separatamente applica l\'identità a livello di dispositivo. Assegnare anche un profilo Xposed significa che due metodi riscrivono l\'identità. Catsmoker disabiliterà la sua integrazione Vector dopo che il modulo è stato installato e verificato; continuare?</string>
-    <string name="spoof_method_confirm_generate_title">Generare mentre Xposed è in uso?</string>
-    <string name="spoof_method_confirm_generate_body">I profili Xposed vengono assegnati oppure il modulo viene caricato. Il modulo generato entra in vigore solo dopo averlo flashato e riavviato; una volta installato, Catsmoker disabiliterà solo la propria integrazione Vector, quindi i due non rimarranno mai attivi insieme. Continuare?</string>
     <string name="spoof_method_use_anyway">Usa comunque</string>
     <string name="spoof_profiles_title">Profili contraffatti</string>
     <string name="spoof_profiles_subtitle">Gestisci le identità dei tuoi dispositivi virtuali.</string>
@@ -200,6 +190,7 @@
     <string name="spoof_error_write_failed">Scrittura fallita</string>
     <string name="spoof_root_available">Accesso root disponibile</string>
     <string name="spoof_root_unavailable">Nessun accesso root</string>
+    <string name="spoof_root_restart_hint">Root non è ancora concesso. Le modifiche a profilo app e mount in KernelSU/APatch valgono solo per un nuovo processo: riavvia CatSmoker dopo averle cambiate.</string>
     <string name="spoof_error_name_empty">Il nome del profilo non può essere vuoto</string>
     <string name="spoof_toast_created">Profilo \'%1$s\' creato</string>
     <string name="spoof_toast_updated">Profilo aggiornato</string>
@@ -208,7 +199,6 @@
     <string name="spoof_error_last">Impossibile eliminare l\'ultimo profilo</string>
     <string name="spoof_error_default">Impossibile eliminare il profilo predefinito</string>
     <string name="spoof_error_rate">La frequenza dei fotogrammi deve essere un numero positivo di Hz</string>
-    <string name="spoof_error_no_profile">Crea prima un profilo</string>
     <string name="spoof_error_no_model">\"%1$s\" non ha un modello da caricare</string>
     <plurals name="spoof_magisk_saved">
         <item quantity="one">Salvato \"%1$s\" in Download (%2$d prop%3$s%4$s)</item>
@@ -218,9 +208,9 @@
         <item quantity="one">; %1$d trattenuto per sicurezza all\'avvio, ancora applicato in corso</item>
         <item quantity="other">; %1$d trattenuto per sicurezza all\'avvio, ancora applicato in corso</item>
     </plurals>
-    <string name="spoof_magisk_bundled">; app APK incluso per il recupero</string>
     <string name="spoof_error_zip">Impossibile salvare ZIP: %1$s</string>
     <string name="spoof_error_no_manager">Nessun gestore Root trovato</string>
+    <string name="spoof_error_no_xposed_manager">Nessun gestore Xposed trovato</string>
     <string name="spoof_error_publish">Impossibile pubblicare la configurazione spoof (%1$s)</string>
     <string name="spoof_error_privilege_required">Configurazione spoof non pubblicata: è richiesto root o Shizuku per raggiungere le app target.</string>
     <string name="spoof_error_vulkan_not_live">Chiavi spoof Vulkan impostate ma Vulkan non è l\'API grafica attiva su questo dispositivo — le chiavi Vulkan saranno ignorate.</string>
@@ -257,4 +247,37 @@
     <string name="core_desc_save">Salva</string>
     <string name="core_desc_random">Genera valore casuale</string>
     <string name="gt_spoof_publish_failed">Impossibile pubblicare i profili nelle impostazioni di sistema, quindi le app assegnate non li vedono ancora.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
+    <string name="spoof_hook_mh_title">Monster Hunter Outlanders</string>
+    <string name="spoof_hook_mh_desc">Force Max GPM Tier</string>
+    <string name="spoof_hook_onestate_title">OneState RP</string>
+    <string name="spoof_hook_onestate_desc">120 FPS Uncap</string>
+    <string name="spoof_hook_onestate_note">Note: To configure graphics textures and quality presets on disk, use File Engineering.</string>
+    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_hook_mh_info">Monster Hunter Outlanders resolves its device tier through Tencent\'s GPM/QCC SDK. Local QCC parsing fails on a stock device, so the game falls back to its locked default tiers. This hook forces device level 6 and quality tier 7 inside the game process. Requires the CatSmoker module enabled for Monster Hunter Outlanders.</string>
+    <string name="spoof_hook_open_file_engineering">Open File Engineering</string>
+
+    <string name="spoof_home_xposed">Xposed</string>
+    <string name="spoof_home_module">Module State</string>
+    <string name="spoof_menu_hooks">Memory Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d active</string>
+
+    <string name="spoof_hook_info_action">Game Tools &amp; Info</string>
+    <!-- Universal Engine Tools. -->
+    <string name="spoof_unity_section_title">Strumenti del motore</string>
+    <string name="spoof_hook_games_section_title">Patch di gioco</string>
+    <string name="spoof_unity_fps_title">Sblocco FPS Unity universale</string>
+    <string name="spoof_unity_fps_desc">Alza il target frame rate interno di Unity (giochi IL2CPP a 64 bit).</string>
+    <string name="spoof_unity_fps_rate">%1$d FPS</string>
+    <string name="spoof_unity_fps_unlimited">Illimitato</string>
+    <string name="spoof_unity_fps_info">I giochi Unity si limitano con il target frame rate del motore, di solito 30 o 60 FPS anche su un pannello a 120 Hz. Con questo interruttore attivo, CatSmoker legge quel valore nel processo del gioco e lo alza al target che scegli: 90, 120 o Illimitato, con limite alla frequenza massima del pannello. Funziona solo su build Unity IL2CPP a 64 bit: build Mono, processi a 32 bit, giochi che limitano gli FPS nel codice nativo o tramite vSync e giochi con protezione anti-cheat restano intatti. L\'hook alza soltanto il valore, quindi un gioco già al target o oltre mantiene la propria frequenza. Nulla cambia su disco e spegnere l\'interruttore ferma l\'hook per tutti i giochi. Richiede il modulo CatSmoker attivo nel tuo gestore Xposed e il gioco nell\'ambito del modulo.</string>
+
+    <!-- Unreal Tencent GPM/PerfSight device-tier unlock (not vanilla UE). -->
+    <string name="spoof_unreal_title">Sblocco tier Tencent GPM per Unreal</string>
+    <string name="spoof_unreal_desc">Forza il tier dispositivo Tencent GPM nei giochi Unreal che lo includono.</string>
+    <string name="spoof_unreal_info">Solo per giochi Unreal Engine che integrano l\'SDK GPM/PerfSight di Tencent (ad esempio Monster Hunter Outlanders). Quelle build aggiungono a GameActivity funzioni non standard per il livello del dispositivo (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) che rispondono da un profilo QCC cloud; quando quella verifica fallisce su un telefono di serie, il gioco ripiega su tier bloccati. Con questo interruttore attivo, CatSmoker forza quelle funzioni ai valori massimi (device level 6, argomento di setQuality 7). I giochi UE4/UE5 standard non hanno queste funzioni e restano del tutto intatti. Nulla cambia su disco e spegnere l\'interruttore ferma l\'hook. Richiede il modulo CatSmoker attivo nel tuo gestore Xposed e il gioco nell\'ambito del modulo.</string>
+
+
 </resources>

@@ -20,9 +20,12 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import com.catsmoker.app.format.ignoreFailure
 
 internal const val MAX_SHIZUKU_FILE_BYTES = 8 * 1024 * 1024
@@ -87,7 +90,26 @@ class ShellRunner @Inject constructor(
      * the returned [Deferred] first — the probe tears the old shell down before building the new
      * one, so an immediate read always says "no root" even on a working device.
      */
-    fun refreshRootPermission(): Deferred<Unit> = rootAccess.refresh()
+    fun refreshRootPermission(fresh: Boolean = false): Deferred<Unit> = rootAccess.refresh(fresh)
+
+    /**
+     * Re-verifies both privileged channels before a privileged operation.
+     *
+     * The root re-probe can wait up to its full prompt timeout when `su` is installed but does not
+     * answer (a revoked grant, an unanswered manager prompt). A Shizuku session that is already
+     * verified is never made to wait behind that: the root probe gets a short bound and the
+     * operation proceeds on Shizuku when root does not answer.
+     */
+    suspend fun refreshPrivilegedChannels() {
+        shizukuAccess.verify()
+        val shizukuReady = shizukuAccessState.value.canExecute
+        if (rootAccess.currentShell() != null) return
+        if (shizukuReady) {
+            withTimeoutOrNull(ROOT_REFRESH_BOUND_MS) { rootAccess.refresh().await() }
+        } else {
+            rootAccess.refresh().await()
+        }
+    }
 
     /**
      * The user's explicit root request, with the exact reason it failed when it did.
@@ -102,6 +124,30 @@ class ShellRunner @Inject constructor(
     val rootRequestResult: StateFlow<RootRequestResult?> get() = rootAccess.lastResult
 
     suspend fun requestRootPermission(): Boolean = requestRootResult().isGranted
+
+    /**
+     * Stops this runner's background probe coroutines and closes the cached shells.
+     *
+     * Called before a deliberate process restart: a probe still awaiting a shell job, or a
+     * lingering `su` prompt nobody can see, would otherwise outlive the activity and hold the
+     * relaunch behind a dead dialog. Cancelling the children leaves the runner's scope active, so
+     * a caller that does not actually exit (a launch that failed) still gets a working runner on
+     * the next probe.
+     */
+    fun cancelPendingWork() {
+        ignoreFailure { scope.coroutineContext[Job]?.cancelChildren() }
+        ignoreFailure { rootAccess.releaseShell() }
+        synchronized(appShellLock) {
+            ignoreFailure { appShell?.close() }
+            appShell = null
+        }
+    }
+
+    /**
+     * Whether the root manager already holds a decision for this app (granted, refused or
+     * requested). See [RootAccess.hasRecordedDecision].
+     */
+    fun rootDecisionRecorded(): Boolean = rootAccess.hasRecordedDecision()
 
     fun isRootAvailable(): Boolean = rootAccess.currentShell() != null
     fun hasPrivilege(): Boolean = isRootAvailable() || shizukuAccessState.value.canExecute
@@ -306,7 +352,15 @@ class ShellRunner @Inject constructor(
         if (identity != PrivilegedIdentity.SHELL) {
             // A command that arrives before the shell has been built (cold start, first tap after
             // resume) must wait for the verification instead of reporting a refusal it never got.
-            if (rootAccess.currentShell() == null) rootAccess.refresh().await()
+            // A working Shizuku channel is not held behind a `su` that will not answer: the root
+            // probe is bounded there and the command falls through to Shizuku below.
+            if (rootAccess.currentShell() == null) {
+                if (shizukuAccessState.value.canExecute) {
+                    withTimeoutOrNull(ROOT_REFRESH_BOUND_MS) { rootAccess.refresh().await() }
+                } else {
+                    rootAccess.refresh().await()
+                }
+            }
             // Held under RootAccess's read lock so a concurrent refresh cannot close the shell
             // mid-read (which libsu reports as an interrupted pipe and exit -1).
             val root = rootAccess.useShell { shell ->
@@ -749,6 +803,13 @@ class ShellRunner @Inject constructor(
         const val PROC_STAT = "/proc/stat"
         const val REMOTE_COMMAND_TIMEOUT_SECONDS = 30L
         const val DRAIN_JOIN_MILLIS = 1000L
+
+        /**
+         * How long a command or a pre-flight check waits for root when Shizuku can already
+         * execute. Root keeps priority when it answers promptly; it never holds Shizuku hostage
+         * for the full `su` prompt timeout.
+         */
+        const val ROOT_REFRESH_BOUND_MS = 1_500L
         val SHELL_METACHARACTERS = charArrayOf(
             '"', '\'', '$', '`', '\\', '!', '*', '?', '[', ']', '(', ')', '{', '}',
             '|', '&', ';', '<', '>', '~', '#'

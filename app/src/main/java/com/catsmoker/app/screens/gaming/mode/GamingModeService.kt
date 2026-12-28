@@ -35,6 +35,8 @@ class GamingModeService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var requests = 0
     private var latestStartId = 0
+    /** Why [startForeground] was refused in [onCreate], so the request can name it. */
+    private var foregroundRefusal: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -51,9 +53,11 @@ class GamingModeService : Service() {
         } catch (refused: IllegalStateException) {
             // onStartCommand still receives the request so the refusal can be correlated.
             Log.w(TAG, "startForeground refused (IllegalStateException): ${refused.message}")
+            foregroundRefusal = refused.message
             return
         } catch (refused: SecurityException) {
             Log.w(TAG, "startForeground refused (SecurityException): ${refused.message}")
+            foregroundRefusal = refused.message
             return
         }
         CatsmokerNotifications.attachOwner(this, "GamingMode")
@@ -69,6 +73,13 @@ class GamingModeService : Service() {
             if (request != null) runner.recordDelivery(request, "foreground_required")
             else if (action == ACTION_PREPARE) runner.record("foreground_required")
             Log.w(TAG, "$action arrived with no foreground holder; dropped after reporting foreground_required")
+            // The holder refused to start (battery restriction, FGS restriction): say so on the
+            // card instead of leaving the user with a tap that did nothing.
+            if (action == ACTION_PREPARE) {
+                gamingEngine.reportRefusal(
+                    getString(R.string.gt_vm_service_start_failed, foregroundRefusal ?: "foreground")
+                )
+            }
             stopSelfResult(startId)
             return START_NOT_STICKY
         }
@@ -94,17 +105,28 @@ class GamingModeService : Service() {
             val unavailable = pkg?.let { automation.get().gameUnavailableReason(it) }
             if (unavailable != null) {
                 // The refusal used to be silent: the holder stopped itself in the same tick and the
-                // screen kept showing the previous outcome. Name the failed predicate in the log and
-                // in the status row so "nothing happened" is never the only answer.
+                // screen kept showing the previous outcome. Name the failed predicate in the log, the
+                // status row and the card so "nothing happened" is never the only answer.
                 Log.w(TAG, "prepare refused for $pkg: $unavailable")
                 automation.get().record("game_unavailable")
+                gamingEngine.reportRefusal(
+                    getString(
+                        if (unavailable == "terms_not_accepted") R.string.gt_gm_agreement_needed
+                        else R.string.policy_access_needed
+                    )
+                )
                 stopIfIdle(startId)
             } else {
                 requests++
                 Log.i(TAG, "prepare requested for $pkg")
                 serviceScope.launch {
                     try {
-                        val result = automation.get().prepareFromUi(pkg).await()
+                        // In-app button path: the tap authorizes the activation, and the inventory
+                        // opt-in only gates the sweep inside the engine — requiring it here was a
+                        // silent refusal for anyone who declined it.
+                        val result = automation.get()
+                            .prepareFromUi(pkg, requireInventoryConsent = false)
+                            .await()
                         Log.i(TAG, "prepare finished for $pkg: $result")
                     } finally {
                         requests--

@@ -219,7 +219,7 @@ class PerformanceOverlayService : Service() {
      */
     private fun startOverlay() {
         if (isRunning || !showOverlay()) return
-        metricsEngine.start()
+        metricsEngine.acquire(this)
         startUpdating()
         isRunning = true
         // Remember that the overlay was deliberately on, so the boot receiver can bring it back
@@ -294,21 +294,25 @@ class PerformanceOverlayService : Service() {
     private fun applyAppearance() {
         val view = canvas ?: return
         appearance = appearancePrefs.read()
+        val appearanceChanged = view.appearance != appearance
         view.appearance = appearance
         trimHistories()
-        // requestLayout() alone is not enough for a WRAP_CONTENT window: the system keeps the size it
-        // last measured, so switching from Compact to an OSD style drew the wider columns inside the
-        // old window and clipped every value's unit. relayout() asks the window manager to measure
-        // again with the new content.
-        relayout()
-        view.invalidate()
+        if (appearanceChanged) {
+            // requestLayout() alone is not enough for a WRAP_CONTENT window: the system keeps the size
+            // it last measured, so switching from Compact to an OSD style drew the wider columns
+            // inside the old window and clipped every value's unit. relayout() asks the window manager
+            // to measure again with the new content.
+            relayout()
+            view.invalidate()
+        }
     }
 
     /** The row list for the current state; rebuilt when the selection or the style changes. */
     private fun refreshRows() {
         val view = canvas ?: return
         applyAppearance()
-        view.rows = buildRows()
+        val rows = buildRows()
+        if (rows != view.rows) view.rows = rows
         applySelection(view)
     }
 
@@ -398,17 +402,21 @@ class PerformanceOverlayService : Service() {
      */
     private fun startUpdating() {
         serviceScope.launch {
+            // StateFlow already conflates equal emissions; rows and graph series are additionally
+            // diffed below so unchanged display output never triggers a layout pass.
             metricsEngine.state.collect { state ->
                 val view = canvas ?: return@collect
                 pushHistory(state)
-                view.rows = buildRows()
-                view.fpsSeries = fpsHistory.toFloatArray()
-                view.frameTimeSeries = frameTimeHistory.toFloatArray()
+                val rows = buildRows()
+                if (rows != view.rows) view.rows = rows
+                val fps = fpsHistory.toFloatArray()
+                if (!fps.contentEquals(view.fpsSeries)) view.fpsSeries = fps
+                val frameTimes = frameTimeHistory.toFloatArray()
+                if (!frameTimes.contentEquals(view.frameTimeSeries)) view.frameTimeSeries = frameTimes
                 applySelection(view)
-                // A WRAP_CONTENT window is only re-measured when the WindowManager is told to lay it
-                // out again. Without this the window kept the width it had before the rows arrived,
-                // and the value columns were drawn outside it — labels visible, numbers invisible.
-                relayout()
+                // No unconditional relayout here: OverlayCanvasView invokes onLayoutInvalidated only
+                // when its measured content size actually changes, so ticking values no longer spam
+                // WindowManager.updateViewLayout every second.
             }
         }
     }
@@ -710,7 +718,7 @@ class PerformanceOverlayService : Service() {
         hideOverlay()
         isMoveMode = false
         isInMoveMode = false
-        if (isRunning) metricsEngine.stop()
+        if (isRunning) metricsEngine.release(this)
         serviceScope.cancel()
         isRunning = false
         // The overlay is gone by every path that ends here, so the boot receiver must not

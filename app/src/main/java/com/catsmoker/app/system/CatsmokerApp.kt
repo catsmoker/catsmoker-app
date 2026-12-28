@@ -14,12 +14,11 @@ import com.catsmoker.app.screens.logs.CrashLogStore
 import com.catsmoker.app.telemetry.MetricsEngine
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.HiltAndroidApp
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.catsmoker.app.format.ignoreFailure
 
@@ -57,6 +56,7 @@ class CatsmokerApp : Application(), Configuration.Provider {
             .build()
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val deferredTasksStarted = AtomicBoolean(false)
 
     override fun attachBaseContext(base: Context) {
         // Saved language applies to app-context resources too (services, notifications),
@@ -115,10 +115,8 @@ class CatsmokerApp : Application(), Configuration.Provider {
      * Should be called when the UI is already visible and the main thread is idle.
      */
     fun initDeferredTasks() {
+        if (!deferredTasksStarted.compareAndSet(false, true)) return
         applicationScope.launch(Dispatchers.IO) {
-            // Wait for system to settle slightly but much shorter
-            delay(500.milliseconds)
-
             // Pre-warm Hilt dependencies in the background
             metricsEngine.get()
 
