@@ -172,8 +172,8 @@ android {
         // versionCode 7: IFileService gained readFile/writeFile — the bump is what forces
         // Shizuku to restart the daemonized helper whose AIDL no longer matches (see the
         // ShellRunner KDoc). Shipped helpers keep serving the old AIDL until this moves.
-        versionCode = 22
-        versionName = "2.1.1"
+        versionCode = 23
+        versionName = "2.1.2"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -724,6 +724,11 @@ abstract class ReleaseManifestSecurityTest : DefaultTask() {
             // Quick Settings tile: the system tile host is the only caller, and the service
             // can only toggle the crosshair overlay the user already granted permission for.
             "$appId.screens.gaming.crosshair.CrosshairTileService" to "android.permission.BIND_QUICK_SETTINGS_TILE",
+            // Home screen widget: the launcher host drives it with APPWIDGET_UPDATE. This receiver
+            // only redraws and starts the engine-state collector; it performs no privileged write
+            // (the two switch actions live on the non-exported GamingWidgetActionReceiver), so it
+            // binds no permission.
+            "$appId.screens.gaming.widget.GamingModeWidgetProvider" to "",
             "$appId.application.appfunctions.CatsmokerAppFunctionService" to "android.permission.BIND_APP_FUNCTION_SERVICE",
             "rikka.shizuku.ShizukuProvider" to "android.permission.INTERACT_ACROSS_USERS_FULL",
             "androidx.work.impl.background.systemjob.SystemJobService" to "android.permission.BIND_JOB_SERVICE",

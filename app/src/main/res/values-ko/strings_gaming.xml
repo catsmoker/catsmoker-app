@@ -832,4 +832,11 @@
     <string name="gt_pointer_stored">저장됨: %1$s</string>
     <string name="gt_eng_un_dnd_consent">알림 음소거 — 게임 모드 방해 금지에 동의하지 않았습니다</string>
     <string name="gt_eng_un_suspend_consent">백그라운드 앱 동결 — 앱 목록 접근이 꺼져 있습니다</string>
+    <string name="widget_gaming_label">게이밍 모드</string>
+    <string name="widget_gaming_description">한 번 탭으로 게이밍 모드 부스트.</string>
+    <string name="widget_gaming_status_active">활성</string>
+    <string name="widget_gaming_status_idle">대기</string>
+    <string name="widget_gaming_status_working">작업 중…</string>
+    <string name="widget_gaming_status_interrupted">복원 필요</string>
+    <string name="widget_gaming_status_needs_access">접근 권한 필요</string>
 </resources>

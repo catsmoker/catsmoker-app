@@ -1,5 +1,6 @@
 package com.catsmoker.app.application.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -14,7 +15,6 @@ import com.catsmoker.app.screens.spoofing.hub.MemoryHooksRoute
 import com.catsmoker.app.screens.spoofing.hub.SpoofRoute
 import com.catsmoker.app.screens.spoofing.profileeditor.ProfileEditorScreen
 import com.catsmoker.app.screens.spoofing.profiles.ProfilesListScreen
-import com.catsmoker.app.screens.spoofing.safemode.SafeModeScreen
 import com.catsmoker.app.screens.spoofing.state.SpoofDeviceViewModel
 
 /**
@@ -83,21 +83,23 @@ fun NavGraphBuilder.spoofGraph(navController: NavHostController) {
             uiState = uiState,
             onLoadApps = { viewModel.loadApps() },
             onAssignProfile = { pkg, id -> viewModel.assignProfile(pkg, id) },
+            // Same toggle the standalone Safe Mode screen used: it writes the package list into
+            // the store and re-publishes Settings.Global + the Xposed config, so the module and the
+            // universal memory hooks both honour it.
+            onToggleSafeMode = { pkg, enabled -> viewModel.toggleSafeMode(pkg, enabled) },
             onForceStop = { pkg -> viewModel.forceStopApp(pkg) },
             onOpenXposedManager = { viewModel.launchXposedManager() },
             onBack = { navController.popBackStack() }
         )
     }
-    composable(SpoofRoutes.SPOOF_SAFE_MODE) { backStackEntry ->
-        val parentEntry = remember(backStackEntry) { parentEntryOrSelf(backStackEntry) }
-        val viewModel: SpoofDeviceViewModel = hiltViewModel(parentEntry)
-        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-        SafeModeScreen(
-            uiState = uiState,
-            onLoadApps = { viewModel.loadApps() },
-            onToggleSafeMode = { pkg, enabled -> viewModel.toggleSafeMode(pkg, enabled) },
-            onBack = { navController.popBackStack() }
-        )
+    // Safe Mode is a switch on the Apps screen now. The route stays registered so a back stack
+    // restored from an older build lands on the merged list instead of an empty screen.
+    composable(SpoofRoutes.SPOOF_SAFE_MODE) {
+        LaunchedEffect(Unit) {
+            navController.navigate(SpoofRoutes.SPOOF_APPS) {
+                popUpTo(SpoofRoutes.SPOOF_SAFE_MODE) { inclusive = true }
+            }
+        }
     }
     composable(SpoofRoutes.SPOOF_MEMORY_HOOKS) { backStackEntry ->
         // Reachable two ways: from the hub (share its view model) and straight from File

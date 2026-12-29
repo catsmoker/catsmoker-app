@@ -26,16 +26,13 @@
     <string name="spoof_home_xposed_restart_required">Xposed در مدیر فعال است (برای اعمال، راه‌اندازی مجدد لازم است)</string>
     <string name="spoof_action_restart_app">راه‌اندازی مجدد برنامه</string>
     <string name="spoof_home_management">مدیریت</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">پیشرفته و عیب‌یابی</string>
     <string name="spoof_menu_profiles">پروفایل‌ها</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d هویت</item>
         <item quantity="other">%1$d هویت‌ها</item>
     </plurals>
     <string name="spoof_menu_apps">برنامه‌ها</string>
-    <string name="spoof_menu_hooked">%1$d برنامه اختصاص داده شده</string>
-    <string name="spoof_menu_safe">حالت ایمن</string>
-    <string name="spoof_menu_apps_count">%1$d برنامه</string>
     <string name="spoof_menu_diag">تشخیص</string>
     <string name="spoof_menu_verify">تأیید هویت</string>
     <string name="spoof_magisk_title">ایجاد ماژول Magisk</string>
@@ -153,7 +150,7 @@
     <string name="spoof_field_serial">شماره سریال</string>
     <string name="spoof_hint_blank">برای غیرفعال کردن خالی بگذارید</string>
     <string name="spoof_apps_title">وظایف برنامه</string>
-    <string name="spoof_apps_subtitle">برنامه‌ها را به هویت‌های مجازی متصل کنید.</string>
+    <string name="spoof_apps_subtitle">برنامه‌ها را به هویت‌های مجازی متصل کنید یا یک برنامه را نادیده بگیرید.</string>
     <string name="spoof_search_apps">جستجوی برنامه‌ها</string>
     <string name="spoof_assign_title">تعیین پروفایل برای %1$s</string>
     <string name="spoof_assign_current">کنونی: %1$s</string>
@@ -164,8 +161,7 @@
     <string name="spoof_error_force_stop">نمی‌توان متوقف‌سازی اجباری %1$s را انجام داد: %2$s</string>
     <string name="spoof_force_stop_confirm_title">آیا می‌خواهید %1$s را مجبور به توقف کنید؟</string>
     <string name="spoof_force_stop_confirm_body">برنامه فوراً بسته می‌شود. کار ذخیره نشده در آن ممکن است از دست برود.</string>
-    <string name="spoof_safe_subtitle">استثنائات جعل و قلاب‌های حافظه برای هر برنامه.</string>
-    <string name="spoof_safe_full">ایمن</string>
+    <string name="spoof_ignore">نادیده گرفتن</string>
     <string name="spoof_diag_subtitle">هویت فعلی دستگاه (جعلی یا واقعی).</string>
     <string name="spoof_diag_copy">کپی کردن تشخیص‌ها</string>
     <string name="spoof_diag_copied">تشخیص‌ها کپی شد</string>
@@ -244,15 +240,15 @@
     <string name="core_desc_save">ذخیره</string>
     <string name="core_desc_random">تولید مقدار تصادفی</string>
     <string name="gt_spoof_publish_failed">امکان انتشار پروفایل‌ها به تنظیمات سیستم وجود نداشت، بنابراین برنامه‌های اختصاص‌یافته هنوز آنها را نمی‌بینند.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">موتور و هوک‌های حافظه</string>
+    <string name="spoof_hooks_requires_xposed">نیازمند Xposed</string>
+    <string name="spoof_hook_publish_failed">انتشار کلید هوک ممکن نشد: به root یا Shizuku نیاز است.</string>
+    <string name="spoof_hook_info_desc">اطلاعات</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">وضعیت ماژول</string>
+    <string name="spoof_menu_hooks">هوک‌های حافظه</string>
+    <string name="spoof_menu_hooks_active">%1$d فعال</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">ابزارهای موتور</string>
@@ -268,4 +264,7 @@
     <string name="spoof_unreal_info">فقط برای بازی‌های Unreal Engine که SDK شرکت Tencent با نام GPM/PerfSight را یکپارچه کرده‌اند (مثلاً Monster Hunter Outlanders و Delta Force Mobile). این نسخه‌ها توابع غیراستاندارد سطح دستگاه را به GameActivity — com.epicgames.unreal.GameActivity (UE5) یا com.epicgames.ue4.GameActivity (UE4) — اضافه می‌کنند (AndroidThunkJava_getDeviceLevel*، setDeviceLevel، setQuality) که از پروفایل QCC ابری پاسخ می‌دهند؛ وقتی این جست‌وجو روی گوشی استاندارد شکست بخورد، بازی به سطوح قفل‌شده برمی‌گردد. با روشن بودن این کلید، CatSmoker این توابع را به بالاترین مقادیر وادار می‌کند (سطح دستگاه 6، آرگومان setQuality برابر 7). بازی‌های اصلی UE4/UE5 این توابع را ندارند و کاملاً دست‌نخورده می‌مانند. هشدار ضدتقلب: این عنوان‌ها ممکن است توسط Tencent ACE محافظت شوند (libanogs.so در Delta Force) — هوک‌های حافظه قابل‌تشخیص هستند و ممکن است حساب شما را نشان‌دار یا مسدود کنند؛ با مسئولیت خودتان استفاده کنید. هیچ چیزی روی دیسک تغییر نمی‌کند و خاموش کردن کلید هوک را متوقف می‌کند. نیازمند فعال بودن ماژول CatSmoker در مدیر Xposed و قرار داشتن بازی در محدودهٔ ماژول است.</string>
 
 
+    <string name="spoof_filter_all">همه</string>
+    <string name="spoof_filter_games">بازی‌ها</string>
+    <string name="spoof_menu_apps_summary">%1$d تخصیص‌یافته · %2$d نادیده‌گرفته‌شده</string>
 </resources>

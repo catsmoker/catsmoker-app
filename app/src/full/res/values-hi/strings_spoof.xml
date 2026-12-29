@@ -26,16 +26,13 @@
     <string name="spoof_home_xposed_restart_required">Xposed मैनेजर में सक्रिय है (लागू करने के लिए पुनः आरंभ आवश्यक)</string>
     <string name="spoof_action_restart_app">ऐप पुनः आरंभ करें</string>
     <string name="spoof_home_management">प्रबंधन</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">उन्नत और डायग्नोस्टिक्स</string>
     <string name="spoof_menu_profiles">प्रोफ़ाइल</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d पहचान</item>
         <item quantity="other">%1$d पहचान</item>
     </plurals>
     <string name="spoof_menu_apps">ऐप</string>
-    <string name="spoof_menu_hooked">%1$d ऐप असाइन</string>
-    <string name="spoof_menu_safe">सेफ़ मोड</string>
-    <string name="spoof_menu_apps_count">%1$d ऐप</string>
     <string name="spoof_menu_diag">निदान</string>
     <string name="spoof_menu_verify">पहचान सत्यापित करें</string>
     <string name="spoof_magisk_title">Magisk मॉड्यूल जनरेटर</string>
@@ -153,7 +150,7 @@
     <string name="spoof_field_serial">सीरियल नंबर</string>
     <string name="spoof_hint_blank">अक्षम करने के लिए खाली छोड़ें</string>
     <string name="spoof_apps_title">ऐप असाइनमेंट</string>
-    <string name="spoof_apps_subtitle">ऐप को वर्चुअल पहचान से जोड़ें।</string>
+    <string name="spoof_apps_subtitle">ऐप्स को वर्चुअल पहचान से जोड़ें या किसी ऐप को अनदेखा करें।</string>
     <string name="spoof_search_apps">ऐप खोजें</string>
     <string name="spoof_assign_title">%1$s को प्रोफ़ाइल असाइन करें</string>
     <string name="spoof_assign_current">वर्तमान: %1$s</string>
@@ -164,8 +161,7 @@
     <string name="spoof_error_force_stop">%1$s को ज़बरदस्ती बंद नहीं कर सके: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s को ज़बरदस्ती बंद करें?</string>
     <string name="spoof_force_stop_confirm_body">ऐप तुरंत बंद हो जाता है। उसमें असंग्रहीत काम खो सकता है।</string>
-    <string name="spoof_safe_subtitle">प्रति-ऐप स्पूफ़िंग और मेमोरी हुक ऑप्ट-आउट।</string>
-    <string name="spoof_safe_full">सुरक्षित</string>
+    <string name="spoof_ignore">अनदेखा करें</string>
     <string name="spoof_diag_subtitle">वर्तमान डिवाइस पहचान (स्पूफ़ या असली)।</string>
     <string name="spoof_diag_copy">निदान कॉपी करें</string>
     <string name="spoof_diag_copied">निदान कॉपी हुए</string>
@@ -244,15 +240,15 @@
     <string name="core_desc_save">सहेजें</string>
     <string name="core_desc_random">रैंडम मान बनाएँ</string>
     <string name="gt_spoof_publish_failed">प्रोफ़ाइल सिस्टम सेटिंग्स में प्रकाशित नहीं हो सके, इसलिए असाइन किए ऐप उन्हें अभी नहीं देखते।</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">इंजन और मेमोरी हुक</string>
+    <string name="spoof_hooks_requires_xposed">Xposed आवश्यक है</string>
+    <string name="spoof_hook_publish_failed">हुक स्विच प्रकाशित नहीं किया जा सका: root या Shizuku आवश्यक है।</string>
+    <string name="spoof_hook_info_desc">जानकारी</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">मॉड्यूल स्थिति</string>
+    <string name="spoof_menu_hooks">मेमोरी हुक</string>
+    <string name="spoof_menu_hooks_active">%1$d सक्रिय</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">इंजन टूल्स</string>
@@ -268,4 +264,7 @@
     <string name="spoof_unreal_info">केवल उन Unreal Engine गेम के लिए जो Tencent का GPM/PerfSight SDK शामिल करते हैं (जैसे Monster Hunter Outlanders और Delta Force Mobile)। वे बिल्ड अपने GameActivity — com.epicgames.unreal.GameActivity (UE5) या com.epicgames.ue4.GameActivity (UE4) — में गैर-मानक डिवाइस-लेवल फ़ंक्शन जोड़ते हैं (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) जो क्लाउड QCC प्रोफ़ाइल से उत्तर देते हैं; स्टॉक फ़ोन पर वह लुकअप विफल होने पर गेम लॉक किए गए स्तरों पर लौट आता है। इस स्विच के चालू होने पर CatSmoker उन फ़ंक्शन को शीर्ष मानों पर बाध्य करता है (डिवाइस लेवल 6, setQuality तर्क 7)। वैनिला UE4/UE5 गेम में ये फ़ंक्शन नहीं होते और वे पूरी तरह अछूते रहते हैं। एंटी-चीट चेतावनी: ऐसे शीर्षक Tencent ACE द्वारा संरक्षित हो सकते हैं (Delta Force में libanogs.so) — मेमोरी हुक पहचाने जा सकते हैं और आपके खाते को फ़्लैग या प्रतिबंधित कर सकते हैं; अपने जोखिम पर उपयोग करें। डिस्क पर कुछ भी नहीं बदलता, और स्विच बंद करने पर हुक रुक जाता है। इसके लिए आपके Xposed प्रबंधक में CatSmoker मॉड्यूल सक्षम और गेम मॉड्यूल के दायरे में होना आवश्यक है।</string>
 
 
+    <string name="spoof_filter_all">सभी</string>
+    <string name="spoof_filter_games">गेम</string>
+    <string name="spoof_menu_apps_summary">%1$d असाइन किये गए · %2$d अनदेखे किये गए</string>
 </resources>

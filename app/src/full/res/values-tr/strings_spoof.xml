@@ -26,16 +26,13 @@
     <string name="spoof_home_xposed_restart_required">Xposed yöneticide etkin (uygulamak için yeniden başlatma gerekli)</string>
     <string name="spoof_action_restart_app">Uygulamayı Yeniden Başlat</string>
     <string name="spoof_home_management">Yönetim</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Gelişmiş ve Tanılama</string>
     <string name="spoof_menu_profiles">Profiller</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d kimlik</item>
         <item quantity="other">%1$d kimlik</item>
     </plurals>
     <string name="spoof_menu_apps">Uygulamalar</string>
-    <string name="spoof_menu_hooked">Atanan uygulamalar: %1$d</string>
-    <string name="spoof_menu_safe">Güvenli Mod</string>
-    <string name="spoof_menu_apps_count">Uygulama: %1$d</string>
     <string name="spoof_menu_diag">Tanılama</string>
     <string name="spoof_menu_verify">Kimliği Doğrula</string>
     <string name="spoof_magisk_title">Magisk Modülü Oluşturucu</string>
@@ -153,7 +150,7 @@
     <string name="spoof_field_serial">Seri Numarası</string>
     <string name="spoof_hint_blank">Devre dışı bırakmak için boş bırakın</string>
     <string name="spoof_apps_title">Uygulama Atamaları</string>
-    <string name="spoof_apps_subtitle">Uygulamaları sanal kimliklere bağlayın.</string>
+    <string name="spoof_apps_subtitle">Uygulamaları sanal kimliklere bağlayın veya bir uygulamayı yoksayın.</string>
     <string name="spoof_search_apps">Uygulama Ara</string>
     <string name="spoof_assign_title">%1$s için profil ata</string>
     <string name="spoof_assign_current">Geçerli: %1$s</string>
@@ -164,8 +161,7 @@
     <string name="spoof_error_force_stop">%1$s zorla durdurulamadı: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s zorla durdurulsun mu?</string>
     <string name="spoof_force_stop_confirm_body">Uygulama hemen kapanır. İçindeki kaydedilmemiş çalışma kaybolabilir.</string>
-    <string name="spoof_safe_subtitle">Uygulama başına taklit ve bellek kancası muafiyetleri.</string>
-    <string name="spoof_safe_full">Güvenli</string>
+    <string name="spoof_ignore">Yoksay</string>
     <string name="spoof_diag_subtitle">Geçerli cihaz kimliği (taklit edilmiş veya gerçek).</string>
     <string name="spoof_diag_copy">Tanılamayı kopyala</string>
     <string name="spoof_diag_copied">Tanılama kopyalandı</string>
@@ -244,15 +240,15 @@
     <string name="core_desc_save">Kaydet</string>
     <string name="core_desc_random">Rastgele değer oluştur</string>
     <string name="gt_spoof_publish_failed">Profiller sistem ayarlarına yayımlanamadı, bu yüzden atanan uygulamalar henüz onları görmüyor.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">Motor ve Bellek Kancaları</string>
+    <string name="spoof_hooks_requires_xposed">Xposed gerektirir</string>
+    <string name="spoof_hook_publish_failed">Kanca anahtarı yayımlanamadı: root veya Shizuku gerekiyor.</string>
+    <string name="spoof_hook_info_desc">Bilgi</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Modül Durumu</string>
+    <string name="spoof_menu_hooks">Bellek Kancaları</string>
+    <string name="spoof_menu_hooks_active">%1$d etkin</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Motor Araçları</string>
@@ -268,4 +264,7 @@
     <string name="spoof_unreal_info">Yalnızca Tencent GPM/PerfSight SDK\'sını entegre eden Unreal Engine oyunları için (örneğin Monster Hunter Outlanders ve Delta Force Mobile). Bu derlemeler GameActivity\'lerine — com.epicgames.unreal.GameActivity (UE5) veya com.epicgames.ue4.GameActivity (UE4) — bulut QCC profilinden yanıt veren standart dışı cihaz katmanı işlevleri ekler (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality); bu sorgu fabrika ayarındaki bir telefonda başarısız olursa oyun kilitli katmanlara geri döner. Bu anahtar açıkken CatSmoker bu işlevleri en yüksek değerlere zorlar (cihaz katmanı 6, setQuality bağımsız değişkeni 7). Standart UE4/UE5 oyunlarında bu işlevler yoktur ve tamamen dokunulmadan bırakılır. Anti-cheat uyarısı: bu tür başlıklar Tencent ACE ile korunuyor olabilir (Delta Force\'ta libanogs.so) — bellek kancaları tespit edilebilir ve hesabınızı işaretleyebilir veya yasaklayabilir; kendi sorumluluğunuzda kullanın. Disk üzerinde hiçbir şey değişmez ve anahtarı kapatmak kancayı durdurur. Xposed yöneticinizde CatSmoker modülünün etkin ve oyunun modül kapsamında olması gerekir.</string>
 
 
+    <string name="spoof_filter_all">Tümü</string>
+    <string name="spoof_filter_games">Oyunlar</string>
+    <string name="spoof_menu_apps_summary">%1$d atanmış · %2$d yoksayılan</string>
 </resources>

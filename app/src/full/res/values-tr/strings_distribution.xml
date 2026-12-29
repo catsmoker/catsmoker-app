@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">Spoofing ve Kancalar</string>
+    <string name="dash_spoof_subtitle">Cihaz kimliği ve bellek kancaları</string>
     <string name="gt_tool_net_sub">Diğer uygulamaları internetten uzak tutun.</string>
     <string name="gt_net_what_1">Diğer uygulamaların arka planda interneti kullanmasını durdurur, böylece oyununuz tüm bağlantıyı kendisine alır.</string>
     <string name="legal_privacy_updated">Son güncelleme: 25 Ekim 2026</string>

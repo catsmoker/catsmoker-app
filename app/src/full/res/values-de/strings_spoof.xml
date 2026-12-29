@@ -26,16 +26,13 @@
     <string name="spoof_home_xposed_restart_required">Xposed im Manager aktiviert (Neustart erforderlich)</string>
     <string name="spoof_action_restart_app">App neu starten</string>
     <string name="spoof_home_management">Verwaltung</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Erweitert &amp; Diagnose</string>
     <string name="spoof_menu_profiles">Profile</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d Identität</item>
         <item quantity="other">%1$d Identitäten</item>
     </plurals>
     <string name="spoof_menu_apps">Apps</string>
-    <string name="spoof_menu_hooked">Zugewiesene Apps: %1$d</string>
-    <string name="spoof_menu_safe">Abgesicherter Modus</string>
-    <string name="spoof_menu_apps_count">Apps: %1$d</string>
     <string name="spoof_menu_diag">Diagnose</string>
     <string name="spoof_menu_verify">Identität prüfen</string>
     <string name="spoof_magisk_title">Magisk-Modulgenerator</string>
@@ -153,7 +150,7 @@
     <string name="spoof_field_serial">Seriennummer</string>
     <string name="spoof_hint_blank">Leer lassen zum Deaktivieren</string>
     <string name="spoof_apps_title">App-Zuweisungen</string>
-    <string name="spoof_apps_subtitle">Verknüpfen Sie Apps mit virtuellen Identitäten.</string>
+    <string name="spoof_apps_subtitle">Apps mit virtuellen Identitäten verknüpfen oder eine App ignorieren.</string>
     <string name="spoof_search_apps">Apps suchen</string>
     <string name="spoof_assign_title">Profil %1$s zuweisen</string>
     <string name="spoof_assign_current">Aktuell: %1$s</string>
@@ -164,8 +161,7 @@
     <string name="spoof_error_force_stop">%1$s konnte nicht zwangsweise beendet werden: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s zwangsweise beenden?</string>
     <string name="spoof_force_stop_confirm_body">Die App schließt sofort. Ungespeicherte Arbeit darin kann verloren gehen.</string>
-    <string name="spoof_safe_subtitle">Spoofing- und Speichermodifikations-Ausnahmen pro App.</string>
-    <string name="spoof_safe_full">Sicher</string>
+    <string name="spoof_ignore">Ignorieren</string>
     <string name="spoof_diag_subtitle">Aktuelle Geräteidentität (gespooft oder echt).</string>
     <string name="spoof_diag_copy">Diagnose kopieren</string>
     <string name="spoof_diag_copied">Diagnose kopiert</string>
@@ -244,15 +240,15 @@
     <string name="core_desc_save">Speichern</string>
     <string name="core_desc_random">Zufälligen Wert erzeugen</string>
     <string name="gt_spoof_publish_failed">Profile konnten nicht in die Systemeinstellungen veröffentlicht werden, daher sehen zugewiesene Apps sie noch nicht.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Speicher-Hooks</string>
+    <string name="spoof_hooks_requires_xposed">Erfordert Xposed</string>
+    <string name="spoof_hook_publish_failed">Der Hook-Schalter konnte nicht veröffentlicht werden: Root oder Shizuku ist erforderlich.</string>
     <string name="spoof_hook_info_desc">Info</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Modulstatus</string>
+    <string name="spoof_menu_hooks">Speicher-Hooks</string>
+    <string name="spoof_menu_hooks_active">%1$d aktiv</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Engine-Werkzeuge</string>
@@ -268,4 +264,7 @@
     <string name="spoof_unreal_info">Nur für Unreal-Engine-Spiele, die Tencent GPM/PerfSight integrieren (zum Beispiel Monster Hunter Outlanders und Delta Force Mobile). Diese Builds fügen ihrer GameActivity — com.epicgames.unreal.GameActivity (UE5) oder com.epicgames.ue4.GameActivity (UE4) — nicht-standardmäßige Gerätestufen-Funktionen (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) hinzu, die aus einem Cloud-QCC-Profil antworten; schlägt diese Abfrage auf einem Seriengerät fehl, fällt das Spiel auf gesperrte Stufen zurück. Mit diesem Schalter ein erzwingt CatSmoker bei diesen Funktionen die Höchstwerte (Gerätestufe 6, setQuality-Argument 7). Unveränderte UE4/UE5-Spiele haben diese Funktionen nicht und bleiben völlig unberührt. Anti-Cheat-Warnung: Solche Titel können durch Tencent ACE geschützt sein (libanogs.so bei Delta Force) — Speicher-Hooks sind erkennbar und können dein Konto melden oder sperren; Nutzung auf eigenes Risiko. Auf der Festplatte ändert sich nichts, und das Ausschalten des Schalters beendet den Hook. Erfordert das in deinem Xposed-Manager aktivierte CatSmoker-Modul und das Spiel im Anwendungsbereich des Moduls.</string>
 
 
+    <string name="spoof_filter_all">Alle</string>
+    <string name="spoof_filter_games">Spiele</string>
+    <string name="spoof_menu_apps_summary">%1$d zugewiesen · %2$d ignoriert</string>
 </resources>

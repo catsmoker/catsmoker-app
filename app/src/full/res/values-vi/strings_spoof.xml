@@ -26,15 +26,12 @@
     <string name="spoof_home_xposed_restart_required">Xposed đã bật trong trình quản lý (cần khởi động lại để áp dụng)</string>
     <string name="spoof_action_restart_app">Khởi động lại ứng dụng</string>
     <string name="spoof_home_management">Quản lý</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Nâng cao &amp; Chẩn đoán</string>
     <string name="spoof_menu_profiles">Hồ sơ</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d danh tính</item>
     </plurals>
     <string name="spoof_menu_apps">Ứng dụng</string>
-    <string name="spoof_menu_hooked">%1$d ứng dụng đã gán</string>
-    <string name="spoof_menu_safe">Chế độ an toàn</string>
-    <string name="spoof_menu_apps_count">%1$d ứng dụng</string>
     <string name="spoof_menu_diag">Chẩn đoán</string>
     <string name="spoof_menu_verify">Xác minh danh tính</string>
     <string name="spoof_magisk_title">Trình tạo mô-đun Magisk</string>
@@ -152,7 +149,7 @@
     <string name="spoof_field_serial">Số sê-ri</string>
     <string name="spoof_hint_blank">Để trống để tắt</string>
     <string name="spoof_apps_title">Gán ứng dụng</string>
-    <string name="spoof_apps_subtitle">Liên kết ứng dụng với danh tính ảo.</string>
+    <string name="spoof_apps_subtitle">Liên kết ứng dụng với danh tính ảo, hoặc bỏ qua ứng dụng.</string>
     <string name="spoof_search_apps">Tìm ứng dụng</string>
     <string name="spoof_assign_title">Gán hồ sơ cho %1$s</string>
     <string name="spoof_assign_current">Hiện tại: %1$s</string>
@@ -163,8 +160,7 @@
     <string name="spoof_error_force_stop">Không thể buộc dừng %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">Buộc dừng %1$s?</string>
     <string name="spoof_force_stop_confirm_body">Ứng dụng đóng ngay lập tức. Công việc chưa lưu trong đó có thể bị mất.</string>
-    <string name="spoof_safe_subtitle">Loại trừ giả lập và hook bộ nhớ theo ứng dụng.</string>
-    <string name="spoof_safe_full">An toàn</string>
+    <string name="spoof_ignore">Bỏ qua</string>
     <string name="spoof_diag_subtitle">Danh tính thiết bị hiện tại (giả lập hoặc thật).</string>
     <string name="spoof_diag_copy">Sao chép chẩn đoán</string>
     <string name="spoof_diag_copied">Đã sao chép chẩn đoán</string>
@@ -241,15 +237,15 @@
     <string name="core_desc_save">Lưu</string>
     <string name="core_desc_random">Tạo giá trị ngẫu nhiên</string>
     <string name="gt_spoof_publish_failed">Không thể công bố hồ sơ tới cài đặt hệ thống, nên các ứng dụng được gán chưa thấy chúng.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">Engine &amp; Hook bộ nhớ</string>
+    <string name="spoof_hooks_requires_xposed">Yêu cầu Xposed</string>
+    <string name="spoof_hook_publish_failed">Không thể phát hành công tắc hook: cần root hoặc Shizuku.</string>
+    <string name="spoof_hook_info_desc">Thông tin</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Trạng thái mô-đun</string>
+    <string name="spoof_menu_hooks">Hook bộ nhớ</string>
+    <string name="spoof_menu_hooks_active">%1$d đang bật</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Công cụ engine</string>
@@ -265,4 +261,7 @@
     <string name="spoof_unreal_info">Chỉ dành cho trò chơi Unreal Engine tích hợp SDK GPM/PerfSight của Tencent (ví dụ Monster Hunter Outlanders và Delta Force Mobile). Các bản dựng đó thêm vào GameActivity của chúng — com.epicgames.unreal.GameActivity (UE5) hoặc com.epicgames.ue4.GameActivity (UE4) — những hàm cấp thiết bị không chuẩn (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) trả lời từ hồ sơ QCC trên đám mây; khi truy vấn đó thất bại trên điện thoại xuất xưởng, trò chơi quay về các cấp độ bị khóa. Khi bật công tắc này, CatSmoker buộc các hàm đó lên giá trị cao nhất (cấp thiết bị 6, đối số setQuality 7). Trò chơi UE4/UE5 nguyên bản không có các hàm này và hoàn toàn không bị ảnh hưởng. Cảnh báo chống gian lận: các tựa game này có thể được bảo vệ bởi Tencent ACE (libanogs.so trong Delta Force) — hook bộ nhớ có thể bị phát hiện và khiến tài khoản của bạn bị gắn cờ hoặc bị ban; hãy tự chịu rủi ro. Không có gì thay đổi trên đĩa, và tắt công tắc sẽ dừng hook. Yêu cầu bật mô-đun CatSmoker trong trình quản lý Xposed của bạn và đưa trò chơi vào phạm vi của mô-đun.</string>
 
 
+    <string name="spoof_filter_all">Tất cả</string>
+    <string name="spoof_filter_games">Trò chơi</string>
+    <string name="spoof_menu_apps_summary">%1$d đã gán · %2$d đã bỏ qua</string>
 </resources>

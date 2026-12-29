@@ -935,4 +935,11 @@
     <string name="gt_pointer_fewer">Fewer values</string>
     <string name="gt_pointer_back_to_stock">Back to stock</string>
     <string name="gt_pointer_stored">Stored: %1$s</string>
+    <string name="widget_gaming_label">Gaming Mode</string>
+    <string name="widget_gaming_description">One-tap Boost for Gaming Mode.</string>
+    <string name="widget_gaming_status_active">Active</string>
+    <string name="widget_gaming_status_idle">Idle</string>
+    <string name="widget_gaming_status_working">Working…</string>
+    <string name="widget_gaming_status_interrupted">Needs restore</string>
+    <string name="widget_gaming_status_needs_access">Needs access</string>
 </resources>

@@ -90,6 +90,8 @@ $RECYCLE.BIN/
 # reappearance there must never be able to reach a commit.
 .vscode
 .scratch
+.shot
+*.tmp_shot.png
 .freepi
 .uitest
 AGENTS.md

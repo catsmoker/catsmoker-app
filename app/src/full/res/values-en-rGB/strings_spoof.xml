@@ -35,9 +35,6 @@
         <item quantity="other">%1$d Identities</item>
     </plurals>
     <string name="spoof_menu_apps">Apps</string>
-    <string name="spoof_menu_hooked">%1$d Apps Assigned</string>
-    <string name="spoof_menu_safe">Safe Mode</string>
-    <string name="spoof_menu_apps_count">%1$d Apps</string>
     <string name="spoof_menu_diag">Diagnostics</string>
     <string name="spoof_menu_verify">Verify Identity</string>
     <string name="spoof_magisk_title">Magisk Module Generator</string>
@@ -159,7 +156,7 @@
     <string name="spoof_hint_blank">Leave blank to disable</string>
     <!-- App assignments -->
     <string name="spoof_apps_title">App Assignments</string>
-    <string name="spoof_apps_subtitle">Link apps to virtual identities.</string>
+    <string name="spoof_apps_subtitle">Link apps to virtual identities, or ignore an app.</string>
     <string name="spoof_search_apps">Search Apps</string>
     <string name="spoof_assign_title">Assign Profile to %1$s</string>
     <string name="spoof_assign_current">Current: %1$s</string>
@@ -171,8 +168,7 @@
     <string name="spoof_force_stop_confirm_title">Force stop %1$s?</string>
     <string name="spoof_force_stop_confirm_body">The app closes right away. Unsaved work in it may be lost.</string>
     <!-- Safe mode -->
-    <string name="spoof_safe_subtitle">Per-app spoofing and memory hook opt-outs.</string>
-    <string name="spoof_safe_full">Safe</string>
+    <string name="spoof_ignore">Ignore</string>
     <!-- Diagnostics -->
     <string name="spoof_diag_subtitle">Current device identity (spoofed or real).</string>
     <string name="spoof_diag_copy">Copy diagnostics</string>
@@ -278,4 +274,7 @@
     <string name="spoof_unreal_info">Only for Unreal Engine games that integrate Tencent\'s GPM/PerfSight SDK (for example Monster Hunter Outlanders and Delta Force Mobile). Those builds add non-standard device-level thunks to their GameActivity — com.epicgames.unreal.GameActivity (UE5) or com.epicgames.ue4.GameActivity (UE4) — (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) that answer from a cloud QCC profile; when that lookup fails on a stock phone, the game falls back to locked tiers. With this switch on, CatSmoker forces those thunks to the top values (device level 6, setQuality argument 7). Vanilla UE4/UE5 games do not have these thunks and are left completely untouched. Anti-cheat warning: these titles can be protected by Tencent ACE (libanogs.so on Delta Force) — memory hooks are detectable and may flag or ban your account; use at your own risk. Nothing changes on disk, and turning the switch off stops the hook. Requires the CatSmoker module enabled in your Xposed manager and the game in the module\'s scope.</string>
 
 
+    <string name="spoof_filter_all">All</string>
+    <string name="spoof_filter_games">Games</string>
+    <string name="spoof_menu_apps_summary">%1$d assigned · %2$d ignored</string>
 </resources>

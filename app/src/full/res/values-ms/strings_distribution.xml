@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hook</string>
+    <string name="dash_spoof_subtitle">Identiti peranti &amp; hook memori</string>
     <string name="gt_tool_net_sub">Kekalkan aplikasi lain dari menggunakan internet.</string>
     <string name="gt_net_what_1">Ia menghentikan aplikasi lain menggunakan internet di latar belakang, supaya permainan anda mendapat keseluruhan sambungan untuk dirinya sendiri.</string>
     <string name="legal_privacy_updated">Dikemas kini terakhir: 25 Oktober 2026</string>

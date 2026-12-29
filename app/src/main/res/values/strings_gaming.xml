@@ -946,4 +946,11 @@
     <string name="gt_pointer_stored">Stored: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Silencing notifications — you have not opted in to Gaming Mode Do Not Disturb</string>
     <string name="gt_eng_un_suspend_consent">Freezing background apps — app list access is off</string>
+    <string name="widget_gaming_label">Gaming Mode</string>
+    <string name="widget_gaming_description">One-tap Boost for Gaming Mode.</string>
+    <string name="widget_gaming_status_active">Active</string>
+    <string name="widget_gaming_status_idle">Idle</string>
+    <string name="widget_gaming_status_working">Working…</string>
+    <string name="widget_gaming_status_interrupted">Needs restore</string>
+    <string name="widget_gaming_status_needs_access">Needs access</string>
 </resources>

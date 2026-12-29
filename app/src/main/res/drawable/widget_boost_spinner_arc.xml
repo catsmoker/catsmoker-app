@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The working arc: an electric hairline comet with a dim full ring behind it.
+
+  This is a plain vector on purpose. A `<animated-rotate>` and a `<ProgressBar>` were both tried
+  first and neither is painted by the launcher's widget host at all — the face simply stayed
+  empty — so the motion comes from the rotation the renderer applies to this view
+  (`View.setRotation`, the one animatable view property RemoteViews can drive), which every host
+  honours because it is an ordinary drawable going through an ordinary view property.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+
+    <!-- The quiet ring the comet runs on. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,5 A23,23 0 1 1 27.99,5"
+        android:strokeColor="#1ACFE4FF"
+        android:strokeWidth="2.5" />
+
+    <!-- Tail, dimmest first, then the head. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39.5,47.9 A23,23 0 0 1 24,50.7"
+        android:strokeColor="#2ECFE4FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M51,28 A23,23 0 0 1 39.5,47.9"
+        android:strokeColor="#66CFE4FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,5 A23,23 0 0 1 51,28"
+        android:strokeColor="#FFCFE4FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+</vector>

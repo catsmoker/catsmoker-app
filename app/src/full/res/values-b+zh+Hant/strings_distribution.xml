@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">偽造與鉤子</string>
+    <string name="dash_spoof_subtitle">裝置身分與記憶體鉤子</string>
     <string name="gt_tool_net_sub">讓其他應用無法使用網路。</string>
     <string name="gt_net_what_1">阻止其他應用在後臺使用網際網路，讓遊戲獨享整個連線。</string>
     <string name="legal_privacy_updated">最後更新：2026年10月25日</string>

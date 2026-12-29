@@ -896,4 +896,11 @@
     <string name="gt_pointer_fewer">更少数值</string>
     <string name="gt_pointer_back_to_stock">恢复默认</string>
     <string name="gt_pointer_stored">已保存：%1$s</string>
+    <string name="widget_gaming_label">游戏模式</string>
+    <string name="widget_gaming_description">一键加速游戏模式。</string>
+    <string name="widget_gaming_status_active">已启用</string>
+    <string name="widget_gaming_status_idle">空闲</string>
+    <string name="widget_gaming_status_working">处理中…</string>
+    <string name="widget_gaming_status_interrupted">需要恢复</string>
+    <string name="widget_gaming_status_needs_access">需要权限</string>
 </resources>

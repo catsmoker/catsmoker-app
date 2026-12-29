@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">جعل هویت و هوک‌ها</string>
+    <string name="dash_spoof_subtitle">هویت دستگاه و هوک‌های حافظه</string>
     <string name="gt_tool_net_sub">برنامه‌های دیگر را از اینترنت دور نگه دارید.</string>
     <string name="gt_net_what_1">این کار برنامه‌های دیگر را از استفاده از اینترنت در پس‌زمینه متوقف می‌کند تا بازی شما کل اتصال را داشته باشد.</string>
     <string name="legal_privacy_updated">آخرین به‌روزرسانی: 25 اکتبر 2026</string>

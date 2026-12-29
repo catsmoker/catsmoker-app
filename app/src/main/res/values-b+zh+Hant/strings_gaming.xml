@@ -832,4 +832,11 @@
     <string name="gt_pointer_stored">已儲存：%1$s</string>
     <string name="gt_eng_un_dnd_consent">靜音通知 — 你尚未同意遊戲模式的勿擾設定</string>
     <string name="gt_eng_un_suspend_consent">凍結後臺應用 — 應用列表訪問已關閉</string>
+    <string name="widget_gaming_label">遊戲模式</string>
+    <string name="widget_gaming_description">一鍵加速遊戲模式。</string>
+    <string name="widget_gaming_status_active">啟用中</string>
+    <string name="widget_gaming_status_idle">閒置</string>
+    <string name="widget_gaming_status_working">處理中…</string>
+    <string name="widget_gaming_status_interrupted">需要還原</string>
+    <string name="widget_gaming_status_needs_access">需要權限</string>
 </resources>

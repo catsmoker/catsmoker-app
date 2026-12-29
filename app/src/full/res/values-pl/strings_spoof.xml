@@ -26,7 +26,7 @@
     <string name="spoof_home_xposed_restart_required">Xposed włączony w menedżerze (wymagane ponowne uruchomienie)</string>
     <string name="spoof_action_restart_app">Uruchom ponownie aplikację</string>
     <string name="spoof_home_management">Zarządzanie</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Zaawansowane i diagnostyka</string>
     <string name="spoof_menu_profiles">Profile</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d tożsamość</item>
@@ -35,9 +35,6 @@
         <item quantity="other">%1$d tożsamości</item>
     </plurals>
     <string name="spoof_menu_apps">Aplikacje</string>
-    <string name="spoof_menu_hooked">%1$d Przydzielone aplikacje</string>
-    <string name="spoof_menu_safe">Tryb bezpieczny</string>
-    <string name="spoof_menu_apps_count">%1$d Aplikacje</string>
     <string name="spoof_menu_diag">Diagnostyka</string>
     <string name="spoof_menu_verify">Weryfikuj tożsamość</string>
     <string name="spoof_magisk_title">Generator modułów Magisk</string>
@@ -90,7 +87,7 @@
     <string name="spoof_group_gpu">Tożsamość GPU</string>
     <string name="spoof_field_gl_vendor">Dostawca GL</string>
     <string name="spoof_field_gl_renderer">Renderer GL</string>
-    <string name="spoof_field_gl_version">GL Version</string>
+    <string name="spoof_field_gl_version">Wersja GL</string>
     <string name="spoof_field_gl_extensions">Rozszerzenia GL</string>
     <string name="spoof_field_vulkan_model">Model Vulkan</string>
     <string name="spoof_field_vulkan_version">Wersja Vulkan</string>
@@ -155,7 +152,7 @@
     <string name="spoof_field_serial">Numer seryjny</string>
     <string name="spoof_hint_blank">Pozostaw puste, aby wyłączyć</string>
     <string name="spoof_apps_title">Przypisania aplikacji</string>
-    <string name="spoof_apps_subtitle">Łącz aplikacje z wirtualnymi tożsamościami.</string>
+    <string name="spoof_apps_subtitle">Połącz aplikacje z wirtualnymi tożsamościami lub zignoruj aplikację.</string>
     <string name="spoof_search_apps">Szukaj aplikacji</string>
     <string name="spoof_assign_title">Przypisz profil do %1$s</string>
     <string name="spoof_assign_current">Obecny: %1$s</string>
@@ -166,8 +163,7 @@
     <string name="spoof_error_force_stop">Nie udało się wymusić zatrzymania %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">Wymusić zatrzymanie %1$s?</string>
     <string name="spoof_force_stop_confirm_body">Aplikacja zamyka się natychmiast. Niezapisana praca w niej może zostać utracona.</string>
-    <string name="spoof_safe_subtitle">Wyłączenia podszywania i haczyków pamięci dla aplikacji.</string>
-    <string name="spoof_safe_full">Bezpieczny</string>
+    <string name="spoof_ignore">Ignoruj</string>
     <string name="spoof_diag_subtitle">Aktualna tożsamość urządzenia (podszywana lub prawdziwa).</string>
     <string name="spoof_diag_copy">Kopiuj diagnostykę</string>
     <string name="spoof_diag_copied">Diagnostyka skopiowana</string>
@@ -250,15 +246,15 @@
     <string name="core_desc_save">Zapisz</string>
     <string name="core_desc_random">Wygeneruj losową wartość</string>
     <string name="gt_spoof_publish_failed">Nie można było opublikować profili w ustawieniach systemu, więc przypisane aplikacje jeszcze ich nie widzą.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">Silnik i hooki pamięci</string>
+    <string name="spoof_hooks_requires_xposed">Wymaga Xposed</string>
+    <string name="spoof_hook_publish_failed">Nie udało się opublikować przełącznika hooków: wymagany jest root lub Shizuku.</string>
+    <string name="spoof_hook_info_desc">Informacje</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Stan modułu</string>
+    <string name="spoof_menu_hooks">Hooki pamięci</string>
+    <string name="spoof_menu_hooks_active">%1$d aktywne</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Narzędzia silnika</string>
@@ -274,4 +270,7 @@
     <string name="spoof_unreal_info">Tylko dla gier na Unreal Engine integrujących SDK Tencent GPM/PerfSight (na przykład Monster Hunter Outlanders i Delta Force Mobile). Te kompilacje dodają do swojej GameActivity — com.epicgames.unreal.GameActivity (UE5) lub com.epicgames.ue4.GameActivity (UE4) — niestandardowe funkcje poziomu urządzenia (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality), które odpowiadają z profilu QCC w chmurze; gdy to zapytanie zawiedzie na fabrycznym telefonie, gra wraca do zablokowanych poziomów. Gdy ten przełącznik jest włączony, CatSmoker wymusza na tych funkcjach najwyższe wartości (poziom urządzenia 6, argument setQuality 7). Standardowe gry UE4/UE5 nie mają tych funkcji i pozostają całkowicie nietknięte. Ostrzeżenie anty-cheat: takie tytuły mogą być chronione przez Tencent ACE (libanogs.so w Delta Force) — hooki pamięci są wykrywalne i mogą oznaczyć lub zbanować Twoje konto; używaj na własne ryzyko. Nic nie zmienia się na dysku, a wyłączenie przełącznika zatrzymuje hook. Wymaga włączonego modułu CatSmoker w menedżerze Xposed oraz gry w zakresie modułu.</string>
 
 
+    <string name="spoof_filter_all">Wszystkie</string>
+    <string name="spoof_filter_games">Gry</string>
+    <string name="spoof_menu_apps_summary">%1$d przypisane · %2$d ignorowane</string>
 </resources>

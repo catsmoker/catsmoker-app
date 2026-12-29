@@ -361,7 +361,7 @@
     <string name="gf_dismiss">CHIUDI</string>
     <string name="gf_measured_rounds">Round misurati (%1$d)</string>
     <string name="gf_tuner_round_line">R%1$d %2$s: media %3$s · min %4$s · stabilità %5$s%%</string>
-    <string name="gf_sl_round">Round</string>
+    <string name="gf_sl_round">Turno</string>
     <string name="gf_tuner_round_of">%1$d di %2$d</string>
     <string name="gf_tuner_target_fps">%1$d FPS</string>
     <string name="gf_sl_preset">Preimpostazione</string>

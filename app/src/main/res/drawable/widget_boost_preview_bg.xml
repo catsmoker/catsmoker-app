@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher-picker preview background: the Active badge's crimson-black body with its glowing rim.
+  Same colours and geometry family as the Canvas renderer paints, so the picker cannot promise
+  something the placed widget does not deliver.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="30dp" />
+            <solid android:color="#26FF2438" />
+        </shape>
+    </item>
+    <item
+        android:bottom="3dp"
+        android:left="3dp"
+        android:right="3dp"
+        android:top="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="27dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="#FF120406"
+                android:startColor="#FF3A0A12" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFFF2438" />
+        </shape>
+    </item>
+</layer-list>

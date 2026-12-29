@@ -941,4 +941,11 @@
     <string name="gt_pointer_fewer">Menos valores</string>
     <string name="gt_pointer_back_to_stock">Volver al valor original</string>
     <string name="gt_pointer_stored">Guardado: %1$s</string>
+    <string name="widget_gaming_label">Modo juego</string>
+    <string name="widget_gaming_description">Boost para el modo gaming con un toque.</string>
+    <string name="widget_gaming_status_active">Activo</string>
+    <string name="widget_gaming_status_idle">Inactivo</string>
+    <string name="widget_gaming_status_working">Trabajando…</string>
+    <string name="widget_gaming_status_interrupted">Necesita restaurar</string>
+    <string name="widget_gaming_status_needs_access">Necesita acceso</string>
 </resources>

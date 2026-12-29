@@ -24,8 +24,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.catsmoker.app.application.appearance.LocaleHelper
 import com.catsmoker.app.application.privacy.GamingAccessConsent
+import com.catsmoker.app.platform.apps.GameEngine
 import com.catsmoker.app.platform.display.DisplayRefreshRateProvider
 import com.catsmoker.app.platform.shell.ShellRunner
+import com.catsmoker.app.screens.spoofing.appassignment.AppEngineDetector
 import com.catsmoker.app.screens.gaming.mode.PrivilegeCommands
 import com.catsmoker.app.screens.spoofing.components.SpoofProfileSharing
 import com.catsmoker.app.screens.spoofing.data.device.GraphicsApiDetector
@@ -41,6 +43,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +77,12 @@ class SpoofDeviceViewModel @Inject constructor(
         val icon: Bitmap,
         val systemApp: Boolean,
         val isGame: Boolean,
-        val assignedProfileName: String? = null
+        val assignedProfileName: String? = null,
+        /**
+         * Engine the row can show as a badge, classified off the main thread after the list is
+         * published. Null means "no engine recognised" (or not classified yet) — never a guess.
+         */
+        val engine: GameEngine? = null
     )
 
     data class UiState(
@@ -156,8 +164,6 @@ class SpoofDeviceViewModel @Inject constructor(
         val apps: List<AppEntry> = emptyList(),
         val isLoadingApps: Boolean = false,
         val safeModePackages: Set<String> = emptySet(),
-        /** Packages that keep the real Android version while everything else stays spoofed. */
-        val versionBypassPackages: Set<String> = emptySet(),
         val applyScreenMetrics: Boolean = false,
         /**
          * Universal Unity FPS uncap, for every game rather than one package. Off until the user
@@ -205,6 +211,25 @@ class SpoofDeviceViewModel @Inject constructor(
      * what makes a grant or a revoke show up without force-closing the app.
      */
     private var freshProbeOnReturn: Boolean = false
+
+    /**
+     * Engine verdicts already computed for this process, keyed by package.
+     *
+     * Concurrent because two list loads can overlap and neither owns the map exclusively.
+     */
+    private val engineCache = ConcurrentHashMap<String, GameEngine>()
+
+    /**
+     * Packages the engine pass has answered for, hits and misses alike.
+     *
+     * "Neither engine" is a real answer and has to be remembered too, or the APK of every game
+     * with no recognisable engine would be re-read on every list load. A set rather than a null
+     * value in [engineCache], which `ConcurrentHashMap` does not accept.
+     */
+    private val enginesChecked: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** Packages whose engine pass is in flight, so overlapping loads cannot double-scan one APK. */
+    private val enginesRunning: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     private val _toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val toasts: SharedFlow<String> = _toasts.asSharedFlow()
@@ -269,9 +294,6 @@ class SpoofDeviceViewModel @Inject constructor(
                         panelPeakHz = panelPeakHz,
                         safeModePackages = parsePackageList(
                             data.globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES]
-                        ),
-                        versionBypassPackages = parsePackageList(
-                            data.globalProperties[XposedConfig.KEY_VERSION_BYPASS_PACKAGES]
                         ),
                         applyScreenMetrics = XposedConfig.isFlagEnabled(
                             data.globalProperties[XposedConfig.KEY_APPLY_SCREEN_METRICS]
@@ -1076,6 +1098,10 @@ class SpoofDeviceViewModel @Inject constructor(
                 compareByDescending<SpoofDeviceViewModel.AppEntry> { it.isGame }
                     .thenBy { it.label.lowercase() }
             )
+            // Only the rows the badge can appear on: a non-game app is never classified, so a
+            // phone with four hundred packages does not pay four hundred manifest reads for a
+            // badge it can never show.
+            val engineCandidates = apps.filter { it.isGame }.map { it.packageName }
 
             withContext(Dispatchers.Main) {
                 if (!GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
@@ -1094,6 +1120,59 @@ class SpoofDeviceViewModel @Inject constructor(
                                 assignedProfileName = data
                                     ?.let { assignedLabelFor(it, app.packageName, state.panelPeakHz) }
                             )
+                        }
+                    )
+                }
+            }
+            classifyEngines(engineCandidates)
+        }
+    }
+
+    /**
+     * Fills in the engine badge for the game rows, after the list is already on screen.
+     *
+     * Kept out of the list build on purpose: reading every game's manifest and, for the ones whose
+     * activities name no engine, its APK's library table is real IO and belongs on [Dispatchers.IO],
+     * never on the frame that renders the list. Verdicts are cached per package for the life of the
+     * process, so a reappearing row never scans an APK again — while a game installed since the last
+     * load still gets its badge, which a one-shot "already ran" flag would have denied it.
+     */
+    private fun classifyEngines(candidates: List<String>) {
+        if (candidates.isEmpty() || !GamingAccessConsent.allows(context, GamingAccessConsent.INVENTORY)) {
+            return
+        }
+        // Only the packages no pass has answered for yet, and only one pass per package at a time:
+        // this is what replaces the old once-per-process flag.
+        val pending = candidates.filter { it !in enginesChecked && enginesRunning.add(it) }
+        if (pending.isEmpty() && engineCache.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val found = LinkedHashMap<String, GameEngine>()
+            // The rows are rebuilt by every load, so what is already known is re-applied here even
+            // when there is nothing left to scan.
+            candidates.forEach { pkg -> engineCache[pkg]?.let { found[pkg] = it } }
+            if (pending.isNotEmpty()) {
+                val pm = context.packageManager
+                try {
+                    for (pkg in pending) {
+                        val engine = AppEngineDetector.detect(pm, pkg)
+                        enginesChecked.add(pkg)
+                        if (engine != null) {
+                            engineCache[pkg] = engine
+                            found[pkg] = engine
+                        }
+                    }
+                } finally {
+                    enginesRunning.removeAll(pending)
+                }
+            }
+            if (found.isEmpty()) return@launch
+            withContext(Dispatchers.Main) {
+                _uiState.update { state ->
+                    if (state.apps.none { it.packageName in found && it.engine != found[it.packageName] }) state
+                    else state.copy(
+                        apps = state.apps.map { entry ->
+                            val engine = found[entry.packageName] ?: return@map entry
+                            if (entry.engine == engine) entry else entry.copy(engine = engine)
                         }
                     )
                 }
@@ -1218,25 +1297,20 @@ class SpoofDeviceViewModel @Inject constructor(
         viewModelScope.launch {
             val saved = mutateStore { current ->
                 val safePackages = parsePackageList(current.globalProperties[XposedConfig.KEY_SAFE_MODE_PACKAGES]).toMutableSet()
-                val versionPackages = parsePackageList(current.globalProperties[XposedConfig.KEY_VERSION_BYPASS_PACKAGES]).toMutableSet()
 
                 if (enabled) {
                     safePackages.add(packageName)
                 } else {
                     safePackages.remove(packageName)
                 }
-                versionPackages.remove(packageName)
-
+                // The legacy `version_bypass.packages` list is left exactly as stored: the screen that
+                // used to edit it is gone, so touching it here could only delete a value the user has
+                // no way to set again. XposedConfig.applyUserLists still honours whatever is stored.
                 val globals = LinkedHashMap(current.globalProperties)
                 if (safePackages.isEmpty()) {
                     globals.remove(XposedConfig.KEY_SAFE_MODE_PACKAGES)
                 } else {
                     globals[XposedConfig.KEY_SAFE_MODE_PACKAGES] = UniversalHookGate.formatSafeModePackages(safePackages)
-                }
-                if (versionPackages.isEmpty()) {
-                    globals.remove(XposedConfig.KEY_VERSION_BYPASS_PACKAGES)
-                } else {
-                    globals[XposedConfig.KEY_VERSION_BYPASS_PACKAGES] = UniversalHookGate.formatSafeModePackages(versionPackages)
                 }
                 current.copy(globalProperties = globals)
             }

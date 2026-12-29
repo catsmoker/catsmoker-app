@@ -412,6 +412,24 @@ fun SpoofDeviceScreen(
 
 
             SectionLabel(stringResource(R.string.spoof_home_management))
+            // Apps is the entry point for most sessions (assignment *and* Ignore live on its
+            // rows), so it gets the full width; the two secondary destinations share the row under
+            // it and the screen keeps fitting on one page.
+            SpoofMenuCard(
+                title = stringResource(R.string.spoof_menu_apps),
+                // The counts are packages with an assignment and packages ignored — opted out of
+                // both spoofing and the memory hooks: nothing here observes per-package
+                // execution, so the label says "assigned" rather than claiming each one is hooked.
+                subtitle = stringResource(
+                    R.string.spoof_menu_apps_summary,
+                    (uiState.assignments.keys + uiState.rateAssignments.keys).size,
+                    uiState.safeModePackages.size
+                ),
+                icon = Icons.Default.Apps,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onNavigate(SpoofRoutes.SPOOF_APPS) }
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)
@@ -422,35 +440,6 @@ fun SpoofDeviceScreen(
                     icon = Icons.Default.AccountBox,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigate(SpoofRoutes.SPOOF_PROFILES) }
-                )
-                SpoofMenuCard(
-                    title = stringResource(R.string.spoof_menu_apps),
-                    // The count is packages with an assignment, not packages with a proven
-                    // hook: nothing here observes per-package execution, so the label says
-                    // "assigned" rather than claiming each one is hooked.
-                    subtitle = stringResource(R.string.spoof_menu_hooked, (uiState.assignments.keys + uiState.rateAssignments.keys).size),
-                    icon = Icons.Default.Apps,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigate(SpoofRoutes.SPOOF_APPS) }
-                )
-            }
-
-
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(CatsmokerSpacing.CardGap)
-            ) {
-                SpoofMenuCard(
-                    title = stringResource(R.string.spoof_menu_safe),
-                    // The card opens both lists now; the count is their union, so an app in
-                    // both is one row, not two.
-                    subtitle = stringResource(
-                        R.string.spoof_menu_apps_count,
-                        (uiState.safeModePackages + uiState.versionBypassPackages).size
-                    ),
-                    icon = Icons.Default.Security,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigate(SpoofRoutes.SPOOF_SAFE_MODE) }
                 )
                 SpoofMenuCard(
                     title = stringResource(R.string.spoof_menu_hooks),

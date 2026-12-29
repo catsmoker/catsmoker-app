@@ -832,4 +832,11 @@
     <string name="gt_pointer_stored">เก็บไว้: %1$s</string>
     <string name="gt_eng_un_dnd_consent">กำลังปิดเสียงการแจ้งเตือน — คุณยังไม่ได้เลือกใช้ห้ามรบกวนของโหมดเกม</string>
     <string name="gt_eng_un_suspend_consent">กำลังตรึงแอปพื้นหลัง — การเข้าถึงรายการแอปปิดอยู่</string>
+    <string name="widget_gaming_label">โหมดเกม</string>
+    <string name="widget_gaming_description">บูสต์โหมดเกมด้วยการแตะครั้งเดียว</string>
+    <string name="widget_gaming_status_active">ทำงานอยู่</string>
+    <string name="widget_gaming_status_idle">ไม่ได้ใช้งาน</string>
+    <string name="widget_gaming_status_working">กำลังทำงาน…</string>
+    <string name="widget_gaming_status_interrupted">ต้องกู้คืน</string>
+    <string name="widget_gaming_status_needs_access">ต้องมีสิทธิ์เข้าถึง</string>
 </resources>

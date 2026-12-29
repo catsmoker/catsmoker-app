@@ -1156,4 +1156,11 @@
     <string name="gt_pointer_fewer">قيم أقل</string>
     <string name="gt_pointer_back_to_stock">العودة إلى الافتراضي</string>
     <string name="gt_pointer_stored">المحفوظ: %1$s</string>
+    <string name="widget_gaming_label">وضع الألعاب</string>
+    <string name="widget_gaming_description">تعزيز وضع الألعاب بلمسة واحدة.</string>
+    <string name="widget_gaming_status_active">نشط</string>
+    <string name="widget_gaming_status_idle">خامل</string>
+    <string name="widget_gaming_status_working">جارٍ العمل…</string>
+    <string name="widget_gaming_status_interrupted">يحتاج إلى استعادة</string>
+    <string name="widget_gaming_status_needs_access">يحتاج إلى صلاحية</string>
 </resources>

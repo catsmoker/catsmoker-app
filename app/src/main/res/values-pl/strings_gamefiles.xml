@@ -348,7 +348,7 @@
     <string name="gf_deploy_variant">WDROŻ WARIANT</string>
     <string name="gf_deploy_stripped">URUCHOM Z USUNIĘTYMI OGRANICZONYMI ZMIENNYMI CVAR</string>
     <string name="gf_pack_unknown">Nie zaimportowano (nie rozpoznano): %1$s</string>
-    <string name="gf_autotune">AUTO-TUNE</string>
+    <string name="gf_autotune">AUTO-DOSTRAJANIE</string>
     <string name="gf_tuner_idle">bezczynny</string>
     <string name="gf_tuner_deploying">wdrażanie…</string>
     <string name="gf_tuner_goplay">idź grać</string>

@@ -967,4 +967,11 @@
     <string name="gt_pointer_stored">Сохранено: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Отключение уведомлений — вы не согласились на «Не беспокоить» в Игровом режиме</string>
     <string name="gt_eng_un_suspend_consent">Заморозка фоновых приложений — доступ к списку приложений выключен</string>
+    <string name="widget_gaming_label">Игровой режим</string>
+    <string name="widget_gaming_description">Ускорение игрового режима одним касанием.</string>
+    <string name="widget_gaming_status_active">Активен</string>
+    <string name="widget_gaming_status_idle">Ожидание</string>
+    <string name="widget_gaming_status_working">Выполняется…</string>
+    <string name="widget_gaming_status_interrupted">Нужен откат</string>
+    <string name="widget_gaming_status_needs_access">Нужен доступ</string>
 </resources>

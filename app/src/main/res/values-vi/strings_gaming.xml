@@ -832,4 +832,11 @@
     <string name="gt_pointer_stored">Đã lưu: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Tắt tiếng thông báo — bạn chưa đồng ý Không làm phiền của Chế độ chơi</string>
     <string name="gt_eng_un_suspend_consent">Đóng băng ứng dụng khi chạy nền — quyền truy cập danh sách ứng dụng đang tắt</string>
+    <string name="widget_gaming_label">Chế độ chơi game</string>
+    <string name="widget_gaming_description">Boost chế độ chơi game bằng một lần chạm.</string>
+    <string name="widget_gaming_status_active">Đang bật</string>
+    <string name="widget_gaming_status_idle">Chờ</string>
+    <string name="widget_gaming_status_working">Đang chạy…</string>
+    <string name="widget_gaming_status_interrupted">Cần khôi phục</string>
+    <string name="widget_gaming_status_needs_access">Cần quyền truy cập</string>
 </resources>

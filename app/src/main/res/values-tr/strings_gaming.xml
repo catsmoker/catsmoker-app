@@ -877,4 +877,11 @@
     <string name="gt_pointer_stored">Kayıtlı: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Bildirimler sessize alınıyor — Oyun Modu Rahatsız Etmeyin\'e katılmadınız</string>
     <string name="gt_eng_un_suspend_consent">Arka plan uygulamaları donduruluyor — uygulama listesi erişimi kapalı</string>
+    <string name="widget_gaming_label">Oyun Modu</string>
+    <string name="widget_gaming_description">Tek dokunuşla Oyun Modunu güçlendir.</string>
+    <string name="widget_gaming_status_active">Etkin</string>
+    <string name="widget_gaming_status_idle">Beklemede</string>
+    <string name="widget_gaming_status_working">Çalışıyor…</string>
+    <string name="widget_gaming_status_interrupted">Geri yükleme gerekli</string>
+    <string name="widget_gaming_status_needs_access">Erişim gerekli</string>
 </resources>

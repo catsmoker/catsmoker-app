@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">Підміна та хуки</string>
+    <string name="dash_spoof_subtitle">Ідентичність пристрою та хуки пам\'яті</string>
     <string name="gt_tool_net_sub">Тримайте інші додатки поза Інтернетом.</string>
     <string name="gt_net_what_1">Це зупиняє використання Інтернету іншими додатками у фоновому режимі, щоб ваша гра отримувала весь доступ до з\'єднання.</string>
     <string name="legal_privacy_updated">Останнє оновлення: 25 жовтня 2026 року</string>

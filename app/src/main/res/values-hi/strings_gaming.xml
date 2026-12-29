@@ -877,4 +877,11 @@
     <string name="gt_pointer_stored">सहेजा: %1$s</string>
     <string name="gt_eng_un_dnd_consent">सूचनाएँ शांत की जा रही हैं — आपने गेमिंग मोड डू नॉट डिस्टर्ब के लिए सहमति नहीं दी</string>
     <string name="gt_eng_un_suspend_consent">पृष्ठभूमि ऐप फ़्रीज़ किए जा रहे हैं — ऐप सूची पहुँच बंद है</string>
+    <string name="widget_gaming_label">गेमिंग मोड</string>
+    <string name="widget_gaming_description">गेमिंग मोड के लिए वन-टैप बूस्ट।</string>
+    <string name="widget_gaming_status_active">सक्रिय</string>
+    <string name="widget_gaming_status_idle">निष्क्रिय</string>
+    <string name="widget_gaming_status_working">चल रहा है…</string>
+    <string name="widget_gaming_status_interrupted">पुनर्स्थापना चाहिए</string>
+    <string name="widget_gaming_status_needs_access">पहुँच चाहिए</string>
 </resources>

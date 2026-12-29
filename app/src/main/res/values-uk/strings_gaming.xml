@@ -967,4 +967,11 @@
     <string name="gt_pointer_stored">Збережено: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Вимкнення сповіщень — ви не активували Режим гри Не турбувати</string>
     <string name="gt_eng_un_suspend_consent">Заморожування фонових додатків — доступ до списку додатків вимкнено</string>
+    <string name="widget_gaming_label">Ігровий режим</string>
+    <string name="widget_gaming_description">Прискорення ігрового режиму одним дотиком.</string>
+    <string name="widget_gaming_status_active">Активний</string>
+    <string name="widget_gaming_status_idle">Очікування</string>
+    <string name="widget_gaming_status_working">Виконується…</string>
+    <string name="widget_gaming_status_interrupted">Потрібне відновлення</string>
+    <string name="widget_gaming_status_needs_access">Потрібен доступ</string>
 </resources>

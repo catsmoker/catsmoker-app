@@ -26,15 +26,12 @@
     <string name="spoof_home_xposed_restart_required">Xposed didayakan dalam pengurus (perlu dimulakan semula untuk digunakan)</string>
     <string name="spoof_action_restart_app">Mulakan Semula Aplikasi</string>
     <string name="spoof_home_management">Pengurusan</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Lanjutan &amp; Diagnostik</string>
     <string name="spoof_menu_profiles">Profil</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d Identiti</item>
     </plurals>
     <string name="spoof_menu_apps">Apl</string>
-    <string name="spoof_menu_hooked">%1$d Apl Ditugaskan</string>
-    <string name="spoof_menu_safe">Mod Selamat</string>
-    <string name="spoof_menu_apps_count">%1$d Apl</string>
     <string name="spoof_menu_diag">Diagnostik</string>
     <string name="spoof_menu_verify">Sahkan Identiti</string>
     <string name="spoof_magisk_title">Penjana Modul Magisk</string>
@@ -152,7 +149,7 @@
     <string name="spoof_field_serial">Nombor Siri</string>
     <string name="spoof_hint_blank">Kosongkan untuk melumpuhkan</string>
     <string name="spoof_apps_title">Penetapan Aplikasi</string>
-    <string name="spoof_apps_subtitle">Pautkan aplikasi kepada identiti maya.</string>
+    <string name="spoof_apps_subtitle">Pautkan aplikasi ke identiti maya, atau abaikan aplikasi.</string>
     <string name="spoof_search_apps">Cari Aplikasi</string>
     <string name="spoof_assign_title">Tetapkan Profil kepada %1$s</string>
     <string name="spoof_assign_current">Semasa: %1$s</string>
@@ -163,8 +160,7 @@
     <string name="spoof_error_force_stop">Tidak dapat menghentikan secara paksa %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">Hentikan secara paksa %1$s?</string>
     <string name="spoof_force_stop_confirm_body">Aplikasi ditutup serta-merta. Kerja yang tidak disimpan mungkin hilang.</string>
-    <string name="spoof_safe_subtitle">Pilihan keluar pemalsuan dan cangkuk memori setiap aplikasi.</string>
-    <string name="spoof_safe_full">Selamat</string>
+    <string name="spoof_ignore">Abaikan</string>
     <string name="spoof_diag_subtitle">Identiti peranti semasa (dipalsukan atau sebenar).</string>
     <string name="spoof_diag_copy">Salin diagnostik</string>
     <string name="spoof_diag_copied">Diagnostik disalin</string>
@@ -241,15 +237,15 @@
     <string name="core_desc_save">Simpan</string>
     <string name="core_desc_random">Hasilkan nilai rawak</string>
     <string name="gt_spoof_publish_failed">Profil tidak dapat diterbitkan ke tetapan sistem, jadi apl yang ditetapkan belum dapat melihatnya.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
+    <string name="spoof_section_memory_hooks">Enjin &amp; Hook Memori</string>
+    <string name="spoof_hooks_requires_xposed">Perlu Xposed</string>
+    <string name="spoof_hook_publish_failed">Tidak dapat menerbitkan suis hook: root atau Shizuku diperlukan.</string>
     <string name="spoof_hook_info_desc">Info</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Status Modul</string>
+    <string name="spoof_menu_hooks">Hook Memori</string>
+    <string name="spoof_menu_hooks_active">%1$d aktif</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Alat Enjin</string>
@@ -265,4 +261,7 @@
     <string name="spoof_unreal_info">Hanya untuk permainan Unreal Engine yang menyepadukan SDK GPM/PerfSight Tencent (contohnya Monster Hunter Outlanders dan Delta Force Mobile). Binaan tersebut menambah fungsi peringkat peranti bukan standard pada GameActivity mereka — com.epicgames.unreal.GameActivity (UE5) atau com.epicgames.ue4.GameActivity (UE4) — (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) yang menjawab daripada profil QCC di awan; apabila semakan itu gagal pada telefon standard, permainan kembali ke peringkat yang dikunci. Apabila suis ini dihidupkan, CatSmoker memaksa fungsi tersebut kepada nilai tertinggi (peringkat peranti 6, argumen setQuality 7). Permainan UE4/UE5 asal tidak mempunyai fungsi ini dan dibiarkan sepenuhnya. Amaran anti-cheat: tajuk sedemikian mungkin dilindungi oleh Tencent ACE (libanogs.so dalam Delta Force) — cangkuk memori boleh dikesan dan mungkin menandakan atau mengharamkan akaun anda; gunakan atas risiko anda sendiri. Tiada apa-apa berubah pada cakera, dan mematikan suis menghentikan cangkuk. Memerlukan modul CatSmoker diaktifkan dalam pengurus Xposed anda dan permainan dalam skop modul.</string>
 
 
+    <string name="spoof_filter_all">Semua</string>
+    <string name="spoof_filter_games">Permainan</string>
+    <string name="spoof_menu_apps_summary">%1$d ditetapkan · %2$d diabaikan</string>
 </resources>

@@ -877,4 +877,11 @@
     <string name="gt_pointer_stored">Gespeichert: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Benachrichtigungen stummgeschaltet — Sie haben dem Nicht-stören des Gaming-Modus nicht zugestimmt</string>
     <string name="gt_eng_un_suspend_consent">Hintergrund-Apps werden eingefroren — App-Listenzugriff ist aus</string>
+    <string name="widget_gaming_label">Gaming-Modus</string>
+    <string name="widget_gaming_description">Ein-Tipp-Boost für den Gaming-Modus.</string>
+    <string name="widget_gaming_status_active">Aktiv</string>
+    <string name="widget_gaming_status_idle">Leerlauf</string>
+    <string name="widget_gaming_status_working">Läuft…</string>
+    <string name="widget_gaming_status_interrupted">Wiederherstellung nötig</string>
+    <string name="widget_gaming_status_needs_access">Zugriff nötig</string>
 </resources>

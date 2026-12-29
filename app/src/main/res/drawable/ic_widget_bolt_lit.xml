@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Boost emblem, active: the same bolt, lit. An ember body under a white-hot inner streak so the
+  active button looks switched on instead of merely recoloured.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFF4A2B"
+        android:pathData="M30,3L11,27h10.2L17,45l19,-25.5H25.4z" />
+    <path
+        android:fillColor="#FFFFF0DC"
+        android:pathData="M27.3,12.45L16.85,25.65h5.61L20.15,35.55L30.6,21.5h-5.83z" />
+</vector>

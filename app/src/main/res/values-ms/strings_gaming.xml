@@ -832,4 +832,11 @@
     <string name="gt_pointer_stored">Disimpan: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Membisukan pemberitahuan — anda belum memilih Mod Permainan Jangan Ganggu</string>
     <string name="gt_eng_un_suspend_consent">Membekukan aplikasi latar belakang — akses senarai aplikasi dimatikan</string>
+    <string name="widget_gaming_label">Mod Permainan</string>
+    <string name="widget_gaming_description">Boost Mod Permainan dengan satu ketikan.</string>
+    <string name="widget_gaming_status_active">Aktif</string>
+    <string name="widget_gaming_status_idle">Sedia</string>
+    <string name="widget_gaming_status_working">Sedang berjalan…</string>
+    <string name="widget_gaming_status_interrupted">Perlu pemulihan</string>
+    <string name="widget_gaming_status_needs_access">Perlu akses</string>
 </resources>

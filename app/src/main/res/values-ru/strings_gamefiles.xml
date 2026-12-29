@@ -243,7 +243,7 @@
     <string name="gf_fx_outline_c">Мультяшный контур вокруг персонажей.</string>
     <string name="gf_fx_radial_t">Радиальное размытие</string>
     <string name="gf_fx_radial_c">Линии скорости и эффекты попаданий.</string>
-    <string name="gf_fx_bloom_t">Bloom</string>
+    <string name="gf_fx_bloom_t">Свечение</string>
     <string name="gf_fx_bloom_c">Свечение вокруг ярких поверхностей.</string>
     <string name="gf_fx_exposure_t">Автоэкспозиция</string>
     <string name="gf_fx_exposure_c">Адаптация яркости сцены.</string>

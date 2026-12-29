@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Gaming Mode widget: one Canvas-painted button.
+
+  RemoteViews can only host a fixed set of views, so the whole face — shape, bloom, emblem and the
+  dot-matrix word — is painted into a single bitmap by GamingWidgetCanvas and shown in the ImageView
+  below. The only two other views are the press ripple (a foreground, so it draws over the bitmap)
+  and the rotating arc that WORKING reveals; that arc is the sole thing in the middle while a sweep
+  runs, because the face itself draws no emblem and no word then.
+
+  The bitmap is `fitXY` on purpose: it is rendered at exactly the bounds the launcher reported for
+  this placement, and any difference between those and the view is a rounding error. `fitCenter`
+  turned that rounding error into transparent bars on every side, which is the "small button in an
+  empty cell" look the card must not have.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_boost_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:foreground="@drawable/widget_boost_ripple">
+
+    <ImageView
+        android:id="@+id/widget_boost_canvas"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="false"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/widget_boost_spinner"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_boost_spinner_arc"
+        android:visibility="gone" />
+</FrameLayout>

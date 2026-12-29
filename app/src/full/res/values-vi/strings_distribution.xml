@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">Spoofing &amp; Hook</string>
+    <string name="dash_spoof_subtitle">Danh tính thiết bị &amp; hook bộ nhớ</string>
     <string name="gt_tool_net_sub">Giữ ứng dụng khác không dùng internet.</string>
     <string name="gt_net_what_1">Nó dừng ứng dụng khác dùng internet ở nền, để trò chơi của bạn có toàn bộ kết nối.</string>
     <string name="legal_privacy_updated">Cập nhật lần cuối: 25 tháng 10, 2026</string>

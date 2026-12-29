@@ -146,7 +146,7 @@
     <string name="dash_live_surface">实时画面</string>
 
     <string name="onestate_hooks_note">Note: For 120 FPS frame-rate uncap, enable the Memory Hook in Spoofing &amp; Hooks.</string>
-    <string name="onestate_hooks_open">Open Memory Hooks</string>
+    <string name="onestate_hooks_open">打开内存钩子</string>
     <!-- Monster Hunter Outlanders: cross-link back to its memory hook. -->
 
 </resources>

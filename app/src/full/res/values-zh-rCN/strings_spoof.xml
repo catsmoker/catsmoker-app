@@ -26,15 +26,12 @@
     <string name="spoof_home_xposed_restart_required">Xposed 已在管理器中启用（需要重启才能应用）</string>
     <string name="spoof_action_restart_app">重启应用</string>
     <string name="spoof_home_management">管理</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">高级与诊断</string>
     <string name="spoof_menu_profiles">配置文件</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d 个身份</item>
     </plurals>
     <string name="spoof_menu_apps">应用</string>
-    <string name="spoof_menu_hooked">已分配 %1$d 个应用</string>
-    <string name="spoof_menu_safe">安全模式</string>
-    <string name="spoof_menu_apps_count">%1$d 个应用</string>
     <string name="spoof_menu_diag">诊断</string>
     <string name="spoof_menu_verify">验证身份</string>
     <string name="spoof_magisk_title">Magisk 模块生成器</string>
@@ -153,7 +150,7 @@
     <string name="spoof_field_serial">序列号</string>
     <string name="spoof_hint_blank">留空则禁用</string>
     <string name="spoof_apps_title">应用分配</string>
-    <string name="spoof_apps_subtitle">将应用关联到虚拟身份。</string>
+    <string name="spoof_apps_subtitle">将应用关联到虚拟身份，或忽略应用。</string>
     <string name="spoof_search_apps">搜索应用</string>
     <string name="spoof_assign_title">为 %1$s 分配配置</string>
     <string name="spoof_assign_current">目前：%1$s</string>
@@ -164,8 +161,7 @@
     <string name="spoof_error_force_stop">无法强制停止 %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">强制停止 %1$s？</string>
     <string name="spoof_force_stop_confirm_body">应用会立即关闭，未保存的内容可能丢失。</string>
-    <string name="spoof_safe_subtitle">按应用跳过伪装与内存钩子。</string>
-    <string name="spoof_safe_full">安全</string>
+    <string name="spoof_ignore">忽略</string>
     <string name="spoof_diag_subtitle">当前设备身份（伪装或真实）。</string>
     <string name="spoof_diag_copy">复制诊断信息</string>
     <string name="spoof_diag_copied">诊断信息已复制</string>
@@ -242,15 +238,15 @@
     <string name="core_desc_save">保存</string>
     <string name="core_desc_random">生成随机值</string>
     <string name="gt_spoof_publish_failed">无法将配置写入系统设置，因此已分配的应用尚未生效。</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">引擎与内存钩子</string>
+    <string name="spoof_hooks_requires_xposed">需要 Xposed</string>
+    <string name="spoof_hook_publish_failed">无法发布钩子开关：需要 root 或 Shizuku。</string>
+    <string name="spoof_hook_info_desc">信息</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">模块状态</string>
+    <string name="spoof_menu_hooks">内存钩子</string>
+    <string name="spoof_menu_hooks_active">已启用 %1$d 项</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">引擎工具</string>
@@ -266,4 +262,7 @@
     <string name="spoof_unreal_info">仅适用于集成腾讯 GPM/PerfSight SDK 的 Unreal Engine 游戏（例如 Monster Hunter Outlanders 与 Delta Force Mobile）。这些构建会向 GameActivity —— com.epicgames.unreal.GameActivity（UE5）或 com.epicgames.ue4.GameActivity（UE4）—— 加入非标准的设备等级函数（AndroidThunkJava_getDeviceLevel*、setDeviceLevel、setQuality），它们依据云端 QCC 配置作答；在出厂手机上该查询失败时，游戏会退回被锁定的等级。开启此开关后，CatSmoker 会强制这些函数使用最高值（设备等级 6，setQuality 参数 7）。原版 UE4/UE5 游戏没有这些函数，完全不受影响。反作弊警告：此类游戏可能受腾讯 ACE 保护（Delta Force 内含 libanogs.so）——内存挂钩可能被检测到并导致账号被标记或封禁；请自行承担风险。磁盘上不会有任何更改，关闭开关即可停止挂钩。需要在 Xposed 管理器中启用 CatSmoker 模块并将游戏加入模块作用域。</string>
 
 
+    <string name="spoof_filter_all">全部</string>
+    <string name="spoof_filter_games">游戏</string>
+    <string name="spoof_menu_apps_summary">已分配 %1$d 个 · 已忽略 %2$d 个</string>
 </resources>

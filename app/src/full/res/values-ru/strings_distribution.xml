@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">Подмена и хуки</string>
+    <string name="dash_spoof_subtitle">Идентификация устройства и хуки памяти</string>
     <string name="gt_tool_net_sub">Не давать другим приложениям доступ в интернет.</string>
     <string name="gt_net_what_1">Он не даёт другим приложениям использовать интернет в фоне, чтобы ваша игра получила всё соединение.</string>
     <string name="legal_privacy_updated">Последнее обновление: 25 октября 2026 г.</string>

@@ -26,15 +26,12 @@
     <string name="spoof_home_xposed_restart_required">เปิดใช้งาน Xposed ในตัวจัดการแล้ว (ต้องรีสตาร์ทเพื่อให้มีผล)</string>
     <string name="spoof_action_restart_app">รีสตาร์ทแอป</string>
     <string name="spoof_home_management">การจัดการ</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">ขั้นสูงและการวินิจฉัย</string>
     <string name="spoof_menu_profiles">โปรไฟล์</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d ตัวตน</item>
     </plurals>
     <string name="spoof_menu_apps">แอป</string>
-    <string name="spoof_menu_hooked">แอปที่กำหนด: %1$d</string>
-    <string name="spoof_menu_safe">โหมดปลอดภัย</string>
-    <string name="spoof_menu_apps_count">แอป: %1$d</string>
     <string name="spoof_menu_diag">การวินิจฉัย</string>
     <string name="spoof_menu_verify">ตรวจสอบตัวตน</string>
     <string name="spoof_magisk_title">ตัวสร้างโมดูล Magisk</string>
@@ -152,7 +149,7 @@
     <string name="spoof_field_serial">หมายเลขซีเรียล</string>
     <string name="spoof_hint_blank">เว้นว่างเพื่อปิด</string>
     <string name="spoof_apps_title">การกำหนดแอป</string>
-    <string name="spoof_apps_subtitle">เชื่อมแอปกับตัวตนเสมือน</string>
+    <string name="spoof_apps_subtitle">เชื่อมแอปกับตัวตนเสมือน หรือไม่สนใจแอป</string>
     <string name="spoof_search_apps">ค้นหาแอป</string>
     <string name="spoof_assign_title">กำหนดโปรไฟล์ให้ %1$s</string>
     <string name="spoof_assign_current">ปัจจุบัน: %1$s</string>
@@ -163,8 +160,7 @@
     <string name="spoof_error_force_stop">ไม่สามารถบังคับหยุด %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">บังคับหยุด %1$s หรือไม่</string>
     <string name="spoof_force_stop_confirm_body">แอปจะปิดทันที งานที่ยังไม่บันทึกอาจสูญหาย</string>
-    <string name="spoof_safe_subtitle">การยกเว้นการปลอมแปลงและฮุกหน่วยความจำรายแอป</string>
-    <string name="spoof_safe_full">ปลอดภัย</string>
+    <string name="spoof_ignore">ไม่สนใจ</string>
     <string name="spoof_diag_subtitle">ตัวตนอุปกรณ์ปัจจุบัน (ปลอมแปลงหรือจริง)</string>
     <string name="spoof_diag_copy">คัดลอกการวินิจฉัย</string>
     <string name="spoof_diag_copied">คัดลอกการวินิจฉัยแล้ว</string>
@@ -241,15 +237,15 @@
     <string name="core_desc_save">บันทึก</string>
     <string name="core_desc_random">สร้างค่าสุ่ม</string>
     <string name="gt_spoof_publish_failed">ไม่สามารถเผยแพร่โปรไฟล์ในการตั้งค่าระบบ แอปที่กำหนดจึงยังไม่เห็น</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">เอนจินและฮุกหน่วยความจำ</string>
+    <string name="spoof_hooks_requires_xposed">ต้องใช้ Xposed</string>
+    <string name="spoof_hook_publish_failed">ไม่สามารถเผยแพร่สวิตช์ฮุกได้: ต้องใช้ root หรือ Shizuku</string>
+    <string name="spoof_hook_info_desc">ข้อมูล</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">สถานะโมดูล</string>
+    <string name="spoof_menu_hooks">ฮุกหน่วยความจำ</string>
+    <string name="spoof_menu_hooks_active">ใช้งานอยู่ %1$d</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">เครื่องมือเอนจิน</string>
@@ -265,4 +261,7 @@
     <string name="spoof_unreal_info">สำหรับเกม Unreal Engine ที่รวม SDK GPM/PerfSight ของ Tencent เท่านั้น (เช่น Monster Hunter Outlanders และ Delta Force Mobile) บิลด์เหล่านั้นเพิ่มฟังก์ชันระดับอุปกรณ์ที่ไม่ได้มาตรฐานลงใน GameActivity ของตน — com.epicgames.unreal.GameActivity (UE5) หรือ com.epicgames.ue4.GameActivity (UE4) — (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) ซึ่งตอบจากโปรไฟล์ QCC บนคลาวด์ เมื่อการค้นหานั้นล้มเหลวบนโทรศัพท์มาตรฐาน เกมจะย้อนกลับไปยังระดับที่ล็อกไว้ เมื่อเปิดสวิตช์นี้ CatSmoker จะบังคับฟังก์ชันเหล่านั้นให้เป็นค่าสูงสุด (ระดับอุปกรณ์ 6 อาร์กิวเมนต์ setQuality 7) เกม UE4/UE5 ปกติไม่มีฟังก์ชันเหล่านี้และจะไม่ถูกแตะต้องเลย คำเตือนแอนติชีต: เกมประเภทนี้อาจได้รับการป้องกันโดย Tencent ACE (libanogs.so ใน Delta Force) — ฮุกหน่วยความจำสามารถตรวจจับได้และอาจทำให้บัญชีของคุณถูกตั้งค่าสถานะหรือถูกแบน ใช้ด้วยความเสี่ยงของคุณเอง ไม่มีการเปลี่ยนแปลงใดๆ บนดิสก์ และการปิดสวิตช์จะหยุดฮุก ต้องเปิดใช้งานโมดูล CatSmoker ในตัวจัดการ Xposed ของคุณและมีเกมอยู่ในขอบเขตของโมดูล</string>
 
 
+    <string name="spoof_filter_all">ทั้งหมด</string>
+    <string name="spoof_filter_games">เกม</string>
+    <string name="spoof_menu_apps_summary">กำหนดแล้ว %1$d · ไม่สนใจแล้ว %2$d</string>
 </resources>

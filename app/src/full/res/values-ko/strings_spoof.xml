@@ -26,15 +26,12 @@
     <string name="spoof_home_xposed_restart_required">Xposed가 관리자에서 활성화됨 (적용하려면 재시작 필요)</string>
     <string name="spoof_action_restart_app">앱 다시 시작</string>
     <string name="spoof_home_management">관리</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">고급 및 진단</string>
     <string name="spoof_menu_profiles">프로필</string>
     <plurals name="spoof_menu_identities">
         <item quantity="other">%1$d개 ID</item>
     </plurals>
     <string name="spoof_menu_apps">앱</string>
-    <string name="spoof_menu_hooked">지정된 앱: %1$d</string>
-    <string name="spoof_menu_safe">안전 모드</string>
-    <string name="spoof_menu_apps_count">앱: %1$d</string>
     <string name="spoof_menu_diag">진단</string>
     <string name="spoof_menu_verify">ID 확인</string>
     <string name="spoof_magisk_title">Magisk 모듈 생성기</string>
@@ -152,7 +149,7 @@
     <string name="spoof_field_serial">시리얼 번호</string>
     <string name="spoof_hint_blank">비활성화하려면 비워 두세요</string>
     <string name="spoof_apps_title">앱 지정</string>
-    <string name="spoof_apps_subtitle">앱을 가상 ID에 연결합니다.</string>
+    <string name="spoof_apps_subtitle">앱을 가상 ID에 연결하거나 앱을 무시합니다.</string>
     <string name="spoof_search_apps">앱 검색</string>
     <string name="spoof_assign_title">%1$s에 프로필 지정</string>
     <string name="spoof_assign_current">현재: %1$s</string>
@@ -163,8 +160,7 @@
     <string name="spoof_error_force_stop">%1$s을(를) 강제 중지할 수 없습니다: %2$s</string>
     <string name="spoof_force_stop_confirm_title">%1$s을(를) 강제 중지할까요?</string>
     <string name="spoof_force_stop_confirm_body">앱이 즉시 닫힙니다. 저장되지 않은 작업이 사라질 수 있습니다.</string>
-    <string name="spoof_safe_subtitle">앱별 스푸핑 및 메모리 훅 예외.</string>
-    <string name="spoof_safe_full">안전</string>
+    <string name="spoof_ignore">무시</string>
     <string name="spoof_diag_subtitle">현재 기기 ID(스푸핑 또는 실제).</string>
     <string name="spoof_diag_copy">진단 복사</string>
     <string name="spoof_diag_copied">진단을 복사했습니다</string>
@@ -241,15 +237,15 @@
     <string name="core_desc_save">저장</string>
     <string name="core_desc_random">임의 값 생성</string>
     <string name="gt_spoof_publish_failed">시스템 설정에 프로필을 게시할 수 없어 지정된 앱이 아직 이를 보지 못합니다.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">엔진 및 메모리 후크</string>
+    <string name="spoof_hooks_requires_xposed">Xposed 필요</string>
+    <string name="spoof_hook_publish_failed">후크 스위치를 게시할 수 없습니다: root 또는 Shizuku가 필요합니다.</string>
+    <string name="spoof_hook_info_desc">정보</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">모듈 상태</string>
+    <string name="spoof_menu_hooks">메모리 후크</string>
+    <string name="spoof_menu_hooks_active">%1$d개 활성</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">엔진 도구</string>
@@ -265,4 +261,7 @@
     <string name="spoof_unreal_info">Tencent의 GPM/PerfSight SDK를 통합한 Unreal Engine 게임 전용입니다(예: Monster Hunter Outlanders, Delta Force Mobile). 해당 빌드는 GameActivity — com.epicgames.unreal.GameActivity(UE5) 또는 com.epicgames.ue4.GameActivity(UE4) — 에 비표준 기기 등급 함수(AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality)를 추가하며 클라우드 QCC 프로필에서 응답합니다. 일반 단말에서 이 조회가 실패하면 게임은 잠긴 등급으로 되돌아갑니다. 이 스위치를 켜면 CatSmoker가 해당 함수를 최상위 값(기기 등급 6, setQuality 인수 7)으로 강제합니다. 일반 UE4/UE5 게임에는 이러한 함수가 없으며 전혀 건드리지 않습니다. 안티치트 경고: 이러한 타이틀은 Tencent ACE로 보호될 수 있습니다(Delta Force에는 libanogs.so 포함). 메모리 후크는 탐지될 수 있으며 계정이 플래그되거나 제재될 수 있습니다. 사용에 따른 책임은 사용자에게 있습니다. 디스크에는 아무것도 변경되지 않으며, 스위치를 끄면 후크가 중지됩니다. Xposed 관리자에서 CatSmoker 모듈을 활성화하고 게임을 모듈 범위에 포함해야 합니다.</string>
 
 
+    <string name="spoof_filter_all">전체</string>
+    <string name="spoof_filter_games">게임</string>
+    <string name="spoof_menu_apps_summary">%1$d개 할당 · %2$d개 무시</string>
 </resources>

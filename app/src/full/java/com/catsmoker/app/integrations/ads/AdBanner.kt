@@ -58,7 +58,10 @@ fun AdBanner(
                         override fun onImpression(view: View?) {}
                         override fun onClick(view: View?) {}
                     }
-                    Banner(context, listener).apply {
+                    // Start.io 6.0.0 dropped the Banner(Context, BannerListener) constructor; the
+                    // listener is now attached with setBannerListener before the load.
+                    Banner(context).apply {
+                        setBannerListener(listener)
                         loadAd(width, bannerHeightDp)
                     }
                 }

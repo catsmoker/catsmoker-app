@@ -967,4 +967,11 @@
     <string name="gt_pointer_stored">Zapisano: %1$s</string>
     <string name="gt_eng_un_dnd_consent">Wyciszanie powiadomień — nie wybrałeś trybu „Nie przeszkadzać” dla gier</string>
     <string name="gt_eng_un_suspend_consent">Zatrzymywanie aplikacji w tle — dostęp do listy aplikacji jest wyłączony</string>
+    <string name="widget_gaming_label">Tryb gry</string>
+    <string name="widget_gaming_description">Jedno dotknięcie, aby wzmocnić tryb gry.</string>
+    <string name="widget_gaming_status_active">Aktywny</string>
+    <string name="widget_gaming_status_idle">Bezczynny</string>
+    <string name="widget_gaming_status_working">Trwa…</string>
+    <string name="widget_gaming_status_interrupted">Wymaga przywrócenia</string>
+    <string name="widget_gaming_status_needs_access">Wymaga dostępu</string>
 </resources>

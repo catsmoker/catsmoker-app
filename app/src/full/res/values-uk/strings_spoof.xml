@@ -26,7 +26,7 @@
     <string name="spoof_home_xposed_restart_required">Xposed увімкнено в менеджері (потрібен перезапуск для застосування)</string>
     <string name="spoof_action_restart_app">Перезапустити застосунок</string>
     <string name="spoof_home_management">Управління</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Додатково та діагностика</string>
     <string name="spoof_menu_profiles">Профілі</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d ідентичність</item>
@@ -35,9 +35,6 @@
         <item quantity="other">%1$d ідентичності</item>
     </plurals>
     <string name="spoof_menu_apps">Додатки</string>
-    <string name="spoof_menu_hooked">%1$d Призначених додатків</string>
-    <string name="spoof_menu_safe">Безпечний режим</string>
-    <string name="spoof_menu_apps_count">%1$d Додатків</string>
     <string name="spoof_menu_diag">Діагностика</string>
     <string name="spoof_menu_verify">Перевірити ідентичність</string>
     <string name="spoof_magisk_title">Генератор модуля Magisk</string>
@@ -155,7 +152,7 @@
     <string name="spoof_field_serial">Серійний номер</string>
     <string name="spoof_hint_blank">Залишити порожнім для відключення</string>
     <string name="spoof_apps_title">Призначення додатків</string>
-    <string name="spoof_apps_subtitle">Пов’язати додатки з віртуальними ідентичностями.</string>
+    <string name="spoof_apps_subtitle">Прив’яжіть застосунки до віртуальних особистостей або ігноруйте застосунок.</string>
     <string name="spoof_search_apps">Пошук додатків</string>
     <string name="spoof_assign_title">Призначити профіль для %1$s</string>
     <string name="spoof_assign_current">Поточний: %1$s</string>
@@ -166,8 +163,7 @@
     <string name="spoof_error_force_stop">Неможливо примусово зупинити %1$s: %2$s</string>
     <string name="spoof_force_stop_confirm_title">Примусово зупинити %1$s?</string>
     <string name="spoof_force_stop_confirm_body">Додаток закривається відразу. Незбережена робота в ньому може бути втрачена.</string>
-    <string name="spoof_safe_subtitle">Винятки підробки та хуків пам\'яті для додатків.</string>
-    <string name="spoof_safe_full">Безпечно</string>
+    <string name="spoof_ignore">Ігнорувати</string>
     <string name="spoof_diag_subtitle">Поточна ідентичність пристрою (підроблена або реальна).</string>
     <string name="spoof_diag_copy">Копіювати діагностику</string>
     <string name="spoof_diag_copied">Діагностика скопійована</string>
@@ -250,15 +246,15 @@
     <string name="core_desc_save">Зберегти</string>
     <string name="core_desc_random">Згенерувати випадкове значення</string>
     <string name="gt_spoof_publish_failed">Неможливо опублікувати профілі в системних налаштуваннях, тому призначені програми ще не бачать їх.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">Рушій та хуки пам\'яті</string>
+    <string name="spoof_hooks_requires_xposed">Потрібен Xposed</string>
+    <string name="spoof_hook_publish_failed">Не вдалося опублікувати перемикач хука: потрібен root або Shizuku.</string>
+    <string name="spoof_hook_info_desc">Довідка</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Стан модуля</string>
+    <string name="spoof_menu_hooks">Хуки пам\'яті</string>
+    <string name="spoof_menu_hooks_active">активно: %1$d</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Інструменти рушія</string>
@@ -274,4 +270,7 @@
     <string name="spoof_unreal_info">Лише для ігор на Unreal Engine, що інтегрують SDK Tencent GPM/PerfSight (наприклад, Monster Hunter Outlanders і Delta Force Mobile). Такі збірки додають у свою GameActivity — com.epicgames.unreal.GameActivity (UE5) або com.epicgames.ue4.GameActivity (UE4) — нестандартні функції рівня пристрою (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality), які відповідають з хмарного профілю QCC; коли цей запит не вдається на звичайному телефоні, гра повертається до заблокованих рівнів. Коли цей перемикач увімкнено, CatSmoker примусово встановлює цим функціям максимальні значення (рівень пристрою 6, аргумент setQuality 7). Звичайні ігри UE4/UE5 не мають цих функцій і залишаються повністю недоторканими. Попередження щодо анти-читу: такі ігри можуть бути захищені Tencent ACE (libanogs.so у Delta Force) — хуки пам\'яті можуть бути виявлені та призвести до позначення або блокування вашого акаунта; використовуйте на свій ризик. На диску нічого не змінюється, а вимкнення перемикача зупиняє хук. Потрібен увімкнений модуль CatSmoker у вашому менеджері Xposed і гра в області дії модуля.</string>
 
 
+    <string name="spoof_filter_all">Усі</string>
+    <string name="spoof_filter_games">Ігри</string>
+    <string name="spoof_menu_apps_summary">призначено: %1$d · ігнорується: %2$d</string>
 </resources>

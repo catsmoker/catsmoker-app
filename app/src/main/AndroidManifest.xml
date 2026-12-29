@@ -279,6 +279,37 @@
         </receiver>
 
         <!--
+            Gaming Mode home screen widget. Exported because the launcher (another app) drives it
+            with APPWIDGET_UPDATE. It only ever draws state out: the two switch actions live on the
+            non-exported receiver below, so no other app can trigger a Gaming Mode write.
+        -->
+        <receiver
+            android:name=".screens.gaming.widget.GamingModeWidgetProvider"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/widget_gaming_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gaming_mode_widget_info" />
+        </receiver>
+
+        <!--
+            The widget's Boost button. Not exported: our own PendingIntent is delivered with this
+            app's identity, so the tap still arrives — while a third-party broadcast cannot.
+        -->
+        <receiver
+            android:name=".screens.gaming.widget.GamingWidgetActionReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.catsmoker.app.action.WIDGET_TOGGLE_GAMING_MODE" />
+            </intent-filter>
+        </receiver>
+
+        <!--
             Automatically restores apps suspended by Gaming Mode after a reboot.
             Gaming Mode's `pm suspend` state survives reboots in
             /data/system/package-restrictions.xml. The UI recovery card only runs

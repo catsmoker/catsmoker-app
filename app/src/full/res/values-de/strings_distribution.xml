@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_subtitle">Geräteidentität &amp; Speicher-Hooks</string>
     <string name="gt_tool_net_sub">Halten Sie andere Apps vom Internet fern.</string>
     <string name="gt_net_what_1">Es stoppt andere Apps, das Internet im Hintergrund zu nutzen, damit Ihr Spiel die gesamte Verbindung für sich hat.</string>
     <string name="legal_privacy_updated">Zuletzt aktualisiert: 25. Oktober 2026</string>

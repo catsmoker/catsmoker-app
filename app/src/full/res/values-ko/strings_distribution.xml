@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dash_spoof_title">Spoofing &amp; Hooks</string>
-    <string name="dash_spoof_subtitle">Device identity &amp; memory hooks</string>
+    <string name="dash_spoof_title">스푸핑 및 후크</string>
+    <string name="dash_spoof_subtitle">기기 ID 및 메모리 후크</string>
     <string name="gt_tool_net_sub">다른 앱이 인터넷에 접근하지 못하게 하세요.</string>
     <string name="gt_net_what_1">다른 앱이 백그라운드에서 인터넷을 사용하지 못하게 막아 게임이 연결 전체를 사용합니다.</string>
     <string name="legal_privacy_updated">최종 업데이트: 2026년 10월 25일</string>

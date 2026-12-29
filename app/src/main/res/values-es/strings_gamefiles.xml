@@ -250,7 +250,7 @@
     <string name="gf_fx_outline_c">Contorno animado alrededor de los personajes.</string>
     <string name="gf_fx_radial_t">Desenfoque radial</string>
     <string name="gf_fx_radial_c">Líneas de velocidad y efectos de golpe.</string>
-    <string name="gf_fx_bloom_t">Bloom</string>
+    <string name="gf_fx_bloom_t">Resplandor</string>
     <string name="gf_fx_bloom_c">Brillo alrededor de superficies brillantes.</string>
     <string name="gf_fx_exposure_t">Exposición automática</string>
     <string name="gf_fx_exposure_c">Adaptación del brillo de la escena.</string>

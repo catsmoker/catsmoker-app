@@ -910,4 +910,11 @@
     <string name="gt_pointer_fewer">値を減らす</string>
     <string name="gt_pointer_back_to_stock">標準に戻す</string>
     <string name="gt_pointer_stored">保存値: %1$s</string>
+    <string name="widget_gaming_label">ゲーミングモード</string>
+    <string name="widget_gaming_description">ワンタップでゲーミングモードをブースト。</string>
+    <string name="widget_gaming_status_active">有効</string>
+    <string name="widget_gaming_status_idle">待機中</string>
+    <string name="widget_gaming_status_working">実行中…</string>
+    <string name="widget_gaming_status_interrupted">復元が必要</string>
+    <string name="widget_gaming_status_needs_access">アクセスが必要</string>
 </resources>

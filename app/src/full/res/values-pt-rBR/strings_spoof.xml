@@ -28,16 +28,13 @@
     <string name="spoof_home_xposed_restart_required">Xposed ativado no gerenciador (é necessário reiniciar para aplicar)</string>
     <string name="spoof_action_restart_app">Reiniciar aplicativo</string>
     <string name="spoof_home_management">Gerenciamento</string>
-    <string name="spoof_home_advanced">Advanced &amp; Diagnostics</string>
+    <string name="spoof_home_advanced">Avançado e diagnóstico</string>
     <string name="spoof_menu_profiles">Perfis</string>
     <plurals name="spoof_menu_identities">
         <item quantity="one">%1$d identidades</item>
         <item quantity="other">%1$d identidades</item>
     </plurals>
     <string name="spoof_menu_apps">Apps</string>
-    <string name="spoof_menu_hooked">%1$d apps atribuídos</string>
-    <string name="spoof_menu_safe">Modo seguro</string>
-    <string name="spoof_menu_apps_count">%1$d apps</string>
     <string name="spoof_menu_diag">Diagnósticos</string>
     <string name="spoof_menu_verify">Verificar identidade</string>
     <string name="spoof_magisk_title">Gerador de módulo Magisk</string>
@@ -159,7 +156,7 @@
     <string name="spoof_hint_blank">Deixe em branco para desativar</string>
     <!-- App assignments -->
     <string name="spoof_apps_title">Atribuições de apps</string>
-    <string name="spoof_apps_subtitle">Vincule apps a identidades virtuais.</string>
+    <string name="spoof_apps_subtitle">Vincule apps a identidades virtuais ou ignore um app.</string>
     <string name="spoof_search_apps">Buscar apps</string>
     <string name="spoof_assign_title">Atribuir perfil a %1$s</string>
     <string name="spoof_assign_current">Atual: %1$s</string>
@@ -171,8 +168,7 @@
     <string name="spoof_force_stop_confirm_title">Forçar a parada de %1$s?</string>
     <string name="spoof_force_stop_confirm_body">O app será fechado imediatamente. O trabalho não salvo pode ser perdido.</string>
     <!-- Safe mode -->
-    <string name="spoof_safe_subtitle">Exclusões de falsificação e ganchos de memória por app.</string>
-    <string name="spoof_safe_full">Seguro</string>
+    <string name="spoof_ignore">Ignorar</string>
     <!-- Diagnostics -->
     <string name="spoof_diag_subtitle">Identidade atual do dispositivo (falsificada ou real).</string>
     <string name="spoof_diag_copy">Copiar diagnósticos</string>
@@ -254,15 +250,15 @@
     <string name="core_desc_save">Salvar</string>
     <string name="core_desc_random">Gerar valor aleatório</string>
     <string name="gt_spoof_publish_failed">Não foi possível publicar os perfis nas configurações do sistema, então os apps atribuídos ainda não os veem.</string>
-    <string name="spoof_section_memory_hooks">Engine &amp; Memory Hooks</string>
-    <string name="spoof_hooks_requires_xposed">Requires Xposed</string>
-    <string name="spoof_hook_publish_failed">Could not publish the hook switch: root or Shizuku is needed.</string>
-    <string name="spoof_hook_info_desc">Info</string>
+    <string name="spoof_section_memory_hooks">Motor e hooks de memória</string>
+    <string name="spoof_hooks_requires_xposed">Requer Xposed</string>
+    <string name="spoof_hook_publish_failed">Não foi possível publicar a chave do hook: é necessário root ou Shizuku.</string>
+    <string name="spoof_hook_info_desc">Informações</string>
 
     <string name="spoof_home_xposed">Xposed</string>
-    <string name="spoof_home_module">Module State</string>
-    <string name="spoof_menu_hooks">Memory Hooks</string>
-    <string name="spoof_menu_hooks_active">%1$d active</string>
+    <string name="spoof_home_module">Estado do módulo</string>
+    <string name="spoof_menu_hooks">Hooks de memória</string>
+    <string name="spoof_menu_hooks_active">%1$d ativos</string>
 
     <!-- Universal Engine Tools. -->
     <string name="spoof_unity_section_title">Ferramentas do motor</string>
@@ -278,4 +274,7 @@
     <string name="spoof_unreal_info">Apenas para jogos de Unreal Engine que integram o SDK GPM/PerfSight da Tencent (por exemplo, Monster Hunter Outlanders e Delta Force Mobile). Essas builds adicionam à sua GameActivity — com.epicgames.unreal.GameActivity (UE5) ou com.epicgames.ue4.GameActivity (UE4) — funções não padrão de nível de dispositivo (AndroidThunkJava_getDeviceLevel*, setDeviceLevel, setQuality) que respondem a partir de um perfil QCC na nuvem; quando essa consulta falha em um aparelho de fábrica, o jogo volta a níveis bloqueados. Com esta chave ligada, o CatSmoker força essas funções aos valores máximos (nível de dispositivo 6, argumento de setQuality 7). Jogos UE4/UE5 sem modificações não têm essas funções e ficam totalmente intactos. Aviso de anti-cheat: esses títulos podem ser protegidos pelo Tencent ACE (libanogs.so no Delta Force) — hooks de memória são detectáveis e podem sinalizar ou banir sua conta; use por sua conta e risco. Nada muda no disco, e desligar a chave interrompe o hook. Requer o módulo CatSmoker ativado no seu gerenciador Xposed e o jogo no escopo do módulo.</string>
 
 
+    <string name="spoof_filter_all">Todos</string>
+    <string name="spoof_filter_games">Jogos</string>
+    <string name="spoof_menu_apps_summary">%1$d atribuídos · %2$d ignorados</string>
 </resources>

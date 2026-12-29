@@ -877,4 +877,11 @@
     <string name="gt_pointer_stored">ذخیره شده: %1$s</string>
     <string name="gt_eng_un_dnd_consent">بی‌صدا کردن اعلان‌ها — شما در حالت بازی مزاحم نشوید ثبت نام نکرده‌اید</string>
     <string name="gt_eng_un_suspend_consent">مسدود کردن برنامه‌های پس‌زمینه — دسترسی به فهرست برنامه‌ها خاموش است</string>
+    <string name="widget_gaming_label">حالت بازی</string>
+    <string name="widget_gaming_description">تقویت حالت بازی با یک لمس.</string>
+    <string name="widget_gaming_status_active">فعال</string>
+    <string name="widget_gaming_status_idle">بی‌فعال</string>
+    <string name="widget_gaming_status_working">در حال اجرا…</string>
+    <string name="widget_gaming_status_interrupted">نیاز به بازیابی</string>
+    <string name="widget_gaming_status_needs_access">نیاز به دسترسی</string>
 </resources>
