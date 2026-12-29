@@ -8,7 +8,12 @@ documentfile = "1.1.0"
 junit = "4.13.2"
 material = "1.14.0"
 activity = "1.13.1"
-startioSdk = "6.0.0"
+# Pinned to 5.5.2: 6.0.0's hardcoded fallback bid endpoint, https://startappnetwork.com/1.3/2.6/getbid
+# (com.startapp.sdk.internal.k2, the value OpenRtbConfig leaves empty), names an apex with no DNS
+# A record, so every banner request fails before it leaves the device. 5.5.2 still targets
+# sin-trp-rtb.startappnetwork.com, which resolves and serves. Revisit once Start.io ships a 6.x
+# whose fallback host answers.
+startioSdk = "5.5.2"
 okhttp = "5.5.1"
 # Play distribution variant only (AdMob banner and consent management). Declared here so the
 # version is pinned; the dependency itself is added via playstoreImplementation in

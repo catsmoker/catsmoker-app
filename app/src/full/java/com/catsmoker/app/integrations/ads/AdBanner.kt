@@ -35,37 +35,47 @@ fun AdBanner(
     val containerWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val bannerHeightDp = if (containerWidth.value >= 600) 90 else 50
 
-    // The slot is reserved up front so a successful ad never shifts content, and it collapses
-    // while an ad is missing (blocking DNS, offline, no fill) so the gap does not hang around.
     // A failure is retried with backoff instead of ending the session: see BannerRetryState.
     val retry = rememberBannerRetry()
-    if (retry.gaveUp) return
-    if (retry.pending) return
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    // The slot is reserved unconditionally, at the banner's own height, and is never given back
+    // when the ad is missing. An ad that arrives must not shift the content down, and — the other
+    // half of the same rule — a no-fill (offline, blocked DNS, empty inventory) must not hand the
+    // height back to the rows above, whose buttons would then stretch to fill it and resize again
+    // the moment a retry succeeds. An empty band is the intended, quiet outcome.
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(bannerHeightDp.dp)
+    ) {
         val width = maxWidth.value.toInt()
 
-        // Use key to recreate the banner if width or height changes
-        key(width, bannerHeightDp, retry.attempt) {
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(bannerHeightDp.dp),
-                factory = { context ->
-                    val listener = object : BannerListener {
-                        override fun onReceiveAd(view: View?) = retry.onLoaded()
-                        override fun onFailedToReceiveAd(view: View?) = retry.onFailed()
-                        override fun onImpression(view: View?) {}
-                        override fun onClick(view: View?) {}
+        // Nothing is drawn while a retry waits or once the budget is gone; the band stays.
+        if (width > 0 && !retry.gaveUp && !retry.pending) {
+            // Use key to recreate the banner if width or height changes
+            key(width, bannerHeightDp, retry.attempt) {
+                AndroidView(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(bannerHeightDp.dp),
+                    factory = { context ->
+                        val listener = object : BannerListener {
+                            override fun onReceiveAd(view: View?) = retry.onLoaded()
+                            override fun onFailedToReceiveAd(view: View?) = retry.onFailed()
+                            override fun onImpression(view: View?) {}
+                            override fun onClick(view: View?) {}
+                        }
+                        // Attach the listener before the load rather than through the
+                        // Banner(Context, BannerListener) constructor: 6.0.0 removed that
+                        // constructor, so this form keeps the call site valid if the SDK is
+                        // unpinned from 5.5.2 (see the startioSdk note in libs.versions.toml).
+                        Banner(context).apply {
+                            setBannerListener(listener)
+                            loadAd(width, bannerHeightDp)
+                        }
                     }
-                    // Start.io 6.0.0 dropped the Banner(Context, BannerListener) constructor; the
-                    // listener is now attached with setBannerListener before the load.
-                    Banner(context).apply {
-                        setBannerListener(listener)
-                        loadAd(width, bannerHeightDp)
-                    }
-                }
-            )
+                )
+            }
         }
     }
 }

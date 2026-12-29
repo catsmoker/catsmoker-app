@@ -4,6 +4,7 @@ import com.catsmoker.app.BuildConfig
 
 import android.util.Log
 import android.view.View
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,9 +30,11 @@ import com.google.android.gms.ads.LoadAdError
  * once and each variant links its own SDK body. The [AdPlacement] picks the AdMob unit for the
  * slot, so impressions, eCPM and match rate stay separable per placement in the AdMob console.
  *
- * The slot is reserved up front so a successful ad never shifts content, but it collapses when no
- * ad arrives (offline, no fill) or the gap would stay forever. Callers additionally gate on
- * `ads_enabled`.
+ * The slot is reserved at the banner's own height and kept whether or not an ad arrives: a
+ * successful ad must not shift the content down, and a no-fill (offline, blocked DNS, empty
+ * inventory) must not hand the height back to the rows above, whose buttons would stretch to fill
+ * it and resize again when a retry succeeds. An empty band is the intended outcome. Callers
+ * additionally gate on `ads_enabled`, which drops the slot entirely.
  *
  * A failed request is retried with backoff ([BannerRetryState]): one unlucky no-fill used to hide
  * the banner for the rest of the session, which on a new app is the normal reply rather than an
@@ -62,11 +65,6 @@ internal fun AdBannerForUnit(
     if (adUnitId.isEmpty()) return
 
     val retry = rememberBannerRetry()
-    // Collapsed while a retry waits, and after the retry budget is gone: either way the reserved
-    // gap would be an empty band, which is what the original "hide on first failure" avoided.
-    if (retry.gaveUp) return
-    if (retry.pending) return
-
     val context = LocalContext.current
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value.toInt()
@@ -77,52 +75,72 @@ internal fun AdBannerForUnit(
         } catch (_: Exception) {
             null
         }
-        if (adSize == null) return@BoxWithConstraints
 
-        key(widthDp, adUnitId, retry.attempt) {
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height((if (inline) INLINE_BANNER_MAX_HEIGHT_DP else adSize.height).dp),
-                factory = { ctx ->
-                    try {
-                        AdView(ctx).apply {
-                            setAdSize(adSize)
-                            setAdUnitId(adUnitId)
-                            adListener = object : AdListener() {
-                                override fun onAdLoaded() {
-                                    // Without this line "an ad arrived" is indistinguishable from
-                                    // "no request was made" in logcat, which is what made the
-                                    // no-fill investigation slow.
-                                    Log.d(TAG, "banner loaded")
-                                    retry.onLoaded()
-                                }
+        // The adaptive height when the SDK can compute one for this width, the standard 50dp band
+        // otherwise, so the slot is the same size before, during and after a request.
+        val slotHeightDp =
+            if (inline) INLINE_BANNER_MAX_HEIGHT_DP
+            else adSize?.height ?: STANDARD_BANNER_HEIGHT_DP
 
-                                override fun onAdFailedToLoad(error: LoadAdError) {
-                                    // The SDK logs only the numeric code, and "3" is the same
-                                    // symptom for an unverified app, a unit that belongs to a
-                                    // different AdMob app and an honest no-fill. The domain and
-                                    // message are what tell those apart in a bug report.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(slotHeightDp.dp)
+        ) {
+            // Nothing is drawn while a retry waits or once the budget is gone; the band stays.
+            if (adSize != null && !retry.gaveUp && !retry.pending) {
+                key(widthDp, adUnitId, retry.attempt) {
+                    AndroidView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(slotHeightDp.dp),
+                        factory = { ctx ->
+                            try {
+                                AdView(ctx).apply {
+                                    setAdSize(adSize)
+                                    setAdUnitId(adUnitId)
+                                    adListener = object : AdListener() {
+                                        override fun onAdLoaded() {
+                                            // Without this line "an ad arrived" is
+                                            // indistinguishable from "no request was made" in
+                                            // logcat, which is what made the no-fill
+                                            // investigation slow.
+                                            Log.d(TAG, "banner loaded")
+                                            retry.onLoaded()
+                                        }
+
+                                        override fun onAdFailedToLoad(error: LoadAdError) {
+                                            // The SDK logs only the numeric code, and "3" is the
+                                            // same symptom for an unverified app, a unit that
+                                            // belongs to a different AdMob app and an honest
+                                            // no-fill. The domain and message are what tell those
+                                            // apart in a bug report.
+                                            Log.d(
+                                                TAG,
+                                                "banner failed: code=${error.code} " +
+                                                    "domain=${error.domain} " +
+                                                    "message=${error.message} responseId=" +
+                                                    error.responseInfo?.responseId
+                                            )
+                                            retry.onFailed()
+                                        }
+                                    }
                                     Log.d(
                                         TAG,
-                                        "banner failed: code=${error.code} domain=${error.domain} " +
-                                            "message=${error.message} responseId=" +
-                                            error.responseInfo?.responseId
+                                        "loading unit=$adUnitId size=${adSize.width}x${adSize.height}"
                                     )
-                                    retry.onFailed()
+                                    loadAd(AdRequest.Builder().build())
                                 }
+                            } catch (_: Exception) {
+                                // SDK blew up while building the view: no ad, band stays.
+                                retry.onFailed()
+                                View(ctx)
                             }
-                            Log.d(TAG, "loading unit=$adUnitId size=${adSize.width}x${adSize.height}")
-                            loadAd(AdRequest.Builder().build())
-                        }
-                    } catch (_: Exception) {
-                        // SDK blew up while building the view — collapse the slot on recompose.
-                        retry.onFailed()
-                        View(ctx)
-                    }
-                },
-                onRelease = { (it as? AdView)?.destroy() }
-            )
+                        },
+                        onRelease = { (it as? AdView)?.destroy() }
+                    )
+                }
+            }
         }
     }
 }
@@ -147,3 +165,6 @@ internal fun AdPlacement.adUnitId(): String = when (this) {
 
 private const val TAG = "AdBanner"
 private const val INLINE_BANNER_MAX_HEIGHT_DP = 90
+
+/** The standard 320x50 band, used when the adaptive size cannot be computed for this width. */
+private const val STANDARD_BANNER_HEIGHT_DP = 50
